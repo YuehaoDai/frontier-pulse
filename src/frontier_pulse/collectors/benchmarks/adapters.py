@@ -281,6 +281,20 @@ def _coding_rows(payload: str) -> list:
     return resolved
 
 
+def _coding_protocol(record: dict) -> tuple[str | None, str | None]:
+    versions = obj(record.get("versions"))
+    if not versions or len(versions) != rank(record.get("indexComponentCount")):
+        return None, None
+    known = set()
+    for component, interval in versions.items():
+        minimum = text(obj(obj(interval).get("min")).get("version"))
+        maximum = text(obj(obj(interval).get("max")).get("version"))
+        if not re.fullmatch(r"[\w.-]+", component) or minimum is None or minimum != maximum:
+            return None, None
+        known.add(minimum)
+    return "+".join(sorted(versions)), next(iter(known)) if len(known) == 1 else None
+
+
 def artificial_analysis_coding_agents(fetch: Fetch, url: str) -> Board:
     response = fetch.get(url)
     page = response.text
@@ -289,7 +303,8 @@ def artificial_analysis_coding_agents(fetch: Fetch, url: str) -> Board:
     for value in _coding_rows(next_flight(page)):
         record = obj(value)
         model_data, display = obj(record.get("model")), obj(record.get("display"))
-        model = text(obj(model_data.get("release")).get("shortName"))
+        model_version = text(obj(model_data.get("release")).get("shortName"))
+        model = model_version
         effort, variant = effort_and_variant(text(model_data.get("suffix")))
         if model is None:
             model, effort, variant = split_effort(text(display.get("model")) or "")
@@ -298,6 +313,7 @@ def artificial_analysis_coding_agents(fetch: Fetch, url: str) -> Board:
         if not model or not harness or score is None:
             continue
         mean = obj(record.get("mean"))
+        evaluation_set, harness_version = _coding_protocol(record)
         effort = effort or text(obj(model_data.get("effort")).get("slug"))
         rows.append(
             BenchmarkRow(
@@ -316,6 +332,9 @@ def artificial_analysis_coding_agents(fetch: Fetch, url: str) -> Board:
                     "is_router": record.get("isRouter") is True,
                     "is_unavailable": record.get("isUnavailable") is True,
                     "components": rank(record.get("indexComponentCount")),
+                    "evaluation_set": evaluation_set,
+                    "harness_version": harness_version,
+                    "model_version": model_version,
                     "cost_basis": "usd_per_task",
                     "duration_basis": "wall_seconds_per_task",
                     "output_tokens_basis": "mean_per_task",

@@ -3,7 +3,6 @@
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from functools import partial
 
 import httpx
 from pydantic import ValidationError
@@ -113,16 +112,27 @@ def _collect_one(
 
 
 def collect_sources(
-    sources: Sequence[Source], observed_at: datetime, *, client: httpx.Client | None = None
+    sources: Sequence[Source], observed_at: datetime, *, client: httpx.Client | None = None,
+    allow_unsupported: bool = False,
 ) -> list[SourceFetchResult]:
     unsupported = [source.id for source in sources if source.id not in _ADAPTERS]
-    if unsupported:
+    if unsupported and not allow_unsupported:
         raise ValueError(f"no benchmark adapters for {', '.join(unsupported)}")
     if not sources:
         return []
     if client is None:
         with create_client() as shared:
-            return collect_sources(sources, observed_at, client=shared)
+            return collect_sources(
+                sources, observed_at, client=shared, allow_unsupported=allow_unsupported,
+            )
+
+    def collect(source: Source) -> SourceFetchResult:
+        if source.id not in _ADAPTERS:
+            return SourceFetchResult(
+                source_id=source.id, source_url=source.url, layer=BenchmarkLayer.MODEL,
+                status="failed", observed_at=observed_at, error="No benchmark adapter",
+            )
+        return _collect_one(source, observed_at=observed_at, client=client)
+
     with ThreadPoolExecutor(max_workers=4) as workers:
-        collect_one = partial(_collect_one, observed_at=observed_at, client=client)
-        return list(workers.map(collect_one, sources))
+        return list(workers.map(collect, sources))

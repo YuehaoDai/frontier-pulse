@@ -1,0 +1,24 @@
+name: Weekly Pulse
+
+"on":
+  schedule:
+    - cron: '30 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Collect and verify without pushing
+        type: boolean
+        default: false
+
+jobs:
+  archive:
+    name: Refresh weekly and daily sources
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/daily-pulse.yml
+    with:
+      cadence: weekly
+      dry_run: ${{ inputs.dry_run || false }}
+    secrets:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}

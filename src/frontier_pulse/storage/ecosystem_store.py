@@ -1,0 +1,163 @@
+"""Durable ecosystem source history, sitemap baselines and delayed observations."""
+
+import json
+import sqlite3
+from collections.abc import Iterator, Sequence
+from contextlib import closing, contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+from ..collectors.ecosystem.models import Observation, SourceResult
+from ..public_data import stable_id
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS ecosystem_runs (
+    run_id TEXT PRIMARY KEY,
+    domain TEXT NOT NULL,
+    observed_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ecosystem_runs_by_domain
+    ON ecosystem_runs(domain, observed_at DESC);
+CREATE TABLE IF NOT EXISTS ecosystem_sources (
+    run_id TEXT NOT NULL REFERENCES ecosystem_runs(run_id),
+    source_id TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('ok', 'degraded', 'failed')),
+    result_json TEXT NOT NULL,
+    PRIMARY KEY (run_id, source_id)
+);
+CREATE TABLE IF NOT EXISTS ecosystem_observations (
+    domain TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    identity TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    observation_json TEXT NOT NULL,
+    PRIMARY KEY (domain, source_id, identity)
+);
+CREATE TABLE IF NOT EXISTS digest_evaluations (
+    evaluation_id TEXT PRIMARY KEY,
+    result_json TEXT NOT NULL
+);
+"""
+
+
+class EcosystemStore:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    @contextmanager
+    def _connect(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path, timeout=30)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.executescript(_SCHEMA)
+            with connection:
+                connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                yield connection
+
+    def save(
+        self,
+        domain: str,
+        at: datetime,
+        results: Sequence[SourceResult],
+        observations: Sequence[Observation] = (),
+    ) -> None:
+        if not results:
+            return
+        if any(row.observed_at != at for row in results):
+            raise ValueError("ecosystem attempts must share the batch timestamp")
+        timestamp = _stamp(at)
+        identity = stable_id(
+            "eco",
+            domain,
+            timestamp,
+            sorted(row.source_id for row in results),
+        )
+        with self._connect(write=True) as db:
+            inserted = db.execute(
+                "INSERT INTO ecosystem_runs VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                (identity, domain, timestamp),
+            )
+            if inserted.rowcount == 0:
+                return
+            db.executemany(
+                "INSERT INTO ecosystem_sources VALUES (?, ?, ?, ?)",
+                ((identity, row.source_id, row.status, row.model_dump_json()) for row in results),
+            )
+            db.executemany(
+                """
+                INSERT INTO ecosystem_observations VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(domain, source_id, identity) DO UPDATE SET
+                    updated_at = excluded.updated_at, observation_json = excluded.observation_json
+                WHERE ecosystem_observations.updated_at <= excluded.updated_at
+                """,
+                (
+                    (domain, row.source_id, row.identity, timestamp, row.model_dump_json())
+                    for row in observations
+                ),
+            )
+
+    def observations(self, domain: str) -> list[Observation]:
+        with self._connect() as db:
+            return [
+                Observation.model_validate_json(row[0])
+                for row in db.execute(
+                    """
+                    SELECT observation_json FROM ecosystem_observations WHERE domain = ?
+                    ORDER BY source_id, identity
+                    """,
+                    (domain,),
+                )
+            ]
+
+    def latest_time(self, domain: str) -> datetime | None:
+        with self._connect() as db:
+            value = db.execute(
+                "SELECT MAX(observed_at) FROM ecosystem_runs WHERE domain = ?",
+                (domain,),
+            ).fetchone()[0]
+        return datetime.fromisoformat(value) if value else None
+
+    def source_history(
+        self,
+        domain: str,
+        source_id: str,
+        at: datetime,
+        *,
+        successful: bool = False,
+    ) -> SourceResult | None:
+        with self._connect() as db:
+            row = db.execute(
+                """
+                SELECT s.result_json FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
+                WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
+                AND (? = 0 OR s.status = 'ok')
+                ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
+                """,
+                (domain, source_id, _stamp(at), successful),
+            ).fetchone()
+        return SourceResult.model_validate_json(row[0]) if row else None
+
+    def read_evaluation(self, key: str) -> dict | None:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT result_json FROM digest_evaluations WHERE evaluation_id = ?",
+                (key,),
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def save_evaluation(self, key: str, result: dict) -> dict:
+        with self._connect(write=True) as db:
+            db.execute(
+                "INSERT INTO digest_evaluations VALUES (?, ?) ON CONFLICT DO NOTHING",
+                (key, json.dumps(result, ensure_ascii=False, allow_nan=False)),
+            )
+            row = db.execute(
+                "SELECT result_json FROM digest_evaluations WHERE evaluation_id = ?",
+                (key,),
+            ).fetchone()
+        return json.loads(row[0])
+
+
+def _stamp(at: datetime) -> str:
+    return at.astimezone(UTC).isoformat(timespec="microseconds")

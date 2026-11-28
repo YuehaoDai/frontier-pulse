@@ -1,0 +1,100 @@
+name: Daily Pulse
+
+"on":
+  schedule:
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+    inputs:
+      cadence:
+        description: Sources to refresh
+        type: choice
+        options: [daily, weekly]
+        default: daily
+      dry_run:
+        description: Collect and verify without pushing
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      cadence:
+        type: string
+        default: daily
+      dry_run:
+        type: boolean
+        default: false
+    secrets:
+      LLM_API_KEY:
+        required: false
+
+jobs:
+  archive:
+    name: Collect and publish Pulse
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    concurrency:
+      group: frontier-pulse-data
+      cancel-in-progress: false
+    steps:
+      - name: Check out application on main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: code
+          persist-credentials: false
+
+      - name: Check out isolated data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: archive
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Install locked project
+        working-directory: code
+        run: uv sync --locked --python 3.13
+
+      - name: Collect sources and validate candidate publication
+        working-directory: code
+        env:
+          CADENCE: ${{ inputs.cadence || 'daily' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_FILTER_MODEL: ${{ vars.LLM_FILTER_MODEL }}
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/frontier-pulse.sqlite3"
+          previous="../archive/state/frontier-pulse.sqlite3"
+          if [[ -f "$previous" ]]; then
+            cp "$previous" "$state"
+          fi
+          uv run --locked frontier-pulse collect-pulse --cadence "$CADENCE" --db "$state"
+          uv run --locked frontier-pulse publish --db "$state" --out-dir ../archive --llm
+          uv run --locked frontier-pulse validate-publish --out-dir ../archive
+          uv run --locked frontier-pulse archive-state --db "$state" --out "$previous"
+
+      - name: Commit archive and state together to data
+        if: inputs.dry_run != true
+        working-directory: archive
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- manifest.json state/frontier-pulse.sqlite3
+          for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
+            if [[ -d "$path" ]]; then
+              git add -- "$path"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "data: archive Frontier Pulse"
+            git push origin HEAD:refs/heads/data
+          fi

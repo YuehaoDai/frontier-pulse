@@ -1,0 +1,190 @@
+import json
+from datetime import timedelta
+
+import httpx
+import pytest
+from test_m3_publication import NOW, seed_batch
+
+from frontier_pulse.config import load_config
+
+
+def test_two_stage_filters_before_scoring_and_checks_dynamic_weights():
+    from frontier_pulse.pipeline.digest import Candidate, score_candidates
+    from frontier_pulse.pipeline.llm import LLM
+    from frontier_pulse.publication.schema import Evidence
+
+    cfg = load_config()
+    altered = cfg.preferences.model_copy(
+        update={
+            "weights": cfg.preferences.weights.model_copy(update={"frontier": 0, "usefulness": 55})
+        }
+    )
+
+    def candidate(id):
+        return Candidate(
+            id=id,
+            module="ecosystem",
+            title="Engine release",
+            summary="Official release",
+            evidence=(
+                Evidence(
+                    source_id="paseo_repo",
+                    source_url="https://github.com/getpaseo/paseo",
+                    observed_at="2026-11-28T00:00:00Z",
+                    published_at=None,
+                    external_id=id,
+                    kind="primary",
+                ),
+            ),
+        )
+
+    models = []
+
+    def respond(request):
+        assert request.url.path == "/v1/chat/completions"
+        request_json = json.loads(request.content)
+        models.append(request_json["model"])
+        data = json.loads(request_json["messages"][-1]["content"])
+        if request_json["model"] == "small":
+            assert {row["id"] for row in data["candidates"]} == {"a", "b"}
+            result = {"keep_ids": ["b"]}
+        else:
+            assert [row["id"] for row in data["candidates"]] == ["b"]
+            result = {
+                "items": [
+                    {
+                        "id": "b",
+                        "summary": "新版工作区引擎已发布",
+                        "scores": {
+                            "novelty": 100,
+                            "utility": 40,
+                            "authority": 50,
+                            "value": 0,
+                            "safety": 0,
+                        },
+                    }
+                ]
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(result)}}]})
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        output = score_candidates(
+            [candidate("a"), candidate("b")],
+            altered,
+            LLM(client, "https://llm.example.org/v1", "fixture", "large", "small"),
+        )
+    assert output.mode == "llm_two_stage"
+    assert models == ["small", "large"]
+    assert [(i["id"], i["score"], i["summary"]) for i in output.items] == [
+        ("b", 32.0, "新版工作区引擎已发布")
+    ]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(502),
+        httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"keep_ids":["unknown"]}'}}]}
+        ),
+    ],
+)
+def test_llm_failure_has_same_deterministic_output_as_zero_key(response):
+    from frontier_pulse.pipeline.digest import Candidate, score_candidates
+    from frontier_pulse.pipeline.llm import LLM
+    from frontier_pulse.publication.schema import Evidence
+
+    p = load_config().preferences
+    evidence = Evidence(
+        source_id="paseo_repo",
+        source_url="https://github.com/getpaseo/paseo",
+        observed_at="2026-11-28T00:00:00Z",
+        published_at=None,
+        external_id=None,
+        kind="primary",
+    )
+    rows = [
+        Candidate(
+            id="release",
+            module="ecosystem",
+            title="Engine release",
+            summary="",
+            evidence=(evidence,),
+        ),
+        Candidate(
+            id="buzz",
+            module="ecosystem",
+            title="Community buzz",
+            summary="",
+            evidence=(evidence.model_copy(update={"kind": "discovery"}),),
+        ),
+    ]
+    baseline = score_candidates(rows, p)
+    with httpx.Client(transport=httpx.MockTransport(lambda request: response)) as client:
+        fallback = score_candidates(
+            rows, p, LLM(client, "https://llm.example.org/v1", "fixture", "large")
+        )
+    assert fallback == baseline
+    assert baseline.mode == "deterministic_fallback"
+    assert [i["id"] for i in baseline.items] == ["release"]
+
+
+def test_alerts_require_comparable_history_and_point_to_selected_items(tmp_path):
+    from frontier_pulse.pipeline.publish import publish
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+    assert json.loads((root / "digest/latest.json").read_bytes())["alerts"] == []
+    seed_batch(db, config, NOW + timedelta(days=7), ok=True, challenger=8)
+    publish([config], db, root)
+    digest = json.loads((root / "digest/latest.json").read_bytes())
+    assert {a["kind"] for a in digest["alerts"]} == {
+        "new_leader",
+        "value_breakthrough",
+        "rising_extension",
+    }
+    assert {a["digest_item_id"] for a in digest["alerts"]} <= {i["id"] for i in digest["items"]}
+    assert all(
+        a["baseline"] and any(e["kind"] == "primary" for e in a["evidence"])
+        for a in digest["alerts"]
+    )
+
+
+def test_seven_day_alert_cannot_use_same_utc_dates_if_timestamps_do_not_match(tmp_path):
+    from frontier_pulse.pipeline.publish import publish
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    seed_batch(db, config, NOW + timedelta(days=7, hours=2), ok=True, challenger=8)
+    publish([config], db, root)
+    groups = json.loads((root / "extensions/latest.json").read_bytes())["ranking_groups"]
+    assert all(group["kind"] != "rising" for group in groups)
+
+
+def test_first_benchmark_observation_does_not_fill_digest_with_one_source(tmp_path):
+    from frontier_pulse.pipeline.digest_candidates import build_candidates
+    from frontier_pulse.pipeline.publish import publish
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+    benchmark = json.loads((root / "benchmarks/latest.json").read_bytes())
+    board = benchmark["cohorts"][0]
+    benchmark["cohorts"].append({**board, "id": "same-board-another-setting"})
+    candidates, alerts = build_candidates(
+        {
+            "benchmarks": benchmark,
+            "extensions": {"extensions": [], "ranking_groups": []},
+            "ecosystem": {"tools": [], "events": []},
+        },
+        {"cohorts": []},
+        set(),
+        {"livebench"},
+        NOW,
+    )
+    assert len(candidates) == 1
+    assert alerts == []

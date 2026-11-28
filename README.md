@@ -49,3 +49,27 @@ uv run frontier-pulse report-benchmarks
 `collect-benchmarks` 默认读取 `config/` 的全部八个榜单源，支持 `--config-dir`、`--db`、`--out-dir` 及逗号分隔的 `--sources`。数据库和导出默认位于 `.frontier-pulse/`。输出包含 `benchmarks/latest.md`、`benchmarks/latest.json` 及按 UTC 日期命名的 JSON。单源失败会写入运行清单，整批均失败时保存清单并以退出码 1 结束。
 
 `report-benchmarks` 从 SQLite 离线重建最新批次，支持 `--db`、`--out` 和 `--json-out`。 [榜单数据契约](docs/ARCHITECTURE.md#m1-榜单契约)
+
+## 生态雷达与发布
+
+```sh
+uv run frontier-pulse collect-pulse --cadence weekly
+uv run frontier-pulse publish
+uv run frontier-pulse validate-publish
+```
+
+`collect-pulse` 使用同一个 SQLite 数据库采集榜单、扩展、生态与观察清单。默认 `daily` 采集日更信源，`weekly` 同时采集日更和周更信源。`ecosystem collect` 可独立采集生态与观察清单，`ecosystem report` 离线重建生态 JSON，`digest build` 可单独生成 Markdown 简报。命令支持 `--db` 和 `--config-dir`。`publish` 可重复指定 `--config-dir`，首个配置对应默认领域。
+
+默认数据库为 `.frontier-pulse/radar.db`，发布目录为 `.frontier-pulse/published/`，可用 `--out-dir` 指定目录。发布包含运行清单、四模块不可变快照、`latest.json` 别名及按日期归档的 Markdown 简报。`validate-publish` 独立检查 schema v1、别名和文件引用。 [看板数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `GITHUB_TOKEN` | 可选。用于 GitHub API 的公开仓库元数据读取与限流额度。 |
+| `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
+| `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
+| `LLM_MODEL` | 第二阶段结构化评分与中文摘要模型。 |
+| `LLM_FILTER_MODEL` | 可选。第一阶段初筛模型，默认与第二阶段相同。 |
+
+缺少 LLM 配置或调用失败时，简报以 `deterministic_fallback` 模式生成。两阶段成功时记录 `llm_two_stage`。SQLite 保存结构化评分结果，供同批次离线重建。 [M3 采集与发布架构](docs/ARCHITECTURE.md#m3-采集与发布)
+
+Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者支持手动 `dry_run`，完成采集和验证后跳过推送。正式运行从 `main` 读取代码，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。Actions 将 `LLM_API_KEY` 配为仓库 Secret，其他三个 LLM 参数配为 Variables。 [Git 工作流](docs/GIT_WORKFLOW.md)

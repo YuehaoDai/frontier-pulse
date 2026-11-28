@@ -1,0 +1,545 @@
+"""Assemble dashboard modules and publish a validated immutable batch."""
+
+import os
+import tempfile
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from html import escape
+from pathlib import Path
+
+from ..collectors.ecosystem import source_entries
+from ..collectors.ecosystem.models import SourceResult
+from ..collectors.extensions.models import ExtensionSourceResult
+from ..config import Cadence, FrontierConfig, ModuleName
+from ..config.models import Repository, Sitemap, Source
+from ..public_data import json_bytes, public_url, stable_id, utc_time
+from ..publication.schema import MODULES, DigestFile, Issue, IssueCode, Manifest
+from ..publication.validate import (
+    alias_path,
+    check_archive,
+    check_markdown,
+    day_key,
+    model,
+    read_file,
+    read_json,
+    require,
+    snapshot_path,
+    target,
+)
+from ..storage.ecosystem_store import EcosystemStore
+from ..storage.extensions_store import ExtensionStore
+from ..storage.sqlite_store import SQLiteStore
+from .dashboard_benchmarks import build_benchmarks
+from .dashboard_extensions import build_extensions
+from .digest import SCORING_VERSION, score_candidates, weights_for
+from .digest_candidates import build_candidates
+from .ecosystem import DEFAULT_DISTANCE, build_ecosystem
+from .llm import configured_llm
+
+_MESSAGES = {
+    "upstream_unavailable": "上游信源暂时不可用。",
+    "rate_limited": "上游信源已限流。",
+    "parse_error": "上游响应未通过采集格式校验。",
+    "incomplete": "部分信源或数据口径暂未完整覆盖。",
+    "no_snapshot": "暂无可用快照。",
+    "other": "信源本轮未能完成更新。",
+}
+
+
+def _issue(code: IssueCode) -> dict:
+    return Issue(code=code, message=_MESSAGES[code]).model_dump()
+
+
+@dataclass(frozen=True)
+class _Stores:
+    benchmarks: SQLiteStore
+    extensions: ExtensionStore
+    ecosystem: EcosystemStore
+
+    def times(self, domain: str) -> dict[str, datetime | None]:
+        return {name: getattr(self, name).latest_time(domain) for name in MODULES[:-1]}
+
+
+@dataclass
+class _Selected:
+    ids: list[str]
+    results: list
+    current: list
+    health: list[dict]
+    incomplete: bool
+
+
+def _descriptor(source: Source | Sitemap | Repository) -> tuple[str, str, Cadence]:
+    if isinstance(source, Repository):
+        return source.repo, f"https://github.com/{source.repo}", Cadence.DAILY
+    cadence = source.cadence if isinstance(source, Source) else Cadence.DAILY
+    return source.name, str(source.url), cadence
+
+
+def _next_due(at: datetime, cadence: Cadence) -> datetime:
+    due = at.astimezone(UTC).replace(
+        hour=0,
+        minute=15 if cadence == Cadence.DAILY else 30,
+        second=0,
+        microsecond=0,
+    )
+    if cadence == Cadence.WEEKLY:
+        due -= timedelta(days=due.weekday())
+        return due if due > at else due + timedelta(days=7)
+    return due if due > at else due + timedelta(days=1)
+
+
+def _status(attempt) -> tuple[str, IssueCode | None]:
+    if attempt is None:
+        return "not_run", None
+    if isinstance(attempt, SourceResult):
+        return attempt.status, attempt.issue_code
+    if attempt.status == "failed":
+        if attempt.http_status == 429:
+            return "failed", "rate_limited"
+        if attempt.http_status is None or attempt.http_status >= 400:
+            return "failed", "upstream_unavailable"
+        return "failed", "parse_error"
+    if isinstance(attempt, ExtensionSourceResult) and (attempt.has_more or attempt.warnings):
+        return ("degraded" if attempt.items else "failed"), "incomplete"
+    return "ok", None
+
+
+def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
+    selected = _Selected([], [], [], [], False)
+    day = day_key(utc_time(at), timezone)
+    for source in sorted(sources, key=lambda row: row.id):
+        name, raw_url, cadence = _descriptor(source)
+        url = public_url(raw_url)
+        require(url is not None, "configured source does not have a public HTTPS URL")
+        attempt = store.source_history(domain, source.id, at)
+        status, code = _status(attempt)
+        success = (
+            attempt
+            if status == "ok"
+            else (store.source_history(domain, source.id, at, successful=True) if attempt else None)
+        )
+        selected.ids.append(source.id)
+        selected.health.append(
+            {
+                "source_id": source.id,
+                "label": name,
+                "source_url": url,
+                "cadence": cadence.value,
+                "status": status,
+                "attempted_at": utc_time(attempt.observed_at) if attempt else None,
+                "last_success_at": utc_time(success.observed_at) if success else None,
+                "next_due_at": utc_time(_next_due(at, cadence)),
+                "issue": _issue(code) if code else None,
+            }
+        )
+        current = (
+            attempt is not None
+            and attempt.observed_at == stream_at
+            and day_key(utc_time(attempt.observed_at), timezone) == day
+        )
+        if current and status in {"ok", "degraded"}:
+            selected.results.append(attempt)
+            selected.current.append(attempt)
+        elif cadence == Cadence.WEEKLY and not current and attempt is not None:
+            effective = attempt if status in {"ok", "degraded"} else success
+            if effective and at - effective.observed_at <= timedelta(days=8):
+                selected.results.append(effective)
+            else:
+                selected.incomplete = True
+        else:
+            selected.incomplete = True
+        if status != "ok":
+            selected.incomplete = True
+    return selected
+
+
+def _previous_events(config, stores, at, selected, distance) -> set[str]:
+    earliest = min((row.observed_at for row in selected.current), default=at)
+    earlier = earliest - timedelta(microseconds=1)
+    rows = [
+        result
+        for source_id in selected.ids
+        if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
+        and earlier - result.observed_at <= timedelta(days=7)
+    ]
+    content = build_ecosystem(config, rows, simhash_distance=distance)
+    return {row["id"] for row in content["events"]}
+
+
+def _digest(config, at, day, contents, selections, stores, llm, distance) -> dict:
+    prev = [
+        previous
+        for row in selections["benchmarks"].current
+        if (
+            previous := stores.benchmarks.source_history(
+                config.domain,
+                row.source_id,
+                row.observed_at,
+                successful=True,
+                before=True,
+            )
+        )
+    ]
+    history, _ = build_benchmarks(config, prev)
+    sources = {row.source_id for selection in selections.values() for row in selection.current}
+    candidates, alerts = build_candidates(
+        contents,
+        history,
+        _previous_events(config, stores, at, selections["ecosystem"], distance),
+        sources,
+        at,
+    )
+    preferences = config.preferences
+    evaluation = stable_id(
+        "evaluation",
+        SCORING_VERSION,
+        config.domain,
+        utc_time(at),
+        preferences.model_dump(mode="json"),
+        [row.model_dump(mode="json") for row in candidates],
+    )
+    scored = stores.ecosystem.read_evaluation(evaluation)
+    if scored is None:
+        result = score_candidates(candidates, preferences, llm)
+        scored = stores.ecosystem.save_evaluation(
+            evaluation,
+            {"mode": result.mode, "items": result.items},
+        )
+    selected = {row["id"]: row for row in scored["items"]}
+    chosen = {}
+    for alert in sorted(
+        alerts,
+        key=lambda row: (
+            selected.get(row.candidate_id, {}).get("rank", 1000),
+            row.kind,
+            row.baseline,
+        ),
+    ):
+        if alert.candidate_id not in selected:
+            continue
+        chosen.setdefault(
+            alert.kind,
+            {
+                "id": stable_id("alert", config.domain, day, alert.kind),
+                "kind": alert.kind,
+                "digest_item_id": alert.candidate_id,
+                "title": alert.title,
+                "summary": alert.summary,
+                "baseline": alert.baseline,
+                "evidence": [ev.model_dump() for ev in alert.evidence],
+            },
+        )
+    return {
+        "digest_id": stable_id("digest", config.domain, day),
+        "scoring_version": SCORING_VERSION,
+        "analysis_mode": scored["mode"],
+        "daily_limit": preferences.daily_limit,
+        "weights_pct": weights_for(preferences),
+        "items": scored["items"],
+        "alerts": list(chosen.values()),
+    }
+
+
+def _plain(value: str) -> str:
+    escaped = escape(" ".join(value.split()), quote=False)
+    return "".join("\\" + char if char in "\\[]*_" else char for char in escaped)
+
+
+def render_digest(payload: DigestFile) -> bytes:
+    lines = [
+        "# Frontier Pulse 每日简报",
+        "",
+        f"{_plain(payload.domain)} · {payload.snapshot_date} · {payload.generated_at}",
+        "",
+    ]
+    if payload.analysis_mode:
+        lines.extend((f"研判模式 {payload.analysis_mode}", ""))
+    if not payload.items:
+        lines.extend(("本批暂无符合一手证据要求的精选。", ""))
+    for item in payload.items:
+        lines.extend(
+            (
+                f"## {item.rank}. {_plain(item.title)}",
+                "",
+                f"{_plain(item.summary)}（{item.score:.2f} 分）",
+                "",
+                " · ".join(f"[{_plain(ev.source_id)}](<{ev.source_url}>)" for ev in item.evidence),
+                "",
+            )
+        )
+    if payload.alerts:
+        lines.extend(("## 关键异动", ""))
+        lines.extend(
+            f"- **{_plain(row.title)}** {_plain(row.summary)} 基线 {_plain(row.baseline)}"
+            for row in payload.alerts
+        )
+        lines.append("")
+    return "\n".join(lines).encode("utf-8")
+
+
+def _digest_paths(domain: str, default: str, day: str) -> tuple[str, str]:
+    prefix = "" if domain == default else f"domains/{domain}/"
+    return f"{prefix}digest/latest.md", f"{prefix}briefings/daily/{day}.md"
+
+
+def _stage_file(root: Path, path: str, content: bytes) -> None:
+    destination = target(root, path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=destination.parent,
+            prefix=f".{destination.name}.",
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+        os.replace(temporary, destination)
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)
+
+
+def _validate(root: Path, overlay: dict[str, bytes]) -> Manifest:
+    def read(path: str) -> bytes:
+        return overlay[path] if path in overlay else read_file(root, path)
+
+    manifest = check_archive(read)
+    for domain in manifest.domains:
+        reference = domain.modules["digest"]
+        if reference.path is None:
+            continue
+        day = day_key(reference.generated_at, domain.timezone)
+        latest, dated = _digest_paths(domain.domain, manifest.default_domain, day)
+        markdown = read(latest)
+        check_markdown(markdown)
+        require(markdown == read(dated), "briefing archive differs from latest Markdown")
+    return manifest
+
+
+def validate_publish(root: Path) -> Manifest:
+    return _validate(root, {})
+
+
+def _fallback(previous, name, selection) -> dict:
+    code = (
+        "upstream_unavailable"
+        if any(row["status"] in {"failed", "degraded"} for row in selection.health)
+        else "no_snapshot"
+    )
+    if previous and previous.modules[name].path is not None:
+        old = previous.modules[name].model_dump()
+        return {**old, "status": "stale", "source_ids": selection.ids, "issue": _issue(code)}
+    return {
+        "status": "unavailable",
+        "path": None,
+        "snapshot_id": None,
+        "generated_at": None,
+        "stale_after": None,
+        "source_ids": selection.ids,
+        "issue": _issue(code),
+    }
+
+
+def _domain(
+    config,
+    times,
+    at,
+    stores,
+    previous,
+    llm,
+    distance,
+    root,
+    default,
+    overlay,
+) -> dict:
+    domain = config.domain
+    prior = (
+        next((row for row in previous.domains if row.domain == domain), None) if previous else None
+    )
+    timezone = prior.timezone if prior else "Asia/Shanghai" if domain == "ai" else "UTC"
+    stamp, day = utc_time(at), day_key(utc_time(at), timezone)
+    groups = {
+        name: [row for row in config.sources.sources if row.module == name]
+        for name in (ModuleName.BENCHMARKS, ModuleName.EXTENSIONS)
+    }
+    groups["ecosystem"] = source_entries(config)
+    selected = {
+        name: _select(sources, getattr(stores, name), domain, at, times[name], timezone)
+        for name, sources in groups.items()
+    }
+    health = {row["source_id"]: row for selection in selected.values() for row in selection.health}
+    bench, incomplete = build_benchmarks(config, selected["benchmarks"].results)
+    selected["benchmarks"].incomplete |= incomplete
+    baselines = {
+        row.source_id: previous.items
+        for row in selected["extensions"].results
+        if (previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at))
+    }
+    ext = build_extensions(config, selected["extensions"].results, baselines)
+    eco = build_ecosystem(config, selected["ecosystem"].results, simhash_distance=distance)
+    content = {"benchmarks": bench, "extensions": ext, "ecosystem": eco}
+    digest = _Selected(
+        sorted(health),
+        [],
+        [row for selection in selected.values() for row in selection.current],
+        list(health.values()),
+        any(selection.incomplete for selection in selected.values()),
+    )
+    if digest.current:
+        content["digest"] = _digest(config, at, day, content, selected, stores, llm, distance)
+    selected["digest"] = digest
+    batch_id = stable_id(
+        "pulse",
+        domain,
+        stamp,
+        {name: value for name, value in content.items() if selected[name].current},
+    )
+    modules = {}
+    for name in MODULES:
+        inputs = selected[name]
+        alias = alias_path(domain, default, name)
+        if not inputs.current:
+            ref = _fallback(prior, name, inputs)
+            if ref["path"]:
+                archived = read_file(root, ref["path"])
+                overlay[alias] = archived
+                if name == "digest":
+                    archived_digest = model(DigestFile, read_json(archived))
+                    markdown = render_digest(archived_digest)
+                    for path in _digest_paths(domain, default, archived_digest.snapshot_date):
+                        overlay[path] = markdown
+            modules[name] = ref
+            continue
+        payload = {
+            "schema_version": 1,
+            "domain": domain,
+            "snapshot_id": batch_id,
+            "snapshot_date": day,
+            "generated_at": stamp,
+            **content[name],
+        }
+        if name == "digest":
+            for item in payload["items"]:
+                if item["related"]:
+                    item["related"]["snapshot_id"] = batch_id
+            markdown = render_digest(model(DigestFile, payload))
+            for path in _digest_paths(domain, default, day):
+                overlay[path] = markdown
+        path = snapshot_path(domain, day, batch_id, name)
+        overlay[path] = overlay[alias] = json_bytes(payload)
+        weekly_only = inputs.health and all(row["cadence"] == "weekly" for row in inputs.health)
+        modules[name] = {
+            "status": "partial" if inputs.incomplete else "fresh",
+            "path": path,
+            "snapshot_id": batch_id,
+            "generated_at": stamp,
+            "stale_after": utc_time(
+                at + (timedelta(days=8) if weekly_only else timedelta(hours=26))
+            ),
+            "source_ids": inputs.ids,
+            "issue": _issue("incomplete") if inputs.incomplete else None,
+        }
+    if prior and any(row["status"] == "stale" for row in modules.values()):
+        for earlier in prior.source_health:
+            health.setdefault(earlier.source_id, earlier.model_dump())
+    return {
+        "domain": domain,
+        "label": "AI" if domain == "ai" else domain.replace("_", " ").title(),
+        "timezone": timezone,
+        "taxonomy_version": config.taxonomy.schema_version,
+        "source_health": [health[key] for key in sorted(health)],
+        "modules": modules,
+    }
+
+
+def plan_publication(
+    configs: Sequence[FrontierConfig],
+    database: Path,
+    root: Path,
+    *,
+    use_llm: bool = False,
+    simhash_distance: int = DEFAULT_DISTANCE,
+) -> dict[str, bytes]:
+    root = root.absolute()
+    require(
+        bool(configs) and len({cfg.domain for cfg in configs}) == len(configs),
+        "publish requires distinct domain configurations",
+    )
+    previous = (
+        check_archive(lambda path: read_file(root, path), verify_aliases=False)
+        if (root / "manifest.json").exists()
+        else None
+    )
+    default = configs[0].domain
+    stores = _Stores(SQLiteStore(database), ExtensionStore(database), EcosystemStore(database))
+    times = {cfg.domain: stores.times(cfg.domain) for cfg in configs}
+    known = [at for values in times.values() for at in values.values() if at is not None]
+    stamp = max(known) if known else datetime.now(UTC)
+    if previous:
+        require(
+            stamp >= datetime.fromisoformat(previous.generated_at),
+            "database predates the current published manifest",
+        )
+        require(
+            {row.domain for row in previous.domains} <= set(times),
+            "include the configuration for each previously published domain",
+        )
+        require(previous.default_domain == default, "keep the existing default domain first")
+    overlay = {}
+    with configured_llm(use_llm) as llm:
+        domains = [
+            _domain(
+                cfg,
+                times[cfg.domain],
+                max((at for at in times[cfg.domain].values() if at is not None), default=stamp),
+                stores,
+                previous,
+                llm,
+                simhash_distance,
+                root,
+                default,
+                overlay,
+            )
+            for cfg in sorted(configs, key=lambda row: row.domain)
+        ]
+    overlay["manifest.json"] = json_bytes(
+        {
+            "schema_version": 1,
+            "generated_at": utc_time(stamp),
+            "default_domain": default,
+            "domains": domains,
+        }
+    )
+    return overlay
+
+
+def publish(
+    configs: Sequence[FrontierConfig],
+    database: Path,
+    root: Path,
+    *,
+    use_llm: bool = False,
+    simhash_distance: int = DEFAULT_DISTANCE,
+) -> dict:
+    root = root.absolute()
+    overlay = plan_publication(
+        configs,
+        database,
+        root,
+        use_llm=use_llm,
+        simhash_distance=simhash_distance,
+    )
+    manifest = _validate(root, overlay)
+    for name, content in overlay.items():
+        file = target(root, name)
+        if name.startswith("snapshots/") and file.exists():
+            require(file.read_bytes() == content, "immutable snapshot already has different bytes")
+        require(file.resolve() != database.resolve(), "archive file collides with SQLite state")
+    # The workflow commits the whole tree together. Write manifest last for local readers.
+    for name, content in overlay.items():
+        _stage_file(root, name, content)
+    return manifest.model_dump()

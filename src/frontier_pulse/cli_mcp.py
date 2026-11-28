@@ -11,6 +11,7 @@ from .mcp_server.snapshots import MODULE_FIELDS, Snapshots
 from .mcp_server.stdio import Session, serve
 from .mcp_server.tools import TOOLS
 
+_LIVE_DATA = Path(".frontier-pulse/live-data")
 _DASHBOARD_DATA = Path("dashboard/public/data")
 _LOCAL_ARSENAL = Path(".frontier-pulse/arsenal")
 _REPO_ARSENAL = Path("knowledge/arsenal")
@@ -48,7 +49,16 @@ def _paths(args: argparse.Namespace) -> tuple[Path, Path]:
     project = package_parent.parent if package_parent.name == "src" else cwd
     root = args.data_dir or os.environ.get("FRONTIER_PULSE_DATA_DIR")
     if root is None:
-        root = _discover((cwd / _DASHBOARD_DATA, cwd, project / _DASHBOARD_DATA), "manifest.json")
+        root = _discover(
+            (
+                cwd / _LIVE_DATA,
+                project / _LIVE_DATA,
+                cwd / _DASHBOARD_DATA,
+                cwd,
+                project / _DASHBOARD_DATA,
+            ),
+            "manifest.json",
+        )
     arsenal = args.arsenal_dir or os.environ.get("FRONTIER_PULSE_ARSENAL_DIR")
     if arsenal is None:
         arsenal = _discover((cwd / _LOCAL_ARSENAL, cwd / _REPO_ARSENAL, project / _REPO_ARSENAL))

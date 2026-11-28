@@ -6,6 +6,8 @@
   "engines": { "node": ">=24.15 <25" },
   "scripts": {
     "dev": "vite",
+    "sync": "node scripts/sync-live-data.ts",
+    "live": "npm run sync && vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate-data": "node scripts/publish-data.ts",

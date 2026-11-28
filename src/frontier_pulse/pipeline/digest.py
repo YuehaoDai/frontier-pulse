@@ -252,7 +252,7 @@ def evaluate_candidates(
             eligible.setdefault(row.id, row)
     mode = "deterministic_fallback"
     rated, tags, stats = {}, {}, dict.fromkeys(DigestDecisionStats.model_fields, 0)
-    stage2 = []
+    stage2, evaluated_pool = [], []
     questions = digest_questions(categories) if decision is not None else {}
     for identifier, row in sorted(eligible.items()):
         if rule_injection_risk(row.title, row.summary):
@@ -287,13 +287,16 @@ def evaluate_candidates(
                 scores["novelty"] = round(25 * novelty.score)
                 scores["utility"] = round(25 * importance.score)
                 score = (scores["novelty"] + scores["utility"]) / 2
+                evaluated_pool.append((-score, -relevance.noul, identifier))
                 if relevance.noul >= _STAGE2_MIN_RELEVANCE and score >= _STAGE2_MIN_SCORE:
                     stage2.append((-score, -relevance.noul, identifier))
         rated[identifier] = scores, summary
 
-    if decision is not None:
-        mode = "jev_stage1" if stats["evaluated"] else "rules_only"
+    if decision is not None and stats["evaluated"]:
+        mode = "jev_stage1"
         shortlist = sorted(stage2)[:_MAX_LLM_CANDIDATES]
+        if llm and not shortlist and evaluated_pool:
+            shortlist = sorted(evaluated_pool)[: min(preferences.daily_limit, _MAX_LLM_CANDIDATES)]
         stats["stage2_candidates"] = len(shortlist)
         if llm and shortlist:
             try:
@@ -319,7 +322,10 @@ def evaluate_candidates(
             )
             mode = "llm_two_stage"
         except _LLM_ERRORS:
-            pass
+            if decision is not None:
+                mode = "rules_only"
+    elif decision is not None:
+        mode = "rules_only"
 
     items = []
     for identifier, (scores, summary) in sorted(rated.items()):

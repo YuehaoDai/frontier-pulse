@@ -15,9 +15,9 @@ _IDENTIFIER = re.compile(r"[A-Za-z0-9~][A-Za-z0-9_.:/~-]{0,127}\Z")
 class DecisionError(ValueError):
     """A safe error code, with no provider text, request data or credentials."""
 
-    def __init__(self, kind: str = "invalid_response") -> None:
+    def __init__(self, kind: str = "invalid_response", *, status_code: int | None = None) -> None:
         self.kind = kind
-        super().__init__(kind)
+        super().__init__(f"Upstream HTTP {status_code}" if status_code is not None else kind)
 
 
 @dataclass(frozen=True)

@@ -1,16 +1,15 @@
 """TypeSafe and OpenRouter transports for the System One HTTP contract."""
 
 import os
-import re
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from urllib.parse import urlsplit
 
 import httpx
 
-from ..public_data import json_bytes, secret_text
+from ..inference_http import InferenceHTTPError, inference_endpoint, post_inference
+from ..public_data import json_bytes
 from ..publication.validate import read_json
 from .models import (
     DecisionError,
@@ -23,29 +22,8 @@ from .models import (
 )
 
 _BACKOFF = (0.25, 0.5, None)
-_TRANSIENT = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
+_RETRY_STATUS = {429: "rate_limited", 529: "overloaded"}
 _MAX_RESPONSE_BYTES = 256_000
-
-
-def _endpoint(base: str) -> str:
-    try:
-        url = urlsplit(base)
-        if (
-            not url.hostname
-            or url.query
-            or url.fragment
-            or url.username is not None
-            or re.search(r"[\s\\]", base)
-            or secret_text(base)
-            or (
-                url.scheme != "https"
-                and (url.scheme != "http" or url.hostname not in ("localhost", "127.0.0.1", "::1"))
-            )
-        ):
-            raise ValueError
-    except ValueError:
-        raise DecisionError("invalid_endpoint") from None
-    return base.rstrip("/") + "/v1/systemone"
 
 
 @dataclass(frozen=True, repr=False)
@@ -58,7 +36,10 @@ class JevBackend:
     def decide(self, state: dict, questions: Questions) -> DecisionResult:
         if not identifier(self.model):
             raise DecisionError("invalid_model")
-        endpoint = _endpoint(self.base_url)
+        try:
+            endpoint = inference_endpoint(self.base_url, "/v1/systemone")
+        except ValueError:
+            raise DecisionError("invalid_endpoint") from None
         body = json_bytes(
             {
                 "model": self.model,
@@ -68,34 +49,27 @@ class JevBackend:
         )
         for delay in _BACKOFF:
             try:
-                response = self.client.post(
-                    endpoint,
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "Content-Type": "application/json",
-                    },
-                    content=body,
-                    follow_redirects=False,
-                )
-            except _TRANSIENT:
-                failure = "network"
-            except (httpx.HTTPError, httpx.InvalidURL, ValueError):
-                raise DecisionError("invalid_request") from None
+                response = post_inference(self.client, endpoint, self.api_key, body)
+            except InferenceHTTPError as error:
+                status = error.status_code
+                if error.transient:
+                    kind = "network"
+                elif status in _RETRY_STATUS:
+                    kind = _RETRY_STATUS[status]
+                elif status in (401, 403):
+                    kind = "authorization"
+                else:
+                    kind = "invalid_request" if status is None else "http_error"
+                retry = error.transient or status in _RETRY_STATUS
             else:
-                status = response.status_code
-                if response.is_success:
-                    if len(response.content) > _MAX_RESPONSE_BYTES:
-                        raise DecisionError()
+                if len(response.content) <= _MAX_RESPONSE_BYTES:
                     try:
                         return parse_result(read_json(response.content), questions)
                     except ValueError:
-                        raise DecisionError() from None
-                if status not in (429, 529):
-                    kind = "authorization" if status in (401, 403) else "http_error"
-                    raise DecisionError(kind)
-                failure = "rate_limited" if status == 429 else "overloaded"
-            if delay is None:
-                raise DecisionError(failure)
+                        pass
+                raise DecisionError()
+            if not retry or delay is None:
+                raise DecisionError(kind, status_code=status)
             time.sleep(delay)
         raise AssertionError("retry schedule must have a final attempt")
 

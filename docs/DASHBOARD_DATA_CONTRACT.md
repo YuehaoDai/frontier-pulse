@@ -75,6 +75,7 @@ type DomainEntry = {
   taxonomy_version: number          // 正整数
   source_health: SourceHealth[]
   modules: Record<Module, ModuleFile>
+  pipeline_telemetry?: PipelineTelemetry
 }
 type SourceHealth = {
   source_id: Id
@@ -111,6 +112,24 @@ type ModuleFile = {
 | `unavailable` | 当前无可用快照，`path`、`snapshot_id`、`generated_at`、`stale_after` 均为 `null`，填 `issue`。 | 只在该模块给出暂不可用提示与重试。 |
 
 前三种状态的四个可空时点和指针字段必有值。按模块预定刷新周期和允许延迟生成 `stale_after`，不得早于 `generated_at`。即使清单仍为 `fresh` 或 `partial`，浏览器当前时点达到过期阈值也显示已过期。发布失败导致清单未更新时仍适用该判断。信源 `degraded` 表示最近一次返回部分可用，`failed` 表示无可用结果，两者须附 `issue`。未到期的周更源保留最近结果；`not_run` 只用于从未尝试，尝试与成功时间为 `null`。
+
+`pipeline_telemetry` 记录本领域对应发布批次的实际观测。各计数组可以独立省略。
+
+```ts
+type PipelineTelemetry = {
+  observed_at: UtcTime
+  observations?: { total: number; deduplicated: number }
+  decisions?: {
+    rules: number
+    system_one: number
+    stage_two: number
+    system_one_status?: "ready" | "fallback" | "not_run"
+  }
+  rejections?: { prompt: number; non_https: number; command_injection: number }
+}
+```
+
+观测时点等于或早于清单生成时点。计数使用非负安全整数，去重后观测数小于或等于总观测数。三项决策计数使用互斥的最终路由，三项拦截计数按各自原因登记。观测总数或决策总数为零时，相应比率显示为空。缺少采集观测时，前端展示已加载快照主体记录的证据引用收敛。缺少决策或拦截计数时，相应遥测显示「未上报」。
 
 例如，`modules.benchmarks` 可引用上次成功的榜单快照：
 

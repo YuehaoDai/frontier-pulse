@@ -533,8 +533,8 @@ button.alert-action:hover { background: var(--hover); }
   .domain > span { display: none; }
   #domain-switch { min-width: 49px; padding-inline: 5px; }
   .successful-time { margin-left: 0; flex-basis: 100%; }
-  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding-inline: 8px; }
-  .tab { justify-content: center; gap: 4px; min-height: 46px; padding-inline: 2px; font-size: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-inline: 8px; }
+  .tab { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding-inline: 2px; font-size: 12px; }
   .tab .icon { width: 14px; height: 14px; }
   .view { padding-top: 12px; }
   .health summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 8px 12px; }

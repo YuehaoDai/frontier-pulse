@@ -44,6 +44,15 @@ const icons = {
   external: "M14 4h6v6m0-6-9 9m7-1v8H4V6h8",
   search: "M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-1.5 5 4.5 4.5",
   refresh: "M20 7v5h-5M4 17v-5h5m10-.5A7.5 7.5 0 0 0 6 6m-1 6.5A7.5 7.5 0 0 0 18 18",
+  shield: "M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3Zm-3 9 2 2 4-4",
+  branch: "M3 12h5m8-7h5m-5 7h5m-5 7h5M8 12h8M8 12c4 0 4-7 8-7M8 12c4 0 4 7 8 7",
+  broadcast: "M12 20v-6m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14",
+  play: "m8 5 11 7-11 7Z",
+  pause: "M9 5v14m6-14v14",
+  replay: "M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6",
+  step: "m6 5 9 7-9 7Zm12 0v14",
+  cinema: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+  cinemaExit: "M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5",
 };
 
 export function icon(name: keyof typeof icons, className = "icon") {

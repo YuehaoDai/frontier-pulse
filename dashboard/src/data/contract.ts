@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateInZone, distinct, domainId, id, issue, positiveInteger, publicLink, text, utcTime } from "./primitives.ts";
+import { count, dateInZone, distinct, domainId, id, issue, positiveInteger, publicLink, text, utcTime } from "./primitives.ts";
 import { benchmarksSchema, digestSchema, ecosystemSchema, extensionsSchema } from "./module-schemas.ts";
 import type { Benchmarks, Digest, Ecosystem, Extensions } from "./module-schemas.ts";
 
@@ -39,10 +39,24 @@ const timeZone = text.refine((value) => {
   catch { return false; }
 }, "时区无效");
 
+// Optional v1 telemetry. A malformed counter group is ignored independently of the snapshots.
+const pipelineTelemetry = z.object({
+  observed_at: utcTime,
+  observations: z.object({ total: count, deduplicated: count })
+    .refine(({ total, deduplicated }) => deduplicated <= total).optional().catch(undefined),
+  decisions: z.object({
+    rules: count, system_one: count, stage_two: count,
+    system_one_status: z.enum(["ready", "fallback", "not_run"]).optional(),
+  }).refine(({ rules, system_one, stage_two }) => Number.isSafeInteger(rules + system_one + stage_two))
+    .optional().catch(undefined),
+  rejections: z.object({ prompt: count, non_https: count, command_injection: count }).optional().catch(undefined),
+}).optional().catch(undefined);
+
 const domainEntry = z.object({
   domain: domainId, label: text, timezone: timeZone, taxonomy_version: positiveInteger,
   source_health: z.array(sourceHealth).refine((items) => distinct(items, (item) => item.source_id)),
   modules: z.record(z.string(), z.unknown()),
+  pipeline_telemetry: pipelineTelemetry,
 });
 
 const manifestSchema = z.object({
@@ -116,7 +130,10 @@ export function parseManifest(value: unknown): Manifest {
           return [module, null];
         }
       });
-      return { ...entry, modules: Object.fromEntries(entries) as DomainEntry["modules"] };
+      const telemetry = entry.pipeline_telemetry;
+      return { ...entry, modules: Object.fromEntries(entries) as DomainEntry["modules"],
+        pipeline_telemetry: telemetry && Date.parse(telemetry.observed_at) <= Date.parse(manifest.generated_at)
+          ? telemetry : undefined };
     }),
   };
 }

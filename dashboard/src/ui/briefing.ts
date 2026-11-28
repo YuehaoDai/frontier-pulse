@@ -81,7 +81,8 @@ function matchingTarget(context: ViewContext, item: DigestItem) {
   return data?.snapshot_id === snapshot_id && data.events.some((entry) => entry.id === record_id);
 }
 
-export function briefing(context: ViewContext, openRelated: (item: DigestItem) => void, openBoard: (id: string) => void) {
+export function briefing(context: ViewContext, openRelated: (item: DigestItem) => void, openBoard: (id: string) => void,
+  pipelinePulse: HTMLElement) {
   const entry = context.state.modules.digest;
   const snapshot = entry.snapshot;
   const zone = context.domain?.timezone ?? "UTC";
@@ -89,7 +90,7 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
   const lead = hero("前沿简报", "Briefing", "digest", context);
   const children: HTMLElement[] = [];
   if (context.domain) children.push(health(context));
-  children.push(lead);
+  children.push(pipelinePulse, lead);
   if (!snapshot) return [...children, unavailable(entry, context)];
   const notice = moduleNotice(entry, context);
   if (notice) children.push(notice);

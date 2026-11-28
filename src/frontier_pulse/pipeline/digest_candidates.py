@@ -209,7 +209,7 @@ def _extension_candidates(extensions, current_sources) -> tuple[list, list]:
     return candidates, alerts
 
 
-def _fallback_snapshot_candidates(
+def fallback_snapshot_candidates(
     contents: dict[str, dict],
     current_sources: set[str],
     at: datetime,
@@ -308,6 +308,8 @@ def build_candidates(
     previous_event_ids: set[str],
     current_sources: set[str],
     at: datetime,
+    *,
+    fallback: bool = True,
 ) -> tuple[list[Candidate], list[AlertProposal]]:
     candidates, alerts = _benchmark_candidates(
         contents["benchmarks"],
@@ -348,6 +350,6 @@ def build_candidates(
                 category_id=category,
             )
         )
-    if not candidates:
-        candidates = _fallback_snapshot_candidates(contents, current_sources, at)
+    if not candidates and fallback:
+        candidates = fallback_snapshot_candidates(contents, current_sources, at)
     return candidates, alerts

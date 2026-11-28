@@ -83,7 +83,7 @@ def configured_jev(*, transport: httpx.BaseTransport | None = None) -> Iterator[
         return
     if native:
         base_url = os.getenv("JEV_BASE_URL", "").strip() or "https://api.typesafe.ai"
-        model = os.getenv("JEV_MODEL", "").strip() or "jev-1.13"
+        model = os.getenv("JEV_MODEL", "").strip() or "jev-latest"
     else:
         base_url = "https://openrouter.ai/api"
         model = os.getenv("JEV_OPENROUTER_MODEL", "").strip() or "typesafe/jev-1.13"

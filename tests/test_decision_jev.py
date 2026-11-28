@@ -64,7 +64,7 @@ def answer_payload():
         (
             {"TYPESAFE_API_KEY": "fixture-native", "OPENROUTER_API_KEY": "fixture-router"},
             "https://api.typesafe.ai/v1/systemone",
-            "jev-1.13",
+            "jev-latest",
             "TYPESAFE_API_KEY",
         ),
         (
@@ -281,7 +281,7 @@ def test_cache_uses_canonical_keys_and_keeps_only_typed_results(monkeypatch, tmp
         key, result, model, rubric, tokens, cost = db.execute(
             "SELECT * FROM decision_cache"
         ).fetchone()
-    assert len(key) == 64 and model == "jev-1.13" and rubric == "rubric-v1"
+    assert len(key) == 64 and model == "jev-latest" and rubric == "rubric-v1"
     assert tokens == 400 and cost == pytest.approx((400 * 0.042 + 20) / 1_000_000)
     assert json.loads(result)["category"] == {
         "type": "choice",

@@ -72,7 +72,7 @@ uv run frontier-pulse validate-publish
 | `LLM_FILTER_MODEL` | 可选。旧版轻模型初筛与评估用的廉价 LLM。 |
 | `TYPESAFE_API_KEY` | 可选。原厂 Jev 密钥，优先于 OpenRouter。 |
 | `JEV_BASE_URL` | TypeSafe 基址，默认 `https://api.typesafe.ai`。 |
-| `JEV_MODEL` | TypeSafe 模型，默认 `jev-1.13`。 |
+| `JEV_MODEL` | TypeSafe 模型，默认 `jev-latest`。 |
 | `OPENROUTER_API_KEY` | 可选。未配置 TypeSafe 密钥时通过 OpenRouter 调用 Jev。 |
 | `JEV_OPENROUTER_MODEL` | OpenRouter 模型，默认 `typesafe/jev-1.13`。 |
 

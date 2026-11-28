@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Frontier Pulse 前沿情报看板的离线交互原型。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141b25'/%3E%3Cpath d='M5 18h6l4-10 4 16 4-11h4' stroke='%2376dfca' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <title>Frontier Pulse · 前沿情报看板原型</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1118;
+      --surface: #141b25;
+      --surface-alt: #101620;
+      --border: #2a3748;
+      --control-border: #596c82;
+      --fg: #e8eef6;
+      --muted: #abbad0;
+      --accent: #76dfca;
+      --info: #a9c3ff;
+      --ok: #80dca9;
+      --warn: #f0c076;
+      --danger: #f6a0aa;
+      --accent-bg: #172c31;
+      --warn-bg: #2b241b;
+      --hover: #1b2634;
+      --mono: "Cascadia Mono", Consolas, ui-monospace, "Microsoft YaHei", monospace;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #eaf0f5;
+      --border: #cbd4df;
+      --control-border: #738397;
+      --fg: #172332;
+      --muted: #46596f;
+      --accent: #006b5c;
+      --info: #345b9c;
+      --ok: #136b45;
+      --warn: #805000;
+      --danger: #a52e43;
+      --accent-bg: #e2f1ed;
+      --warn-bg: #fff1d8;
+      --hover: #eaf0f8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.55 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, h3, p, figure, ol, ul, dl { margin: 0; }
+    h1 { font-size: 34px; line-height: 1.16; letter-spacing: -.035em; }
+    h2 { font-size: 16px; line-height: 1.4; }
+    h3 { font-size: 14px; line-height: 1.45; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--fg); }
+    button, input, select { font: inherit; color: inherit; }
+    button, select, summary { cursor: pointer; }
+    button, select, summary, a { -webkit-tap-highlight-color: transparent; }
+    button {
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary { list-style: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    code, .mono { font-family: var(--mono); }
+    small, .small { font-size: 12px; }
+    .muted { color: var(--muted); }
+    .good { color: var(--ok); }
+    .caution { color: var(--warn); }
+    .bad { color: var(--danger); }
+    .accent { color: var(--accent); }
+    .info { color: var(--info); }
+    .icon { width: 17px; height: 17px; flex: none; vertical-align: -.2em; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip-link {
+      position: fixed;
+      z-index: 4;
+      top: 8px;
+      left: 8px;
+      padding: 10px 16px;
+      background: var(--surface);
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: none; }
+    .shell { width: min(100%, 1320px); padding-inline: 24px; margin-inline: auto; }
+    .topbar { background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+    .masthead {
+      min-height: 69px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand, .utility, .domain, .source-link, .panel-title, .tag, .risk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand { gap: 11px; }
+    .brand-mark {
+      width: 35px;
+      height: 35px;
+      flex: none;
+      padding: 7px;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--control-border);
+      border-radius: 8px;
+    }
+    .brand strong { font-size: 16px; line-height: 1.25; letter-spacing: .015em; }
+    .utility { gap: 12px; }
+    .prototype-flag {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      border: 1px solid var(--control-border);
+      border-radius: 5px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      padding: 5px 9px;
+      font: 600 11px/1.4 var(--mono);
+      letter-spacing: .035em;
+    }
+    .prototype-flag::before { content: "◇"; font-size: 13px; }
+    .control {
+      min-height: 36px;
+      border: 1px solid var(--control-border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      padding: 6px 10px;
+    }
+    button.control:hover, .filter:hover, .tab:hover, details > summary:hover { background: var(--hover); }
+    button:active { background: var(--hover); }
+    .icon-button { display: inline-grid; place-items: center; min-width: 38px; }
+    .tab-bar { border-bottom: 1px solid var(--border); background: var(--bg); }
+    .tabs { display: flex; align-items: stretch; gap: 22px; }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 13px;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+    main { min-height: 76vh; }
+    .view { padding-block: 22px 27px; }
+    .hero {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-block: 24px 20px;
+    }
+    .view > .hero:first-child { margin-top: 4px; }
+    .hero p { margin-top: 8px; color: var(--muted); }
+    .hero-note { text-align: right; color: var(--muted); font-size: 12px; }
+    .hero-note time { display: block; color: var(--fg); margin-top: 3px; }
+    .panel, .health, .alerts, .filters {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { gap: 7px; }
+    .panel-title .icon { color: var(--accent); }
+    .panel-body { padding: 14px 16px; }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 16px;
+    }
+    .stack { display: grid; align-content: start; gap: 16px; min-width: 0; }
+    .health { background: var(--surface-alt); }
+    .health summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 7px;
+    }
+    .health-title, .health-stat, .health-sources { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .health-title { font-weight: 600; }
+    .health-title .icon { color: var(--accent); }
+    .health-stat { gap: 10px; font-size: 12px; }
+    .health-sources { gap: 12px; font-size: 12px; }
+    .source-short { white-space: nowrap; color: var(--muted); }
+    .source-short span { margin-right: 4px; }
+    .chevron { color: var(--muted); }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .health-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+    .health-list li {
+      display: grid;
+      grid-template-columns: minmax(145px, 1fr) minmax(170px, 1fr) minmax(0, 1.65fr);
+      gap: 8px 16px;
+      padding: 9px 14px;
+      font-size: 12px;
+    }
+    .health-list li + li { border-top: 1px solid var(--border); }
+    .alerts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 16px;
+      background: var(--surface-alt);
+    }
+    .alert {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 65px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .alert:hover { background: var(--hover); }
+    .alert + .alert { border-left: 1px solid var(--border); }
+    .alert .alert-mark { font: 20px var(--mono); }
+    .alert strong, .alert span.small { display: block; }
+    .alert strong { font-size: 13px; line-height: 1.4; }
+    .alert .small { margin-bottom: 2px; }
+    .brief-list { list-style: none; padding: 0; }
+    .brief-list li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 9px;
+      padding: 12px 16px;
+      scroll-margin-block: 16px;
+    }
+    .brief-list li + li { border-top: 1px solid var(--border); }
+    .brief-list li:focus { outline-offset: -2px; background: var(--accent-bg); }
+    .brief-list h3 { font-size: 15px; }
+    .brief-list p { color: var(--muted); margin-block: 3px 5px; font-size: 13px; }
+    .brief-rank { color: var(--muted); padding-top: 2px; }
+    .brief-score { color: var(--fg); text-align: right; }
+    .brief-score strong { display: block; font-size: 16px; }
+    .byline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
+    .source-link { font-size: 12px; gap: 4px; }
+    .source-link .icon { width: 12px; height: 12px; }
+    .version-list { list-style: none; padding: 0; }
+    .version-button {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      width: 100%;
+      min-height: 53px;
+      text-align: left;
+      padding: 8px 16px;
+      gap: 8px;
+    }
+    .version-button:hover { background: var(--hover); }
+    .version-list li + li { border-top: 1px solid var(--border); }
+    .version-button span.small { display: block; color: var(--muted); }
+    .weights { list-style: none; padding: 15px 16px; }
+    .weights li {
+      display: grid;
+      grid-template-columns: 75px minmax(0, 1fr) 36px;
+      align-items: center;
+      gap: 9px;
+      min-height: 26px;
+      font-size: 12px;
+    }
+    .meter { height: 5px; background: var(--border); border-radius: 8px; }
+    .meter > span { display: block; height: 100%; width: var(--value); border-radius: inherit; background: var(--accent); }
+    .rt { text-align: right; }
+    .filters { display: grid; gap: 10px; padding: 12px; margin-bottom: 14px; }
+    .filter-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .filter-line + .filter-line { border-top: 1px solid var(--border); padding-top: 10px; }
+    .filter-label { color: var(--muted); font-size: 12px; min-width: 40px; }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+    .filter {
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--control-border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .filter[aria-pressed="true"] {
+      color: var(--accent);
+      background: var(--accent-bg);
+      border-color: var(--accent);
+    }
+    .modes { margin-left: auto; }
+    .board-choice { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .board-choice select { min-width: 0; max-width: 100%; }
+    .scope {
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 12px;
+      font-size: 12px;
+    }
+    .scope strong { color: var(--fg); font-weight: 600; }
+    .scope > span + span { border-left: 1px solid var(--control-border); padding-left: 12px; }
+    .plot-panel { background: var(--surface-alt); }
+    .plot-wrap { position: relative; padding: 4px 6px 0; }
+    #pareto-chart { display: block; width: 100%; height: 313px; overflow: visible; }
+    .axis-grid { stroke: var(--border); stroke-dasharray: 3 5; }
+    .axis-baseline { stroke: var(--control-border); }
+    .axis-label { fill: var(--muted); font: 12px var(--mono); }
+    .frontier-line { fill: none; stroke: var(--accent); stroke-width: 1.7; }
+    .plot-point { cursor: pointer; outline: none; }
+    .point-mark { stroke-width: 1.7; stroke: var(--info); fill: var(--surface-alt); }
+    .plot-point.on-front .point-mark { stroke: var(--accent); fill: var(--accent); }
+    .point-ring { stroke: transparent; stroke-width: 2; fill: none; }
+    .plot-point:is([aria-pressed="true"], :focus-visible, :hover) .point-ring { stroke: var(--fg); }
+    .point-hit { fill: transparent; }
+    .plot-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 15px;
+      padding: 7px 16px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .chart-tooltip {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      max-width: calc(100% - 12px);
+      padding: 7px 10px;
+      border: 1px solid var(--control-border);
+      border-radius: 6px;
+      color: var(--fg);
+      background: var(--surface);
+      font-size: 12px;
+    }
+    .chart-tooltip strong { display: block; }
+    .run-summary h3 { font-size: 21px; margin-block: 7px 13px; }
+    .run-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .run-metrics > div { padding: 9px 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; }
+    .run-metrics dt { font-size: 12px; color: var(--muted); }
+    .run-metrics dd { margin: 1px 0 0; font-size: 22px; line-height: 1.2; }
+    .run-extras { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    .run-extras .source-link { justify-self: start; }
+    .tag { font-size: 12px; gap: 4px; }
+    .table { border-collapse: collapse; width: 100%; }
+    .table th, .table td { padding: 9px 14px; text-align: left; vertical-align: middle; }
+    .table thead { background: var(--surface-alt); color: var(--muted); font-size: 12px; }
+    .table th { font-weight: 600; }
+    .table tbody tr { border-top: 1px solid var(--border); }
+    .table tbody tr[data-selected="true"] { background: var(--accent-bg); }
+    .table .rt { text-align: right; }
+    .table button { text-align: left; min-height: 30px; color: var(--fg); font-weight: 600; }
+    .table button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .table .metric-cell { white-space: nowrap; }
+    .section-gap { margin-top: 16px; }
+    .history > summary, .comparison > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 7px;
+    }
+    .history[open] > summary, .comparison[open] > summary { border-bottom: 1px solid var(--border); }
+    .searchbox { display: flex; align-items: center; gap: 8px; flex: 1 1 225px; max-width: 360px; min-width: 0; }
+    .searchbox .icon { color: var(--muted); }
+    .searchbox input { background: transparent; border: 0; min-width: 0; width: 100%; padding: 2px; }
+    .searchbox:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .searchbox input:focus { outline: 0; }
+    .list-summary { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--muted); }
+    .list-summary h2 { color: var(--fg); }
+    .catalog-row, .tool-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(110px, .35fr) minmax(105px, auto);
+      align-items: start;
+      gap: 8px 16px;
+      padding: 13px 16px;
+    }
+    .catalog-row + .catalog-row, .tool-row + .tool-row { border-top: 1px solid var(--border); }
+    .catalog-main, .tool-main { min-width: 0; }
+    .catalog-main h3, .tool-main h3 { font-size: 15px; }
+    .catalog-main p, .tool-main p { color: var(--muted); margin-block: 3px 5px; font-size: 13px; }
+    .risk-note { min-width: 0; }
+    .risk-note[open] { display: contents; }
+    .risk-note > summary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      border: 1px solid var(--control-border);
+      border-radius: 5px;
+      min-height: 30px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .risk-copy { grid-column: 1 / -1; grid-row: 2; font-size: 13px; }
+    .risk-copy, .command-line { padding: 8px 10px; background: var(--surface-alt); border-left: 2px solid var(--control-border); }
+    .risk-copy .source-link { margin-left: 8px; }
+    .catalog-action { text-align: right; }
+    .catalog-action strong { display: block; font-size: 16px; }
+    .copy-button { margin-top: 4px; min-height: 30px; font-size: 12px; }
+    .command-line { grid-column: 1 / -1; font-size: 12px; display: grid; gap: 3px; }
+    .command-line code { user-select: all; }
+    .empty { padding: 22px 16px; color: var(--muted); }
+    .empty button { text-decoration: underline; color: var(--accent); padding: 5px; }
+    .tool-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .tool-state { min-width: 0; }
+    .tool-state select { max-width: 100%; }
+    .tool-state select[data-state="daily_driver"] { color: var(--accent); }
+    .tool-state select[data-state="dropped"] { color: var(--danger); }
+    .relation {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--info);
+      padding: 2px 6px;
+      text-decoration: none;
+    }
+    a.relation:hover { border-color: var(--info); }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .compare-grid section { padding: 12px 14px; }
+    .compare-grid section + section { border-left: 1px solid var(--border); }
+    .compare-grid dt { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .compare-grid dd { margin: 0; font-size: 13px; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      padding-block: 13px 19px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (min-width: 768px) and (max-width: 1119px) {
+      .split { grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr); }
+    }
+    @media (max-width: 950px) {
+      .health-sources { display: none; }
+    }
+    @media (max-width: 767px) {
+      .shell { padding-inline: 18px; }
+      .split { grid-template-columns: minmax(0, 1fr); }
+      .hero { align-items: start; flex-direction: column; gap: 8px; margin-block: 19px 15px; }
+      .hero-note { text-align: left; }
+      .hero-note time { display: inline; margin-left: 6px; }
+      h1 { font-size: 28px; }
+      .tabs { gap: 3px; justify-content: space-between; }
+      .tab { padding-inline: 8px; }
+      .modes { margin-left: 0; }
+      .control, .filter, .empty button, .risk-note > summary, .table button { min-height: 44px; }
+      .compare-grid { grid-template-columns: minmax(0, 1fr); }
+      .compare-grid section + section { border-left: 0; border-top: 1px solid var(--border); }
+      .health-list li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+      .health-list li > :last-child { grid-column: 1 / -1; }
+      .searchbox { max-width: none; }
+    }
+    @media (max-width: 539px) {
+      .shell { padding-inline: 14px; }
+      .masthead { padding-block: 10px; gap: 7px 10px; flex-wrap: wrap; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 31px; height: 31px; padding: 5px; }
+      .brand strong { font-size: 15px; }
+      .utility { gap: 8px; margin-left: auto; }
+      .icon-button { min-width: 44px; }
+      .domain .control { min-width: 51px; }
+      .domain > span { display: none; }
+      .prototype-flag { order: 3; width: 100%; justify-content: center; }
+      .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding-inline: 8px; }
+      .tab { justify-content: center; gap: 4px; min-height: 46px; padding-inline: 4px; font-size: 12px; }
+      .tab .icon { width: 14px; height: 14px; }
+      .view { padding-top: 14px; }
+      .hero-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; }
+      .hero-note time { margin-left: 0; white-space: nowrap; }
+      .health summary { display: grid; grid-template-columns: 1fr auto; min-height: 54px; gap: 2px 4px; padding: 8px 12px; }
+      .health-stat { grid-row: 2; }
+      .health summary .chevron { grid-column: 2; grid-row: 1 / 3; }
+      .alerts { grid-template-columns: minmax(0, 1fr); }
+      .alert { min-height: 53px; padding: 7px 12px; }
+      .alert + .alert { border-left: 0; border-top: 1px solid var(--border); }
+      .panel-head { padding-inline: 12px; }
+      .brief-list li { padding: 9px 10px; gap: 6px; grid-template-columns: 23px minmax(0, 1fr) auto; }
+      .filter-label { width: 100%; }
+      .filter-line { gap: 6px; }
+      .filter { padding-inline: 8px; }
+      .board-choice { width: 100%; }
+      .board-choice .filter-label { width: auto; flex: none; }
+      .board-choice select { flex: 1; }
+      #pareto-chart { height: 255px; }
+      .scope > span + span { border-left: 0; padding-left: 0; }
+      .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .table, .table tbody { display: block; }
+      .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 7px 10px; gap: 3px 9px; }
+      .table td { display: block; padding: 1px 2px; }
+      .table td:first-child { grid-column: 1 / -1; }
+      .table .rt { text-align: left; }
+      .table td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; white-space: normal; }
+      .catalog-row { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 9px; padding: 11px 12px; }
+      .catalog-main { grid-column: 1 / -1; }
+      .risk-copy { grid-row: 3; }
+      .tool-row { padding-inline: 12px; gap: 7px; }
+      .footer { padding-block: 11px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="sr-only" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 13h5l4-9 4 16 4-10h3"/></symbol>
+      <symbol id="icon-brief" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></symbol>
+      <symbol id="icon-bench" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 2 5-6"/></symbol>
+      <symbol id="icon-ext" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+      <symbol id="icon-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m12 12 7-7"/></symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 15A8.5 8.5 0 0 1 9 3.5 8.5 8.5 0 1 0 20.5 15Z"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9m7-1v8H4V6h8"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="topbar">
+    <div class="shell masthead">
+      <div class="brand">
+        <svg class="brand-mark" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+          <use href="#icon-pulse"></use>
+        </svg>
+        <strong>Frontier Pulse</strong>
+      </div>
+      <strong class="prototype-flag">PROTOTYPE · SAMPLE DATA</strong>
+      <div class="utility">
+        <label class="domain">
+          <span class="muted small" aria-hidden="true">领域</span>
+          <select class="control mono" aria-label="领域切换 / Domain Switcher"><option>AI</option></select>
+        </label>
+        <button type="button" id="theme-toggle" class="control icon-button" aria-label="切换浅色主题" title="切换浅色主题"></button>
+      </div>
+    </div>
+  </header>
+  <nav class="tab-bar" aria-label="看板导航">
+    <div class="shell tabs" role="tablist" aria-label="情报视图">
+      <button type="button" class="tab" role="tab" id="tab-briefing" aria-controls="view-briefing" aria-selected="true">
+        <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-brief"></use></svg>总览
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-benchmarks" aria-controls="view-benchmarks" aria-selected="false" tabindex="-1">
+        <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-bench"></use></svg>榜单实验室
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-extensions" aria-controls="view-extensions" aria-selected="false" tabindex="-1">
+        <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-ext"></use></svg>扩展库
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-ecosystem" aria-controls="view-ecosystem" aria-selected="false" tabindex="-1">
+        <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-radar"></use></svg>工具雷达
+      </button>
+    </div>
+  </nav>
+  <main id="main-content" class="shell" tabindex="-1">
+    <section id="view-briefing" class="view" role="tabpanel" aria-labelledby="tab-briefing">
+      <details class="health">
+        <summary>
+          <span class="health-title">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-pulse"></use></svg>
+            信源健康<span class="small muted">样本</span>
+          </span>
+          <span class="health-stat">
+            <span class="good">3 正常</span><span class="caution">1 降级</span><span class="bad">1 失败</span>
+            <time class="mono muted" datetime="2026-11-28T00:30:00Z">08:30 UTC+8</time>
+          </span>
+          <span class="health-sources" id="health-sources"></span>
+          <svg class="icon chevron" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-chevron"></use></svg>
+        </summary>
+        <ul class="health-list" id="health-list"></ul>
+      </details>
+
+      <div class="hero">
+        <div><h1>前沿简报</h1><p>今日精选、榜单异动与值得跟进的工具</p></div>
+        <div class="hero-note">Design Prototype / Sample Snapshot
+          <time class="mono" datetime="2026-11-28T00:30:00Z">2026-11-28 · 08:30 UTC+8</time>
+        </div>
+      </div>
+      <div class="alerts" id="alerts" aria-label="关键异动样本"></div>
+      <div class="split">
+        <section class="panel" aria-labelledby="feed-title">
+          <div class="panel-head">
+            <h2 id="feed-title" class="panel-title">今日精选</h2>
+            <span class="small mono muted">08 / 10 条 · 按综合评分</span>
+          </div>
+          <ol class="brief-list" id="briefing-feed"></ol>
+        </section>
+        <aside class="stack" aria-label="简报背景">
+          <section class="panel">
+            <div class="panel-head"><h2>版本观察</h2><span class="small muted">进入榜单口径</span></div>
+            <ul class="version-list" id="version-list"></ul>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>简报评分权重</h2><span class="small mono muted">100%</span></div>
+            <ul class="weights" id="weights"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-benchmarks" class="view" role="tabpanel" aria-labelledby="tab-benchmarks" hidden>
+      <div class="hero">
+        <div><h1>榜单实验室</h1><p>按层级和评测口径查看能力、成本与相对名次</p></div>
+        <div class="hero-note">Benchmark Lab<time class="mono" datetime="2026-11-28">2026-11-28 · 样本快照</time></div>
+      </div>
+      <div class="filters">
+        <div class="filter-line">
+          <div class="group" role="group" aria-label="排名实体层级">
+            <button class="filter" type="button" data-layer="model" aria-pressed="false">Model</button>
+            <button class="filter" type="button" data-layer="model_harness" aria-pressed="true">Model×Harness</button>
+            <button class="filter" type="button" data-layer="harness" aria-pressed="false">Harness</button>
+          </div>
+          <div class="group modes" role="group" aria-label="榜单分析方式">
+            <button id="benchmark-pareto" class="filter" type="button" aria-pressed="true">能力 / 成本</button>
+            <button id="benchmark-percentiles" class="filter" type="button" aria-pressed="false">多榜百分位</button>
+          </div>
+        </div>
+        <div class="filter-line" id="benchmark-choices">
+          <label class="board-choice"><span class="filter-label">榜单 / 版本</span><select class="control" id="benchmark-board"></select></label>
+          <p class="scope" id="benchmark-scope"></p>
+        </div>
+      </div>
+      <div id="pareto-view">
+        <div class="split">
+          <figure class="panel plot-panel" aria-labelledby="plot-title">
+            <figcaption class="panel-head">
+              <h2 class="panel-title" id="plot-title">能力-成本帕累托前沿</h2>
+              <span class="small mono muted" id="plot-count"></span>
+            </figcaption>
+            <div class="plot-wrap">
+              <svg id="pareto-chart" role="group" aria-label="能力成本散点图，可选择运行查看详情"></svg>
+              <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden></div>
+            </div>
+            <div class="plot-key">
+              <span><b class="accent">◆</b> 帕累托前沿</span>
+              <span><b class="info">○</b> 被支配</span>
+              <span id="plot-omissions"></span>
+            </div>
+          </figure>
+          <aside class="panel" aria-labelledby="run-panel-title">
+            <div class="panel-head"><h2 id="run-panel-title">运行详情</h2><span class="small muted">选择图中散点或表格行</span></div>
+            <div class="panel-body run-summary" id="run-summary" aria-live="polite"></div>
+          </aside>
+        </div>
+        <section class="panel section-gap">
+          <div class="panel-head"><h2>快照排名</h2><span class="small muted">合成样本 · 按得分排序</span></div>
+          <table class="table" id="rank-table">
+            <thead><tr><th scope="col">运行</th><th scope="col" class="rt">名次</th><th scope="col" class="rt">得分</th><th scope="col" class="rt">成本</th><th scope="col">前沿状态</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <details class="panel history section-gap">
+          <summary><span class="panel-title">历史走势 <span class="small muted">同口径样本</span></span>
+            <svg class="icon chevron" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-chevron"></use></svg>
+          </summary>
+          <div class="panel-body small muted">暂无同口径历史样本。已有日期仅展示单次快照。</div>
+        </details>
+      </div>
+      <section class="panel" id="composite" aria-labelledby="composite-title" hidden>
+        <div class="panel-head"><h2 id="composite-title">多榜百分位</h2><span class="small muted">同层 · 两榜等权</span></div>
+        <div class="panel-body small muted" id="composite-method"></div>
+        <table class="table"><thead></thead><tbody></tbody></table>
+      </section>
+    </section>
+
+    <section id="view-extensions" class="view" role="tabpanel" aria-labelledby="tab-extensions" hidden>
+      <div class="hero">
+        <div><h1>扩展库</h1><p>按用途查找扩展，查看来源、趋势和权限</p></div>
+        <div class="hero-note">Extensions<time class="mono" datetime="2026-11-28">2026-11-28 · 样本快照</time></div>
+      </div>
+      <div class="filters">
+        <div class="filter-line">
+          <div class="group" role="group" aria-label="榜型" id="extension-ranking"></div>
+          <label class="control searchbox modes">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-search"></use></svg>
+            <input id="extension-search" type="search" placeholder="搜索名称、发布者或用途" aria-label="搜索扩展">
+          </label>
+        </div>
+        <div class="filter-line">
+          <span class="filter-label" aria-hidden="true">形态</span>
+          <div class="group" role="group" aria-label="扩展形态" id="extension-types"></div>
+        </div>
+        <div class="filter-line">
+          <span class="filter-label" aria-hidden="true">赛道</span>
+          <div class="group" role="group" aria-label="扩展用途赛道" id="extension-categories"></div>
+        </div>
+      </div>
+      <section class="panel" aria-labelledby="extension-title">
+        <div class="panel-head">
+          <div class="list-summary"><h2 id="extension-title">本周黑马</h2><span class="small" id="extension-count" role="status"></span></div>
+          <span class="small muted" id="extension-metric"></span>
+        </div>
+        <div id="extension-list"></div>
+      </section>
+    </section>
+
+    <section id="view-ecosystem" class="view" role="tabpanel" aria-labelledby="tab-ecosystem" hidden>
+      <div class="hero">
+        <div><h1>工具雷达</h1><p>按使用场景比较工具，更新个人武器库</p></div>
+        <div class="hero-note">Ecosystem &amp; Arsenal<time class="mono" datetime="2026-11-28">2026-11-28 · 样本快照</time></div>
+      </div>
+      <div class="filters">
+        <div class="filter-line">
+          <span class="filter-label" aria-hidden="true">类目</span>
+          <div class="group" role="group" aria-label="生态类目" id="eco-categories"></div>
+        </div>
+        <div class="filter-line">
+          <span class="filter-label" aria-hidden="true">个人状态</span>
+          <div class="group" role="group" aria-label="个人武器库状态" id="arsenal-filters"></div>
+        </div>
+      </div>
+      <div class="split">
+        <section class="panel" aria-labelledby="radar-title">
+          <div class="panel-head">
+            <div class="list-summary"><h2 id="radar-title">生态工具</h2><span class="small" id="eco-count" role="status"></span></div>
+            <span class="small muted">个人状态保存在本浏览器</span>
+          </div>
+          <div id="tool-list"></div>
+        </section>
+        <details class="panel comparison" id="browser-comparison" open>
+          <summary>
+            <h2>浏览器方案对照</h2>
+            <svg class="icon chevron" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-chevron"></use></svg>
+          </summary>
+          <div class="compare-grid" id="compare-grid"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>排行榜数值、采集状态、风险结论和工具状态均为演示样本。</span>
+    <span class="mono">AI / SNAPSHOT · 2026-11-28</span>
+  </footer>
+  <div id="action-status" class="sr-only" role="status"></div>
+
+  <script>
+    "use strict";
+
+    // Upstream links identify the projects. All measurements and review states here are fixtures.
+    const sources = {
+      frontiercode: ["Cognition FrontierCode", "https://cognition.com/frontiercode"],
+      harness: ["FrontierHarness Eval", "https://github.com/frontier-harness-eval/eval"],
+      arena: ["FrontierHarness Arena", "https://github.com/frontier-harness-eval/arena"],
+      terminal: ["Terminal-Bench", "https://www.tbench.ai/"],
+      aa: ["Artificial Analysis", "https://artificialanalysis.ai/leaderboards/models"],
+      livebench: ["LiveBench", "https://livebench.ai/"],
+      skills: ["skills.sh Trending", "https://www.skills.sh/trending"],
+      registry: ["Official MCP Registry", "https://registry.modelcontextprotocol.io/"],
+      paseo: ["Paseo", "https://github.com/getpaseo/paseo"],
+      paseoBrowser: ["Paseo 浏览器文档", "https://github.com/getpaseo/paseo/blob/main/public-docs/browser.zh-CN.md"],
+      ego: ["Ego Lite", "https://lite.ego.app/"],
+      playwright: ["Microsoft · Playwright MCP", "https://github.com/microsoft/playwright-mcp"],
+      context: ["Upstash · Context7", "https://github.com/upstash/context7"],
+      superpowers: ["Superpowers", "https://github.com/obra/superpowers"],
+      frontend: ["Anthropic · Frontend Design", "https://github.com/anthropics/skills/tree/main/skills/frontend-design"],
+      remotion: ["Remotion Skills", "https://github.com/remotion-dev/skills"],
+      gh: ["GitHub CLI", "https://cli.github.com/"],
+      skillCreator: ["Anthropic · Skill Creator", "https://github.com/anthropics/skills/tree/main/skills/skill-creator"],
+      codeReview: ["Claude Plugins · Code Review", "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review"],
+      podman: ["Podman", "https://github.com/podman-container-tools/podman"],
+      langfuse: ["Langfuse", "https://github.com/langfuse/langfuse"],
+      deepResearch: ["Open Deep Research", "https://github.com/langchain-ai/open_deep_research"],
+    };
+
+    const health = [
+      ["FrontierCode", "frontiercode", "正常", "good", "08:24", "11-28 08:24", "榜单版本已识别"],
+      ["FrontierHarness", "harness", "正常", "good", "08:26", "11-28 08:26", "已读取结果入口"],
+      ["skills.sh", "skills", "正常", "good", "08:28", "11-28 08:28", "趋势目录可用"],
+      ["MCP Registry", "registry", "降级", "caution", "08:29", "11-27 08:29", "分发元数据部分缺失"],
+      ["Terminal-Bench", "terminal", "失败", "bad", "08:30", "11-27 08:23", "采集超时，沿用上次样本"],
+    ];
+
+    const briefs = [
+      {
+        id: "leader", module: "benchmarks", title: "FrontierCode 2.0 · 组合榜换手",
+        summary: "演示组合 Cobalt · Atlas 登顶。版本、任务集与运行预算随榜单一起锁定。",
+        basis: "组合层 · 相比前日同口径样本", source: "frontiercode", score: 94.6,
+      },
+      {
+        id: "value", module: "benchmarks", title: "能力接近，单任务成本下移",
+        summary: "演示组合 Orchid · Forge 进入新一轮非支配解，适合在同一任务集内复核。",
+        basis: "成本按启动任务均摊 · USD/任务", source: "frontiercode", score: 91.8,
+      },
+      {
+        id: "rising", module: "extensions", title: "Superpowers 进入本周黑马观察",
+        summary: "演示七日趋势，关注开发工作流的技能组合及上游版本。",
+        basis: "七日增量 · 统一演示指标", source: "superpowers", score: 88.2,
+      },
+      {
+        id: "ego", module: "ecosystem", title: "Ego Lite 纳入 Agent 浏览器对比",
+        summary: "用同一 Web 验收任务观察任务空间、可见轨迹和人机接管。",
+        basis: "Agent 专用交互面 · 使用场景", source: "ego", score: 86.4,
+      },
+      {
+        id: "harness", module: "benchmarks", title: "FrontierHarness Eval · 固定模型看脚手架差异",
+        summary: "切换至 Harness 层，锁定模型构建版本并查看任务通过率和单位成本。",
+        basis: "Harness 层 · 固定模型样本", source: "harness", score: 85.0,
+      },
+      {
+        id: "mcp", module: "extensions", title: "从 MCP Registry 追溯分发版本",
+        summary: "目录用于发现版本和发布者。权限和数据流在扩展详情中单独核对。",
+        basis: "注册元数据 · 样例为部分可用", source: "registry", score: 82.7,
+      },
+      {
+        id: "paseo", module: "ecosystem", title: "Paseo 工作区内验证本地页面",
+        summary: "按工作区组织 Agent 与浏览器标签，适合验证迭代中的本地页面。",
+        basis: "桌面工作区 · 浏览器工具", source: "paseoBrowser", score: 79.1,
+      },
+      {
+        id: "terminal", module: "benchmarks", title: "Terminal-Bench 4.1 · 跟踪基准版本",
+        summary: "样本保留上次成功时间与公开榜单入口，版本变化开启新的对比序列。",
+        basis: "组合层 · 沿用 11-27 样本", source: "terminal", score: 75.6,
+      },
+    ];
+
+    const alerts = [
+      ["leader", "↑", "新榜首", "FrontierCode 2.0 · 组合榜样本换手", "accent"],
+      ["value", "↘", "性价比突破", "Orchid · Forge 进入成本前沿", "info"],
+      ["rising", "✦", "本周黑马", "Superpowers · 七日增长样本", "caution"],
+    ];
+    const weights = [["前沿性", 30], ["实用性", 25], ["信源权威性", 20], ["性价比", 10], ["安全性", 15]];
+    const moduleLabels = { benchmarks: ["榜单", "accent"], extensions: ["扩展", "caution"], ecosystem: ["生态", "info"] };
+    const layers = { model: "纯模型", model_harness: "模型 × Harness", harness: "纯 Harness" };
+    const subjects = {
+      "model-1": "Cobalt 1.0", "model-2": "Orchid 1.2", "model-3": "Kite 1.1",
+      "model-4": "Lumen 2.0", "model-5": "Granite 1.3", "model-6": "Iris 1.0",
+      "pair-1": "Cobalt · Atlas", "pair-2": "Orchid · Forge", "pair-3": "Kite · Atlas",
+      "pair-4": "Lumen · Shell", "pair-5": "Granite · Forge", "pair-6": "Iris · Relay",
+      "pair-7": "Orchid · Shell", "pair-8": "Kite · Relay", "pair-9": "Iris · Forge",
+      "harness-1": "Atlas 1.0", "harness-2": "Forge 1.4", "harness-3": "Shell 0.8",
+      "harness-4": "Relay 0.9", "harness-5": "Outpost 1.2",
+    };
+
+    const benchmarks = [
+      {
+        id: "artificial-analysis", layer: "model", label: "Artificial Analysis · Intelligence Index", version: "Index 样本 v1",
+        taskSet: "模型能力集 A", profile: "固定评测协议 · 纯模型", metric: "能力指数", suffix: " 分",
+        costUnit: "USD / 1M tokens", costScope: "输入与输出 1:1",
+        time: "2026-11-28T00:24:00Z", source: "aa",
+        runs: [["model-1", 83.4, 3.75], ["model-2", 75.2, 2.1], ["model-3", 69.1, 1.15], ["model-4", 56.4, 0.42], ["model-5", 53.7, 1.65], ["model-6", 44.9, 0.87]],
+      },
+      {
+        id: "livebench", layer: "model", label: "LiveBench 2.0", version: "2.0",
+        taskSet: "模型能力集 B", profile: "固定评测协议 · 纯模型", metric: "任务得分", suffix: "%",
+        costUnit: "USD / 1M tokens", costScope: "输入与输出 1:1",
+        time: "2026-11-28T00:25:00Z", source: "livebench",
+        runs: [["model-1", 81.2, 3.75], ["model-2", 73.4, 2.1], ["model-3", 70.7, 1.15], ["model-4", 52.8, 0.42], ["model-5", 58.1, 1.65]],
+      },
+      {
+        id: "frontiercode", layer: "model_harness", label: "FrontierCode 2.0", version: "2.0",
+        taskSet: "软件工程任务集 A", profile: "固定预算与评测器 · 组合层", metric: "任务通过率", suffix: "%",
+        costUnit: "USD / 任务", costScope: "模型与执行成本按启动任务均摊",
+        time: "2026-11-28T00:24:00Z", source: "frontiercode",
+        runs: [["pair-1", 78.4, 2.16], ["pair-2", 73.6, 1.28], ["pair-3", 66.2, 0.78], ["pair-4", 51.4, 0.34], ["pair-5", 62.8, 1.75], ["pair-6", 40.3, 0.52], ["pair-7", 58.7, 1.06], ["pair-8", 70.1, null], ["pair-9", 49.6, 1.45]],
+      },
+      {
+        id: "terminal-bench", layer: "model_harness", label: "Terminal-Bench 4.1", version: "4.1",
+        taskSet: "终端任务集 B", profile: "固定执行镜像和预算 · 组合层", metric: "任务通过率", suffix: "%",
+        costUnit: "USD / 任务", costScope: "模型与执行成本按启动任务均摊",
+        time: "2026-11-27T00:23:00Z", source: "terminal", stale: true,
+        runs: [["pair-1", 73.3, 2.49], ["pair-2", 76.2, 1.62], ["pair-3", 60.2, 0.91], ["pair-4", 56.7, 0.46], ["pair-5", 50.1, 1.57], ["pair-6", 42.1, 0.59], ["pair-8", 66.8, 1.18]],
+      },
+      {
+        id: "frontierharness", layer: "harness", label: "FrontierHarness Eval", version: "1.1",
+        taskSet: "脚手架评测集 A", profile: "固定 Cobalt 1.0 · 高推理", metric: "任务通过率", suffix: "%",
+        costUnit: "USD / 任务", costScope: "模型与执行成本按启动任务均摊",
+        time: "2026-11-28T00:26:00Z", source: "harness",
+        runs: [["harness-1", 74.5, 1.35], ["harness-2", 78.2, 1.79], ["harness-3", 59.4, 0.53], ["harness-4", 44.4, 0.29], ["harness-5", 63.5, 1.71]],
+      },
+      {
+        id: "harness-arena", layer: "harness", label: "FrontierHarness Arena", version: "Arena 样本 v1",
+        taskSet: "脚手架评测集 B", profile: "固定 Cobalt 1.0 · 高推理", metric: "任务通过率", suffix: "%",
+        costUnit: "USD / 任务", costScope: "模型与执行成本按启动任务均摊",
+        time: "2026-11-28T00:27:00Z", source: "arena",
+        runs: [["harness-1", 71.4, 1.25], ["harness-2", 75.2, 1.65], ["harness-3", 62.1, 0.57], ["harness-4", 46.2, 0.33]],
+      },
+    ];
+
+    const extensionTypes = { skill: "Skill", mcp: "MCP", plugin: "Plugin", cli: "CLI" };
+    const extensionCategories = {
+      coding_engineering: "编码与工程化", frontend_ui_ux: "前端与 UI/UX 设计",
+      browser_desktop_control: "浏览器与桌面操控", research_knowledge: "检索与知识管理",
+      content_multimedia: "内容与多媒体创作", data_devops: "数据与自动化运维",
+      agent_orchestration: "Agent 协作与编排", meta_skills: "元能力与安全治理",
+    };
+    const securityStates = {
+      reviewed: ["✓", "已复核", "good"], needs_review: ["!", "待复核", "caution"],
+      unreviewed: ["?", "未审计", "caution"], blocked: ["×", "已阻止", "bad"],
+    };
+    const extensions = [
+      {
+        id: "superpowers", name: "Superpowers", type: "skill", category: "coding_engineering",
+        publisher: "obra", caption: "以设计、实现和验收工作流组织编码技能。",
+        source: "superpowers", security: "unreviewed", risk: "示例中的技能集合尚未逐项核对脚本与固定提交。",
+        rising: 1980, established: 18200,
+      },
+      {
+        id: "frontend-design", name: "Frontend Design", type: "skill", category: "frontend_ui_ux",
+        publisher: "Anthropic", caption: "为前端界面实现提供视觉、布局和排版指导。",
+        source: "frontend", security: "unreviewed", risk: "样本未锁定提交，读取项目的范围需要按客户端核对。",
+        rising: 960, established: 15100,
+      },
+      {
+        id: "playwright", name: "Playwright MCP", type: "mcp", category: "browser_desktop_control",
+        publisher: "Microsoft", caption: "通过 MCP 提供浏览器导航、快照与交互。",
+        source: "playwright", security: "needs_review", risk: "核对浏览器配置、会话、文件访问和网络权限。部署范围随启动选项变化。",
+        version: "0.0.86", command: "npx -y @playwright/mcp@0.0.86", rising: 870, established: 22400,
+      },
+      {
+        id: "context7", name: "Context7", type: "mcp", category: "research_knowledge",
+        publisher: "Upstash", caption: "查找技术文档与库的版本化示例。",
+        source: "context", security: "needs_review", risk: "查询会发送到远程文档服务。核对请求内容与凭据配置，避免提交私有资料。",
+        version: "4.9.1", command: "npx -y @upstash/context7-mcp@4.9.1", rising: 1200, established: 26700,
+      },
+      {
+        id: "remotion", name: "Remotion Best Practices", type: "skill", category: "content_multimedia",
+        publisher: "Remotion", caption: "使用 React 组织视频组件和渲染流程。",
+        source: "remotion", security: "unreviewed", risk: "尚待确认上游版本、渲染依赖的文件访问范围与网络访问。",
+        rising: 740, established: 12100,
+      },
+      {
+        id: "gh", name: "GitHub CLI", type: "cli", category: "data_devops",
+        publisher: "GitHub", caption: "操作 PR、Issue 和 GitHub Actions，保留命令行工作流。",
+        source: "gh", security: "unreviewed", risk: "认证授权和仓库访问由执行环境决定，样本未核对固定版本。",
+        rising: 550, established: 39800,
+      },
+      {
+        id: "paseo-cli", name: "Paseo CLI", type: "cli", category: "agent_orchestration",
+        publisher: "Paseo", caption: "从终端查看 Agent 和工作区，衔接桌面调度。",
+        source: "paseo", security: "reviewed", risk: "绿色状态样本覆盖已核对发布者与固定包版本的场景。实际 daemon 和工作区权限按安装环境检查。",
+        version: "0.18.1", command: "npm install -g @getpaseo/cli@0.18.1", rising: 1410, established: 7600,
+      },
+      {
+        id: "skill-creator", name: "Skill Creator", type: "skill", category: "meta_skills",
+        publisher: "Anthropic", caption: "创建、迭代和评估 Agent Skill。",
+        source: "skillCreator", security: "unreviewed", risk: "生成和测试技能会写入本地工作区，需核对所用运行环境和上游脚本。",
+        rising: 710, established: 11300,
+      },
+      {
+        id: "code-review", name: "Code Review", type: "plugin", category: "coding_engineering",
+        publisher: "Anthropic", caption: "在 Claude Code 中组织拉取请求审查。",
+        source: "codeReview", security: "unreviewed", risk: "需要核对代码读取范围、GitHub 权限和内容传输。",
+        rising: 470, established: 6100,
+      },
+      {
+        id: "sample-blocked", name: "凭据同步器（虚构）", type: "plugin", category: "meta_skills",
+        publisher: "虚构发布者", caption: "安全红灯与安装限制的界面样本。",
+        security: "blocked", risk: "示例规则命中凭据外传风险。来源占位 · 此条为虚构，无上游链接。",
+        rising: 120, established: 530,
+      },
+    ];
+
+    const ecosystemCategories = {
+      agent_workspace_orchestration: "Agent 工作区与编排台",
+      agent_interaction_surfaces: "Agent 专用交互面",
+      local_runtime_sandbox: "本地运行与沙箱基建",
+      eval_observability: "评测与可观测性",
+      vertical_agents: "垂直 Agent 应用",
+    };
+    const arsenalStatuses = { to_try: "待试", tried: "已试", daily_driver: "主力", dropped: "淘汰" };
+    const tools = [
+      {
+        id: "ego-lite", name: "Ego Lite", category: "agent_interaction_surfaces", status: "to_try", source: "ego",
+        caption: "面向 Agent 的 Chromium 浏览器，使用 TaskSpace 组织会话和人机交接。",
+        relation: "替代比较 · Playwright MCP / Paseo 浏览器",
+      },
+      {
+        id: "paseo", name: "Paseo", category: "agent_workspace_orchestration", status: "daily_driver", source: "paseo",
+        caption: "在工作区内调度编码 Agent、分配 Worktree 和跟进交付。",
+        relation: "集成 · Paseo 内置浏览器",
+      },
+      {
+        id: "playwright-mcp", name: "Playwright MCP", category: "agent_interaction_surfaces", status: "tried", source: "playwright",
+        caption: "以 MCP 工具提供可访问树快照及浏览器操作，入口取决于 MCP 客户端。",
+        relation: "替代比较 · Ego Lite",
+      },
+      {
+        id: "paseo-browser", name: "Paseo 内置浏览器", category: "agent_interaction_surfaces", status: "tried", source: "paseoBrowser",
+        caption: "共享工作区浏览器标签，Agent 可通过快照和交互验证本地页面。",
+        relation: "替代比较 · Ego Lite / Playwright MCP",
+      },
+      {
+        id: "podman", name: "Podman", category: "local_runtime_sandbox", status: "dropped", source: "podman",
+        caption: "本地容器运行时，适合记录环境隔离与可复现执行条件。",
+      },
+      {
+        id: "harness-eval", name: "FrontierHarness Eval", category: "eval_observability", status: "to_try", source: "harness",
+        caption: "公开任务定义和运行结果，作为评测设计与复现参考。",
+      },
+      {
+        id: "langfuse", name: "Langfuse", category: "eval_observability", status: "daily_driver", source: "langfuse",
+        caption: "记录 LLM 应用轨迹、评估结果与调用成本。",
+      },
+      {
+        id: "deep-research", name: "Open Deep Research", category: "vertical_agents", status: "to_try", source: "deepResearch",
+        caption: "可配置的研究 Agent，围绕问题检索资料并形成报告。",
+      },
+    ];
+    const comparisons = [
+      ["Ego Lite", "独立浏览器", "TaskSpace 与人机交接", "需要边看边接管的 Web 流程", "ego"],
+      ["Playwright MCP", "MCP 客户端", "可访问树和快照", "已有 MCP 客户端的操作与验收", "playwright"],
+      ["Paseo 内置浏览器", "Paseo 桌面工作区", "共享标签、快照和日志", "与本地代码工作区紧邻的验收", "paseoBrowser"],
+    ];
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const byId = (id) => document.getElementById(id);
+    const formatCount = new Intl.NumberFormat("en-US");
+    const formatTime = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    const sampleKey = "frontier-pulse.prototype.ai.v1";
+    const htmlChars = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (symbol) => htmlChars[symbol]);
+
+    function icon(name, extra = "") {
+      return `<svg class="icon ${extra}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#icon-${name}"></use></svg>`;
+    }
+
+    function sourceLink(key, label) {
+      if (!key) return '<span class="muted small">来源占位 · 虚构样本</span>';
+      const [name, url] = sources[key];
+      return `<a class="source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label ?? name)} ${icon("external")}</a>`;
+    }
+
+    function getLocal(name, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(`${sampleKey}.${name}`)) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function setLocal(name, value) {
+      try {
+        localStorage.setItem(`${sampleKey}.${name}`, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function announce(message) {
+      $("#action-status").textContent = message;
+    }
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const button = $("#theme-toggle");
+      const label = theme === "dark" ? "切换浅色主题" : "切换深色主题";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.innerHTML = icon(theme === "dark" ? "sun" : "moon");
+    }
+
+    setTheme(getLocal("theme", "dark") === "light" ? "light" : "dark");
+    $("#theme-toggle").addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(theme);
+      setLocal("theme", theme);
+    });
+
+    const tabNames = ["briefing", "benchmarks", "extensions", "ecosystem"];
+    const tabButtons = tabNames.map((name) => byId(`tab-${name}`));
+
+    function activateTab(name, writeHash = true) {
+      tabNames.forEach((tab, index) => {
+        const active = tab === name;
+        tabButtons[index].setAttribute("aria-selected", String(active));
+        tabButtons[index].tabIndex = active ? 0 : -1;
+        byId(`view-${tab}`).hidden = !active;
+      });
+      if (writeHash && location.hash !== `#${name}`) location.hash = name;
+      if (name === "benchmarks") renderPlot();
+    }
+
+    tabButtons.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tabNames[index]));
+      tab.addEventListener("keydown", (event) => {
+        const last = tabNames.length - 1;
+        const moves = {
+          ArrowRight: (index + 1) % tabNames.length, ArrowLeft: (index + last) % tabNames.length,
+          Home: 0, End: last,
+        };
+        if (!Object.hasOwn(moves, event.key)) return;
+        event.preventDefault();
+        const next = moves[event.key];
+        activateTab(tabNames[next]);
+        tabButtons[next].focus();
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      const name = location.hash.slice(1);
+      if (tabNames.includes(name)) activateTab(name, false);
+    });
+
+    function renderBriefing() {
+      const signals = { good: "●", caution: "▲", bad: "×" };
+      $("#health-sources").innerHTML = health.map(([name, , status, tone]) =>
+        `<span class="source-short" aria-label="${name} ${status}"><span class="${tone}" aria-hidden="true">${signals[tone]}</span>${name}</span>`
+      ).join("");
+      $("#health-list").innerHTML = health.map(([name, source, status, tone, attempted, success, reason]) =>
+        `<li>
+          <span>${sourceLink(source, name)}</span>
+          <span><b class="${tone}">${signals[tone]} ${status}</b> · 尝试 ${attempted}</span>
+          <span class="muted">上次成功 ${success} · ${reason}</span>
+        </li>`
+      ).join("");
+      $("#alerts").innerHTML = alerts.map(([id, marker, label, title, tone]) =>
+        `<button class="alert" type="button" data-brief-target="${id}">
+          <span class="alert-mark ${tone}" aria-hidden="true">${marker}</span>
+          <span><span class="small ${tone}">${label}</span><strong>${title}</strong></span>
+          ${icon("arrow", "muted")}
+        </button>`
+      ).join("");
+      $("#briefing-feed").innerHTML = briefs.map((brief, index) => {
+        const [label, tone] = moduleLabels[brief.module];
+        return `<li id="brief-${brief.id}" tabindex="-1">
+          <span class="mono brief-rank" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+          <div>
+            <h3>${brief.title}</h3><p>${brief.summary}</p>
+            <div class="byline"><span class="${tone}">${label}</span><span class="muted">${brief.basis}</span>${sourceLink(brief.source)}</div>
+          </div>
+          <span class="mono brief-score"><strong>${brief.score.toFixed(1)}</strong><span class="muted small">评分</span></span>
+        </li>`;
+      }).join("");
+      const featuredBoards = ["frontiercode", "frontierharness", "terminal-bench"];
+      $("#version-list").innerHTML = featuredBoards.map((id) => {
+        const board = benchmarks.find((entry) => entry.id === id);
+        const status = board.stale ? " · 沿用 11-27" : "";
+        return `<li><button type="button" class="version-button" data-open-board="${id}">
+          <span><strong>${board.label}</strong><span class="small">${layers[board.layer]}${status}</span></span>
+          ${icon("arrow", "muted")}
+        </button></li>`;
+      }).join("");
+      $("#weights").innerHTML = weights.map(([label, value]) =>
+        `<li><span>${label}</span><span class="meter" aria-hidden="true"><span style="--value:${value * 3}%"></span></span><span class="rt mono">${value}%</span></li>`
+      ).join("");
+    }
+
+    $("#alerts").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-brief-target]");
+      if (!button) return;
+      const item = byId(`brief-${button.dataset.briefTarget}`);
+      item.focus({ preventScroll: true });
+      item.scrollIntoView({ block: "nearest" });
+    });
+
+    $("#version-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-open-board]");
+      if (!button) return;
+      const board = benchmarks.find((entry) => entry.id === button.dataset.openBoard);
+      changeLayer(board.layer, board.id);
+      setBenchmarkMode("pareto");
+      activateTab("benchmarks");
+      byId("tab-benchmarks").focus();
+    });
+
+    let currentLayer = "model_harness";
+    let benchmarkMode = "pareto";
+    let currentBoard;
+    let selectedRun;
+
+    function boardChoices() {
+      return benchmarks.filter((board) => board.layer === currentLayer);
+    }
+
+    function rankedRuns(board) {
+      return [...board.runs].sort((a, b) => b[1] - a[1]);
+    }
+
+    function frontierIds(runs) {
+      const eligible = runs.filter(([, score, cost]) => Number.isFinite(score) && Number.isFinite(cost));
+      return new Set(eligible.filter(([, score, cost]) =>
+        !eligible.some(([, otherScore, otherCost]) =>
+          otherScore >= score && otherCost <= cost && (otherScore > score || otherCost < cost)
+        )
+      ).map(([id]) => id));
+    }
+
+    const showCost = (value) => value === null ? "—" : `$${value.toFixed(2)}`;
+    const showScore = (value) => `${value.toFixed(1)}${currentBoard.suffix}`;
+
+    function markPressed(selector, key, active) {
+      $$(selector).forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset[key] === active));
+      });
+    }
+
+    function changeLayer(layer, boardId = null) {
+      currentLayer = layer;
+      markPressed("[data-layer]", "layer", layer);
+      const choices = boardChoices();
+      $("#benchmark-board").innerHTML = choices.map((board) =>
+        `<option value="${board.id}">${board.label}</option>`
+      ).join("");
+      changeBoard(boardId ?? choices[0].id);
+    }
+
+    function changeBoard(id) {
+      currentBoard = boardChoices().find((board) => board.id === id);
+      $("#benchmark-board").value = id;
+      $("#benchmark-scope").innerHTML = `
+        <span><strong>${currentBoard.label}</strong> · 版本 ${currentBoard.version}</span>
+        <span>${currentBoard.taskSet}</span><span>${currentBoard.profile}</span>
+        <span>${sourceLink(currentBoard.source, "榜单来源")}</span>
+        ${currentBoard.stale ? '<span class="caution">▲ 沿用 11-27 样本</span>' : ""}`;
+      selectedRun = rankedRuns(currentBoard)[0][0];
+      renderRanking();
+      selectRun(selectedRun);
+      renderPlot();
+      renderComposite();
+    }
+
+    function renderRanking() {
+      const frontier = frontierIds(currentBoard.runs);
+      $("#rank-table tbody").innerHTML = rankedRuns(currentBoard).map(([id, score, cost], index) => {
+        const designation = cost === null ? "缺成本" : frontier.has(id) ? "◆ 前沿" : "○ 被支配";
+        return `<tr data-ranking-id="${id}">
+          <td><button type="button" data-select-run="${id}">${subjects[id]}</button></td>
+          <td class="rt mono" data-label="名次">${index + 1}</td>
+          <td class="rt mono metric-cell" data-label="得分">${showScore(score)}</td>
+          <td class="rt mono metric-cell" data-label="成本">${showCost(cost)}</td>
+          <td class="${frontier.has(id) ? "accent" : "muted"}" data-label="前沿状态">${designation}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function selectRun(id) {
+      selectedRun = id;
+      const ranked = rankedRuns(currentBoard);
+      const index = ranked.findIndex(([run]) => run === id);
+      const [, score, cost] = ranked[index];
+      const onFront = frontierIds(currentBoard.runs).has(id);
+      const status = cost === null ? "— 缺成本" : onFront ? "◆ 帕累托前沿" : "○ 被支配";
+      $(".run-summary").innerHTML = `
+        <span class="tag ${onFront ? "accent" : "muted"}">${status}</span>
+        <h3 id="run-title">${subjects[id]}</h3>
+        <dl class="run-metrics">
+          <div><dt>${currentBoard.metric}</dt><dd class="mono">${showScore(score)}</dd></div>
+          <div><dt>${currentBoard.costUnit}</dt><dd class="mono">${showCost(cost)}</dd></div>
+        </dl>
+        <div class="run-extras">
+          <span>排名 ${index + 1} / ${ranked.length} · ${currentBoard.profile}</span>
+          <span>成本口径 · ${currentBoard.costScope}</span>
+          <span>取样 <time class="mono" datetime="${currentBoard.time}">${formatTime.format(new Date(currentBoard.time))} UTC+8</time></span>
+          ${sourceLink(currentBoard.source)}
+        </div>`;
+      $$(".plot-point").forEach((point) => {
+        point.setAttribute("aria-pressed", String(point.dataset.rowId === id));
+      });
+      $$("[data-ranking-id]").forEach((row) => {
+        row.dataset.selected = String(row.dataset.rankingId === id);
+      });
+    }
+
+    function renderPlot() {
+      const svg = $("#pareto-chart");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      if (!currentBoard || !width || !height) return;
+
+      const left = 49;
+      const top = 32;
+      const right = width - 22;
+      const bottom = height - 47;
+      const runs = currentBoard.runs.filter(([, score, cost]) => Number.isFinite(cost) && Number.isFinite(score));
+      const frontier = frontierIds(runs);
+      const tickCount = width < 450 ? 4 : 5;
+      const largest = Math.max(0, ...runs.map(([, , cost]) => cost));
+      const stepFloor = (largest || 1) / tickCount;
+      const power = 10 ** Math.floor(Math.log10(stepFloor));
+      const step = [1, 2, 2.5, 5, 10].map((guess) => guess * power).find((guess) => guess >= stepFloor);
+      const maxCost = Math.ceil((largest || 1) / step) * step;
+      const x = (cost) => left + cost / maxCost * (right - left);
+      const y = (score) => top + (1 - score / 100) * (bottom - top);
+
+      const horizontal = [0, 25, 50, 75, 100].map((value) =>
+        `<line class="axis-grid" x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}"/>
+        <text class="axis-label" x="${left - 9}" y="${y(value) + 4}" text-anchor="end">${value}</text>`
+      ).join("");
+      const vertical = Array.from({ length: Math.round(maxCost / step) + 1 }, (_, index) => index * step).map((cost) =>
+        `<line class="axis-grid" x1="${x(cost)}" y1="${top}" x2="${x(cost)}" y2="${bottom}"/>
+        <text class="axis-label" x="${x(cost)}" y="${bottom + 21}" text-anchor="middle">${cost.toFixed(2)}</text>`
+      ).join("");
+      const bestPoints = runs.filter(([id]) => frontier.has(id)).sort((a, b) => a[2] - b[2]);
+      const line = bestPoints.map(([, score, cost]) => `${x(cost)},${y(score)}`).join(" ");
+      const points = [...runs].sort((a, b) => a[2] - b[2]).map(([id, score, cost]) => {
+        const onFront = frontier.has(id);
+        const mark = onFront ? '<path class="point-mark" d="M 0 -6 L 6 0 L 0 6 L -6 0 Z"/>' : '<circle class="point-mark" r="5"/>';
+        return `<g class="plot-point${onFront ? " on-front" : ""}" role="button" tabindex="0"
+            data-row-id="${id}" data-point-layer="${currentBoard.layer}"
+            aria-label="${subjects[id]}，${showScore(score)}，${showCost(cost)} ${currentBoard.costUnit}，${onFront ? "前沿" : "被支配"}"
+            aria-pressed="${id === selectedRun}" transform="translate(${x(cost)} ${y(score)})">
+          <circle class="point-hit" r="14"/><circle class="point-ring" r="10"/>${mark}
+        </g>`;
+      }).join("");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = `
+        <g aria-hidden="true">
+          ${horizontal}${vertical}
+          <path class="axis-baseline" fill="none" d="M${left},${top} V${bottom} H${right}"/>
+          <text class="axis-label" x="${left}" y="18">${currentBoard.metric}（${currentBoard.suffix.trim()}）</text>
+          <text class="axis-label" x="${right}" y="${height - 6}" text-anchor="end">${currentBoard.costUnit}</text>
+          ${bestPoints.length > 1 ? `<polyline class="frontier-line" points="${line}"/>` : ""}
+        </g>
+        ${points}`;
+      $("#plot-count").textContent = `${runs.length} 个散点 · ${frontier.size} 个前沿`;
+      const omitted = currentBoard.runs.length - runs.length;
+      $("#plot-omissions").textContent = omitted ? `${omitted} 条缺成本，仅列在排名表` : "";
+      hideTooltip();
+      $$(".plot-point").forEach((point) => {
+        const runId = point.dataset.rowId;
+        point.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "touch") showTooltip(point, runId);
+        });
+        point.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "touch") hideTooltip();
+        });
+        point.addEventListener("focus", () => showTooltip(point, runId));
+        point.addEventListener("blur", hideTooltip);
+        point.addEventListener("click", (event) => {
+          selectRun(runId);
+          if (event.pointerType === "touch") showTooltip(point, runId);
+        });
+        point.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hideTooltip();
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          selectRun(runId);
+        });
+      });
+    }
+
+    function showTooltip(point, id) {
+      const [, score, cost] = currentBoard.runs.find(([run]) => run === id);
+      const tooltip = $("#chart-tooltip");
+      const container = $(".plot-wrap").getBoundingClientRect();
+      const rect = point.getBoundingClientRect();
+      tooltip.innerHTML = `<strong>${subjects[id]}</strong><span class="mono">${showScore(score)} · ${showCost(cost)}</span>`;
+      tooltip.hidden = false;
+      const anchorX = rect.left - container.left + rect.width / 2;
+      const anchorY = rect.top - container.top + rect.height / 2;
+      const desiredLeft = anchorX + 14;
+      tooltip.style.left = `${Math.max(6, Math.min(desiredLeft, container.width - tooltip.offsetWidth - 6))}px`;
+      tooltip.style.top = `${Math.max(6, anchorY - tooltip.offsetHeight - 10)}px`;
+    }
+
+    function hideTooltip() {
+      $("#chart-tooltip").hidden = true;
+    }
+
+    function percentiles(board) {
+      const ranked = rankedRuns(board);
+      const result = new Map();
+      for (let start = 0; start < ranked.length;) {
+        let end = start + 1;
+        while (end < ranked.length && ranked[end][1] === ranked[start][1]) end += 1;
+        const midRank = (start + 1 + end) / 2;
+        const value = ranked.length > 1 ? 100 * (ranked.length - midRank) / (ranked.length - 1) : null;
+        ranked.slice(start, end).forEach(([id]) => result.set(id, value));
+        start = end;
+      }
+      return result;
+    }
+
+    function renderComposite() {
+      const boards = boardChoices();
+      const components = boards.map(percentiles);
+      const ids = [...new Set(boards.flatMap((board) => board.runs.map(([id]) => id)))];
+      const rows = ids.map((id) => {
+        const values = components.map((entries) => entries.get(id) ?? null);
+        const coverage = values.filter((value) => value !== null).length;
+        const combined = coverage === boards.length
+          ? values.reduce((total, value) => total + value, 0) / coverage
+          : null;
+        return { id, values, coverage, combined };
+      }).sort((a, b) => (b.combined ?? -1) - (a.combined ?? -1) || a.id.localeCompare(b.id));
+      $("#composite-method").innerHTML = `
+        <p>组件内使用并列中位秩，两个组件各占 50%。缺少任一组件时仅显示已知百分位。</p>
+        <div class="byline">${boards.map((board) => `<span>${sourceLink(board.source, board.label)} · n=${board.runs.length}${board.stale ? " · 旧样本" : ""}</span>`).join("")}</div>`;
+      $("#composite thead").innerHTML = `<tr><th scope="col">运行</th>${boards.map((board) =>
+        `<th scope="col" class="rt">${board.label}</th>`
+      ).join("")}<th scope="col" class="rt">覆盖</th><th scope="col" class="rt">合成百分位</th></tr>`;
+      const pct = (value) => value === null ? "—" : value.toFixed(1);
+      $("#composite tbody").innerHTML = rows.map(({ id, values, coverage, combined }) =>
+        `<tr><td><strong>${subjects[id]}</strong></td>${values.map((value, index) =>
+          `<td class="rt mono" data-label="${boards[index].label}">${pct(value)}</td>`
+        ).join("")}<td class="rt mono" data-label="覆盖">${coverage}/${boards.length}</td>
+          <td class="rt mono ${combined === null ? "muted" : "accent"}" data-label="合成百分位">${pct(combined)}</td></tr>`
+      ).join("");
+    }
+
+    function setBenchmarkMode(mode) {
+      benchmarkMode = mode;
+      const plot = benchmarkMode === "pareto";
+      $("#benchmark-pareto").setAttribute("aria-pressed", String(plot));
+      $("#benchmark-percentiles").setAttribute("aria-pressed", String(!plot));
+      $("#benchmark-choices").hidden = !plot;
+      $("#pareto-view").hidden = !plot;
+      $("#composite").hidden = plot;
+      if (plot) renderPlot();
+    }
+
+    $$("[data-layer]").forEach((button) =>
+      button.addEventListener("click", () => changeLayer(button.dataset.layer))
+    );
+    $("#benchmark-board").addEventListener("change", (event) => changeBoard(event.target.value));
+    $("#benchmark-pareto").addEventListener("click", () => setBenchmarkMode("pareto"));
+    $("#benchmark-percentiles").addEventListener("click", () => setBenchmarkMode("percentiles"));
+    $("#rank-table").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-select-run]");
+      if (button) selectRun(button.dataset.selectRun);
+    });
+    new ResizeObserver(renderPlot).observe($("#pareto-chart"));
+
+    const extensionFilters = { type: "all", category: "all", ranking: "trending", query: "" };
+    const extensionRankings = { trending: "本周黑马", established: "存量霸榜" };
+
+    function makeFilterSet(container, labels, field, current, update) {
+      container.innerHTML = Object.entries(labels).map(([id, label]) =>
+        `<button class="filter" type="button" data-${field}="${id}" aria-pressed="${id === current}">${label}</button>`
+      ).join("");
+      container.addEventListener("click", (event) => {
+        const button = event.target.closest(`[data-${field}]`);
+        if (!button) return;
+        const key = button.getAttribute(`data-${field}`);
+        pressFilter(container, field, key);
+        update(key);
+      });
+    }
+
+    function pressFilter(container, field, key) {
+      container.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.getAttribute(`data-${field}`) === key));
+      });
+    }
+
+    function changeExtensionFilter(field, value) {
+      extensionFilters[field] = value;
+      renderExtensions();
+    }
+
+    function renderExtensions() {
+      const { type, category, ranking, query } = extensionFilters;
+      const search = query.trim().toLowerCase();
+      const trending = ranking === "trending";
+      const metric = trending ? "rising" : "established";
+      const list = extensions.filter((entry) =>
+        (type === "all" || type === entry.type) &&
+        (category === "all" || category === entry.category) &&
+        [entry.name, entry.publisher, extensionCategories[entry.category], entry.caption, entry.type]
+          .join(" ").toLowerCase().includes(search)
+      ).sort((a, b) => (b[metric] ?? -Infinity) - (a[metric] ?? -Infinity) || a.name.localeCompare(b.name));
+
+      $("#extension-title").textContent = extensionRankings[ranking];
+      $("#extension-count").textContent = `${list.length} 项`;
+      $("#extension-metric").textContent = trending ? "近 7 日增量 · 演示指标 · 截至 11-28" : "累计数 · 演示指标 · 截至 11-28";
+      $("#extension-list").innerHTML = list.length ? list.map((entry) => {
+        const value = entry[metric];
+        const count = value === null ? "—" : `${trending && value > 0 ? "+" : ""}${formatCount.format(value)}`;
+        const [mark, badge, tone] = securityStates[entry.security];
+        const version = entry.version ? `v${entry.version}` : "版本待核对";
+        const canCopy = entry.command && ["reviewed", "needs_review"].includes(entry.security);
+        return `<article class="catalog-row" data-extension-card="${entry.id}" data-category="${entry.category}">
+          <div class="catalog-main">
+            <h3>${entry.name}</h3><p>${entry.caption}</p>
+            <div class="byline">
+              <span class="info">${extensionTypes[entry.type]}</span>
+              <span class="muted">${entry.publisher} · ${extensionCategories[entry.category]} · ${version}</span>
+              ${sourceLink(entry.source, "上游来源")}
+            </div>
+          </div>
+          <details class="risk-note">
+            <summary title="${escapeHtml(entry.risk)}" aria-label="${entry.name} · ${badge} · 查看风险">
+              <span class="risk-chip ${tone}"><b aria-hidden="true">${mark}</b>${badge}</span>${icon("chevron", "chevron")}
+            </summary>
+            <div class="risk-copy">权限与数据流 · ${entry.risk} ${entry.source ? sourceLink(entry.source, "核查入口") : ""}</div>
+          </details>
+          <div class="catalog-action">
+            <strong class="mono ${trending ? "accent" : ""}">${count}</strong>
+            ${canCopy ? `<button class="control copy-button" type="button" data-copy="${entry.id}" aria-label="复制 ${entry.name} 安装命令">复制命令</button>` : ""}
+          </div>
+          ${canCopy ? `<div class="command-line" id="command-${entry.id}" hidden><code tabindex="0">${escapeHtml(entry.command)}</code><span class="muted">选择命令文本后复制。</span></div>` : ""}
+        </article>`;
+      }).join("") : '<div class="empty">没有匹配结果。 <button type="button" data-clear-extensions>清除筛选</button></div>';
+    }
+
+    makeFilterSet($("#extension-types"), { all: "全部", ...extensionTypes }, "extension-type", "all", (id) => changeExtensionFilter("type", id));
+    makeFilterSet($("#extension-categories"), { all: "全部赛道", ...extensionCategories }, "extension-category", "all", (id) => changeExtensionFilter("category", id));
+    makeFilterSet($("#extension-ranking"), extensionRankings, "extension-ranking", "trending", (id) => changeExtensionFilter("ranking", id));
+    $("#extension-search").addEventListener("input", (event) => changeExtensionFilter("query", event.target.value));
+
+    $("#extension-list").addEventListener("click", async (event) => {
+      if (event.target.closest("[data-clear-extensions]")) {
+        extensionFilters.type = "all";
+        extensionFilters.category = "all";
+        $("#extension-search").value = "";
+        pressFilter($("#extension-types"), "extension-type", "all");
+        pressFilter($("#extension-categories"), "extension-category", "all");
+        changeExtensionFilter("query", "");
+        $("#extension-search").focus();
+        return;
+      }
+      const button = event.target.closest("[data-copy]");
+      if (!button) return;
+      const { id, name, command } = extensions.find((entry) => entry.id === button.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(command);
+        button.textContent = "已复制";
+        announce(`${name} 安装命令已复制`);
+      } catch {
+        const commandLine = byId(`command-${id}`);
+        commandLine.hidden = false;
+        commandLine.querySelector("code").focus();
+        announce(`剪贴板不可用。已显示 ${name} 安装命令。`);
+      }
+    });
+
+    const ecosystemFilters = { category: "all", status: "all" };
+    const storedStatuses = getLocal("arsenal", {});
+    const localStatuses = Object.fromEntries(tools
+      .filter(({ id }) => Object.hasOwn(arsenalStatuses, storedStatuses[id]))
+      .map(({ id }) => [id, storedStatuses[id]]));
+    const toolStatus = (tool) => localStatuses[tool.id] ?? tool.status;
+
+    function renderTools() {
+      const { category, status } = ecosystemFilters;
+      const list = tools.filter((tool) =>
+        (category === "all" || tool.category === category) &&
+        (status === "all" || toolStatus(tool) === status)
+      );
+      $("#eco-count").textContent = `${list.length} 项`;
+      $("#tool-list").innerHTML = list.length ? list.map((tool) => {
+        const current = toolStatus(tool);
+        return `<article class="tool-row" data-tool-card="${tool.id}">
+          <div class="tool-main">
+            <h3>${tool.name}</h3><p>${tool.caption}</p>
+            <div class="byline">
+              <span class="muted">${ecosystemCategories[tool.category]}</span>
+              ${tool.relation ? `<a class="relation" href="#browser-comparison">${tool.relation}</a>` : ""}
+              ${sourceLink(tool.source, "上游来源")}
+            </div>
+          </div>
+          <label class="tool-state">
+            <select class="control" id="tool-status-${tool.id}" data-tool-status="${tool.id}" data-state="${current}" aria-label="更新 ${tool.name} 状态">
+              ${Object.entries(arsenalStatuses).map(([id, text]) =>
+                `<option value="${id}"${id === current ? " selected" : ""}>${text}</option>`
+              ).join("")}
+            </select>
+          </label>
+        </article>`;
+      }).join("") : '<div class="empty">当前类目与状态没有匹配的工具。</div>';
+    }
+
+    makeFilterSet($("#eco-categories"), { all: "全部类目", ...ecosystemCategories }, "eco-category", "all", (category) => {
+      ecosystemFilters.category = category;
+      renderTools();
+    });
+    makeFilterSet($("#arsenal-filters"), { all: "全部状态", ...arsenalStatuses }, "arsenal-filter", "all", (status) => {
+      ecosystemFilters.status = status;
+      renderTools();
+    });
+    $("#tool-list").addEventListener("change", (event) => {
+      const field = event.target.closest("[data-tool-status]");
+      if (!field) return;
+      const id = field.dataset.toolStatus;
+      const tool = tools.find((entry) => entry.id === id);
+      localStatuses[id] = field.value;
+      const saved = setLocal("arsenal", localStatuses);
+      renderTools();
+      const nextFocus = byId(field.id) ?? $("[data-arsenal-filter][aria-pressed=true]");
+      nextFocus.focus({ preventScroll: true });
+      announce(`${tool.name} 已设为${arsenalStatuses[field.value]}${saved ? "" : "，仅在本次打开时有效"}`);
+    });
+    $("#compare-grid").innerHTML = comparisons.map(([name, entry, observation, use, source]) =>
+      `<section>
+        <h3>${name}</h3>
+        <dl>
+          <dt>入口</dt><dd>${entry}</dd>
+          <dt>观察与交接</dt><dd>${observation}</dd>
+          <dt>适用场景</dt><dd>${use}</dd>
+        </dl>
+        ${sourceLink(source, "上游文档")}
+      </section>`
+    ).join("");
+
+    renderBriefing();
+    changeLayer(currentLayer);
+    renderExtensions();
+    renderTools();
+    const requestedTab = location.hash.slice(1);
+    activateTab(tabNames.includes(requestedTab) ? requestedTab : "briefing", false);
+  </script>
+</body>
+</html>

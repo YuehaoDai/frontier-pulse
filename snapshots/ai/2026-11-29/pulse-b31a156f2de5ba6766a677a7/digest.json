@@ -1,0 +1,74 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 18,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 1,
+    "stage2_candidates": 1,
+    "stage2_evaluated": 1
+  },
+  "digest_id": "digest-42a6018cbfed1602f1429494",
+  "domain": "ai",
+  "executive_summary": "当日精选的核心变化是一个把 App Store 与 Google Play 拒审模式、隐私清单与 Data safety 检查，以及跨法域合规截止期汇总为提交前检查的开源仓库登上 GitHub 热点。它对手动上架自查有潜在实用价值，但当前只有热榜线索、缺少审计与测量，采用前应核对规则时效、许可证和 AI 编码代理 skill 的权限边界。",
+  "generated_at": "2026-11-28T17:02:42.392741Z",
+  "items": [
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "mjmirza/app-store-compliance",
+          "kind": "primary",
+          "observed_at": "2026-11-28T17:02:42.392741Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/mjmirza/app-store-compliance"
+        },
+        {
+          "external_id": "mjmirza/app-store-compliance",
+          "kind": "discovery",
+          "observed_at": "2026-11-28T17:02:42.392741Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "id": "digest-item-79ed4262d0c20ad47b939b08",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-20ec323df5dd6a35c42d488f",
+        "snapshot_id": "pulse-b31a156f2de5ba6766a677a7"
+      },
+      "score": 46.75,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 45.0,
+        "safety": 35.0,
+        "utility": 70.0,
+        "value": 55.0
+      },
+      "summary": "该仓库以 GitHub 热点线索出现，而非一手发布公告；其自述提供面向 App Store 和 Google Play 的提交前检查 playbook 与 guard，包含 125 条有记录的拒审模式及修复、隐私清单和 Data safety 检查、117 项被跟踪的合规截止期（覆盖 EU AI Act、DSA、COPPA 和年龄相关法律），以及供 AI 编码代理使用的 skill。若清单近期持续维护、许可证清晰且规则适用法域明确，移动团队可把它当作提交前自查表；但当前没有独立审计或运行测量，125 和 117 等数字及规则有效性仍需逐项复核，不能据此直接判断合规。",
+      "summary_zh": "该仓库以 GitHub 热点线索出现，而非一手发布公告；其自述提供面向 App Store 和 Google Play 的提交前检查 playbook 与 guard，包含 125 条有记录的拒审模式及修复、隐私清单和 Data safety 检查、117 项被跟踪的合规截止期（覆盖 EU AI Act、DSA、COPPA 和年龄相关法律），以及供 AI 编码代理使用的 skill。若清单近期持续维护、许可证清晰且规则适用法域明确，移动团队可把它当作提交前自查表；但当前没有独立审计或运行测量，125 和 117 等数字及规则有效性仍需逐项复核，不能据此直接判断合规。",
+      "title": "mjmirza/app-store-compliance 的 GitHub 热点异动",
+      "title_zh": "mjmirza/app-store-compliance 登上 GitHub 热点：含 125 条拒审模式、117 项合规截止期与 AI 编码代理 skill",
+      "why_it_matters": "这会影响准备 App Store 和 Google Play 上架的移动开发、合规与安全审查人员，帮助他们组织提交前检查；采用前需验证规则版本与适用法域、仓库许可证、skill 所需权限和网络访问，以及 125 条拒审模式与 117 项截止期是否有可复现依据。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-11-29",
+  "snapshot_id": "pulse-b31a156f2de5ba6766a677a7",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

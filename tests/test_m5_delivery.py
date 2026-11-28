@@ -357,6 +357,36 @@ def test_preview_redacts_encoded_credentials_in_public_text(
     assert "[redacted]" in json.loads(output)[0]["preview"][0]["text"]
 
 
+@pytest.mark.parametrize("secret_length", [7, 8, 32])
+def test_dry_run_redacts_telegram_token_components(
+    secret_length, publication, deliver, monkeypatch, capsys
+):
+    bot_id = "123456789"
+    secret = uuid4().hex[:secret_length] if secret_length >= 8 else "1234567"
+    token = f"{bot_id}:{secret}"
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", token)
+    digest_file = publication / "digest/latest.json"
+    digest = json.loads(digest_file.read_bytes())
+    item = digest["items"][0]
+    item["title"] = f"Standalone {secret}"
+    item["summary"] = f"Full {token} Wrapped bot{token} Count {bot_id}"
+    digest_file.write_text(json.dumps(digest), encoding="utf-8")
+
+    assert deliver("--dry-run") == 0
+    results = json.loads(capsys.readouterr().out)
+    assert len(results) == 4
+    for row in results:
+        preview = json.dumps(row["preview"])
+        channel = row["channel"]
+        assert f"Count {bot_id}" in preview
+        token_hidden = token not in preview and "Full " in preview
+        wrapped_hidden = "Wrapped bot" not in preview and "Wrapped " in preview
+        standalone_preserved = f"Standalone {secret}" in preview
+        assert token_hidden, f"{channel} exposed the fixture token"
+        assert standalone_preserved == (secret_length < 8), f"{channel} mishandled the suffix"
+        assert wrapped_hidden, f"{channel} preserved the bot prefix on a fixture token"
+
+
 def test_long_domain_cannot_overflow_the_message_header(publication, deliver, capsys):
     domain = "q" * 4100
     manifest_path = publication / "manifest.json"
@@ -443,6 +473,9 @@ def test_echoed_credentials_never_reach_logs_output_exceptions_or_ledger(
     channel, status, deliver, tmp_path, monkeypatch, caplog, capsys, allow_test_loopback
 ):
     credentials = _configure(monkeypatch, channel)
+    if channel == "telegram":
+        token = credentials[1]
+        credentials += (f"bot{token}", token.partition(":")[2])
     caplog.set_level(logging.DEBUG)
     seen = []
 
@@ -485,8 +518,8 @@ def test_echoed_credentials_never_reach_logs_output_exceptions_or_ledger(
     outputs = captured.out + captured.err + caplog.text + "\n".join(seen)
     outputs += "".join(traceback.format_exception(error.value))
     outputs += (tmp_path / "ledger.sqlite3").read_bytes().decode("utf-8", errors="replace")
-    for index, value in enumerate(credentials):
-        assert value not in outputs, f"fixture credential {index} escaped the boundary"
+    leaked = [index for index, value in enumerate(credentials) if value in outputs]
+    assert not leaked, "fixture credentials escaped the boundary"
 
 
 def test_notify_workflow_uses_validated_artifact_and_has_no_repository_permissions():

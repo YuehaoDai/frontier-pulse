@@ -53,6 +53,12 @@ def _redactor(secrets: dict[str, str]) -> Callable[[str], str]:
         except ValueError:
             continue
         values.update(value for value in parts if len(value) >= 8)
+    telegram_token = secrets.get("TELEGRAM_BOT_TOKEN", "")
+    if telegram_token:
+        values.add(f"bot{telegram_token}")
+        telegram_secret = telegram_token.partition(":")[2]
+        if len(telegram_secret) >= 8:
+            values.add(telegram_secret)
     variants = {
         variant
         for value in values

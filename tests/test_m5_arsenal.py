@@ -3,11 +3,13 @@ import os
 import sqlite3
 import subprocess
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 import yaml
 from test_m3_publication import NOW, seed_batch
 
+from frontier_pulse.arsenal.cards import ArsenalError, Library
 from frontier_pulse.cli import main
 from frontier_pulse.config import load_config
 from frontier_pulse.pipeline.publish import apply_staged_publication, publish, validate_publish
@@ -156,6 +158,75 @@ def test_domain_and_symlink_directory_cannot_redirect_card_edits(arsenal, tmp_pa
         (root / "ai").symlink_to(outside, target_is_directory=True)
     assert arsenal("upsert", "sample") == 1
     assert not list(outside.iterdir())
+
+
+@pytest.fixture(
+    params=[("link", "."), ("link/cards", "cards"), ("missing/../link", ".")],
+    ids=["root", "parent", "after-dotdot"],
+)
+def linked_cards_dir(tmp_path, request):
+    configured, target_suffix = request.param
+    target = tmp_path / "target"
+    cards = target / target_suffix
+    cards.mkdir(parents=True)
+    link = tmp_path / "link"
+    if os.name == "nt":
+        subprocess.run(
+            'cmd.exe /d /v:off /c mklink /J "%FP_TEST_LINK%" "%FP_TEST_TARGET%"',
+            env=os.environ | {"FP_TEST_LINK": str(link), "FP_TEST_TARGET": str(target)},
+            check=True,
+            capture_output=True,
+        )
+        assert link.is_junction()
+    else:
+        link.symlink_to(target, target_is_directory=True)
+    return tmp_path / configured, cards
+
+
+def test_library_rejects_root_with_reparse_point(linked_cards_dir):
+    root, _ = linked_cards_dir
+    with pytest.raises(ArsenalError, match="reparse point"):
+        Library(root)
+
+
+def test_arsenal_cli_rejects_linked_root_before_file_access(
+    linked_cards_dir, tmp_path, capsys, monkeypatch
+):
+    root, target = linked_cards_dir
+    card = target / "ai/sample.md"
+    card.parent.mkdir()
+    card.write_bytes(b"local test sentinel")
+    exchange = tmp_path / "state.json"
+
+    def forbid_access(*args, **kwargs):
+        pytest.fail("arsenal began file I/O before rejecting the configured root")
+
+    operations = (
+        ("list",),
+        ("show", "sample"),
+        ("upsert", "sample"),
+        ("status", "sample", "tried"),
+        ("export-dashboard", "--out", str(exchange)),
+        ("import-dashboard", "--in", str(exchange)),
+    )
+    with monkeypatch.context() as guard:
+        guard.setattr(os, "scandir", forbid_access)
+        guard.setattr(Path, "open", forbid_access)
+        guard.setattr(sqlite3, "connect", forbid_access)
+        for operation in operations:
+            assert main(["arsenal", "--cards-dir", str(root), *operation]) == 1
+            output = capsys.readouterr()
+            assert "reparse point" in output.err
+            assert not output.out
+
+    assert card.read_bytes() == b"local test sentinel"
+    assert set(target.rglob("*")) == {card.parent, card}
+    assert not exchange.exists()
+
+
+def test_library_expands_home_in_normal_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("USERPROFILE" if os.name == "nt" else "HOME", str(tmp_path))
+    assert Library(Path("~/cards")).root == tmp_path / "cards"
 
 
 def _dashboard_payload(tool, status, timestamp, domain="ai"):

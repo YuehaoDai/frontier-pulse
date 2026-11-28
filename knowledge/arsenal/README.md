@@ -42,16 +42,25 @@ copy(JSON.stringify(Object.fromEntries(
 ), null, 2))
 ```
 
-把 CLI 导出的状态写回同一看板时，将本地 JSON 内容赋给下方的 `entries`，执行后刷新页面。已有条目的时间较新或相同时保留当前浏览器状态。
+把 CLI 导出的状态写回同一看板时，将本地 JSON 内容赋给下方的 `entries`，执行后刷新页面。已有条目的时间较新或相同时保留当前浏览器状态。无法解析或缺少更新时间的导入条目会跳过，控制台会显示警告。
 
 ```js
 const entries = {} // 用 export-dashboard 的 JSON 对象替换 {}
 const prefix = "frontier-pulse.arsenal.v1."
 for (const [key, value] of Object.entries(entries)) {
   if (!key.startsWith(prefix)) continue
+  let incoming
+  try { incoming = JSON.parse(value) } catch {
+    console.warn("跳过无法解析的状态 JSON", key)
+    continue
+  }
+  if (typeof incoming?.updated_at !== "string" || !incoming.updated_at) {
+    console.warn("跳过缺少更新时间的状态条目", key)
+    continue
+  }
   let current
   try { current = JSON.parse(localStorage.getItem(key)) } catch { current = null }
-  if (!current?.updated_at || JSON.parse(value).updated_at > current.updated_at) {
+  if (!current?.updated_at || incoming.updated_at > current.updated_at) {
     localStorage.setItem(key, value)
   }
 }

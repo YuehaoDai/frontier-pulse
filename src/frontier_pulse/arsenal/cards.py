@@ -1,7 +1,9 @@
 """Validate and store local Markdown cards keyed by domain and tool ID."""
 
+import os
 import re
 import sqlite3
+import stat
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, date, datetime, timedelta
@@ -131,8 +133,23 @@ def atomic_write(path: Path, text: str) -> None:
         temporary.replace(path)
 
 
+def _is_link_or_reparse_point(path: Path) -> bool:
+    if path.is_symlink() or os.path.isjunction(path):
+        return True
+    try:
+        attributes = getattr(path.lstat(), "st_file_attributes", 0)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 class Library:
     def __init__(self, root: Path) -> None:
+        root = root.expanduser().absolute()
+        for component in (*reversed(root.parents), root):
+            # Check each prefix before a later ".." can hide a linked component.
+            if _is_link_or_reparse_point(Path(os.path.normpath(component))):
+                raise ArsenalError("unsafe arsenal root: symlink or reparse point")
         self.root = root.resolve()
 
     def _safe_path(self, path: Path) -> Path:

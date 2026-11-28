@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .cli_extensions import register_extension_commands
 from .collectors.benchmarks import collect_sources
 from .config import ConfigError, FrontierConfig, ModuleName, SourceTier, load_config
 from .pipeline.benchmark_report import collection_paths, export_collection, export_report
@@ -118,7 +119,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     collect.add_argument("--sources", help="comma-separated benchmark source IDs")
     report.add_argument("--out", type=Path, default=_OUTPUT_ROOT / "benchmarks/latest.md")
     report.add_argument("--json-out", type=Path, default=_OUTPUT_ROOT / "benchmarks/latest.json")
+    register_extension_commands(commands)
     args = parser.parse_args(argv)
+    if hasattr(args, "extension_handler"):
+        return args.extension_handler(args)
 
     if args.command == "report-benchmarks":
         try:

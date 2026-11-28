@@ -6,42 +6,132 @@ extension_categories:
     name_zh: 编码与工程化
     name_en: Coding and Engineering
     description: 实现功能、审查代码、定位回归并维护项目工作流。
-    keywords: [coding, refactoring, code review, testing, debugging, monorepo]
+    keywords:
+      [
+        coding, refactoring, code review, code analysis, code generation, codebase, debugging,
+        monorepo, git, pull request, version control, worktree, pre commit, lint, linting, linter,
+        unit test, unit testing, test suite, test driven development, TDD, pytest, static analysis,
+        diagnosing bugs, bug diagnosis, code quality, code scaffolding, spec driven development,
+        domain modeling, dependency management, build tooling, code search,
+        terminal commands, terminal automation, shell scripting,
+        type checking, TypeScript development, TypeScript code, TypeScript project,
+        Python development, Python code, Python project, Python packaging, Python scripting,
+        Rust development, Rust code, Rust project, cargo build,
+        API testing, API design, API code generation, OpenAPI validator, SDK generation,
+        代码审查, 代码重构, 单元测试,
+      ]
   - id: frontend_ui_ux
     name_zh: 前端与 UI/UX 设计
     name_en: Frontend and UI/UX Design
     description: 将交互设计转为前端实现，检查视觉一致性、响应式布局与无障碍。
-    keywords: [frontend, Figma, design system, CSS, accessibility, responsive layout]
+    keywords:
+      [
+        frontend, Figma, design system, design tokens, CSS, accessibility, responsive layout,
+        React Native, React components, React hooks, React app, React development,
+        React best practices, ReactJS, Next.js, Vue.js, Svelte, Tailwind, shadcn,
+        UI design, UX design, UI UX, UI components, component library, web components,
+        web design, web app, website builder, landing page, a11y, design mobile apps,
+        mobile app design, UI taste, GSAP, Three.js, threejs, WebGL, web animation,
+        前端开发, 前端设计, 界面设计,
+      ]
   - id: browser_desktop_control
     name_zh: 浏览器与桌面操控
     name_en: Browser and Desktop Control
     description: 在浏览器及本机应用中导航、操作表单和验证用户流程。
-    keywords: [browser automation, desktop automation, Playwright, Chromium, GUI]
+    keywords:
+      [
+        browser automation, browser control, browser navigation, agent browser, headless browser,
+        browser testing, browser interaction, browser pilot, computer use,
+        desktop automation, desktop control, desktop app testing,
+        Playwright, Chromium, Chrome DevTools, CDP, Selenium, Puppeteer, DOM inspection,
+        macOS automation, macOS app testing, GUI automation, UI automation, screen capture,
+        web accessibility testing, webapp testing, browser developer tools,
+        浏览器自动化, 桌面自动化, 桌面操控,
+      ]
   - id: research_knowledge
     name_zh: 检索与知识管理
     name_en: Research and Knowledge Management
     description: 检索公开文献或个人知识库，记录引文、笔记与可追溯的研究结论。
-    keywords: [search, citations, knowledge base, literature review, RAG, notes]
+    keywords:
+      [
+        web search, search the web, search engine, semantic search, vector search, document search,
+        file search, full text search, academic search, academic papers, research paper,
+        paper lookup, literature review, arXiv, PubMed, Semantic Scholar, OpenAlex, Zotero,
+        citations, citation search, knowledge base, knowledge graph, knowledge retrieval, RAG,
+        documentation lookup, library documentation, reference docs, documentation search,
+        Obsidian, Notion, Heptabase, Confluence, wiki, Wikipedia, note taking, personal notes,
+        Google Drive, Lark drive, Lark doc, Lark note, Context7,
+        Brave Search, Bing Search, DuckDuckGo, Naver Search, Tavily, Firecrawl, SERP API,
+        web scraping, web scraper, web crawling, web crawler, web fetching, webpage extraction,
+        website content extraction, research assistant,
+        文献检索, 搜索引擎, 知识库, 网页抓取,
+      ]
   - id: content_multimedia
     name_zh: 内容与多媒体创作
     name_en: Content and Multimedia Creation
     description: 写作和编辑文稿，生成、剪辑或转换图片、音频、视频与演示材料。
-    keywords: [writing, image generation, video editing, audio, subtitles, presentations]
+    keywords:
+      [
+        writing, copywriting, ghostwriting, content creation, image generation, image editing,
+        video, video editing, FFmpeg, audio, TTS, text to speech, music, podcast, transcription,
+        subtitle, subtitles, slides, slide deck, PPT, PPTX, PowerPoint, presentations, slideshow,
+        Markdown converter, Markdown editor, XHS, Xiaohongshu, Canva, thumbnail,
+        HyperFrames, Remotion, Higgsfield, media use, motion graphics, video rendering,
+        social media writing, video production, speech synthesis,
+        图片生成, 视频剪辑, 语音合成, 小红书,
+      ]
   - id: data_devops
     name_zh: 数据与自动化运维
     name_en: Data and DevOps
     description: 管理数据处理、基础设施、流水线、部署和运行告警。
-    keywords: [SQL, ETL, GitHub Actions, CI/CD, Kubernetes, monitoring]
+    keywords:
+      [
+        SQL, ETL, GitHub Actions, CI/CD, Kubernetes, K8s, MySQL, Redis, SQLite, BigQuery,
+        Postgres query, Postgres database, Postgres MCP, PostgreSQL query, PostgreSQL database,
+        PostgreSQL MCP, Supabase Postgres, Supabase MCP, Supabase database, Supabase migrations,
+        Docker, AWS, Cloudflare, Terraform, Sentry, Prometheus, Prisma, Firebase,
+        Azure deploy, Azure diagnostics, Azure storage, Azure compute, Azure kusto,
+        Azure resource, Azure cloud migrate, Azure enterprise infra, Azure messaging,
+        Microsoft Foundry, AppInsights, Application Insights,
+        Grafana, OpenTelemetry, system monitoring, application monitoring, infrastructure,
+        observability, log analysis, database migration, data pipeline, data analysis,
+        incident response, deployment pipeline, data transformation, database management,
+        spreadsheet analysis, spreadsheet automation, Google Sheets, Lark sheets,
+        数据库, 日志分析, 运维告警,
+      ]
   - id: agent_orchestration
     name_zh: Agent 协作与编排
     name_en: Agent Collaboration and Orchestration
     description: 在多个 Agent、工具或会话之间分配任务、共享上下文并协调交付。
-    keywords: [multi-agent, delegation, workflow, handoff, scheduling, context]
+    keywords:
+      [
+        multi-agent, subagent, sub-agent, agent orchestration, agent workflow, workflow engine,
+        workflow automation, workflow runner, task delegation, handoff, agent coordination,
+        tool orchestration, LLM orchestration, orchestrator, agent session, agent memory,
+        session memory, persistent memory, context management, context window, task scheduling,
+        LangGraph, CrewAI, AutoGen, AgentKit, PydanticAI, project management, issue tracker, n8n,
+        Slack integration, Slack messages, Slack conversations, Slack workspace, Microsoft Teams,
+        Linear issues, Linear tickets, Jira, team collaboration, team communication,
+        Lark task, Lark approval, Lark shared, Lark im, Lark workflow, Lark OKR,
+        多智能体, 多代理编排, 工作流编排,
+      ]
   - id: meta_skills
     name_zh: 元能力与安全治理
     name_en: Meta Skills and Security Governance
     description: 创建与发现扩展，检查权限、来源、版本和供应链风险。
-    keywords: [skill authoring, registry, permissions, security audit, provenance, policy]
+    keywords:
+      [
+        skill authoring, skill creator, skill builder, skill discovery, find skills,
+        skill directory, skill registry, skill installer, skill management, skill maker,
+        skills catalog, create skills, publish skills, agent extension discovery,
+        MCP registry, MCP inspector, MCP server generator, MCP server builder, MCP security,
+        MCP policy, MCP marketplace, MCP directory, MCP firewall, permission audit,
+        permission management, security audit, security scanner, security scanning,
+        vulnerability scanner, supply chain security, dependency audit, secret scanning,
+        NIST NVD, CVE lookup, agent safety, prompt injection defense, policy enforcement,
+        sandboxed execution, sandbox policy, sandbox runner, code sandbox, agent firewall,
+        provenance verification, 安全审计, 权限审计, 技能创建,
+      ]
 
 ecosystem_categories:
   - id: agent_workspace_orchestration

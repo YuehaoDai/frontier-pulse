@@ -13,6 +13,7 @@ from pydantic import (
     Field,
     HttpUrl,
     StringConstraints,
+    field_validator,
     model_validator,
 )
 
@@ -23,6 +24,7 @@ RepoSlug = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9_.-]+$")
 ]
 Percentage = Annotated[int, Field(ge=0, le=100)]
+UNCATEGORIZED = "uncategorized"
 
 
 class SourceTier(StrEnum):
@@ -154,6 +156,13 @@ class TaxonomyConfig(_Versioned):
     extension_categories: Annotated[list[Category], Field(min_length=1)]
     ecosystem_categories: Annotated[list[Category], Field(min_length=1)]
     arsenal_statuses: Annotated[list[Identifier], Field(min_length=1)]
+
+    @field_validator("extension_categories")
+    @classmethod
+    def reserve_uncategorized(cls, categories: list[Category]) -> list[Category]:
+        if any(category.id == UNCATEGORIZED for category in categories):
+            raise ValueError("uncategorized is reserved for unmatched extensions")
+        return categories
 
 
 class ScoringWeights(_StrictModel):

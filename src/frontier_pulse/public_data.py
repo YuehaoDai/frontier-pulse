@@ -45,6 +45,7 @@ _DESCRIPTION_FIELDS = frozenset(
         "display_name",
         "error",
         "executive_summary",
+        "highlights",
         "label",
         "message",
         "name",
@@ -52,11 +53,13 @@ _DESCRIPTION_FIELDS = frozenset(
         "risk_notes",
         "summary",
         "summary_zh",
+        "verdict",
         "title",
         "title_zh",
         "verification_signals",
         "warnings",
         "why_it_matters",
+        "why_trending",
     }
 )
 

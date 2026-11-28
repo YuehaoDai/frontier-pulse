@@ -25,8 +25,8 @@ def test_publish_matches_bytes_across_hash_seeds_and_respects_field_boundaries(t
     source_id = "anthropic_sitemap"
     signals = []
     for name, title, slug in (
-        ("QA Agent", "Browser release announcement", "separate-fields"),
-        ("QA Tool", "Agent browser release announcement", "one-field"),
+        ("QA Coding", "Agent toolkit release announcement", "separate-fields"),
+        ("QA Tool", "Coding Agent toolkit release announcement", "one-field"),
     ):
         url = f"https://www.anthropic.com/news/{slug}"
         signals.append(
@@ -84,9 +84,10 @@ def test_publish_matches_bytes_across_hash_seeds_and_respects_field_boundaries(t
         outputs.append(_tree_bytes(output))
     assert outputs[0] == outputs[1] == outputs[2]
     payload = json.loads(outputs[0]["ecosystem/latest.json"])
-    assert {row["name"]: row["category_id"] for row in payload["tools"]} == {
-        "QA Agent": "uncategorized",
-        "QA Tool": "agent_interaction_surfaces",
+    assert len(payload["tools"]) == 1
+    assert {row["title"]: row["category_id"] for row in payload["events"]} == {
+        "Agent toolkit release announcement": "industry_updates",
+        "Coding Agent toolkit release announcement": "coding_agents",
     }
     assert outputs[0]["digest/latest.md"]
 

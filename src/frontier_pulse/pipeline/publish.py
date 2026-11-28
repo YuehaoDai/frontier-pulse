@@ -185,7 +185,9 @@ def _previous_events(config, stores, at, selected, distance) -> set[str]:
         if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
         and earlier - result.observed_at <= timedelta(days=7)
     ]
-    content = build_ecosystem(config, rows, simhash_distance=distance)
+    content = build_ecosystem(
+        config, rows, simhash_distance=distance, as_of=earlier, store=stores.ecosystem,
+    )
     return {row["id"] for row in content["events"]}
 
 
@@ -576,7 +578,10 @@ def _domain(
         if (previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at))
     }
     ext = build_extensions(config, selected["extensions"].results, baselines)
-    eco = build_ecosystem(config, selected["ecosystem"].results, simhash_distance=distance)
+    eco = build_ecosystem(
+        config, selected["ecosystem"].results, simhash_distance=distance,
+        as_of=at, store=stores.ecosystem, llm=llm, extensions=selected["extensions"].results,
+    )
     content = {"benchmarks": bench, "extensions": ext, "ecosystem": eco}
     digest = _Selected(
         sorted(health),

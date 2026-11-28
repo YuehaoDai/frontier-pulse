@@ -9,6 +9,22 @@ from frontier_pulse.config import load_config
 NOW = datetime(2026, 11, 28, 0, tzinfo=UTC)
 
 
+def test_sitemap_omits_indexes_and_team_pages_from_cold_start_article_budget():
+    from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap
+
+    sitemap = load_config().watchlist.sitemaps[0]
+    pages = [("/news", "28"), ("/research/team/alignment", "26"),
+             ("/research/model-inference", "25")]
+    xml = "<urlset>" + "".join(
+        f"<url><loc>https://www.anthropic.com{path}</loc><lastmod>2026-11-{day}</lastmod></url>"
+        for path, day in pages
+    ) + "</urlset>"
+    result = collect_sitemap(sitemap, NOW, lambda _: xml.encode(), None)
+    assert [row.url for row in result.signals] == [
+        "https://www.anthropic.com/research/model-inference",
+    ]
+
+
 def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_path):
     from frontier_pulse.pipeline.ecosystem import collect_ecosystem
     from frontier_pulse.storage.ecosystem_store import EcosystemStore
@@ -41,6 +57,7 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
                 '<html><head><title>Fallback Title</title><meta property="og:title" '
                 'content="Model API &amp; Release"><meta name="description" content="fallback">'
                 '<meta property="og:description" content="A 128K context window and JSON output">'
+                '<meta property="article:published_time" content="2026-11-28T09:00:00Z">'
                 '</head></html>'
             ))
         if request.url.path.endswith("16"):
@@ -65,6 +82,8 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
     assert {httpx.URL(url).host for url in requested} == {"www.anthropic.com", "openai.com"}
     assert all(result.status == "ok" for result in results)
     pages = {row.url: row for result in results for row in result.signals}
+    signal = pages["https://www.anthropic.com/news/entry-17"]
+    assert signal.evidence.published_at == "2026-11-28T09:00:00Z"
     assert len(pages) == 36
     for suffix, expected in {
         "17": ("Model API & Release", "A 128K context window and JSON output"),
@@ -119,17 +138,23 @@ def test_ecosystem_topics_and_digest_drop_noise_even_with_primary_evidence():
     assert {row["title"] for row in digest.items} == set(expected)
 
 
-def test_tool_topics_use_watchlist_source_and_curated_news_context():
+def test_verified_watchlist_tools_use_topic_and_news_is_not_a_tool():
     from frontier_pulse.pipeline.ecosystem import build_ecosystem
 
-    signals = [
-        _result("vercel_skills_repo", "https://github.com/vercel-labs/skills", "v1.7.6"),
-        _result("smol_ai_news", "https://www.latent.space/p/ai-news", "Week in review"),
-    ]
+    result = _result(
+        "vercel_skills_repo", "https://github.com/vercel-labs/skills/releases/tag/v1.7.6", "v1.7.6",
+    )
+    release = result.signals[0]
+    release = release.model_copy(update={
+        "name": "vercel-labs/skills", "event_kind": "release", "version": "v1.7.6",
+        "summary": "Installer skips missing project directories in copy mode.",
+        "evidence": release.evidence.model_copy(update={"kind": "primary"}),
+    })
+    signals = [result.model_copy(update={"signals": (release,)}),
+               _result("smol_ai_news", "https://www.latent.space/p/ai-news", "Week in review")]
     tools = build_ecosystem(load_config(), signals)["tools"]
-    assert {row["name"]: row["category_id"] for row in tools} == {
-        "v1.7.6": "mcp_skills", "Week in review": "industry_updates",
-    }
+    tool, = tools
+    assert (tool["name"], tool["category_id"]) == ("vercel-labs/skills", "mcp_skills")
 
 
 def test_index_gzip_lastmod_diff_and_cold_start_cap():
@@ -193,6 +218,8 @@ def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, mon
             )
         if request.url.host == "hn.algolia.com":
             return httpx.Response(429)
+        if path == "/search/repositories":
+            return httpx.Response(403)
         if request.url.host == "news.smol.ai":
             return httpx.Response(302, headers={"location": "https://latent.space/news/"})
         if request.url.host == "latent.space":
@@ -216,6 +243,7 @@ def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, mon
                         "published_at": "2026-11-27T12:00:00Z",
                         "draft": False,
                         "prerelease": parent == "openai/codex",
+                        "body": "- Persists workspace layout when opening another project",
                     }
                 ],
             )
@@ -245,8 +273,8 @@ def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, mon
     assert by_id["github_trending"].signals[0].repository == "getpaseo/paseo"
     assert by_id["smol_ai_news"].signals[0].evidence.kind == "discovery"
     assert by_id["frontier_harness_eval_repo"].signals[0].version == "a" * 40
-    assert by_id["codex_repo"].signals[0].evidence.kind == "primary"
-    assert "预发布" in by_id["codex_repo"].signals[0].summary
+    assert by_id["codex_repo"].signals == ()
+    assert by_id["paseo_repo"].signals[0].evidence.kind == "primary"
     assert set(seen) >= {("api.github.com", True), ("latent.space", False), ("github.com", False)}
     assert all(attached == (host == "api.github.com") for host, attached in seen)
 
@@ -280,9 +308,17 @@ def test_new_repository_requires_delay_and_real_growth_before_promotion(tmp_path
                 200,
                 text=(
                     '<article class="Box-row"><h2><a href="/team/astro">Astro</a></h2>'
-                    f'<p>Project engine</p><a href="/team/astro/stargazers">{stars}</a></article>'
+                    "<p>Local inference and sandbox engine for LLM apps</p>"
+                    f'<a href="/team/astro/stargazers">{stars}</a></article>'
                 ),
             )
+        if request.url.path == "/search/repositories":
+            return httpx.Response(403)
+        if request.url.host == "raw.githubusercontent.com":
+            return httpx.Response(200, text=(
+                "# Astro\n\nIsolates LLM inference in reproducible containers for local workflows."
+                "\nRuns tasks with filesystem isolation and configurable process limits."
+            ))
         rescans += 1
         return httpx.Response(
             200,
@@ -290,9 +326,12 @@ def test_new_repository_requires_delay_and_real_growth_before_promotion(tmp_path
                 "full_name": "team/astro",
                 "html_url": "https://github.com/team/astro",
                 "private": False,
-                "description": "A container isolation runtime",
+                "description": "A container isolation runtime for local LLM inference",
                 "stargazers_count": stars,
                 "created_at": "2026-11-26T00:00:00Z",
+                "language": "Rust",
+                "default_branch": "main",
+                "size": 100,
             },
         )
 
@@ -300,17 +339,18 @@ def test_new_repository_requires_delay_and_real_growth_before_promotion(tmp_path
     transport = httpx.MockTransport(public)
     first = collect_ecosystem(config, store, NOW, transport=transport)
     initial = build_ecosystem(config, first)
-    assert initial["tools"][0]["category_id"] == "uncategorized"
-    assert initial["events"] == []
+    assert initial == {"tools": [], "events": []}
     collect_ecosystem(config, store, NOW + timedelta(hours=1), transport=transport)
     assert rescans == 0
     flat = collect_ecosystem(config, store, NOW + timedelta(days=1), transport=transport)
     assert build_ecosystem(config, flat)["events"] == []
-    stars = 180
+    stars = 240
     later = collect_ecosystem(config, store, NOW + timedelta(days=2), transport=transport)
     refreshed = build_ecosystem(config, later)
-    assert rescans == 2
+    assert rescans == 1
     assert refreshed["tools"][0]["category_id"] == "local_runtime_sandbox"
+    assert refreshed["tools"][0]["stars_delta"] == 90
+    assert refreshed["tools"][0]["delta_window"] == "snapshot"
     assert len(refreshed["events"]) == 1
     assert {e["kind"] for e in refreshed["events"][0]["evidence"]} == {"discovery", "primary"}
     observation = store.observations(config.domain)[0]
@@ -320,25 +360,32 @@ def test_new_repository_requires_delay_and_real_growth_before_promotion(tmp_path
 
 @pytest.mark.parametrize("threshold,expected", [(0, 2), (64, 1)])
 def test_simhash_threshold_controls_nonidentical_text_matches(threshold, expected):
-    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+    from frontier_pulse.pipeline.ecosystem import _groups
 
     results = (
         _result("github_trending", "https://github.com/team/astro", "Fresh workspace accelerator"),
         _result("smol_ai_news", "https://latent.space/p/astro", "Workspace accelerator launches"),
     )
-    assert (
-        len(build_ecosystem(load_config(), results, simhash_distance=threshold)["tools"])
-        == expected
-    )
+    assert len(_groups([row.signals[0] for row in results], threshold)) == expected
 
 
-def test_cross_source_canonical_url_and_release_identity_merge_all_evidence():
+def test_cross_source_canonical_repository_url_merges_exact_news_evidence():
     from frontier_pulse.pipeline.ecosystem import build_ecosystem
 
     trailing = _result("github_trending", "https://github.com/Team/Stack/?utm_source=feed", "Stack")
+    verified = trailing.signals[0]
+    verified = verified.model_copy(update={
+        "repository": "team/stack", "summary": "Monitors agent workloads and test runs locally.",
+        "stars": 1400, "stars_delta": 180, "delta_window": "day",
+        "readme": "Runs test suites in isolated workers and summarizes failures by configuration.",
+        "evidence": verified.evidence.model_copy(update={"kind": "primary"}),
+    })
+    trailing = trailing.model_copy(update={"signals": (verified,)})
     other = _result("smol_ai_news", "https://github.com/team/stack", "New build engine")
-    assert len(build_ecosystem(load_config(), (trailing, other))["tools"]) == 1
-    assert len(build_ecosystem(load_config(), (trailing, other))["tools"][0]["evidence"]) == 2
+    tool, = build_ecosystem(load_config(), (trailing, other))["tools"]
+    assert tool["upstream_url"] == "https://github.com/team/stack"
+    assert len(tool["evidence"]) == 2
+    assert "AINews 同步收录" in tool["why_trending"]
 
 
 def test_official_page_and_discovery_share_provenance_even_with_different_titles():
@@ -351,6 +398,7 @@ def test_official_page_and_discovery_share_provenance_even_with_different_titles
         update={
             "tool_url": "https://www.anthropic.com/",
             "event_kind": "capability",
+            "summary": "A sandboxed runtime for building and testing agent workflows.",
             "evidence": official.evidence.model_copy(update={"kind": "primary"}),
         }
     )

@@ -154,11 +154,19 @@ const tool = z.object({
   id, name: text, category_id: id, summary: text, upstream_url: publicLink, evidence: requiredEvidence,
   relations: z.array(relation).refine((items) => distinct(items,
     (item) => JSON.stringify([item.type, item.target_tool_id, item.criterion]))),
+  repository: text.nullish(), stars: count.nullish(), stars_delta: number.int().nullish(),
+  delta_window: z.enum(["day", "week", "snapshot"]).nullish(),
+  forks: count.nullish(), language: text.nullish(), license: text.nullish(), topics: z.array(text).nullish(),
+  pushed_at: utcTime.nullish(), verdict: text.nullish(), why_trending: text.nullish(),
+  highlights: z.array(text).nullish(), momentum_score: percent.nullish(),
+  verification_status: z.enum(["verified_hot", "verified_tool", "official_release", "community_signal"]).nullish(),
 });
 const toolEvent = z.object({
   id, tool_id: id, kind: z.enum(["release", "capability", "compatibility", "security"]),
   version: text.nullable(), title: text, summary: text, evidence: requiredEvidence,
   category_id: id.nullish(),
+  signal_kind: z.enum(["trending_surge", "official_update", "release_highlight", "community_buzz"]).nullish(),
+  highlights: z.array(text).nullish(), metrics_summary: text.nullish(),
 });
 
 export const ecosystemSchema = snapshot.extend({

@@ -57,7 +57,7 @@ def _eco_report(args: argparse.Namespace) -> None:
         for source in source_entries(config)
         if (row := store.source_history(config.domain, source.id, at)) is not None
     ]
-    report = build_ecosystem(config, results, simhash_distance=args.simhash_distance)
+    report = build_ecosystem(config, results, simhash_distance=args.simhash_distance, store=store)
     _write_report(args.db, args.out, json_bytes(report))
 
 

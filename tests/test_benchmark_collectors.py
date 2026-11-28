@@ -48,12 +48,12 @@ def _collect(source_ids, handler):
             50.2,
             17.73,
         ),
-        ("terminal_bench", "coding_agent", "4.1.0", 1, "GPT-6.2 Astra", "max", 71.21, 6.0),
+        ("terminal_bench", "coding_agent", "4.1.0", 3, "GPT-6.2 Astra", "max", 71.21, 6.0),
         (
             "artificial_analysis_coding_agents",
             "coding_agent",
             "2.1",
-            2,
+            4,
             "Gemini 4 Neon",
             "xhigh",
             58.6395593,
@@ -135,6 +135,81 @@ def test_collects_public_board_shape(source_id, layer, version, count, leader, e
         assert top.entity_key == "claude-fable-5-2"
     if source_id == "benchmark_almanac":
         assert top.raw_metadata["score_source_url"] == "https://epoch.ai/eci"
+
+
+def test_public_board_aliases_align_claude_code_across_all_three_coding_sources():
+    from frontier_pulse.pipeline.benchmark_analytics import composite_index
+
+    routes = {}
+    for source_id, source in _sources().items():
+        path, markup = BOARDS[source_id]
+        host = source.url.host
+        if host == "github.com":
+            host = "raw.githubusercontent.com"
+        routes[host, path] = markup
+    routes.update({("livebench.ai", path): markup for path, markup in LIVE_FILES.items()})
+
+    def respond(request):
+        return httpx.Response(200, text=routes[request.url.host, request.url.path])
+
+    boards = _collect(list(BOARDS), respond)
+    assert all(board.status == "ok" for board in boards)
+    index = {(row.layer, row.entity_key): row for row in composite_index(boards)}
+    coding_sources = {
+        "terminal_bench",
+        "cognition_frontiercode",
+        "artificial_analysis_coding_agents",
+    }
+    for model_key in ("claude-fable-5-2", "claude-opus-5-5"):
+        coding = index["coding_agent", model_key + "@claude-code"]
+        assert coding.board_count == 3
+        assert set(coding.percentiles) == coding_sources
+    assert set(index["model", "claude-fable-5-2"].percentiles) == {
+        "artificial_analysis_models",
+        "benchmark_almanac",
+        "livebench",
+    }
+    assert set(index["harness", "pi"].percentiles) == {
+        "frontier_harness_eval",
+        "frontier_harness_arena",
+    }
+    terminal = next(board for board in boards if board.source_id == "terminal_bench")
+    fable = next(entry for entry in terminal.entries if entry.model_name == "Fable 5.2")
+    assert fable.entity_key == "claude-fable-5-2@claude-code"
+
+
+@pytest.mark.parametrize(
+    ("names", "expected_key"),
+    [
+        (("Fable 5.2", "Claude Fable 5.2"), "claude-fable-5-2"),
+        (("Opus 5.5", "Claude Opus 5.5"), "claude-opus-5-5"),
+        (("Sonnet 5.5", "Claude Sonnet 5.5"), "claude-sonnet-5-5"),
+        (("Haiku 5.5", "Claude Haiku 5.5"), "claude-haiku-5-5"),
+        (("GPT-6.2 Astra", "GPT 6.2 Astra"), "gpt-6-2-astra"),
+        (("Gemini 4 Neon", "Gemini-4-Neon"), "gemini-4-neon"),
+        (("Kimi K3", "Kimi-K3"), "kimi-k3"),
+        (("GLM 5.3 Flash", "GLM-5.3-Flash"), "glm-5-3-flash"),
+        (("DeepSeek V4.1 Flash 1017", "DeepSeek-V4.1-Flash-1017"), "deepseek-v4-1-flash-1017"),
+        (("Grok 4.7", "Grok-4.7"), "grok-4-7"),
+        (("Muse Wonder", "Muse Wonder 1", "Muse Wonder 1.0"), "muse-wonder"),
+        (("Muse Wonder Full",), "muse-wonder-full"),
+        (("Muse Spark Open",), "muse-spark-open"),
+        (("Claude Fable 5.1",), "claude-fable-5-1"),
+    ],
+)
+def test_model_keys_normalize_publisher_aliases_without_merging_distinct_releases(
+    names, expected_key
+):
+    from frontier_pulse.collectors.benchmarks import BenchmarkLayer
+    from frontier_pulse.collectors.benchmarks.models import BenchmarkRow
+    from frontier_pulse.collectors.benchmarks.parsing import entity_key
+
+    assert {
+        entity_key(
+            BenchmarkLayer.MODEL, BenchmarkRow(model_name=name, score=1.0, score_unit="index")
+        )
+        for name in names
+    } == {expected_key}
 
 
 @pytest.mark.parametrize("source_id", BOARDS)

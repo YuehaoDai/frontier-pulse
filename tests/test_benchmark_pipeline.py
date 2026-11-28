@@ -109,6 +109,23 @@ def test_composite_does_not_count_older_versions_as_new_boards():
     assert records[0].percentiles == {"accuracy": 50.0, "ratings": 50.0}
 
 
+def test_composite_collapses_saved_publisher_aliases_before_ranking_the_board():
+    from frontier_pulse.pipeline.benchmark_analytics import composite_index
+
+    archived = board(
+        "ratings",
+        [
+            ("claude-fable-5-2", 1, 90, 1),
+            ("fable-5-2", 2, 80, 1),
+            ("other-model", 3, 70, 1),
+            ("last-model", 4, 20, 1),
+        ],
+    )
+    current = board("accuracy", [("claude-fable-5-2", 1, 80, 1), ("other-model", 2, 60, 1)])
+    result = {row.entity_key: row for row in composite_index([archived, current])}
+    assert result["other-model"].percentiles == {"accuracy": 0, "ratings": 50}
+
+
 def test_pareto_keeps_exact_ties_and_uses_only_positive_costs_and_comparable_scores():
     from frontier_pulse.pipeline.benchmark_analytics import pareto_frontiers
 
@@ -120,7 +137,7 @@ def test_pareto_keeps_exact_ties_and_uses_only_positive_costs_and_comparable_sco
             ("flagship", 3, 95, 7),
             ("dominated-same-score", 3, 95, 8),
             ("dominated-same-cost", 5, 90, 7),
-            ("sweet", 6, 80, 2),
+            ("cheapest", 6, 80, 2),
             ("tie", 6, 80, 2),
             ("dominated-both", 8, 75, 3),
         ],
@@ -130,11 +147,57 @@ def test_pareto_keeps_exact_ties_and_uses_only_positive_costs_and_comparable_sco
     results = {row.source_id: row for row in pareto_frontiers([alpha, elo, harness])}
     assert set(results) == {"accuracy", "rating", "harnesses"}
     points = results["accuracy"].points
-    assert [point.entry.entity_key for point in points] == ["sweet", "tie", "flagship"]
+    assert [point.entry.entity_key for point in points] == ["cheapest", "tie", "flagship"]
     assert [point.entry.entity_key for point in points if point.flagship] == ["flagship"]
-    assert [point.entry.entity_key for point in points if point.sweet_spot] == ["sweet"]
+    assert [point.entry.entity_key for point in points if point.lowest_cost] == ["cheapest", "tie"]
+    assert not any(point.sweet_spot for point in points)
     assert results["rating"].score_unit == "elo"
+    assert not results["rating"].points[0].sweet_spot
     assert results["harnesses"].layer == "harness"
+
+
+def test_pareto_marks_the_largest_chord_deviation_between_the_endpoints():
+    from frontier_pulse.pipeline.benchmark_analytics import pareto_frontiers
+
+    source = board(
+        "accuracy",
+        [
+            ("flagship", 1, 100, 10),
+            ("late-gain", 2, 92, 5),
+            ("knee", 3, 80, 2),
+            ("budget-endpoint", 4, 10, 0.005),
+        ],
+    )
+    (frontier,) = pareto_frontiers([source])
+    assert [p.entry.entity_key for p in frontier.points if p.sweet_spot] == ["knee"]
+    assert [p.entry.entity_key for p in frontier.points if p.lowest_cost] == ["budget-endpoint"]
+    assert [p.entry.entity_key for p in frontier.points if p.flagship] == ["flagship"]
+
+
+@pytest.mark.parametrize(
+    ("scores", "costs", "expected_knee"),
+    [
+        ((10, 50, 90), (1, 5, 9), []),
+        ((10, 40, 70, 90), (1, 2, 5, 9), ["model-1"]),
+    ],
+)
+def test_pareto_handles_collinear_points_and_prefers_lower_cost_for_equal_distances(
+    scores,
+    costs,
+    expected_knee,
+):
+    from frontier_pulse.pipeline.benchmark_analytics import pareto_frontiers
+
+    ascending = enumerate(zip(scores, costs, strict=True))
+    source = board(
+        "accuracy",
+        [
+            (f"model-{index}", len(scores) - index, score, cost)
+            for index, (score, cost) in ascending
+        ],
+    )
+    (frontier,) = pareto_frontiers([source])
+    assert [p.entry.entity_key for p in frontier.points if p.sweet_spot] == expected_knee
 
 
 def test_pareto_never_compares_different_cost_bases_even_in_one_board():
@@ -203,6 +266,52 @@ def test_significant_absolute_score_decline_is_reported():
     current = board("accuracy", [("model-a", 1, 77, None)], day=1)
     (event,) = detect_events(current, earlier)
     assert (event.kind, event.previous_score, event.score) == ("score_jump", 80, 77)
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["unversioned", "  UnVeRsIoNeD  ", "ECI:UNVERSIONED", "epoch-eci:unversioned"],
+)
+def test_unversioned_boards_never_emit_anomalies_even_when_metrics_change(version):
+    from frontier_pulse.pipeline.benchmark_analytics import detect_events
+
+    previous = board("accuracy", [("model-a", 5, 50, 100)], version=version)
+    current = board("accuracy", [("model-a", 1, 80, 50)], version=version, day=1)
+    assert detect_events(current, previous) == []
+
+
+def test_history_matches_previously_saved_model_aliases_without_reporting_a_new_entry():
+    from frontier_pulse.pipeline.benchmark_analytics import detect_events
+
+    previous = board(
+        "terminal_bench",
+        [("opus-5-5@claude-code", 1, 65, 5, "max")],
+        layer="coding_agent",
+    )
+    current = board(
+        "terminal_bench",
+        [("claude-opus-5-5@claude-code", 1, 70, 5, "max")],
+        layer="coding_agent",
+        day=1,
+    )
+    (event,) = detect_events(current, previous)
+    assert event.kind == "score_jump"
+    assert event.entity_key == "claude-opus-5-5@claude-code"
+    assert (event.previous_score, event.score) == (65, 70)
+
+
+def test_history_skips_ambiguous_legacy_configurations_after_alias_resolution():
+    from frontier_pulse.pipeline.benchmark_analytics import detect_events
+
+    previous = board(
+        "accuracy",
+        [
+            ("fable-5-2", 1, 90, 1, "max"),
+            ("claude-fable-5-2", 4, 65, 1, "max"),
+        ],
+    )
+    current = board("accuracy", [("claude-fable-5-2", 1, 90, 1, "max")], day=1)
+    assert detect_events(current, previous) == []
 
 
 @pytest.mark.parametrize(
@@ -285,13 +394,14 @@ def test_benchmark_snapshot_and_markdown_show_failed_attempt_and_stale_board(tmp
     failure = failed_board("accuracy", day=1)
     harness = board(
         "isolated",
-        [("harness-a", 1, 75, 0.6)],
+        [("harness-flagship", 1, 95, 2), ("harness-knee", 2, 75, 0.6), ("harness-low", 3, 30, 0.3)],
         day=1,
         layer="harness",
     )
-    harness.entries[0].pass_rate = 75
-    harness.entries[0].cache_hit_rate = 95
-    harness.entries[0].raw_metadata["cost_basis"] = "usd_per_pass"
+    for entry in harness.entries:
+        entry.pass_rate = entry.score
+        entry.cache_hit_rate = 95
+        entry.raw_metadata["cost_basis"] = "usd_per_pass"
     run_id = store.record_run("ai", failure.observed_at, [failure, harness])
     state = store.read_run(run_id)
     export_collection(state, tmp_path / "out")
@@ -309,7 +419,14 @@ def test_benchmark_snapshot_and_markdown_show_failed_attempt_and_stale_board(tmp
     assert accuracy["latest_successful"]["entries"][0]["entity_key"] == "old"
     assert accuracy["is_stale"] is True
     assert doc["analytics"]["events"] == []
-    assert [row["source_id"] for row in doc["analytics"]["pareto_frontiers"]] == ["isolated"]
+    (frontier,) = doc["analytics"]["pareto_frontiers"]
+    assert frontier["source_id"] == "isolated"
+    assert [p["entry"]["entity_key"] for p in frontier["points"] if p["sweet_spot"]] == [
+        "harness-knee",
+    ]
+    assert [p["entry"]["entity_key"] for p in frontier["points"] if p["lowest_cost"]] == [
+        "harness-low",
+    ]
     for label in (
         "Layer 1",
         "Layer 2",
@@ -321,6 +438,7 @@ def test_benchmark_snapshot_and_markdown_show_failed_attempt_and_stale_board(tmp
         "https://example.org/accuracy",
         "最强旗舰",
         "性价比甜点",
+        "最低成本",
     ):
         assert label in markdown
 

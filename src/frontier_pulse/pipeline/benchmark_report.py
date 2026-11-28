@@ -45,6 +45,7 @@ def _frontier_json(frontier: ParetoFrontier) -> dict:
                 "entry": point.entry.model_dump(mode="json"),
                 "flagship": point.flagship,
                 "sweet_spot": point.sweet_spot,
+                "lowest_cost": point.lowest_cost,
             }
             for point in frontier.points
         ],
@@ -278,6 +279,7 @@ def _frontiers(items: Sequence[dict]) -> list[str]:
                     for label, present in (
                         ("最强旗舰", point["flagship"]),
                         ("性价比甜点", point["sweet_spot"]),
+                        ("最低成本", point.get("lowest_cost")),
                     )
                     if present
                 )

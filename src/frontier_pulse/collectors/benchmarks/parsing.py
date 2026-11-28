@@ -26,6 +26,24 @@ def key(text: str) -> str:
     return re.sub(r"[\W_]+", "-", normalize("NFKC", text).casefold()).strip("-")
 
 
+_CLAUDE_SHORTHAND = re.compile(r"^(?:fable|opus|sonnet|haiku)-[0-9]")
+_MODEL_ALIASES = {
+    "muse-wonder-1": "muse-wonder",
+    "muse-wonder-1-0": "muse-wonder",
+}
+
+
+def align_entity_key(layer: BenchmarkLayer, value: str) -> str:
+    """Align known publisher aliases, including keys saved before normalization."""
+    if layer == BenchmarkLayer.HARNESS:
+        return value
+    model, separator, harness = value.partition("@")
+    if _CLAUDE_SHORTHAND.match(model):
+        model = f"claude-{model}"
+    model = _MODEL_ALIASES.get(model, model)
+    return f"{model}{separator}{harness}"
+
+
 def entity_key(layer: BenchmarkLayer, row: BenchmarkRow) -> str:
     model = key(row.model_name or "")
     harness = key(row.harness_name or "")
@@ -35,11 +53,10 @@ def entity_key(layer: BenchmarkLayer, row: BenchmarkRow) -> str:
         "github-copilot": "github-copilot-cli",
         "kimicode": "kimi-code-cli",
     }.get(harness, harness)
-    if layer == BenchmarkLayer.MODEL:
-        return model
     if layer == BenchmarkLayer.HARNESS:
         return harness
-    return f"{model}@{harness}"
+    value = f"{model}@{harness}" if layer == BenchmarkLayer.CODING_AGENT else model
+    return align_entity_key(layer, value)
 
 
 _EFFORT_MODES = {"none", "off", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}

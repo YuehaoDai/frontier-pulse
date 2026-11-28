@@ -95,7 +95,21 @@ TERMINAL = flight_html(
                         },
                         "status": "display",
                     },
-                    {"rank": 2, "status": "hidden", "metrics": {"accuracy": 99}},
+                    *[
+                        {
+                            "rank": rank,
+                            "leaderboard_id": "demo",
+                            "metadata": {
+                                "agent_display": {"label": "Claude Code"},
+                                "model_display": {"label": model},
+                                "reasoning_effort": "max",
+                            },
+                            "metrics": {"accuracy": score},
+                            "status": "display",
+                        }
+                        for rank, model, score in [(2, "Opus 5.5", 65.82), (3, "Fable 5.2", 65.76)]
+                    ],
+                    {"rank": 4, "status": "hidden", "metrics": {"accuracy": 99}},
                 ],
             }
         },
@@ -137,6 +151,20 @@ AA_CODING = flight_html(
                 "indexComponentCount": 3,
                 "mean": {},
             },
+            *[
+                {
+                    "agentName": "Claude Code",
+                    "agentSlug": "claude-code",
+                    "model": {
+                        "release": {"shortName": model},
+                        "suffix": "Max, Default Fallback",
+                    },
+                    "indexScore": score,
+                    "indexComponentCount": 3,
+                    "mean": {},
+                }
+                for model, score in [("Claude Fable 5.2", 0.49), ("Claude Opus 5.5", 0.47)]
+            ],
             "$2:props:children:props:rows:0",
         ],
     },

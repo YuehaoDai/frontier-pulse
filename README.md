@@ -86,7 +86,7 @@ uv run frontier-pulse validate-publish
 
 旧版仅配置 LLM 的两阶段路径仍使用 `llm_two_stage`。Jev 启用后，`collect-extensions` 和 `collect-pulse` 仅为规则未覆盖的扩展补分类，每轮默认最多提交 32 个新条目。用 `--jev-max-items 0` 可以只读缓存。在 Jev 模式下，同一批次修改 `config/preferences.md` 的评分权重与条目上限时，简报复用已有评分重新排序。 [M3.5 决策架构](docs/ARCHITECTURE.md#m35-jev-决策降本)
 
-Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集和可写发布两个作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。把 `LLM_API_KEY`、`TYPESAFE_API_KEY`、`OPENROUTER_API_KEY` 配为仓库 Secrets，接口基址和模型标识配为 Variables。决策模型参数只在只读采集作业的暂存步骤注入。 [Git 工作流](docs/GIT_WORKFLOW.md)
+Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集、可写发布和可选通知作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。把 `LLM_API_KEY`、`TYPESAFE_API_KEY`、`OPENROUTER_API_KEY` 配为仓库 Secrets，接口基址和模型标识配为 Variables。决策模型参数只在只读采集作业的暂存步骤注入。 [Git 工作流](docs/GIT_WORKFLOW.md)
 
 配置仓库 Secret `PAGES_DISPATCH_TOKEN` 后，成功推送的新数据提交会触发 Dashboard Pages 自动刷新。请使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。未配置时，可在 Actions 中手动运行 `Dashboard Pages`。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
@@ -117,12 +117,48 @@ npm run preview
 
 GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。工作流收到 `frontier-pulse-data-published` 仓库事件后，会校验并发布 `data` 的快照。首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)
 
+## 简报推送
+
+`deliver` 从已发布目录读取 `manifest.json` 和 `digest/latest.json`，默认选择清单中的领域。用 `--domain <标识>` 选择其他已发布领域，以重复的 `--channel` 筛选渠道。`--dry-run` 输出四路或所选渠道的完整脱敏预览，全程离线，跳过台账和文件写入。
+
+| 渠道 | 配置 | 消息 |
+| --- | --- | --- |
+| 飞书 | `FEISHU_WEBHOOK_URL`，开启签名时再设 `FEISHU_WEBHOOK_SECRET` | 富文本，可包含签名 |
+| 企业微信 | `WECOM_WEBHOOK_URL` | UTF-8 Markdown，每段至多 4096 字节 |
+| Telegram | `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID` | 转义的 HTML，每段至多 4096 字符 |
+| Heptabase | `HEPTABASE_EXPORT_DIR` 或 `--heptabase-dir <目录>` | 带日期和标签的 Markdown 笔记 |
+
+在本地将渠道配置注入环境变量。在 GitHub Actions 中使用同名仓库 Secrets 启用前三条渠道。Daily Pulse 和 Weekly Pulse 仅在新简报随 `data` 提交推送成功后运行通知。未配置的渠道记录为 `skipped_unconfigured`。
+
+```sh
+uv run frontier-pulse deliver --out-dir .frontier-pulse/published --dry-run
+uv run frontier-pulse deliver --out-dir .frontier-pulse/published --channel feishu
+uv run frontier-pulse deliver --channel heptabase --heptabase-dir .frontier-pulse/heptabase
+```
+
+本地默认台账为 `.frontier-pulse/delivery.sqlite3`。用 `--ledger <文件>` 共享同一台账，按渠道、领域和快照 ID 去重。部分送达时再次运行会继续未确认的分段，`--force` 从第一段重发。在线推送失败会返回退出码 1，其余配置有效的渠道仍独立处理。
+
+已启动 Heptabase 桌面应用且本地 CLI 可用时，可显式运行 `uv run frontier-pulse deliver --channel heptabase --heptabase-cli` 创建笔记。Markdown 导出和 CLI 共享 Heptabase 的快照投递台账，改用另一种方式时可显式重发。 [推送和隐私设计](docs/ARCHITECTURE.md#m5-推送与个人实测卡)
+
+## 个人工具实测卡
+
+```sh
+uv run frontier-pulse arsenal upsert example-tool --name "Example Tool" --category cli --notes "本地实测记录"
+uv run frontier-pulse arsenal status example-tool tried
+uv run frontier-pulse arsenal list --domain ai --status tried --category cli --keyword example
+uv run frontier-pulse arsenal show example-tool
+uv run frontier-pulse arsenal export-dashboard --out .frontier-pulse/dashboard-status.json
+uv run frontier-pulse arsenal import-dashboard --in .frontier-pulse/dashboard-status.json
+```
+
+实测卡默认写入 `.frontier-pulse/arsenal/<domain>/<tool_id>.md`。看板同步只交换工具状态和更新时间，实测笔记留在本地。 [模板、状态流转与看板导入导出](knowledge/arsenal/README.md)
+
 ## 本地 MCP 与 ai-radar
 
-MCP 提供本地情报概览、同口径榜单对比、扩展安全查询、生态事件和个人实测卡。仓库根目录下可直接检查内置快照。
+MCP 提供本地情报概览、同口径榜单对比、扩展安全查询、生态事件和个人实测卡。仓库根目录下可直接检查内置快照和 `arsenal upsert` 写入的实测卡。
 
 ```sh
 uv run --offline --locked frontier-pulse mcp check
 ```
 
-在 Cursor、Codex 或 Paseo 中配置 `frontier-pulse mcp serve`，再用 `ai-radar` 查询快照和一手证据。 [客户端接入和端到端联调](docs/MCP_AND_SKILL_GUIDE.md) · [ai-radar Skill](skills/ai-radar/SKILL.md)
+在 Cursor、Codex 或 Paseo 中配置 `frontier-pulse mcp serve`，再用 `ai-radar` 查询快照、一手证据和实测笔记。 [客户端接入和端到端联调](docs/MCP_AND_SKILL_GUIDE.md) · [ai-radar Skill](skills/ai-radar/SKILL.md)

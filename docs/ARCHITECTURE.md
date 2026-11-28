@@ -19,7 +19,7 @@ flowchart LR
 
 ## M0 配置契约
 
-`frontier_pulse.config.load_config(config_dir)` 接收配置目录，返回 `FrontierConfig`。无效配置会抛出 `ConfigError`，诊断包含文件名、字段路径或 YAML 行列。CLI 默认从工作目录的 `config/` 加载，允许通过 `--config-dir` 指定其他目录。两个 CLI 命令均离线执行，校验配置文件格式和引用关系。退出码 `0` 表示有效，`1` 表示配置错误，`2` 表示命令用法错误。
+`frontier_pulse.config.load_config(config_dir)` 接收配置目录，返回 `FrontierConfig`。无效配置会抛出 `ConfigError`，诊断包含文件名、字段路径或 YAML 行列。CLI 默认从工作目录的 `config/` 加载，允许通过 `--config-dir` 指定其他目录。两个配置命令均离线执行，校验配置文件格式和引用关系。退出码 `0` 表示有效，`1` 表示配置错误，`2` 表示命令用法错误。
 
 | 文件 | 主要字段与约束 |
 | --- | --- |
@@ -41,6 +41,27 @@ flowchart LR
 四家官方网站的 Sitemap 均可读取。OpenAI 提供 Sitemap 索引，其余三家返回 URL 集合。GitHub 观察清单保留七个仓库，FrontierHarness Eval 的结果由默认分支维护，核查时 GitHub Releases 为空。 [Anthropic](https://www.anthropic.com/sitemap.xml) · [OpenAI](https://openai.com/sitemap.xml) · [Google DeepMind](https://deepmind.google/sitemap.xml) · [Cognition](https://cognition.com/sitemap.xml) · [FrontierHarness Eval](https://github.com/frontier-harness-eval/eval)
 
 未来的扩展采集器只读取公共目录元数据。简报以发布者、固定版本、权限和传输范围为审计依据，发现信号经人工复核后可进入个人工具库。配置和归档保留公开地址及来源标识，凭据由运行环境提供。
+
+## M1 榜单契约
+
+采集层按 `model`、`coding_agent`、`harness` 记录分层榜单。评分单位、成本分母和时间口径随记录保存。人工复核可按 `source_url` 打开榜单，按 `raw_metadata.data_url` 查看实际采集入口。
+
+| 来源 | 发布数据与口径 |
+| --- | --- |
+| FrontierHarness Eval / Arena | README 的聚合通过率、每次通过成本、缓存命中率及每次通过耗时。Arena Lite 采用完整评测的任务子集。 |
+| Cognition FrontierCode | 当前榜单 HTML 表格的得分、通过率、每次 rollout 成本和输出 token。 |
+| Terminal-Bench | Next.js Flight 的公开排行与分数。成本以试验总成本除以试验数，另存上游总成本。 |
+| Artificial Analysis | Next.js Flight 的模型 Intelligence Index 与 Coding Agent Index。两榜分别保存各自公布的每任务成本与耗时。 |
+| LiveBench | 按应用发布的 CSV 和 JSON 权重重建对应发布日的 Overall。每任务成本由总支出及任务数计算。 |
+| Benchmark Almanac | 模型目录的 Epoch Capabilities Index，保留 Epoch AI 原始指数链接。目录未声明评分方法版本，该榜跳过版本对比。 |
+
+SQLite 用一笔事务写入 `runs`、`source_runs` 和 `benchmark_entries`。重复写入相同观测批次使用同一批次 ID。读取端可以按领域、信源及基准版本查询最近两次成功观测，也可以单独查询最新尝试。
+
+JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`、`summary`、`sources` 和 `analytics`。每个信源的 `attempt` 含本次状态和条数，`latest_successful` 含最近有效完整榜单，`previous_successful` 含同版上一有效观测的摘要。失败且存在历史榜单时，`is_stale` 为 `true`。快照覆盖本批选定的信源，日文件保留当日最新批次。Markdown 展示每个原始榜的前十条。
+
+合成指数按层计算。每个实体在各榜取最佳配置，按并列平均名次换算为 0–100 百分位，单实体榜取 50。实体至少出现在两个不同信源时，取各榜百分位中位数。帕累托前沿在每个榜单的相同版本、得分单位和成本分母内计算，保留得分和成本均相同的并列点。旗舰取前沿最高分，甜点取前沿最高得分除以成本。上述分析使用本批成功观测。
+
+异动比较同源、同基准版本的相邻成功观测，并按实体、推理强度和其他明确配置对齐。得分相对提升至少 2%，或绝对变动达到 2 个百分点、2 指数点或 25 Elo，即记为得分异动。成本异动要求同口径的正成本下降至少 20%。
 
 ## `main` 与 `data`
 

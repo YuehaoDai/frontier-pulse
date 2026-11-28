@@ -1,12 +1,20 @@
-"""Configuration commands for Frontier Pulse."""
+"""Command-line entry points for Frontier Pulse."""
 
 import argparse
+import sqlite3
 import sys
 from collections import Counter
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
+from .collectors.benchmarks import collect_sources
 from .config import ConfigError, FrontierConfig, ModuleName, SourceTier, load_config
+from .pipeline.benchmark_report import collection_paths, export_collection, export_report
+from .storage.sqlite_store import SQLiteStore
+
+_OUTPUT_ROOT = Path(".frontier-pulse")
+_DEFAULT_DB = _OUTPUT_ROOT / "radar.db"
 
 
 def _print_summary(config: FrontierConfig) -> None:
@@ -38,14 +46,86 @@ def _print_summary(config: FrontierConfig) -> None:
     print("Scoring weights " + ", ".join(f"{name}={weight}%" for name, weight in weights.items()))
 
 
+def _distinct_paths(*paths: Path) -> None:
+    if len({path.resolve() for path in paths}) != len(paths):
+        raise ValueError("database and report paths must be distinct")
+
+
+def _collect_benchmarks(args: argparse.Namespace, config: FrontierConfig) -> int:
+    available = {
+        source.id: source
+        for source in config.sources.sources
+        if source.module == ModuleName.BENCHMARKS
+    }
+    selected = list(available) if args.sources is None else args.sources.split(",")
+    selected = list(dict.fromkeys(source_id.strip() for source_id in selected))
+    unknown = [source_id or "(empty)" for source_id in selected if source_id not in available]
+    if unknown:
+        raise ValueError("unknown benchmark sources " + ", ".join(unknown))
+    if not selected:
+        raise ValueError("the configuration has no benchmark sources")
+
+    observed_at = datetime.now(UTC)
+    markdown, latest, dated = collection_paths(args.out_dir, observed_at.date())
+    _distinct_paths(args.db, markdown, latest, dated)
+    results = collect_sources([available[source_id] for source_id in selected], observed_at)
+    store = SQLiteStore(args.db)
+    run_id = store.record_run(config.domain, observed_at, results)
+    with store.publication(run_id) as run:
+        if run is None:
+            raise RuntimeError("recorded benchmark run is missing")
+        updated_latest = export_collection(run, args.out_dir)
+    for result in results:
+        detail = f" {result.error}" if result.error else ""
+        print(
+            f"{result.source_id} {result.status} version={result.board_version or '-'} "
+            f"entries={len(result.entries)} HTTP={result.http_status or '-'}{detail}"
+        )
+    print(f"Benchmark run {run_id[:12]}")
+    if updated_latest:
+        print(f"Wrote {markdown} and {latest}")
+    else:
+        print(f"Newer benchmark reports already exist at {latest.parent}")
+    return 0 if any(result.status == "ok" for result in results) else 1
+
+
+def _report_benchmarks(args: argparse.Namespace) -> int:
+    _distinct_paths(args.db, args.out, args.json_out)
+    if not args.db.is_file():
+        raise ValueError(f"No benchmark runs in {args.db}")
+    with SQLiteStore(args.db).publication() as run:
+        if run is None:
+            raise ValueError(f"No benchmark runs in {args.db}")
+        export_report(run, args.out, args.json_out)
+    print(f"Wrote {args.out} and {args.json_out}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="frontier-pulse", description="Frontier technology radar")
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate-config", help="validate the configuration bundle")
     summary = commands.add_parser("summary-config", help="summarize the configuration bundle")
-    for command in (validate, summary):
+    collect = commands.add_parser(
+        "collect-benchmarks", help="collect public benchmark leaderboards"
+    )
+    report = commands.add_parser("report-benchmarks", help="rebuild the latest benchmark brief")
+    for command in (validate, summary, collect):
         command.add_argument("--config-dir", type=Path, default=Path("config"), help="bundle path")
+    for command in (collect, report):
+        command.add_argument("--db", type=Path, default=_DEFAULT_DB, help="SQLite database path")
+    collect.add_argument("--out-dir", type=Path, default=_OUTPUT_ROOT, help="snapshot root")
+    collect.add_argument("--sources", help="comma-separated benchmark source IDs")
+    report.add_argument("--out", type=Path, default=_OUTPUT_ROOT / "benchmarks/latest.md")
+    report.add_argument("--json-out", type=Path, default=_OUTPUT_ROOT / "benchmarks/latest.json")
     args = parser.parse_args(argv)
+
+    if args.command == "report-benchmarks":
+        try:
+            return _report_benchmarks(args)
+        except (OSError, sqlite3.Error, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
 
     try:
         config = load_config(args.config_dir)
@@ -53,6 +133,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Invalid configuration\n{error}", file=sys.stderr)
         return 1
 
+    if args.command == "collect-benchmarks":
+        try:
+            return _collect_benchmarks(args, config)
+        except (OSError, sqlite3.Error, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
     if args.command == "summary-config":
         _print_summary(config)
     else:

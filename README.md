@@ -116,3 +116,13 @@ npm run preview
 `npm run dev` 提供本地开发服务器。四个视图支持深链，例如 `?domain=ai#benchmarks`。主题偏好和个人工具状态保存在当前浏览器。内置初始快照来自公开榜单、目录及官方发行记录，页面显示真实采集与生成时点。 [看板设计](docs/UI_DESIGN_SPEC.md) · [数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
 
 GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。工作流收到 `frontier-pulse-data-published` 仓库事件后，会校验并发布 `data` 的快照。首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)
+
+## 本地 MCP 与 ai-radar
+
+MCP 提供本地情报概览、同口径榜单对比、扩展安全查询、生态事件和个人实测卡。仓库根目录下可直接检查内置快照。
+
+```sh
+uv run --offline --locked frontier-pulse mcp check
+```
+
+在 Cursor、Codex 或 Paseo 中配置 `frontier-pulse mcp serve`，再用 `ai-radar` 查询快照和一手证据。 [客户端接入和端到端联调](docs/MCP_AND_SKILL_GUIDE.md) · [ai-radar Skill](skills/ai-radar/SKILL.md)

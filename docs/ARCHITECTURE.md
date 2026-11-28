@@ -110,7 +110,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 | M3.5 决策降本 | 领域 taxonomy、公网上游元数据与一手证据。 | Jev 的缓存化初筛、注入拦截、扩展补分类及可复现评估。 |
 | M4 看板 | 已归档的版本化快照及分类。 | 通过 GitHub Pages 按领域、日期、模块和分类筛选的读视图，并呈现时间与一手出处。 |
 | M5 推送与工具库 | 简报候选、偏好与用户实测记录。 | 每日最多 10 条的简报、按简报标识去重的推送记录，以及以 `arsenal_statuses` 管理的本地工具实测条目。 |
-| M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和日期返回结构化数据及来源。 |
+| M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和关键词检索，返回快照时点及证据。 |
 
 ## M4 情报看板与 Pages
 
@@ -125,3 +125,9 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
 
 Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。配置 `PAGES_DISPATCH_TOKEN` 后，M3 成功推送快照会发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取数据快照。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)
+
+## M6 本地 MCP 与 ai-radar
+
+`mcp serve` 使用 stdio JSON-RPC 暴露五个查询工具和五个固定资源。每次公开查询先读清单，再独立读取领域下所需的不可变模块路径。读端校验路径、v1 版本与快照身份并保留发布状态及原始时点。模块加载失败时返回结构化错误，其余模块可继续查询。资源 URI 使用默认领域。
+
+榜单的排名、帕累托前沿、甜点和最低成本在各自 `cohort_id` 内计算。跨榜结果仅来自已发布的百分位合成定义，保留组件、样本数和覆盖情况。扩展查询和资源应用相同的安装字段过滤。个人卡片只从独立配置的本地目录读取，服务仅通过 stdio 返回查询结果。 [数据契约](DASHBOARD_DATA_CONTRACT.md) · [接入与验证](MCP_AND_SKILL_GUIDE.md)

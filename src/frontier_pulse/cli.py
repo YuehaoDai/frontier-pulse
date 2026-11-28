@@ -12,6 +12,8 @@ from .cli_decision import register_decision_command
 from .cli_extensions import register_extension_commands
 from .cli_m3 import register_m3_commands
 from .cli_m3 import run as run_m3
+from .cli_mcp import register_mcp_commands
+from .cli_mcp import run as run_mcp
 from .collectors.benchmarks import collect_sources
 from .config import ConfigError, FrontierConfig, ModuleName, SourceTier, load_config
 from .pipeline.benchmark_report import collection_paths, export_collection, export_report
@@ -125,7 +127,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     register_extension_commands(commands)
     register_m3_commands(commands)
     register_decision_command(commands)
+    register_mcp_commands(commands)
     args = parser.parse_args(argv)
+    if hasattr(args, "mcp_handler"):
+        return run_mcp(args)
     if hasattr(args, "m3_handler"):
         return run_m3(args)
     if hasattr(args, "extension_handler"):

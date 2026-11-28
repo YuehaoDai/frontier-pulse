@@ -102,9 +102,10 @@ describe("manifest and module validation", () => {
     expect(state.modules.ecosystem).toMatchObject({ status: "unavailable", issue: "元数据不完整" });
   });
 
-  it("marks a fresh snapshot expired only after the client passes stale_after", () => {
+  it("marks a fresh snapshot expired at the instant the client reaches stale_after", () => {
     const descriptor = parseManifest(fixture().manifest).domains[0].modules.benchmarks!;
-    expect(isExpired(descriptor, Date.parse(deadline))).toBe(false);
+    expect(isExpired(descriptor, Date.parse(deadline) - 1)).toBe(false);
+    expect(isExpired(descriptor, Date.parse(deadline))).toBe(true);
     expect(isExpired(descriptor, Date.parse(deadline) + 1)).toBe(true);
   });
 

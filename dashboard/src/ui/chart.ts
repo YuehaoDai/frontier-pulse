@@ -7,6 +7,9 @@ import type { SourceHealth } from "../data/contract.ts";
 const displayed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const preciseCost = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const shortNumber = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3, useGrouping: false });
+const pickRadius = 14;
+
+type PlotPoint = { id: string; x: number; y: number; name: string; value: string; node: SVGGElement };
 
 function axisNumber(value: number) {
   if (Math.abs(value) >= 10_000 || (value !== 0 && Math.abs(value) < 0.001)) return value.toExponential(1);
@@ -70,7 +73,8 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
   if (source.length) legend.append(...evidenceLinks(source, sources, true).filter((node): node is HTMLAnchorElement => !!node));
 
   let current = selected;
-  let pointNodes = new Map<string, SVGGElement>();
+  const plotted = new Map<string, PlotPoint>();
+  let hovered: PlotPoint | undefined;
   let focused: string | null = null;
   let previousSize = "";
   let observer: ResizeObserver | undefined;
@@ -79,8 +83,59 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
   const dismiss = (event: KeyboardEvent) => { if (event.key === "Escape" && !tooltip.hidden) hide(); };
   const select = (id: string | null) => {
     current = id;
-    for (const [key, node] of pointNodes) node.setAttribute("aria-pressed", String(key === id));
+    for (const [key, { node }] of plotted) node.setAttribute("aria-pressed", String(key === id));
   };
+
+  function show({ x, y, name, value }: PlotPoint) {
+    tooltip.replaceChildren(html("strong", {}, name), html("span", { class: "mono" }, value));
+    tooltip.hidden = false;
+    const maximum = wrap.clientWidth - tooltip.offsetWidth - 6;
+    tooltip.style.left = Math.max(6, Math.min(x + 14, maximum)) + "px";
+    const position = y - tooltip.offsetHeight - 5;
+    tooltip.style.top = (position > 5 ? position : y + 12) + "px";
+  }
+
+  function nearestPoint(event: MouseEvent) {
+    const inverse = svgChart.getScreenCTM()?.inverse();
+    if (!inverse) return;
+    const x = inverse.a * event.clientX + inverse.c * event.clientY + inverse.e;
+    const y = inverse.b * event.clientX + inverse.d * event.clientY + inverse.f;
+    let nearest: PlotPoint | undefined;
+    let best = pickRadius ** 2;
+    for (const point of plotted.values()) {
+      const distance = (point.x - x) ** 2 + (point.y - y) ** 2;
+      if (distance < best || (distance === best && (!nearest || point.id < nearest.id))) {
+        nearest = point;
+        best = distance;
+      }
+    }
+    return nearest;
+  }
+
+  function hover(point?: PlotPoint) {
+    if (hovered === point) return;
+    hovered?.node.removeAttribute("data-hovered");
+    hovered = point;
+    svgChart.toggleAttribute("data-pointer-near", point !== undefined);
+    if (point) {
+      point.node.setAttribute("data-hovered", "");
+      show(point);
+    }
+  }
+
+  svgChart.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") hover(nearestPoint(event));
+  });
+  svgChart.addEventListener("click", (event) => {
+    // A click synthesized by assistive technology can identify a button without screen coordinates.
+    const id = event.detail === 0 && event.target instanceof Element
+      ? event.target.closest("[data-run-point]")?.getAttribute("data-run-point") : null;
+    const point = id ? plotted.get(id) : nearestPoint(event);
+    if (!point) return;
+    choose(point.id);
+    point.node.focus({ preventScroll: true });
+    show(point);
+  });
 
   function draw() {
     if (!points.length) return;
@@ -100,7 +155,7 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     const { low, high } = range(points.map((point) => point.score), board.metric.scale_min, board.metric.scale_max);
     const x = (cost: number) => left + cost / maxCost * (right - left);
     const y = (score: number) => bottom - (score - low) / (high - low) * (bottom - top);
-    const axes = svg("g", { "aria-hidden": "true" });
+    const axes = svg("g", { "aria-hidden": "true" }, svg("rect", { width, height, fill: "transparent" }));
     const ticks = width < 420 ? 3 : 4;
     for (let index = 0; index <= ticks; index += 1) {
       const ratio = index / ticks;
@@ -129,7 +184,8 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     annotate(min, "最低成本", y(min.score) > bottom - 25 ? -14 : 22);
     if (bend) annotate(bend, "甜点", y(bend.score) < top + 17 ? 19 : -12);
 
-    pointNodes = new Map();
+    hover();
+    plotted.clear();
     const nodes = [...points].sort((a, b) => Number(front.has(a.subject_id)) - Number(front.has(b.subject_id))).map((run) => {
       const id = run.subject_id;
       const ahead = front.has(id);
@@ -137,26 +193,18 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
       const value = formatScore(run.score, board) + " · " + formatCost(run.cost) + " " + costUnit(board);
       const note = [ahead ? "前沿" : "被支配", lowestCost.has(id) ? "最低成本" : "", knee === id ? "甜点" : ""]
         .filter(Boolean).join(" · ");
+      const centerX = x(run.cost);
+      const centerY = y(run.score);
       const group = svg("g", { class: "plot-point" + (ahead ? " on-front" : ""), role: "button", tabindex: 0,
         "aria-label": name + " · " + value + " · " + note, "aria-pressed": String(current === id),
-        "data-run-point": id, transform: "translate(" + x(run.cost) + " " + y(run.score) + ")" },
-        svg("circle", { class: "point-hit", r: 14 }),
+        "data-run-point": id, transform: "translate(" + centerX + " " + centerY + ")" },
         svg("circle", { class: "point-ring", r: 10 }),
         ahead ? svg("path", { class: "point-mark", d: "M0 -6 6 0 0 6 -6 0Z" }) :
           svg("circle", { class: "point-mark", r: 5 }));
-      pointNodes.set(id, group);
-      const show = () => {
-        tooltip.replaceChildren(html("strong", {}, name), html("span", { class: "mono" }, value));
-        tooltip.hidden = false;
-        const maximum = wrap.clientWidth - tooltip.offsetWidth - 6;
-        tooltip.style.left = Math.max(6, Math.min(x(run.cost) + 14, maximum)) + "px";
-        const position = y(run.score) - tooltip.offsetHeight - 5;
-        tooltip.style.top = (position > 5 ? position : y(run.score) + 12) + "px";
-      };
-      group.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") show(); });
-      group.addEventListener("focus", () => { focused = id; show(); });
+      const point: PlotPoint = { id, x: centerX, y: centerY, name, value, node: group };
+      plotted.set(id, point);
+      group.addEventListener("focus", () => { focused = id; show(point); });
       group.addEventListener("blur", () => { focused = null; hide(); });
-      group.addEventListener("click", () => { choose(id); show(); });
       group.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
@@ -167,10 +215,10 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     svgChart.setAttribute("viewBox", "0 0 " + width + " " + height);
     svgChart.replaceChildren(axes, ...nodes, marks);
     hide();
-    if (restoreFocus) pointNodes.get(restoreFocus)?.focus({ preventScroll: true });
+    if (restoreFocus) plotted.get(restoreFocus)?.node.focus({ preventScroll: true });
   }
 
-  wrap.addEventListener("pointerleave", () => { if (!focused) hide(); });
+  wrap.addEventListener("pointerleave", () => { hover(); if (!focused) hide(); });
   function mount() {
     draw();
     document.addEventListener("keydown", dismiss);

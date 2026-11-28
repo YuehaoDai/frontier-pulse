@@ -136,8 +136,8 @@ export function parseSnapshot<K extends Module>(
   return result;
 }
 
-export function isExpired(descriptor: ModuleFile, now: number): boolean {
-  return descriptor.stale_after !== null && now > Date.parse(descriptor.stale_after);
+export function isExpired({ stale_after }: Pick<ModuleFile, "stale_after">, now: number): boolean {
+  return stale_after !== null && now >= Date.parse(stale_after);
 }
 
 export function archiveDates(value: unknown, domain: string): string[] {

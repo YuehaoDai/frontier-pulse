@@ -2,21 +2,14 @@ name: Dashboard Pages
 
 "on":
   workflow_dispatch:
+  # The orphan data branch has no workflow files. M3 sends this event after publishing.
   repository_dispatch:
     types: [frontier-pulse-data-published]
   push:
-    branches: [main, data]
+    branches: [main]
     paths:
       - 'dashboard/**'
       - '.github/workflows/pages.yml'
-      - 'manifest.json'
-      - 'snapshots/**'
-      - 'benchmarks/**'
-      - 'extensions/**'
-      - 'ecosystem/**'
-      - 'digest/**'
-      - 'domains/**'
-      - 'archives/**'
 
 concurrency:
   group: frontier-pulse-pages
@@ -26,7 +19,7 @@ permissions: {}
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/data'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -35,13 +28,13 @@ jobs:
       - name: Check out the dashboard from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref == 'refs/heads/main' && github.sha || 'main' }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Check out a single data revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref == 'refs/heads/data' && github.sha || 'data' }}
+          ref: data
           path: published-data
           persist-credentials: false
 

@@ -361,9 +361,9 @@ button.alert-action:hover { background: var(--hover); }
 .plot-point { cursor: pointer; outline: none; }
 .point-mark { stroke-width: 1.7; stroke: var(--info); fill: var(--surface-alt); }
 .plot-point.on-front .point-mark { stroke: var(--accent); fill: var(--accent); }
-.point-ring { stroke: transparent; stroke-width: 2; fill: none; }
-.plot-point:is([aria-pressed="true"], :focus-visible, :hover) .point-ring { stroke: var(--fg); }
-.point-hit { fill: transparent; }
+.point-ring { stroke: transparent; stroke-width: 2; fill: none; pointer-events: none; }
+.plot-point:is([aria-pressed="true"], :focus-visible, [data-hovered]) .point-ring { stroke: var(--fg); }
+#pareto-chart[data-pointer-near] { cursor: pointer; }
 .plot-key {
   display: flex;
   flex-wrap: wrap;

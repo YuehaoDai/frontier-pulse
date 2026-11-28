@@ -95,4 +95,4 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 
 历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
 
-Pages workflow 可手动触发，也监听看板代码更新和归档数据更新。隔离的 `data` 分支只保存数据，归档作业使用默认 `GITHUB_TOKEN` 推送时，需在成功发布后向本仓库发送 `frontier-pulse-data-published` 事件，以便默认分支的 Pages workflow 读取新提交。发起 `repository_dispatch` 的归档作业已有内容写入权限。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。M3 成功推送快照后，通过 `repository_dispatch` 发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取新提交。发起事件的归档作业使用仓库内容写入权限。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)

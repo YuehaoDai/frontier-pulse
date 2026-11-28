@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDashboard } from "../src/app.ts";
 import { readRoute } from "../src/navigation.ts";
 import { records } from "./records.ts";
-import { fixture, generated, modules } from "./fixtures.ts";
+import { deadline, fixture, generated, modules } from "./fixtures.ts";
 
 let dispose: (() => void) | undefined;
 const element = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -16,13 +16,13 @@ const change = (selector: string, value: string) => {
 const visible = () => element(".view:not([hidden])");
 let manifestCalls = 0;
 
-async function start(path = "?domain=ai#briefing", empty = false) {
+async function start(path = "?domain=ai#briefing", empty = false, now = () => Date.parse(generated)) {
   window.history.replaceState(null, "", "/" + path);
   const sample = empty ? fixture() : records();
   const other = fixture("infra", "infra-one");
   sample.manifest.domains.push(other.entry);
   dispose = mountDashboard({ root: document.body, base: new URL("/project/data/", location.href),
-    now: () => Date.parse(generated), fetcher: async (request) => {
+    now, fetcher: async (request) => {
       const path = new URL(request).pathname;
       if (path.endsWith("/manifest.json")) {
         manifestCalls += 1;
@@ -40,7 +40,7 @@ async function start(path = "?domain=ai#briefing", empty = false) {
 }
 
 beforeEach(() => { manifestCalls = 0; window.localStorage.clear(); });
-afterEach(() => { dispose?.(); dispose = undefined; vi.unstubAllGlobals(); });
+afterEach(() => { dispose?.(); dispose = undefined; vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("dashboard views", () => {
   it("parses a deep link and falls back from unknown domains without changing the tab", async () => {
@@ -75,6 +75,22 @@ describe("dashboard views", () => {
     await vi.waitFor(() => expect(manifestCalls).toBe(current + 1));
     click("#refresh-dashboard");
     await vi.waitFor(() => expect(manifestCalls).toBe(current + 2));
+  });
+
+  it("reveals a fresh snapshot's expiry notice when the periodic check reaches the deadline", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    let now = Date.parse(deadline) - 1;
+    await start("?domain=ai#benchmarks", false, () => now);
+    const notice = element("[data-module-notice]");
+    const badge = element("[data-stale-after]");
+    expect(notice.hidden).toBe(true);
+    expect(badge.hidden).toBe(true);
+
+    now = Date.parse(deadline);
+    vi.advanceTimersByTime(30_000);
+
+    expect(notice.hidden).toBe(false);
+    expect(badge.hidden).toBe(false);
   });
 
   it("opens source health and jumps to the referenced briefing then to the matching run", async () => {

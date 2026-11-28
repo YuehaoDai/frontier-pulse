@@ -1,4 +1,5 @@
 import { Arsenal } from "./arsenal.ts";
+import { isExpired } from "./data/contract.ts";
 import { DashboardLoader, initialState } from "./data/loader.ts";
 import type { DashboardState, Fetch } from "./data/loader.ts";
 import type { Digest } from "./data/module-schemas.ts";
@@ -271,8 +272,9 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (document.visibilityState === "visible") refresh();
   }, { signal });
   const clock = window.setInterval(() => {
+    const checkedAt = now();
     for (const node of main.querySelectorAll<HTMLElement>("[data-stale-after]")) {
-      node.hidden = now() <= Date.parse(node.dataset.staleAfter!);
+      node.hidden = !isExpired({ stale_after: node.getAttribute("data-stale-after") }, checkedAt);
       const notice = node.closest<HTMLElement>("[data-module-notice]");
       if (notice) notice.hidden = node.hidden && notice.dataset.degraded !== "true";
     }

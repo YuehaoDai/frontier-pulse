@@ -25,6 +25,16 @@ Frontier Pulse 是个人前沿技术情报雷达。从 AI 模型、Harness、Ski
 
 使用 Git、Python 3.13 和 `uv`。Windows 上由 Manager 用 `fp-wt new` 分配任务目录，Worker 在分配的 Worktree 内开发并通过 PR 交付。
 
-项目脚手架落地后，从任务目录运行 `uv sync`、`uv run ruff check .` 和 `uv run pytest`。创世阶段由 CI 检查仓库结构、Markdown 和工作流 YAML。`main` 保存研发文件，`data` 保存 GitHub Actions 生成的快照、日报和 SQLite 产物。
+从任务目录运行以下命令安装锁定依赖、执行检查并查看默认配置摘要。
+
+```sh
+uv sync
+uv run ruff check .
+uv run pytest -v
+uv run frontier-pulse validate-config
+uv run frontier-pulse summary-config
+```
+
+两个配置命令支持 `--config-dir`。CI 同时检查关键 Markdown 和工作流 YAML。`main` 保存研发文件，`data` 用于归档 GitHub Actions 生成的快照、日报和 SQLite 产物。 [项目架构](docs/ARCHITECTURE.md)
 
 开发约定见 [AGENTS.md](AGENTS.md) 和 [Git 与 Worktree 工作流](docs/GIT_WORKFLOW.md)。

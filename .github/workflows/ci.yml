@@ -25,14 +25,15 @@ jobs:
       - name: Install Python 3.13
         run: uv python install 3.13
 
-      - name: Lint and test the Python project
+      - name: Lint, test, and validate the Python project
         if: ${{ hashFiles('pyproject.toml') != '' }}
         run: |
-          uv run --python 3.13 --with ruff ruff check .
-          uv run --python 3.13 --with pytest pytest
+          uv sync --locked --python 3.13
+          uv run --locked ruff check .
+          uv run --locked pytest
+          uv run --locked frontier-pulse validate-config
 
-      - name: Validate bootstrap docs and workflows
-        if: ${{ hashFiles('pyproject.toml') == '' }}
+      - name: Validate docs and workflows
         run: |
           uv run --no-project --python 3.13 --with 'markdown-it-py==4.0.0' --with 'PyYAML==6.0.3' python - <<'PY'
           from pathlib import Path
@@ -47,6 +48,8 @@ jobs:
               Path('docs/GIT_WORKFLOW.md'),
               Path('.github/PULL_REQUEST_TEMPLATE.md'),
           ]
+          if Path('pyproject.toml').is_file():
+              docs.append(Path('docs/ARCHITECTURE.md'))
           workflow_dir = Path('.github/workflows')
           ci_workflow = workflow_dir / 'ci.yml'
           required = [*docs, Path('.gitignore'), ci_workflow]

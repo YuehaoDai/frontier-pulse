@@ -57,6 +57,7 @@ const domainEntry = z.object({
   source_health: z.array(sourceHealth).refine((items) => distinct(items, (item) => item.source_id)),
   modules: z.record(z.string(), z.unknown()),
   pipeline_telemetry: pipelineTelemetry,
+  pipeline_path: text.nullish(),
 });
 
 const manifestSchema = z.object({

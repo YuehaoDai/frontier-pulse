@@ -43,6 +43,7 @@ from ..storage.sqlite_store import SQLiteStore
 from ..storage.state_archive import validate_state
 from .dashboard_benchmarks import build_benchmarks
 from .dashboard_extensions import build_extensions
+from .dashboard_pipeline import STAGE2_COMPLETED, build_pipeline
 from .digest import (
     SCORING_VERSION,
     ScoredDigest,
@@ -212,6 +213,7 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
     )
     preferences = config.preferences
     rows = [row.model_dump(mode="json") for row in candidates]
+    llm_config = (llm.base_url, llm.model, llm.filter_model) if llm else None
     if decision is not None:
         categories = config.taxonomy.ecosystem_categories
         evaluation = stable_id(
@@ -223,23 +225,18 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
             rows,
             [category.model_dump(mode="json") for category in categories],
             decision.backend.model,
-            (llm.base_url, llm.model, preferences.focus, preferences.exclusions) if llm else None,
+            (llm_config, preferences.focus, preferences.exclusions, preferences.daily_limit)
+            if llm else None,
         )
         analyzed = stores.ecosystem.read_evaluation(evaluation)
         if analyzed is None:
-            analyzed = stores.ecosystem.save_evaluation(
-                evaluation,
-                asdict(
-                    evaluate_candidates(
-                        candidates,
-                        preferences,
-                        llm,
-                        decision=decision,
-                        domain=config.domain,
-                        categories=categories,
-                    )
-                ),
+            result = evaluate_candidates(
+                candidates, preferences, llm, decision=decision,
+                domain=config.domain, categories=categories,
             )
+            analyzed = asdict(result)
+            if not result.llm_model or result.mode in STAGE2_COMPLETED:
+                analyzed = stores.ecosystem.save_evaluation(evaluation, analyzed)
         else:
             decision.stats.batch_hits += 1
         scored = asdict(rank_candidates(ScoredDigest(**analyzed), preferences))
@@ -250,16 +247,16 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
             config.domain,
             utc_time(at),
             preferences.model_dump(mode="json"),
+            llm_config,
             rows,
         )
         scored = stores.ecosystem.read_evaluation(evaluation)
         if scored is None:
             result = score_candidates(candidates, preferences, llm)
             mode = "rules_only" if result.mode == "deterministic_fallback" else result.mode
-            scored = stores.ecosystem.save_evaluation(
-                evaluation,
-                {**asdict(result), "mode": mode},
-            )
+            scored = {**asdict(result), "mode": mode}
+            if not llm or mode in STAGE2_COMPLETED:
+                scored = stores.ecosystem.save_evaluation(evaluation, scored)
     scored = redact_description_fields(scored)
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
@@ -293,7 +290,11 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
         "weights_pct": weights_for(preferences),
         "items": scored["items"],
         "alerts": list(chosen.values()),
-        **({"decision_stats": scored["decision_stats"]} if scored.get("decision_stats") else {}),
+        **{
+            field: scored[field]
+            for field in ("decision_stats", "model", "llm_model", "executive_summary")
+            if scored.get(field) is not None
+        },
     }
 
 
@@ -320,15 +321,18 @@ def render_digest(payload: DigestFile) -> bytes:
                 "",
             )
         )
+    if payload.executive_summary:
+        lines.extend(("## 当日总评", "", _plain(payload.executive_summary), ""))
     if not payload.items:
         lines.extend(("本批暂无符合一手证据要求的精选。", ""))
     for item in payload.items:
         lines.extend(
             (
-                f"## {item.rank}. {_plain(item.title)}",
+                f"## {item.rank}. {_plain(item.title_zh or item.title)}",
                 "",
-                f"{_plain(item.summary)}（{item.score:.2f} 分）",
+                f"{_plain(item.summary_zh or item.summary)}（{item.score:.2f} 分）",
                 "",
+                *((_plain(item.why_it_matters), "") if item.why_it_matters else ()),
                 " · ".join(f"[{_plain(ev.source_id)}](<{ev.source_url}>)" for ev in item.evidence),
                 "",
             )
@@ -346,6 +350,10 @@ def render_digest(payload: DigestFile) -> bytes:
 def _digest_paths(domain: str, default: str, day: str) -> tuple[str, str]:
     prefix = "" if domain == default else f"domains/{domain}/"
     return f"{prefix}digest/latest.md", f"{prefix}briefings/daily/{day}.md"
+
+
+def _pipeline_alias(domain: str, default: str) -> str:
+    return "pipeline.json" if domain == default else f"domains/{domain}/pipeline.json"
 
 
 def _stage_file(root: Path, path: str, content: bytes) -> None:
@@ -375,12 +383,21 @@ def _validate(root: Path, overlay: dict[str, bytes]) -> Manifest:
     for domain in manifest.domains:
         reference = domain.modules["digest"]
         if reference.path is None:
+            require(domain.pipeline_path is None, "pipeline telemetry requires a digest")
             continue
         day = day_key(reference.generated_at, domain.timezone)
         latest, dated = _digest_paths(domain.domain, manifest.default_domain, day)
         markdown = read(latest)
         check_markdown(markdown)
         require(markdown == read(dated), "briefing archive differs from latest Markdown")
+        if domain.pipeline_path is not None:
+            digest = model(DigestFile, read_json(read(reference.path)))
+            expected_path = snapshot_path(domain.domain, day, digest.snapshot_id, "pipeline")
+            require(domain.pipeline_path == expected_path, "invalid pipeline snapshot path")
+            expected = json_bytes(build_pipeline(digest))
+            alias = _pipeline_alias(domain.domain, manifest.default_domain)
+            require(read(expected_path) == expected and read(alias) == expected,
+                    "pipeline telemetry differs from its digest")
     return manifest
 
 
@@ -391,6 +408,10 @@ def validate_publish(root: Path) -> Manifest:
 def _referenced_files(manifest: Manifest) -> set[str]:
     names = {"manifest.json"}
     for domain in manifest.domains:
+        if domain.pipeline_path is not None:
+            names.update((
+                domain.pipeline_path, _pipeline_alias(domain.domain, manifest.default_domain),
+            ))
         for module, file in domain.modules.items():
             if file.path is None:
                 continue
@@ -563,6 +584,15 @@ def _domain(
     if prior and any(row["status"] == "stale" for row in modules.values()):
         for earlier in prior.source_health:
             health.setdefault(earlier.source_id, earlier.model_dump())
+    pipeline_path = None
+    if modules["digest"]["path"] is not None:
+        digest_file = model(DigestFile, read_json(overlay[alias_path(domain, default, "digest")]))
+        pipeline_path = snapshot_path(
+            domain, digest_file.snapshot_date, digest_file.snapshot_id, "pipeline",
+        )
+        overlay[pipeline_path] = overlay[_pipeline_alias(domain, default)] = json_bytes(
+            build_pipeline(digest_file)
+        )
     return {
         "domain": domain,
         "label": "AI" if domain == "ai" else domain.replace("_", " ").title(),
@@ -570,6 +600,7 @@ def _domain(
         "taxonomy_version": config.taxonomy.schema_version,
         "source_health": [health[key] for key in sorted(health)],
         "modules": modules,
+        **({"pipeline_path": pipeline_path} if pipeline_path else {}),
     }
 
 

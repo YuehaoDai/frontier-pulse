@@ -71,6 +71,12 @@ class BenchmarkEntry(BenchmarkRow):
         """Configuration identity within a board, preserving effort and known variants."""
         return self.entity_key, self.effort or "", str(self.raw_metadata.get("variant") or "")
 
+    @property
+    def sub_benchmark(self) -> str:
+        if self.source_id == "benchmark_almanac":
+            return str(self.raw_metadata.get("sub_benchmark") or self.board_version.split(":")[0])
+        return ""
+
     @model_validator(mode="after")
     def check_layer(self) -> Self:
         if self.layer != BenchmarkLayer.HARNESS and self.model_name is None:
@@ -117,7 +123,8 @@ class SourceFetchResult(_StrictModel):
                 entry.observed_at,
             ):
                 raise ValueError("entries must match their source attempt")
-        if len({entry.identity for entry in self.entries}) != len(self.entries):
+        identities = {(entry.sub_benchmark, entry.identity) for entry in self.entries}
+        if len(identities) != len(self.entries):
             raise ValueError("duplicate configuration within a board")
         if len({entry.domain for entry in self.entries}) != 1:
             raise ValueError("all entries must belong to one domain")

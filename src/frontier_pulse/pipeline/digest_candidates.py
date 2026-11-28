@@ -19,7 +19,9 @@ def _proofs(*evidence: list[dict]) -> tuple[Evidence, ...]:
 
 
 def _benchmark_name(run: dict) -> str:
-    return " × ".join(run[key]["name"] for key in ("model", "harness") if run[key])
+    return run.get("display_name") or " × ".join(
+        run[key]["name"] for key in ("model", "harness") if run[key]
+    )
 
 
 def _leader(cohort: dict) -> dict | None:
@@ -57,10 +59,8 @@ def _benchmark_alert(current, older, cohort, kind, summary):
         cohort_id=cohort["id"],
         measured=True,
     )
-    baseline = (
-        f"{cohort['benchmark']['name']} {cohort['benchmark']['version']} · "
-        f"{cohort['id']} · 前次观测 {older['evidence'][0]['observed_at']}"
-    )
+    label = cohort.get("label") or f"{cohort['benchmark']['name']} {cohort['benchmark']['version']}"
+    baseline = f"{label} · 前次观测 {older['evidence'][0]['observed_at']}"
     return candidate, AlertProposal(
         kind=kind,
         candidate_id=candidate.id,
@@ -242,6 +242,7 @@ def build_candidates(
         if not recent:
             continue
         tool = tool_by_id[event["tool_id"]]
+        category = event.get("category_id") or tool["category_id"]
         candidates.append(
             _candidate(
                 "ecosystem",
@@ -250,7 +251,8 @@ def build_candidates(
                 event["summary"],
                 _proofs(event["evidence"]),
                 event["kind"],
-                categorized=tool["category_id"] != UNCATEGORIZED,
+                categorized=category != UNCATEGORIZED,
+                category_id=category,
             )
         )
     return candidates, alerts

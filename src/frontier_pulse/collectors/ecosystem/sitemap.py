@@ -1,25 +1,151 @@
 """Resolve official sitemap indexes and diff page metadata across clean observations."""
 
+import asyncio
 import gzip
 import re
 from collections import deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
+from html.parser import HTMLParser
 from io import BytesIO
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 import httpx
 
 from ...config.models import Sitemap
-from ...public_data import clean_text, public_url, upstream_time, utc_time
+from ...public_data import clean_text, excluded_url, public_url, upstream_time, utc_time
 from ...publication.schema import Evidence
 from .http import MAX_BODY, CollectionError
 from .models import Signal, SourceResult
 
 _COLD_LIMIT = 5
 _MAX_SITEMAPS = 128
+_PAGE_LIMIT = 25
+_PAGE_TIMEOUT = 5.0
+_PAGE_BYTES = 48 * 1024
+_FIRST_SEEN = "官方站点首次观察到该页面（Sitemap）。"
+_NEW_PAGE = "官方站点新增该页面（Sitemap）。"
+_NEW_PAGE_SUMMARIES = frozenset({_FIRST_SEEN, _NEW_PAGE})
+
+
+class _PageHead(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.head_done = False
+        self.title_parts: list[str] | None = None
+        self.fields: dict[str, str] = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "body":
+            self.head_done = True
+        if self.head_done:
+            return
+        if tag == "title":
+            self.title_parts = []
+        if tag == "meta":
+            values = dict(attrs)
+            key = (values.get("property") or values.get("name") or "").strip().casefold()
+            if key in {"description", "og:title", "og:description"}:
+                value = clean_text(values.get("content"), 180 if key == "og:title" else 500)
+                if value:
+                    self.fields.setdefault(key, value)
+
+    def handle_data(self, data):
+        if self.title_parts is not None and not self.head_done:
+            self.title_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "title" and self.title_parts is not None and not self.head_done:
+            title = clean_text("".join(self.title_parts), 180)
+            if title:
+                self.fields.setdefault("title", title)
+            self.title_parts = None
+        if tag == "head":
+            self.head_done = True
+
+
+async def _page_metadata(
+    client: httpx.AsyncClient, url: str, excluded: frozenset[str],
+) -> dict[str, str]:
+    host = _host(url)
+    try:
+        async with asyncio.timeout(_PAGE_TIMEOUT):
+            for _ in range(3):
+                if not public_url(url) or _host(url) != host or excluded_url(url, excluded):
+                    return {}
+                async with client.stream("GET", url) as response:
+                    if response.is_redirect and (location := response.headers.get("location")):
+                        url = urljoin(url, location)
+                        continue
+                    content_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
+                    if not response.is_success or content_type.strip() not in {
+                        "text/html", "application/xhtml+xml",
+                    }:
+                        return {}
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes(chunk_size=4096):
+                        body.extend(chunk[:_PAGE_BYTES - len(body)])
+                        if len(body) >= _PAGE_BYTES:
+                            break
+                    parser = _PageHead()
+                    parser.feed(body.decode(response.encoding or "utf-8", errors="replace"))
+                    parser.close()
+                    fields = parser.fields
+                    return {
+                        key: value for key, value in (
+                            ("title", fields.get("og:title") or fields.get("title")),
+                            ("summary", fields.get("og:description") or fields.get("description")),
+                        ) if value
+                    }
+    except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, LookupError, OSError):
+        pass
+    return {}
+
+
+async def _read_pages(urls, excluded, transport) -> dict[str, dict[str, str]]:
+    slots = asyncio.Semaphore(6)
+    async with httpx.AsyncClient(
+        transport=transport, timeout=_PAGE_TIMEOUT, follow_redirects=False,
+        headers={
+            "User-Agent": "FrontierPulse/0.1 (public ecosystem tracker)",
+            "Accept": "text/html, application/xhtml+xml", "Accept-Encoding": "identity",
+            "Range": f"bytes=0-{_PAGE_BYTES - 1}",
+        },
+    ) as client:
+        async def read(url):
+            async with slots:
+                return await _page_metadata(client, url, excluded)
+
+        metadata = await asyncio.gather(*(read(url) for url in urls))
+    return dict(zip(urls, metadata, strict=True))
+
+
+def enrich_sitemap_pages(
+    results: tuple[SourceResult, ...],
+    sitemaps: list[Sitemap],
+    excluded: frozenset[str],
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> tuple[SourceResult, ...]:
+    hosts = {source.id: _host(str(source.url)) for source in sitemaps}
+    eligible = sorted(
+        ((row.revision or "", row.url) for result in results for row in result.signals
+         if row.summary in _NEW_PAGE_SUMMARIES and hosts.get(result.source_id) == _host(row.url)),
+        reverse=True,
+    )
+    urls = list(dict.fromkeys(url for _, url in eligible))[:_PAGE_LIMIT]
+    if not urls:
+        return results
+    metadata = asyncio.run(_read_pages(urls, excluded, transport))
+    return tuple(
+        result.model_copy(update={"signals": tuple(
+            row.model_copy(update=metadata[row.url])
+            if row.url in metadata and row.summary in _NEW_PAGE_SUMMARIES else row
+            for row in result.signals
+        )}) if result.source_id in hosts else result
+        for result in results
+    )
 
 
 def _xml(body: bytes) -> ElementTree.Element:
@@ -68,12 +194,12 @@ def _diff(
     for url, lastmod in changed:
         segment = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
         title = clean_text(segment.replace("-", " "), 180) or source.name
-        action = (
-            "官方站点首次观察到该页面"
+        summary = (
+            _FIRST_SEEN
             if previous is None
-            else "官方站点新增该页面"
+            else _NEW_PAGE
             if url not in previous
-            else "官方站点更新该页面的修改时间"
+            else "官方站点更新该页面的修改时间（Sitemap）。"
         )
         output.append(
             Signal(
@@ -81,7 +207,7 @@ def _diff(
                 tool_url=f"https://{urlsplit(url).netloc}/",
                 name=source.name,
                 title=title,
-                summary=f"{action}（Sitemap）。",
+                summary=summary,
                 event_kind="capability",
                 revision=lastmod,
                 version=None,

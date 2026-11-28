@@ -44,15 +44,19 @@ _DESCRIPTION_FIELDS = frozenset(
         "description",
         "display_name",
         "error",
+        "executive_summary",
         "label",
         "message",
         "name",
         "protocol_description",
         "risk_notes",
         "summary",
+        "summary_zh",
         "title",
+        "title_zh",
         "verification_signals",
         "warnings",
+        "why_it_matters",
     }
 )
 

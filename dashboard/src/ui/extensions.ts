@@ -5,8 +5,9 @@ import { hero, moduleNotice, unavailable } from "./context.ts";
 import type { ViewContext } from "./context.ts";
 import { action, empty, evidenceLinks, externalLink, html, icon, summarize, timestamp, toggleGroup } from "./dom.ts";
 
-const rankingLabels = { rising: "本周黑马", established: "存量霸榜" } as const;
+const rankingLabels = { established: "热门扩展", rising: "本周黑马" } as const;
 const metricLabels = { stars: "星标", installs: "安装", downloads: "下载" };
+const popularityLabels = { stars: "星标", installs: "累计安装", trending: "近期安装", rank: "官方排行" };
 const securityLabels = {
   reviewed: ["✓", "已复核", "good"], needs_review: ["!", "待复核", "caution"],
   unreviewed: ["?", "未审计", "caution"], blocked: ["×", "已阻止", "bad"],
@@ -19,7 +20,7 @@ export type ExtensionFilters = {
   category: string;
   search: string;
 };
-export const extensionFilters = (): ExtensionFilters => ({ ranking: "rising", type: "all", category: "all", search: "" });
+export const extensionFilters = (): ExtensionFilters => ({ ranking: "established", type: "all", category: "all", search: "" });
 
 function securityDetail(entry: Extension, context: ViewContext) {
   const sources = context.domain?.source_health ?? [];
@@ -138,7 +139,22 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     const byId = new Map(items.map((item) => [item.id, item]));
     const ranked = new Set<string>();
     const groups: HTMLElement[] = [];
-    for (const group of snapshot.ranking_groups.filter((item) => item.kind === filter.ranking)) {
+    const popularity = (a: Extension, b: Extension) => Number(Boolean(b.has_verified_metric)) -
+      Number(Boolean(a.has_verified_metric)) || (b.popularity_score ?? 0) - (a.popularity_score ?? 0) ||
+      a.name.localeCompare(b.name, "zh-CN");
+    const recommended = filter.ranking === "established" &&
+      snapshot.extensions.some((item) => item.has_verified_metric != null);
+    if (recommended) {
+      const verified = items.filter((item) => item.popularity_metric).sort(popularity);
+      if (verified.length) groups.push(html("section", { class: "ranking-group" }, ...verified.map((item) => {
+        ranked.add(item.id);
+        const metric = item.popularity_metric!;
+        const source = context.domain?.source_health.find((source) => source.source_id === metric.source_id);
+        const label = [popularityLabels[metric.kind], source?.label].filter(Boolean).join(" · ");
+        return row(item, (metric.kind === "rank" ? "#" : "") + formatCount.format(metric.value), label, null);
+      })));
+    }
+    for (const group of snapshot.ranking_groups.filter((item) => !recommended && item.kind === filter.ranking)) {
       const rows = group.entries.flatMap((item) => {
         const extension = byId.get(item.extension_id);
         if (!extension) return [];
@@ -155,7 +171,7 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
           group.window_start ? " · 七日窗口结束 " : " · 统计时点 ", timestamp(group.observed_at, zone),
           ...evidenceLinks(group.evidence, sources))), ...rows));
     }
-    const remaining = items.filter((item) => !ranked.has(item.id)).sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+    const remaining = items.filter((item) => !ranked.has(item.id)).sort(popularity);
     if (remaining.length) {
       groups.push(html("section", { class: "ranking-group" },
         html("header", { class: "rank-group-head" }, html("h3", {}, "暂无本榜统计"), html("p", { class: "small muted" },
@@ -174,7 +190,7 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
           ...evidenceLinks(item.evidence.filter((evidence) => evidence.source_url !== item.upstream_url),
             context.domain?.source_health ?? []))),
       html("div", { class: "catalog-action num" }, html("strong", { class: "mono" }, value),
-        html("span", { class: "small muted" }, rank === null ? null : metric + " · 第 " + rank + " 名")),
+        html("span", { class: "small muted" }, rank === null ? metric : metric + " · 第 " + rank + " 名")),
       securityDetail(item, context));
   }
 

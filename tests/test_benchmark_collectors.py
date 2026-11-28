@@ -178,7 +178,37 @@ def test_public_board_aliases_align_claude_code_across_all_three_coding_sources(
     assert fable.entity_key == "claude-fable-5-2@claude-code"
 
 
-def test_aa_coding_dashboard_keeps_exact_component_versions():
+def test_dashboard_publishes_all_eight_sources_as_complete_versioned_cohorts():
+    from frontier_pulse.pipeline.dashboard_benchmarks import build_benchmarks
+
+    def respond(request):
+        if request.url.path == "/":
+            source = "livebench" if request.url.host == "livebench.ai" else "terminal_bench"
+            return httpx.Response(200, text=BOARDS[source][1])
+        for path, markup in BOARDS.values():
+            if request.url.path == path:
+                return httpx.Response(200, text=markup)
+        return httpx.Response(200, text=LIVE_FILES[request.url.path])
+
+    boards = _collect(list(BOARDS), respond)
+    payload, incomplete = build_benchmarks(load_config(CONFIG_DIR), boards)
+    cohorts = {row["benchmark"]["id"]: row for row in payload["cohorts"]}
+    assert len(payload["cohorts"]) == len(cohorts) == 8
+    assert set(cohorts) == set(BOARDS)
+    assert not incomplete and payload["coverage"]["status"] == "complete"
+    assert set(payload["coverage"]["mapped_source_ids"]) == set(BOARDS)
+    for row in cohorts.values():
+        assert all(row[field] for field in ("label", "description", "metric_label", "category"))
+        assert "tasks-" not in row["label"]
+        assert row["runs"]
+    assert cohorts["frontier_harness_eval"]["fixed_model"] is None
+    assert "GLM-5.3" in cohorts["frontier_harness_eval"]["evaluation_models"]
+    assert cohorts["frontier_harness_arena"]["evaluation_models"] is None
+    assert cohorts["frontier_harness_arena"]["cost_basis"]["unit"] == "usd_per_pass"
+    assert cohorts["benchmark_almanac"]["metric_label"] == "Epoch Capabilities Index"
+
+
+def test_aa_coding_dashboard_keeps_run_settings_and_unpinned_versions_together():
     from frontier_pulse.pipeline.dashboard_benchmarks import build_benchmarks
 
     versions = {
@@ -191,18 +221,56 @@ def test_aa_coding_dashboard_keeps_exact_component_versions():
     }
     markup = flight_html({"benchmarkRows": [
         {**AA_FEATURED, "versions": versions},
+        {**AA_FEATURED, "versions": versions, "model": {
+            **AA_FEATURED["model"], "suffix": "High, Default Fallback",
+        }},
         {**AA_FEATURED, "agentName": "Rolling CLI", "versions": unpinned},
     ]}, "Artificial Analysis Coding Agent Index v2.1")
     boards = _collect(["artificial_analysis_coding_agents"],
                       lambda request: httpx.Response(200, text=markup))
     payload, incomplete = build_benchmarks(load_config(CONFIG_DIR), boards)
-    assert incomplete
+    assert not incomplete
     cohort, = payload["cohorts"]
     assert cohort["layer"] == "model_harness"
     assert cohort["task_set"]["version"] == "frontiercode-v2.0+swe-atlas-qna+terminal-bench-v4"
-    run, = cohort["runs"]
-    assert run["model"]["version"] == "Gemini 4 Neon"
-    assert run["harness"]["version"] == "0.1.8"
+    runs = cohort["runs"]
+    assert len({run["subject_id"] for run in runs}) == len(runs) == 3
+    assert len({run["display_name"] for run in runs}) == len(runs)
+    assert {run["harness"]["version"] for run in runs} == {"0.1.8", "未公布"}
+    assert {run["model"]["version"] for run in runs} == {"Gemini 4 Neon"}
+    assert {run["effort"] for run in runs} == {"xhigh", "high"}
+    assert {run["variant"] for run in runs} == {None, "default-fallback"}
+
+
+def test_almanac_sub_benchmarks_preserve_independent_scores_from_sqlite(tmp_path):
+    from frontier_pulse.pipeline.dashboard_benchmarks import build_benchmarks
+    from frontier_pulse.storage.sqlite_store import SQLiteStore
+
+    [board] = _collect(
+        ["benchmark_almanac"],
+        lambda _: httpx.Response(200, text=BOARDS["benchmark_almanac"][1]),
+    )
+    first = board.entries[0]
+    other = first.model_copy(update={
+        "score": 65.0,
+        "raw_metadata": {
+            "sub_benchmark": "aa-intelligence",
+            "sub_benchmark_label": "Artificial Analysis Intelligence Index",
+        },
+    })
+    multi = type(board).model_validate({
+        **board.model_dump(), "entries": [*board.entries, other],
+    })
+    store = SQLiteStore(tmp_path / "almanac.db")
+    store.record_run("ai", OBSERVED, [multi])
+    stored = store.source_history("ai", "benchmark_almanac", OBSERVED)
+    payload, incomplete = build_benchmarks(load_config(CONFIG_DIR), [stored])
+    assert not incomplete
+    cohorts = {row["metric_label"]: row for row in payload["cohorts"]}
+    assert set(cohorts) == {"Epoch Capabilities Index", "Artificial Analysis Intelligence Index"}
+    assert len(cohorts["Epoch Capabilities Index"]["runs"]) == 2
+    aa_runs = cohorts["Artificial Analysis Intelligence Index"]["runs"]
+    assert [run["score"] for run in aa_runs] == [65]
 
 
 @pytest.mark.parametrize(

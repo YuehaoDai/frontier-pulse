@@ -11,7 +11,7 @@ from .discovery import collect_discovery
 from .github import collect_repository
 from .http import CollectionError, fetch
 from .models import SourceResult
-from .sitemap import collect_sitemap
+from .sitemap import collect_sitemap, enrich_sitemap_pages
 
 
 def source_entries(config: FrontierConfig) -> list[Source | Sitemap | Repository]:
@@ -29,6 +29,8 @@ def collect_sources(
     baselines: dict[str, dict[str, str | None]],
     excluded: frozenset[str],
     cadence: Cadence,
+    *,
+    transport: httpx.BaseTransport | None = None,
 ) -> tuple[SourceResult, ...]:
     keywords = [word for cat in config.taxonomy.ecosystem_categories for word in cat.keywords]
 
@@ -60,4 +62,10 @@ def collect_sources(
         if cadence == Cadence.WEEKLY or not isinstance(source, Source) or source.cadence == cadence
     ]
     with ThreadPoolExecutor(max_workers=6) as pool:
-        return tuple(pool.map(collect, scheduled))
+        results = tuple(pool.map(collect, scheduled))
+        # Keep a caller's synchronous-only test transport isolated from the network.
+        if transport is None or isinstance(transport, httpx.AsyncBaseTransport):
+            return pool.submit(
+                enrich_sitemap_pages, results, config.watchlist.sitemaps, excluded, transport,
+            ).result()
+        return results

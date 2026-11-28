@@ -66,7 +66,7 @@ def _evaluate(args: argparse.Namespace) -> None:
         require(not args.live_jev or jev is not None, "live Jev requires a configured API key")
         baseline = None
         if args.live_llm:
-            require(llm is not None, "live LLM baseline requires LLM_API_KEY and LLM_MODEL")
+            require(llm is not None, "live LLM baseline requires a configured endpoint and model")
             model = args.llm_baseline_model or llm.filter_model
             require(bool(model), "set LLM_FILTER_MODEL or --llm-baseline-model for the baseline")
             baseline = BaselineBackend(replace(llm, filter_model=model), model)

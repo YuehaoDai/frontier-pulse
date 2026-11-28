@@ -1,7 +1,11 @@
 import type { BenchmarkRun, Benchmarks, Cohort, Composite } from "./data/module-schemas.ts";
 
 export function runName(run: BenchmarkRun) {
-  return [run.model?.name, run.harness?.name].filter(Boolean).join(" × ");
+  return run.display_name ?? [run.model?.name, run.harness?.name].filter(Boolean).join(" × ");
+}
+
+export function cohortName(board: Cohort) {
+  return board.label ?? [board.benchmark.name, board.benchmark.version, cohortQualifier(board)].filter(Boolean).join(" · ");
 }
 
 export function cohortQualifier(board: Cohort) {

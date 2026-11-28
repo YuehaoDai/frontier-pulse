@@ -51,10 +51,13 @@ def test_two_stage_filters_before_scoring_and_checks_dynamic_weights():
         else:
             assert [row["id"] for row in data["candidates"]] == ["b"]
             result = {
+                "executive_summary": "工作区引擎更新了任务调度。团队可以用并行任务核对实际收益。",
                 "items": [
                     {
                         "id": "b",
-                        "summary": "新版工作区引擎已发布",
+                        "title_zh": "工作区引擎更新任务调度",
+                        "summary_zh": "新版工作区引擎已发布",
+                        "why_it_matters": "团队可在已有工作树验证并行调度。",
                         "scores": {
                             "novelty": 100,
                             "utility": 40,
@@ -74,10 +77,80 @@ def test_two_stage_filters_before_scoring_and_checks_dynamic_weights():
             LLM(client, "https://llm.example.org/v1", "fixture", "large", "small"),
         )
     assert output.mode == "llm_two_stage"
+    assert output.llm_model == "large"
+    assert output.executive_summary.endswith("核对实际收益。")
+    assert output.items[0]["title_zh"] == "工作区引擎更新任务调度"
     assert models == ["small", "large"]
     assert [(i["id"], i["score"], i["summary"]) for i in output.items] == [
         ("b", 32.0, "新版工作区引擎已发布")
     ]
+
+
+def test_configured_llm_uses_deepseek_default_on_a_configured_compatible_endpoint(monkeypatch):
+    from frontier_pulse.pipeline.llm import configured_llm
+
+    monkeypatch.setenv("LLM_API_KEY", "fixture-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://llm.example.org/v1")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    with configured_llm(True) as llm:
+        assert llm.model == "deepseek-v4.1-flash-1017"
+    monkeypatch.setenv("LLM_MODEL", "explicit-deployment")
+    with configured_llm(True) as llm:
+        assert llm.model == "explicit-deployment"
+
+
+def test_stage_two_placeholder_fallback_can_retry_the_same_batch(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    from frontier_pulse.pipeline import publish as publisher
+    from frontier_pulse.pipeline.llm import LLM
+
+    config = load_config()
+    database, root = tmp_path / "state.db", tmp_path / "published"
+    seed_batch(database, config, NOW, ok=True)
+    for key in ("TYPESAFE_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    accepted = False
+
+    def respond(request):
+        messages = json.loads(request.content)["messages"]
+        identifier = json.loads(messages[-1]["content"])["candidates"][0]["id"]
+        if "keep_ids" in messages[0]["content"]:
+            payload = {"keep_ids": [identifier]}
+        else:
+            payload = {
+                "executive_summary": "更新涵盖一个具体发布。采用前可以复核兼容性。",
+                "items": [{
+                    "id": identifier, "title_zh": "一手发布更新",
+                    "summary_zh": "采用前请核对版本。"
+                    if accepted else "官方站点首次观察到该页面。",
+                    "why_it_matters": "维护者需要核对兼容性。",
+                    "scores": {
+                        "novelty": 90, "utility": 88, "authority": 95, "value": 60, "safety": 75,
+                    },
+                }],
+            }
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(payload)}}]},
+        )
+
+    @contextmanager
+    def llm(_enabled):
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            yield LLM(client, "https://llm.example.org/v1", "fixture", "deepseek-v4.1-flash-1017")
+
+    monkeypatch.setattr(publisher, "configured_llm", llm)
+    publisher.publish([config], database, root, use_llm=True)
+    failed = json.loads((root / "pipeline.json").read_bytes())
+    assert failed["stage_two"] == {
+        "candidates": 1, "evaluated": 0, "model": "deepseek-v4.1-flash-1017", "status": "fallback",
+    }
+    accepted = True
+    publisher.publish([config], database, root, use_llm=True)
+    retried = json.loads((root / "pipeline.json").read_bytes())
+    assert retried["stage_two"]["status"] == "completed"
+    assert retried["stage_two"]["evaluated"] == 1
+    assert retried["snapshot_id"] != failed["snapshot_id"]
 
 
 @pytest.mark.parametrize(

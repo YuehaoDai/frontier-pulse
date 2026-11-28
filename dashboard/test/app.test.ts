@@ -68,6 +68,15 @@ describe("dashboard views", () => {
     expect(location.search + location.hash).toBe("?domain=infra#extensions");
   });
 
+  it("starts the extension view with verified popularity ahead of catalog entries", async () => {
+    await start("?domain=ai#extensions");
+    expect(element('[data-extension-ranking="established"]').getAttribute("aria-pressed")).toBe("true");
+    const top = element("[data-extension-card]");
+    expect(top.dataset.extensionCard).toBe("mcp-tool");
+    expect(top.textContent).toContain("42");
+    expect(top.textContent).toContain("星标");
+  });
+
   it("revalidates on return to the foreground and on explicit refresh", async () => {
     await start();
     const current = manifestCalls;

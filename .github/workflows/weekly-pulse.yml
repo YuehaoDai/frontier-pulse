@@ -10,12 +10,15 @@ name: Weekly Pulse
         type: boolean
         default: false
 
+permissions: {}
+
 jobs:
   archive:
-    name: Refresh weekly and daily sources
+    name: Refresh weekly and daily sources, publish and notify
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
+    # Runs collect_and_stage, publish_data and the permissions: {} notify_digest tail.
     uses: ./.github/workflows/daily-pulse.yml
     with:
       cadence: weekly
@@ -25,3 +28,8 @@ jobs:
       TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       PAGES_DISPATCH_TOKEN: ${{ secrets.PAGES_DISPATCH_TOKEN }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+      WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

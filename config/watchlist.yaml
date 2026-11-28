@@ -1,0 +1,68 @@
+# Official sitemaps and public GitHub repositories verified on 2026-11-28.
+schema_version: 1
+sitemaps:
+  - id: anthropic_sitemap
+    name: Anthropic News and Research
+    url: https://www.anthropic.com/sitemap.xml
+    domain: ai
+    path_prefixes: [/news/, /research/]
+  - id: openai_sitemap
+    name: OpenAI Updates and Research
+    url: https://openai.com/sitemap.xml
+    domain: ai
+    path_prefixes: [/index/]
+  - id: google_deepmind_sitemap
+    name: Google DeepMind Blog
+    url: https://deepmind.google/sitemap.xml
+    domain: ai
+    path_prefixes: [/blog/]
+  - id: cognition_sitemap
+    name: Cognition Blog
+    url: https://cognition.com/sitemap.xml
+    domain: ai
+    path_prefixes: [/blog/]
+
+repositories:
+  - id: paseo_repo
+    repo: getpaseo/paseo
+    module: ecosystem
+    category: agent_workspace_orchestration
+    domain: ai
+    track_releases: true
+  - id: frontier_harness_eval_repo
+    repo: frontier-harness-eval/eval
+    module: ecosystem
+    category: eval_observability
+    domain: ai
+    # Results are committed on the default branch. No GitHub releases at verification time.
+    track_releases: false
+  - id: vercel_skills_repo
+    repo: vercel-labs/skills
+    module: extensions
+    category: meta_skills
+    domain: ai
+    track_releases: true
+  - id: mcp_registry_repo
+    repo: modelcontextprotocol/registry
+    module: extensions
+    category: meta_skills
+    domain: ai
+    track_releases: true
+  - id: claude_code_repo
+    repo: anthropics/claude-code
+    module: extensions
+    category: coding_engineering
+    domain: ai
+    track_releases: true
+  - id: codex_repo
+    repo: openai/codex
+    module: extensions
+    category: coding_engineering
+    domain: ai
+    track_releases: true
+  - id: opencode_repo
+    repo: anomalyco/opencode
+    module: extensions
+    category: coding_engineering
+    domain: ai
+    track_releases: true

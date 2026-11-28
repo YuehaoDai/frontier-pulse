@@ -1,0 +1,134 @@
+# Public endpoints verified on 2026-11-28. Catalog entries are discovery metadata.
+schema_version: 1
+default_domain: ai
+sources:
+  # Benchmarks
+  - id: cognition_frontiercode
+    name: Cognition FrontierCode 2.0
+    url: https://cognition.com/frontiercode
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: Cognition 发布的真实软件工程任务榜单，追踪模型与 Harness 组合的得分和单任务成本。
+  - id: frontier_harness_eval
+    name: FrontierHarness Eval
+    url: https://github.com/frontier-harness-eval/eval
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: 项目公开的任务定义与评测结果，保留 Harness、模型与运行设置。
+  - id: frontier_harness_arena
+    name: FrontierHarness Arena
+    url: https://github.com/frontier-harness-eval/arena
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: FrontierHarness 的公开榜单项目，可比较同一任务上的多组 Harness 运行结果。
+  - id: terminal_bench
+    name: Terminal-Bench 4.1
+    url: https://www.tbench.ai/
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: 维护者发布的终端任务基准，按基准版本比较 Agent、模型和执行环境。
+  - id: artificial_analysis_models
+    name: Artificial Analysis Models
+    url: https://artificialanalysis.ai/leaderboards/models
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: Artificial Analysis 自测的模型能力、API 价格、速度与延迟。
+  - id: artificial_analysis_coding_agents
+    name: Artificial Analysis Coding Agents
+    url: https://artificialanalysis.ai/agents/coding-agents
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: Artificial Analysis 自测的编码 Agent 成绩、成本与运行时间。
+  - id: livebench
+    name: LiveBench 2.0
+    url: https://livebench.ai/
+    tier: T1
+    module: benchmarks
+    cadence: daily
+    description: 由评测团队维护，关注长周期开放式任务的模型成绩与版本演进。
+  - id: benchmark_almanac
+    name: Benchmark Almanac
+    url: https://www.benchmarkalmanac.com/
+    tier: T1.5
+    module: benchmarks
+    cadence: weekly
+    description: 汇集官方榜单、Epoch AI 实测以及模型卡，保留每项成绩的原始出处和口径。
+
+  # Extensions
+  - id: skills_sh_trending
+    name: skills.sh Trending
+    url: https://www.skills.sh/trending
+    tier: T2
+    module: extensions
+    cadence: daily
+    description: 通过安装趋势发现短期增长的 Agent Skill，再回到上游仓库核查。
+  - id: skills_sh_leaderboard
+    name: skills.sh Leaderboard
+    url: https://www.skills.sh/
+    tier: T2
+    module: extensions
+    cadence: weekly
+    description: 跟踪 Skill 累计安装量与来源仓库，用于发现有持续采用迹象的工具。
+  - id: official_mcp_registry
+    name: Official MCP Registry
+    url: https://registry.modelcontextprotocol.io/
+    tier: T1
+    module: extensions
+    cadence: daily
+    description: MCP 项目的公共注册表，提供服务发布者、版本和分发元数据。
+  - id: smithery_skills
+    name: Smithery Skills Registry
+    url: https://registry.smithery.ai/skills
+    tier: T1.5
+    module: extensions
+    cadence: weekly
+    description: 核验时仍返回 Skills JSON 的公共目录入口，用于发现命名空间和上游项目。
+  - id: smithery_servers
+    name: Smithery MCP Servers
+    url: https://www.smithery.ai/servers
+    tier: T1.5
+    module: extensions
+    cadence: weekly
+    description: Arcade 运营的 MCP 公共目录，用于定位发布者和服务方的官方地址。
+  - id: mcp_toplist
+    name: MCP Toplist
+    url: https://mcptoplist.com/mcp-server-list
+    tier: T2
+    module: extensions
+    cadence: weekly
+    description: 社区维护的 MCP 发现目录，入选工具需追溯到发布者和上游仓库。
+
+  # Ecosystem
+  - id: github_trending
+    name: GitHub Trending
+    url: https://github.com/trending
+    tier: T2
+    module: ecosystem
+    cadence: daily
+    description: 发现新兴 AI 仓库，后续用连续快照计算增速并核实其发布记录。
+  - id: hacker_news_algolia
+    name: Hacker News Algolia AI and Show HN
+    url: https://hn.algolia.com/api/v1/search_by_date
+    tier: T2
+    module: ecosystem
+    cadence: daily
+    description: 查询 AI 相关帖子和 Show HN 新工具，保留讨论链接及原始发布链接。
+  - id: smol_ai_news
+    name: AINews by smol.ai
+    url: https://news.smol.ai/
+    tier: T1.5
+    module: ecosystem
+    cadence: daily
+    description: 此入口跳转至 Latent Space 的 AINews，适合发现线索并回查一手来源。
+
+excluded_sources:
+  - id: clawhub
+    name: ClawHub
+    url: https://clawhub.ai/
+    reason: 社区技能可携带可执行代码和提示指令。恶意上传、凭据读取及供应链替换风险超出本项目的自动采集范围。

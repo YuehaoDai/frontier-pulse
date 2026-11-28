@@ -1,8 +1,11 @@
 """Parse GitHub Trending, HN Algolia and the AINews edition index."""
 
 import re
+from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
+
+import httpx
 
 from ...config.models import Source
 from ...public_data import clean_text, excluded_url, public_url, upstream_time, utc_time
@@ -12,6 +15,27 @@ from .http import CollectionError, Response, fetch
 from .models import Signal
 
 _ARTICLES = re.compile(r"<article\b([^>]*)>(.*?)</article\s*>", re.S | re.I)
+_STAR_GAIN = re.compile(r"(?<![\d,])(\d[\d,]{0,14})\s+stars?\s+(today|this week)\b", re.I)
+_REPOSITORY_TOPIC = re.compile(
+    r"\b(?:ai|llms?|agents?|agentic|mcp|rag|inference|evals?|embeddings?|multimodal|"
+    r"skills|model serving|language models?|machine learning|deep learning|"
+    r"neural networks?|developer tools?|devtools|cli|sdk|coding assistants?|"
+    r"cursor (?:plugins?|rules|ide|agent)|"
+    r"codex|claude|gemini|openai|anthropic|ollama|pytorch|vllm)\b"
+    r"|人工智能|智能体|大模型|推理|多模态|开发工具",
+    re.I,
+)
+_NON_SOFTWARE = re.compile(
+    r"\b(?:awesome|curated (?:list|collection)|(?:a |the )?list of .*?(?:tools|agents|resources)|"
+    r"interview (?:questions?|prep)|(?:study|lecture|course) notes|cheat sheets?|"
+    r"step by step tutorial|(?:course|tutorial) (?:notes|slides|solutions)|"
+    r"game launcher|food recipes?|meal planner|cooking recipes?|"
+    r"landing page(?: template)?|marketing (?:site|website))\b"
+    r"|面试题|学习笔记|资料合集|游戏启动器|菜谱",
+    re.I,
+)
+_NON_REPO_PATHS = {"topics", "orgs", "users", "sponsors", "features", "marketplace",
+                   "collections", "settings", "search", "login", "about", "events"}
 _AI_TERMS = (
     "ai",
     "llm",
@@ -38,11 +62,14 @@ class Card(HTMLParser):
         self.links: list[tuple[str, str]] = []
         self.heading_links: list[str] = []
         self.description = ""
+        self.language: str | None = None
         self.published_at = None
-        self._parts: list[str] = []
-        self._tag = ""
+        self.text_parts: list[str] = []
+        self._link: list[str] | None = None
+        self._paragraph: list[str] | None = None
         self._href = ""
         self._heading: str | None = None
+        self._in_language = False
         self.feed(text)
         self.close()
 
@@ -52,26 +79,37 @@ class Card(HTMLParser):
             self.published_at = upstream_time(attributes.get("datetime"))
         if tag in {"h1", "h2", "h3"}:
             self._heading = tag
-        if tag in {"a", "p"}:
-            self._tag, self._parts, self._href = tag, [], attributes.get("href") or ""
+        if tag == "span" and attributes.get("itemprop") == "programmingLanguage":
+            self._in_language = True
+        if tag == "a":
+            self._link, self._href = [], attributes.get("href") or ""
+        if tag == "p" and not self.description:
+            self._paragraph = []
+        elif tag == "br" and self._paragraph is not None:
+            self._paragraph.append(" ")
 
     def handle_data(self, data: str) -> None:
-        if self._tag:
-            self._parts.append(data)
+        self.text_parts.append(data)
+        if self._in_language:
+            self.language = clean_text(data, 55) or self.language
+        if self._link is not None:
+            self._link.append(data)
+        if self._paragraph is not None:
+            self._paragraph.append(data)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "span":
+            self._in_language = False
         if tag == self._heading:
             self._heading = None
-        if tag != self._tag:
-            return
-        value = clean_text("".join(self._parts))
-        if tag == "a":
-            self.links.append((self._href, value))
+        if tag == "a" and self._link is not None:
+            self.links.append((self._href, clean_text("".join(self._link))))
             if self._heading:
                 self.heading_links.append(self._href)
-        elif not self.description:
-            self.description = value
-        self._tag = ""
+            self._link = None
+        if tag == "p" and self._paragraph is not None:
+            self.description = clean_text("".join(self._paragraph))
+            self._paragraph = None
 
 
 def repository_slug(value: str) -> str | None:
@@ -79,9 +117,19 @@ def repository_slug(value: str) -> str | None:
     if parts.hostname != "github.com":
         return None
     slug = "/".join(parts.path.strip("/").split("/")[:2]).removesuffix(".git")
-    if REPO_SLUG.fullmatch(slug) and slug.split("/")[0] not in {"topics", "orgs", "users"}:
+    if REPO_SLUG.fullmatch(slug) and slug.casefold().split("/")[0] not in _NON_REPO_PATHS:
         return slug.casefold()
     return None
+
+
+def software_repository(slug: str, summary: str, topics: list[str] | None = None) -> bool:
+    name = slug.split("/")[-1].replace("-", " ").replace("_", " ")
+    description = summary.replace("-", " ").replace("_", " ")
+    return (
+        name not in {"food", "recipes", "cookbook", "notes", "interview"}
+        and not _NON_SOFTWARE.search(f"{name} {description}")
+        and bool(_REPOSITORY_TOPIC.search(f"{name} {description} {' '.join(topics or [])}"))
+    )
 
 
 def _signal(
@@ -95,7 +143,7 @@ def _signal(
     external_id: str | None,
     published: str | None = None,
     counter: int | None = None,
-    rescan: bool = False,
+    **details,
 ) -> Signal:
     slug = repository_slug(url)
     return Signal(
@@ -106,7 +154,6 @@ def _signal(
         repository=slug,
         tool_url=f"https://github.com/{slug}" if slug else None,
         counter=counter,
-        rescan=rescan,
         evidence=Evidence(
             source_id=source.id,
             source_url=evidence_url,
@@ -115,6 +162,7 @@ def _signal(
             external_id=external_id,
             kind="discovery",
         ),
+        **details,
     )
 
 
@@ -135,14 +183,15 @@ def _trending(source: Source, at, response: Response) -> tuple[Signal, ...]:
         if not (repo := next(((url, slug) for url, slug in links if slug), None)):
             continue
         url, slug = repo
-        stars = next(
-            (
-                int(value.replace(",", ""))
-                for href, value in card.links
-                if href.endswith("/stargazers") and re.fullmatch(r"[0-9][0-9,]{0,14}", value)
-            ),
-            None,
-        )
+        if source.domain == "ai" and not software_repository(slug, card.description):
+            continue
+        counts = {
+            urlsplit(href).path.rsplit("/", 1)[-1]: int(value.replace(",", ""))
+            for href, value in card.links
+            if re.fullmatch(r"\d{1,3}(?:,\d{3})+|\d{1,15}", value)
+        }
+        gain = _STAR_GAIN.search(" ".join(card.text_parts))
+        stars = counts.get("stargazers")
         rows.append(
             _signal(
                 source,
@@ -153,15 +202,98 @@ def _trending(source: Source, at, response: Response) -> tuple[Signal, ...]:
                 summary=card.description,
                 external_id=slug,
                 counter=stars,
-                rescan=True,
+                stars=stars,
+                forks=counts.get("forks"),
+                language=card.language,
+                stars_delta=int(gain[1].replace(",", "")) if gain else None,
+                delta_window=("day" if gain[2].casefold() == "today" else "week") if gain else None,
+                rescan=stars is not None,
             )
         )
-    if not found or not rows:
+    if not found:
         raise CollectionError("parse_error")
     return tuple(rows)
 
 
-def _news(source: Source, at, response: Response) -> tuple[Signal, ...]:
+def _recent_repositories(source: Source, at: datetime, client) -> tuple[Signal, ...]:
+    cutoff = at.astimezone(UTC).date() - timedelta(days=21)
+    response = fetch(client, "https://api.github.com/search/repositories", params={
+        "q": f"topic:ai created:>={cutoff} stars:>=80 archived:false fork:false",
+        "sort": "stars",
+        "order": "desc",
+        "per_page": 12,
+    }, timeout=6)
+    data = response.json()
+    if not isinstance(data, dict) or not isinstance(items := data.get("items"), list):
+        raise CollectionError("parse_error")
+    rows = []
+    for item in items[:12]:
+        if not isinstance(item, dict) or not (url := public_url(item.get("html_url"))):
+            continue
+        slug = repository_slug(url)
+        description = clean_text(item.get("description"))
+        topics = repo_topics(item.get("topics"))
+        stars = count(item.get("stargazers_count"))
+        if (
+            not slug or stars is None or item.get("archived") or item.get("fork")
+            or not software_repository(slug, description, topics)
+        ):
+            continue
+        rows.append(_signal(
+            source, at, url=url, evidence_url=public_url(response.url),
+            title=slug, summary=description, external_id=slug,
+            stars=stars, counter=stars, forks=count(item.get("forks_count")),
+            language=clean_text(item.get("language"), 55) or None, topics=topics, rescan=True,
+        ))
+    return tuple(rows)
+
+
+def repo_topics(value: object) -> list[str] | None:
+    if isinstance(value, list):
+        return [text for item in value[:20] if (text := clean_text(item, 55))]
+    return None
+
+
+def _github_discovery(source: Source, at: datetime, client) -> tuple[Signal, ...]:
+    rows = []
+    seen = set()
+    successful = False
+    failure = CollectionError("upstream_unavailable")
+    for window in ("daily", "weekly"):
+        try:
+            response = fetch(client, str(source.url), params={"since": window}, timeout=10)
+            for row in _trending(source, at, response):
+                key = (row.repository, row.delta_window)
+                if key not in seen:
+                    rows.append(row)
+                    seen.add(key)
+            successful = True
+        except CollectionError as error:
+            if window == "daily":
+                failure = error
+        except httpx.HTTPError:
+            continue
+    if source.domain == "ai":
+        try:
+            rows.extend(_recent_repositories(source, at, client))
+            successful = True
+        except (httpx.HTTPError, ValueError, RecursionError):
+            # The optional Search endpoint has independent, tighter rate limits.
+            pass
+    if not successful:
+        raise failure
+    return tuple(rows)
+
+
+def _repo_links(html: str, page_url: str, *, limit: int) -> list[str]:
+    return list(dict.fromkeys(
+        slug for href, _ in Card(html).links
+        if (url := public_url(urljoin(page_url, href))) and (slug := repository_slug(url))
+    ))[:limit]
+
+
+def _news(source: Source, at: datetime, client) -> tuple[Signal, ...]:
+    response = fetch(client, str(source.url))
     rows = {}
     for attrs, text in _ARTICLES.findall(response.body.decode("utf-8", errors="replace")):
         if "post-card" not in attrs:
@@ -185,7 +317,23 @@ def _news(source: Source, at, response: Response) -> tuple[Signal, ...]:
                 )
     if not rows:
         raise CollectionError("parse_error")
-    return tuple(list(rows.values())[:20])
+    editions = list(rows.values())[:20]
+    mentions = []
+    for edition in editions[:2]:
+        published = edition.evidence.published_at
+        if published and at - datetime.fromisoformat(published) > timedelta(days=7):
+            continue
+        try:
+            page = fetch(client, edition.url, timeout=5, limit=1024 * 1024, truncate=True)
+            repos = _repo_links(page.body.decode("utf-8", errors="replace"), page.url, limit=30)
+        except (httpx.HTTPError, ValueError, RecursionError):
+            continue
+        for slug in repos:
+            mentions.append(_signal(
+                source, at, url=f"https://github.com/{slug}", evidence_url=edition.url,
+                title=edition.title, summary=edition.summary, external_id=slug, published=published,
+            ))
+    return (*editions, *mentions)
 
 
 def _hn(source: Source, at, client, keywords) -> tuple[Signal, ...]:
@@ -223,17 +371,22 @@ def _hn(source: Source, at, client, keywords) -> tuple[Signal, ...]:
             discussion = f"https://news.ycombinator.com/item?id={external_id}"
             url = public_url(item.get("url")) or discussion
             points = count(item.get("points"))
+            body = item.get("story_text")
+            if isinstance(body, str) and not repository_slug(url):
+                links = _repo_links(body[:8000], discussion, limit=1)
+                if links:
+                    url = f"https://github.com/{links[0]}"
             rows[external_id] = _signal(
                 source,
                 at,
                 url=url,
                 evidence_url=discussion,
                 title=title,
-                summary="Hacker News 发现线索。",
+                summary=clean_text(body) if isinstance(body, str) and "<" not in body else "",
                 external_id=external_id,
                 published=upstream_time(item.get("created_at")),
                 counter=points,
-                rescan=points is not None and points >= 30,
+                comments=count(item.get("num_comments")),
             )
     return tuple(rows.values())
 
@@ -241,9 +394,9 @@ def _hn(source: Source, at, client, keywords) -> tuple[Signal, ...]:
 def collect_discovery(source: Source, at, client, keywords, excluded) -> tuple[Signal, ...]:
     match source.id:
         case "github_trending":
-            rows = _trending(source, at, fetch(client, str(source.url)))
+            rows = _github_discovery(source, at, client)
         case "smol_ai_news" | "ainews":
-            rows = _news(source, at, fetch(client, str(source.url)))
+            rows = _news(source, at, client)
         case "hacker_news_algolia":
             rows = _hn(
                 source, at, client, (*_AI_TERMS, *keywords) if source.domain == "ai" else keywords

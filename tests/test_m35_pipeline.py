@@ -121,17 +121,16 @@ def seed_eco(database):
         ("Unrelated announcement", "5"),
         ("Invalid provider reply", "6"),
     ):
-        source = "paseo_repo"
-        url = f"https://github.com/getpaseo/paseo/releases/tag/v{version}"
+        source = "anthropic_sitemap"
+        url = f"https://www.anthropic.com/news/agent-workspace-{version}"
         signals.append(
             Signal(
                 url=url,
-                tool_url="https://github.com/getpaseo/paseo",
-                name="Paseo",
+                tool_url="https://www.anthropic.com/",
+                name="Anthropic",
                 title=title,
-                summary=f"Release metadata {version} from info@example.org.",
-                event_kind="release",
-                version=version,
+                summary=f"Release metadata {version} for workspaces from info@example.org.",
+                event_kind="capability",
                 evidence=Evidence(
                     source_id=source,
                     source_url=url,

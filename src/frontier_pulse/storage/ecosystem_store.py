@@ -138,6 +138,28 @@ class EcosystemStore:
             ).fetchone()
         return SourceResult.model_validate_json(row[0]) if row else None
 
+    def recent_signals(
+        self, domain: str, source_ids: Sequence[str], start: datetime, end: datetime,
+    ) -> list[SourceResult]:
+        if not source_ids:
+            return []
+        placeholders = ", ".join("?" for _ in source_ids)
+        with self._connect() as db:
+            return [
+                SourceResult.model_validate_json(row[0])
+                for row in db.execute(
+                    f"""
+                    SELECT json_remove(s.result_json, '$.sitemap')
+                    FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
+                    WHERE r.domain = ? AND r.observed_at BETWEEN ? AND ?
+                    AND s.source_id IN ({placeholders}) AND s.status != 'failed'
+                    AND json_array_length(s.result_json, '$.signals') > 0
+                    ORDER BY r.observed_at DESC, r.run_id DESC, s.source_id
+                    """,
+                    (domain, _stamp(start), _stamp(end), *source_ids),
+                )
+            ]
+
     def read_evaluation(self, key: str) -> dict | None:
         with self._connect() as db:
             row = db.execute(

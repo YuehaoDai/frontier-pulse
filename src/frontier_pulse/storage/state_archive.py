@@ -130,7 +130,8 @@ def _prune(connection: sqlite3.Connection, tables: set[str]) -> None:
         latest = connection.execute(f"SELECT MAX(observed_at) FROM {batch}").fetchone()[0]
         if latest is None:
             continue
-        cutoff = (datetime.fromisoformat(latest) - timedelta(days=_KEEP_DAYS)).isoformat(
+        keep_days = 14 if batch == "ecosystem_runs" else _KEEP_DAYS
+        cutoff = (datetime.fromisoformat(latest) - timedelta(days=keep_days)).isoformat(
             timespec="microseconds",
         )
         connection.execute("CREATE TEMP TABLE discarded (run_id TEXT PRIMARY KEY)")

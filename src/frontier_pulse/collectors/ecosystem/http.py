@@ -55,13 +55,22 @@ def public_client(
         yield client
 
 
-def fetch(client: httpx.Client, url: str, *, params: dict | None = None) -> Response:
+def fetch(
+    client: httpx.Client,
+    url: str,
+    *,
+    params: dict | None = None,
+    timeout: float | None = None,
+    limit: int = MAX_BODY,
+    truncate: bool = False,
+) -> Response:
     headers = {}
     if httpx.URL(url).host == "api.github.com":
         headers["Accept"] = "application/vnd.github+json"
         if token := os.environ.get("GITHUB_TOKEN", "").strip():
             headers["Authorization"] = f"Bearer {token}"
-    with client.stream("GET", url, params=params, headers=headers) as response:
+    deadline = httpx.USE_CLIENT_DEFAULT if timeout is None else timeout
+    with client.stream("GET", url, params=params, headers=headers, timeout=deadline) as response:
         if response.status_code == 429 or (
             response.status_code == 403
             and (
@@ -73,8 +82,10 @@ def fetch(client: httpx.Client, url: str, *, params: dict | None = None) -> Resp
         if not response.is_success:
             raise CollectionError("upstream_unavailable")
         body = bytearray()
-        for chunk in response.iter_bytes(chunk_size=65536):
+        for chunk in response.iter_bytes(chunk_size=min(limit, 65536)):
             body.extend(chunk)
-            if len(body) > MAX_BODY:
+            if truncate and len(body) >= limit:
+                return Response(bytes(body[:limit]), str(response.url))
+            if len(body) > limit:
                 raise CollectionError("parse_error")
         return Response(bytes(body), str(response.url))

@@ -338,6 +338,13 @@ class ToolRelation(Record):
     evidence: Annotated[list[Evidence], Field(min_length=1)]
 
 
+DeltaWindow = Literal["day", "week", "snapshot"]
+VerificationStatus = Literal[
+    "verified_hot", "verified_tool", "official_release", "community_signal",
+]
+SignalKind = Literal["trending_surge", "official_update", "release_highlight", "community_buzz"]
+
+
 class Tool(Record):
     id: Id
     name: Nonempty
@@ -346,6 +353,20 @@ class Tool(Record):
     upstream_url: HttpsUrl
     evidence: Annotated[list[Evidence], Field(min_length=1)]
     relations: list[ToolRelation]
+    repository: str | None = None
+    stars: Count | None = None
+    stars_delta: int | None = None
+    delta_window: DeltaWindow | None = None
+    forks: Count | None = None
+    language: str | None = None
+    license: str | None = None
+    topics: list[str] | None = None
+    pushed_at: UtcTime | None = None
+    verdict: str | None = None
+    why_trending: str | None = None
+    highlights: list[str] | None = None
+    momentum_score: Percent | None = None
+    verification_status: VerificationStatus | None = None
 
 
 class ToolEvent(Record):
@@ -357,6 +378,9 @@ class ToolEvent(Record):
     summary: Nonempty
     evidence: Annotated[list[Evidence], Field(min_length=1)]
     category_id: Id | None = None
+    signal_kind: SignalKind | None = None
+    highlights: list[str] | None = None
+    metrics_summary: str | None = None
 
 
 class EcosystemFile(Snapshot):

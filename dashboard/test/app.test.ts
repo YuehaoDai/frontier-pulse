@@ -312,6 +312,7 @@ describe("dashboard views", () => {
 
   it("preserves a tool state filter, returns focus and reloads domain-scoped personal status", async () => {
     await start("?domain=ai#ecosystem");
+    click('[data-radar-view="directory"]');
     click(".tool-row details summary");
     expect(visible().textContent).toContain("对照浏览器操作入口");
     click('[data-arsenal-filter="to_try"]');
@@ -321,11 +322,12 @@ describe("dashboard views", () => {
     expect(element("#action-status").textContent).toMatch(/Ego Lite.*主力/);
     dispose?.();
     await start("?domain=ai#ecosystem");
+    click('[data-radar-view="directory"]');
     expect(element<HTMLSelectElement>('[data-tool-status="ego-lite"]').value).toBe("daily_driver");
-    expect(visible().textContent).toContain("浏览器方案对照");
+    expect(visible().textContent).not.toContain("浏览器方案对照");
   });
 
-  it("prioritizes published radar updates and keeps prereleases available through a filter", async () => {
+  it("offers the official view when a historical snapshot has no verified hotspots", async () => {
     const sample = records();
     Object.assign(sample.files.ecosystem, { events: [
       { id: "alpha", tool_id: "ego-lite", kind: "release", version: "v2.0.0-alpha.1", title: "Ego Lite alpha",
@@ -335,16 +337,75 @@ describe("dashboard views", () => {
         evidence: [{ ...evidence[0], published_at: "2026-11-27T12:00:00Z" }] },
     ] });
     await start("?domain=ai#ecosystem", false, undefined, sample);
+    expect(visible().textContent).toMatch(/暂无.*热点/);
+    expect(visible().querySelector("aside")).toBeNull();
+    element<HTMLButtonElement>(".radar-content .empty button").click();
     const event = element('[data-tool-event="official"]');
     expect(event.textContent).toContain("Browser controls update");
     expect(event.querySelector("time")?.dateTime).toBe("2026-11-27T12:00:00Z");
     expect(event.querySelector("a")?.href).toBe(evidence[0].source_url);
     expect(visible().querySelector('[data-tool-event="alpha"]')).toBeNull();
-    click("[data-radar-prereleases]");
-    expect(visible().querySelector('[data-tool-event="alpha"]')).not.toBeNull();
-    click('[data-eco-category="engineering_architecture"]');
-    expect(visible().querySelector('[data-tool-event="alpha"]')).toBeNull();
-    expect(visible().querySelector('[data-tool-event="official"]')).not.toBeNull();
+  });
+
+  it("ranks verified hotspots, renders their evidence, and shares their arsenal state with the directory", async () => {
+    const sample = records();
+    const base = sample.files.ecosystem.tools[0];
+    const hot = {
+      ...base, id: "repo", name: "lab/context-stack", repository: "lab/context-stack",
+      relations: [], category_id: "open_source_frameworks", verification_status: "verified_hot",
+      upstream_url: "https://github.com/lab/context-stack", stars: 18420, stars_delta: 2480, delta_window: "week",
+      forks: 1201, language: "Python", license: "Apache-2.0", momentum_score: 94,
+      summary: "为 LLM 应用构建可复用的检索与索引流程",
+      verdict: "可替代现有检索管线中的索引组件",
+      why_trending: "总星标 18,420 · 本周 +2,480 ★ · HN 共振（56 条评论）",
+      highlights: ["本地增量索引", "回答链接到原文段落"],
+      evidence: [...evidence, { ...evidence[0], source_id: "hacker_news_algolia",
+        source_url: "https://news.ycombinator.com/item?id=123", kind: "discovery" }],
+    };
+    Object.assign(sample.files.ecosystem, { tools: [
+      { ...hot, id: "slow", momentum_score: 34, stars_delta: 400, name: "lab/smaller-tool" },
+      hot, ...sample.files.ecosystem.tools,
+      { ...base, id: "news", name: "CEO resigns", relations: [], summary: "A report about the resignation",
+        evidence: [{ ...evidence[0], source_id: "hacker_news_algolia", kind: "discovery" }] },
+    ] });
+    await start("?domain=ai#ecosystem", false, undefined, sample);
+    const first = element(".radar-hot");
+    expect(first.dataset.toolCard).toBe("repo");
+    expect(first.querySelector<HTMLAnchorElement>("h3 a")?.href).toBe("https://github.com/lab/context-stack");
+    for (const text of ["18.4k", "本周 +2,480", "可替代现有检索管线", "56 条评论", "回答链接到原文段落",
+      "Python", "Apache-2.0", "Forks", "HN 共振"]) expect(first.textContent).toContain(text);
+    change('[data-tool-status="repo"]', "tried");
+    click('[data-radar-view="directory"]');
+    click('[data-arsenal-filter="tried"]');
+    expect(element<HTMLSelectElement>('[data-tool-status="repo"]').value).toBe("tried");
+    expect(document.querySelector('[data-tool-card="slow"]')).toBeNull();
+    click('[data-arsenal-filter="all"]');
+    expect(document.querySelector('[data-tool-card="news"]')).toBeNull();
+    click('[data-eco-category="open_source_frameworks"]');
+    expect(document.querySelector('[data-tool-card="ego-lite"]')).toBeNull();
+  });
+
+  it("opens official release notes through a linked briefing record", async () => {
+    const sample = records();
+    Object.assign(sample.files.ecosystem, { events: [
+      { id: "stable", tool_id: "ego-lite", kind: "release", version: "v1.2.2", title: "Session restore",
+        summary: "工作区恢复支持共用配置", evidence, signal_kind: "release_highlight",
+        metrics_summary: "合并同周 3 个小补丁", highlights: ["修复恢复会话时的冲突"] },
+      { id: "official", tool_id: "ego-lite", kind: "capability", version: null, title: "Official article",
+        summary: "发布新的开发工具文档", signal_kind: "official_update", evidence },
+    ] });
+    Object.assign(sample.files.digest.items[0], {
+      module: "ecosystem", related: { snapshot_id: "batch-one", record_id: "stable", cohort_id: null },
+    });
+    await start("?domain=ai#briefing", false, undefined, sample);
+    click("#brief-new [data-related]");
+    expect(visible().id).toBe("view-ecosystem");
+    expect(element('[data-radar-view="official"]').getAttribute("aria-pressed")).toBe("true");
+    const release = element('[data-tool-event="stable"]');
+    expect(document.activeElement).toBe(release);
+    expect(release.textContent).toContain("合并同周 3 个小补丁");
+    expect(release.textContent).toContain("修复恢复会话时的冲突");
+    expect(element('[data-tool-event="official"]').textContent).toContain("发布新的开发工具文档");
   });
 
   it.each(["briefing", "benchmarks", "extensions", "ecosystem"])("shows a valid empty snapshot for %s", async (view) => {

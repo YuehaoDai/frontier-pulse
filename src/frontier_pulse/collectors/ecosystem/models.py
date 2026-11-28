@@ -1,11 +1,21 @@
 """Normalized ecosystem observations. Upstream HTML/XML and bodies stay in memory."""
 
 from datetime import datetime, timedelta
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, model_validator
 
-from ...publication.schema import EventKind, Evidence, HttpsUrl, Id, IssueCode, Record
+from ...publication.schema import (
+    Count,
+    DeltaWindow,
+    EventKind,
+    Evidence,
+    HttpsUrl,
+    Id,
+    IssueCode,
+    Record,
+    UtcTime,
+)
 
 
 class Signal(Record):
@@ -20,8 +30,21 @@ class Signal(Record):
     event_kind: EventKind | None = None
     version: str | None = None
     revision: str | None = None
-    counter: Annotated[int, Field(ge=0)] | None = None
+    counter: Count | None = None
     rescan: bool = False
+    stars: Count | None = None
+    stars_delta: int | None = None
+    delta_window: DeltaWindow | None = None
+    forks: Count | None = None
+    language: str | None = None
+    license: str | None = None
+    topics: list[str] | None = None
+    pushed_at: UtcTime | None = None
+    created_at: UtcTime | None = None
+    fork: bool | None = None
+    readme: str | None = None
+    comments: Count | None = None
+    highlights: list[str] | None = None
 
 
 class SourceResult(Record):

@@ -27,7 +27,9 @@ _PAGE_TIMEOUT = 5.0
 _PAGE_BYTES = 48 * 1024
 _FIRST_SEEN = "官方站点首次观察到该页面（Sitemap）。"
 _NEW_PAGE = "官方站点新增该页面（Sitemap）。"
-_NEW_PAGE_SUMMARIES = frozenset({_FIRST_SEEN, _NEW_PAGE})
+_UPDATED_PAGE = "官方站点更新该页面的修改时间（Sitemap）。"
+_UNENRICHED = frozenset({_FIRST_SEEN, _NEW_PAGE, _UPDATED_PAGE})
+_PUBLISHED_FIELDS = ("article:published_time", "datepublished", "publication_date")
 
 
 class _PageHead(HTMLParser):
@@ -46,8 +48,10 @@ class _PageHead(HTMLParser):
             self.title_parts = []
         if tag == "meta":
             values = dict(attrs)
-            key = (values.get("property") or values.get("name") or "").strip().casefold()
-            if key in {"description", "og:title", "og:description"}:
+            key = (
+                values.get("property") or values.get("name") or values.get("itemprop") or ""
+            ).strip().casefold()
+            if key in {"description", "og:title", "og:description", *_PUBLISHED_FIELDS}:
                 value = clean_text(values.get("content"), 180 if key == "og:title" else 500)
                 if value:
                     self.fields.setdefault(key, value)
@@ -93,10 +97,16 @@ async def _page_metadata(
                     parser.feed(body.decode(response.encoding or "utf-8", errors="replace"))
                     parser.close()
                     fields = parser.fields
+                    published = next(
+                        (value for key in _PUBLISHED_FIELDS
+                         if (value := upstream_time(fields.get(key)))),
+                        None,
+                    )
                     return {
                         key: value for key, value in (
                             ("title", fields.get("og:title") or fields.get("title")),
                             ("summary", fields.get("og:description") or fields.get("description")),
+                            ("published_at", published),
                         ) if value
                     }
     except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, LookupError, OSError):
@@ -131,19 +141,27 @@ def enrich_sitemap_pages(
     hosts = {source.id: _host(str(source.url)) for source in sitemaps}
     eligible = sorted(
         ((row.revision or "", row.url) for result in results for row in result.signals
-         if row.summary in _NEW_PAGE_SUMMARIES and hosts.get(result.source_id) == _host(row.url)),
+         if row.summary in _UNENRICHED and hosts.get(result.source_id) == _host(row.url)),
         reverse=True,
     )
     urls = list(dict.fromkeys(url for _, url in eligible))[:_PAGE_LIMIT]
     if not urls:
         return results
     metadata = asyncio.run(_read_pages(urls, excluded, transport))
+
+    def enrich(row: Signal) -> Signal:
+        if not (values := metadata.get(row.url)) or row.summary not in _UNENRICHED:
+            return row
+        fields = {key: value for key, value in values.items() if key != "published_at"}
+        if "published_at" in values:
+            fields["evidence"] = row.evidence.model_copy(
+                update={"published_at": values["published_at"]},
+            )
+        return row.model_copy(update=fields)
+
     return tuple(
-        result.model_copy(update={"signals": tuple(
-            row.model_copy(update=metadata[row.url])
-            if row.url in metadata and row.summary in _NEW_PAGE_SUMMARIES else row
-            for row in result.signals
-        )}) if result.source_id in hosts else result
+        result.model_copy(update={"signals": tuple(enrich(row) for row in result.signals)})
+        if result.source_id in hosts else result
         for result in results
     )
 
@@ -176,6 +194,18 @@ def _host(value: str) -> str:
     return (urlsplit(value).hostname or "").removeprefix("www.")
 
 
+def is_sitemap_article(source: Sitemap, url: str) -> bool:
+    path = urlsplit(url).path.rstrip("/")
+    for prefix in source.path_prefixes:
+        base = prefix.rstrip("/")
+        if path == base:
+            return False
+        if path.startswith(base + "/"):
+            section = path.removeprefix(base + "/").split("/", 1)[0]
+            return section not in {"team", "topics", "authors", "category", "tag", "tags"}
+    return True
+
+
 def _diff(
     source: Sitemap,
     observed_at: datetime,
@@ -185,7 +215,8 @@ def _diff(
     changed = [
         (url, lastmod)
         for url, lastmod in pages.items()
-        if previous is None or url not in previous or (lastmod and previous[url] != lastmod)
+        if is_sitemap_article(source, url)
+        and (previous is None or url not in previous or (lastmod and previous[url] != lastmod))
     ]
     changed.sort(key=lambda row: (row[1] or "", row[0]), reverse=True)
     if previous is None:
@@ -199,7 +230,7 @@ def _diff(
             if previous is None
             else _NEW_PAGE
             if url not in previous
-            else "官方站点更新该页面的修改时间（Sitemap）。"
+            else _UPDATED_PAGE
         )
         output.append(
             Signal(

@@ -1,16 +1,31 @@
 """Watch releases or the default branch, and verify discovery repository metadata."""
 
 import re
+from base64 import b64decode
+from urllib.parse import quote
+
+import httpx
 
 from ...config.models import ModuleName, Repository
 from ...public_data import clean_text, public_url, upstream_time, utc_time
 from ...publication.schema import Evidence
 from ..extensions.common import count
-from .discovery import repository_slug
+from .discovery import repo_topics, repository_slug, software_repository
 from .http import CollectionError, fetch
 from .models import Signal
+from .notes import note_lines, release_highlights
 
 _API = "https://api.github.com/repos/"
+_RAW = "https://raw.githubusercontent.com/"
+_VERIFY_TIMEOUT = 6.0
+_README_BYTES = 24 * 1024
+_PRERELEASE = re.compile(
+    r"(?:^|[.+_-])(?:alpha|beta|rc|preview|nightly|canary|dev|pre)(?:[.+_\d-]|$)", re.I,
+)
+
+
+def prerelease(version: str) -> bool:
+    return bool(_PRERELEASE.search(version))
 
 
 def _github_page(value: object, slug: str, path_type: str) -> str | None:
@@ -26,7 +41,7 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
         client,
         f"{_API}{repo.repo}/{path}",
         params={
-            "per_page": 5 if repo.track_releases else 1,
+            "per_page": 15 if repo.track_releases else 1,
         },
     ).json()
     if not isinstance(data, list) or any(not isinstance(row, dict) for row in data):
@@ -36,15 +51,20 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
     rows = []
     for record in data:
         if repo.track_releases:
-            if record.get("draft") is True:
-                continue
             version = clean_text(record.get("tag_name"), 160)
+            if (
+                record.get("draft") is True or record.get("prerelease") is True
+                or prerelease(version)
+            ):
+                continue
+            highlights = release_highlights(record.get("body"))
+            if not highlights:
+                continue
             external_id = str(record["id"]) if type(record.get("id")) is int else version
             url = _github_page(record.get("html_url"), repo.repo, "releases/tag")
             published = upstream_time(record.get("published_at"))
             title = clean_text(record.get("name"), 240) or f"{repo.repo} {version}"
-            action = "预发布版本" if record.get("prerelease") is True else "发布版本"
-            summary = f"{repo.repo} {action} {version}。"
+            summary = highlights[0]
         else:
             commit = record.get("commit")
             if not isinstance(commit, dict):
@@ -59,9 +79,10 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
                 upstream_time(committer.get("date")) if isinstance(committer, dict) else None
             )
             message = commit.get("message")
-            title = clean_text(message.split("\n", 1)[0]) if isinstance(message, str) else ""
-            title = title or f"{repo.repo} 默认分支更新"
-            summary = f"{repo.repo} 默认分支的最新提交为 {version[:12]}。"
+            heading, _, body = message.partition("\n") if isinstance(message, str) else ("", "", "")
+            title = clean_text(heading, 240)
+            highlights = release_highlights(body)
+            summary = highlights[0] if highlights else title
         if not version or not url:
             raise CollectionError("parse_error")
         rows.append(
@@ -72,6 +93,7 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
                 name=repo.repo,
                 title=title,
                 summary=summary,
+                highlights=highlights,
                 category_id=category,
                 version=version,
                 event_kind="release" if repo.track_releases else "capability",
@@ -88,22 +110,74 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
     return tuple(rows)
 
 
-def verify_repository(signal: Signal, at, client) -> Signal | None:
+def _readme(client, slug: str, branch: object) -> str:
+    raw = b""
+    if isinstance(branch, str) and 0 < len(branch) <= 240:
+        try:
+            raw = fetch(
+                client, f"{_RAW}{slug}/{quote(branch, safe='')}/README.md",
+                timeout=_VERIFY_TIMEOUT, limit=_README_BYTES, truncate=True,
+            ).body
+        except (httpx.HTTPError, CollectionError):
+            pass
+    if not raw:
+        data = fetch(
+            client, f"{_API}{slug}/readme", timeout=_VERIFY_TIMEOUT, limit=512 * 1024,
+        ).json()
+        content = data.get("content") if isinstance(data, dict) else None
+        if isinstance(content, str) and data.get("encoding") == "base64":
+            raw = b64decode(content)[:_README_BYTES]
+    return "\n".join(note_lines(raw.decode("utf-8-sig", errors="replace")))[:3000].strip()
+
+
+def verify_repository(signal: Signal, at, client, *, require_ai: bool = True) -> Signal | None:
     slug = signal.repository
-    data = fetch(client, f"{_API}{slug}").json()
+    if not slug:
+        return None
+    data = fetch(client, f"{_API}{slug}", timeout=_VERIFY_TIMEOUT, limit=512 * 1024).json()
     if not isinstance(data, dict):
         raise CollectionError("parse_error")
     url = public_url(data.get("html_url"))
     stars = count(data.get("stargazers_count"))
     if data.get("private") is not False or not url or repository_slug(url) != slug or stars is None:
         raise CollectionError("parse_error")
+    if data.get("archived") is True or not count(data.get("size")):
+        return None
+    description = clean_text(data.get("description"))
+    language = clean_text(data.get("language"), 55) or None
+    topics = repo_topics(data.get("topics"))
+    readme = _readme(client, slug, data.get("default_branch"))
+    if len(readme) < 80 or (
+        (not language or language.casefold() in {"markdown", "text", "restructuredtext"})
+        and not re.search(r"\bskills add\b", readme, re.I)
+    ):
+        return None
+    if require_ai and not (
+        software_repository(slug, description, topics)
+        or not description and software_repository(slug, readme[:500], topics)
+    ):
+        return None
+    license_info = data.get("license")
+    license_id = (
+        clean_text(license_info.get("spdx_id"), 65) if isinstance(license_info, dict) else ""
+    )
     return signal.model_copy(
         update={
             "url": url,
+            "tool_url": f"https://github.com/{slug}",
             "name": clean_text(data.get("full_name")) or slug,
-            "title": f"{slug} 的公开仓库星标增长",
-            "summary": clean_text(data.get("description")),
+            "title": f"{slug} 的 GitHub 热点异动",
+            "summary": description or signal.summary,
             "counter": stars,
+            "stars": stars,
+            "forks": count(data.get("forks_count")),
+            "language": language,
+            "license": license_id if license_id and license_id != "NOASSERTION" else None,
+            "topics": topics,
+            "created_at": upstream_time(data.get("created_at")),
+            "pushed_at": upstream_time(data.get("pushed_at")),
+            "fork": data["fork"] if isinstance(data.get("fork"), bool) else None,
+            "readme": readme,
             "event_kind": "capability",
             "rescan": False,
             "evidence": Evidence(

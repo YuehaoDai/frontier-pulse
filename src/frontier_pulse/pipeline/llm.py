@@ -22,17 +22,22 @@ class LLM:
     model: str
     filter_model: str | None = None
 
-    def complete(self, instruction: str, data: dict, *, filter_stage: bool) -> str:
-        return self.complete_with_usage(instruction, data, filter_stage=filter_stage)[0]
+    def complete(
+        self, instruction: str, data: dict, *, filter_stage: bool, max_tokens: int | None = None,
+    ) -> str:
+        return self.complete_with_usage(
+            instruction, data, filter_stage=filter_stage, max_tokens=max_tokens,
+        )[0]
 
     def complete_with_usage(
-        self, instruction: str, data: dict, *, filter_stage: bool
+        self, instruction: str, data: dict, *, filter_stage: bool, max_tokens: int | None = None,
     ) -> tuple[str, object]:
         endpoint = inference_endpoint(self.base_url, "/chat/completions")
         payload = json_bytes(
             {
                 "model": (self.filter_model or self.model) if filter_stage else self.model,
                 "response_format": {"type": "json_object"},
+                **({"max_tokens": max_tokens} if max_tokens is not None else {}),
                 "messages": [
                     {"role": "system", "content": instruction},
                     {"role": "user", "content": json_bytes(data).decode("utf-8")},

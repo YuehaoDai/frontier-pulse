@@ -1,4 +1,4 @@
-export const views = ["briefing", "benchmarks", "extensions", "ecosystem"] as const;
+export const views = ["briefing", "benchmarks", "extensions", "ecosystem", "pipeline"] as const;
 export type View = typeof views[number];
 
 export function readRoute(url: URL): { domain: string | null; view: View } {

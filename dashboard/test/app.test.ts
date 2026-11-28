@@ -112,10 +112,12 @@ describe("dashboard views", () => {
     const tab = element("#tab-briefing");
     tab.focus();
     tab.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
-    expect(visible().id).toBe("view-ecosystem");
-    expect(document.activeElement?.id).toBe("tab-ecosystem");
+    expect(visible().id).toBe("view-pipeline");
+    expect(document.activeElement?.id).toBe("tab-pipeline");
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
-    expect(visible().id).toBe("view-extensions");
+    expect(visible().id).toBe("view-ecosystem");
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(document.activeElement?.id).toBe("tab-briefing");
   });
 
   it("links scatter focus, Enter selection, Escape dismissal and rank table selection", async () => {

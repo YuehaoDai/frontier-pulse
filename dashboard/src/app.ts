@@ -1,23 +1,26 @@
 import { Arsenal } from "./arsenal.ts";
-import { isExpired } from "./data/contract.ts";
+import { isExpired, modules } from "./data/contract.ts";
 import { DashboardLoader, initialState } from "./data/loader.ts";
 import type { DashboardState, Fetch } from "./data/loader.ts";
 import type { Digest } from "./data/module-schemas.ts";
 import { browserStorage, readStored, writeStored } from "./data/storage.ts";
 import { readRoute, views, writeRoute } from "./navigation.ts";
 import type { View } from "./navigation.ts";
+import { derivePipeline } from "./pipeline-model.ts";
 import { benchmarkChoice, benchmarks } from "./ui/benchmarks.ts";
 import { briefing } from "./ui/briefing.ts";
 import type { ViewContext } from "./ui/context.ts";
 import { action, focusAndScroll, html, icon, options, timestamp } from "./ui/dom.ts";
 import { ecosystem, toolFilters } from "./ui/ecosystem.ts";
 import { extensionFilters, extensions } from "./ui/extensions.ts";
+import { pipelinePulse, pipelineView } from "./ui/pipeline.ts";
 
 const viewLabels = {
   briefing: ["总览", "brief"],
   benchmarks: ["榜单实验室", "bench"],
   extensions: ["扩展库", "ext"],
   ecosystem: ["工具雷达", "radar"],
+  pipeline: ["情报管线", "branch"],
 } as const;
 
 const themeKey = "frontier-pulse.theme.v1";
@@ -41,7 +44,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   let extension = extensionFilters();
   let tools = toolFilters();
   let viewDependencies: unknown[] = [];
-  let disposeView: (() => void) | undefined;
+  let disposeView: ((keepCinema?: boolean) => void) | undefined;
 
   const main = html("main", { id: "main-content", class: "shell main", tabindex: -1 });
   const skip = html("a", { class: "skip-link", href: "#main-content" }, "跳到主要内容");
@@ -87,6 +90,10 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       class: "tab", role: "tab", id: "tab-" + view, "aria-controls": "view-" + view,
     });
     button.append(icon(symbol), label);
+    if (view === "pipeline") {
+      button.setAttribute("aria-label", "情报管线 · Pipeline");
+      button.append(html("span", { class: "pipeline-tab-name", "aria-hidden": "true" }, " · Pipeline"));
+    }
     button.addEventListener("keydown", (event) => {
       const move = new Map([
         ["ArrowRight", (index + 1) % views.length], ["ArrowLeft", (index + views.length - 1) % views.length],
@@ -133,6 +140,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
 
   function selectView(view: View, focus = false, write = true) {
     active = view;
+    root.dataset.activeView = view;
     if (write) updateRoute("push");
     for (const [name, tab] of tabs) {
       const selected = name === active;
@@ -142,6 +150,11 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     }
     renderView();
     if (focus) tabs.get(active)?.focus({ preventScroll: true });
+  }
+
+  function followPipelineLink(view: View) {
+    selectView(view);
+    focusAndScroll(tabs.get(view));
   }
 
   function openBoard(id: string, run: string | null = null) {
@@ -171,25 +184,58 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
 
   function renderView() {
     const domain = state.domain;
-    const dependencies: unknown[] = [active, domain, state.modules[active === "briefing" ? "digest" : active]];
-    if (active === "briefing") dependencies.push(state.manifest, state.modules.benchmarks, state.modules.extensions, state.modules.ecosystem);
+    const checkedAt = now();
+    const deadlines = () => modules.map((module) => {
+      const { descriptor } = state.modules[module];
+      return descriptor ? isExpired(descriptor, checkedAt) : false;
+    });
+    let dependencies: unknown[];
+    if (active === "pipeline") {
+      const domainId = domain?.domain ?? null;
+      // Revalidation of the same domain keeps the controls mounted while the new snapshot set loads.
+      if (state.busy && viewDependencies[0] === active && viewDependencies[1] === domainId) return;
+      const files = modules.map((module) => {
+        const { status, snapshot, issue, cached } = state.modules[module];
+        return [status, snapshot?.snapshot_id, snapshot?.generated_at, issue, cached];
+      });
+      dependencies = [active, domainId, JSON.stringify([domain, state.manifest?.generated_at, state.manifest?.publication,
+        state.manifestCached, files, deadlines()])];
+    } else {
+      dependencies = [active, domain, state.modules[active === "briefing" ? "digest" : active]];
+      if (active === "briefing") dependencies.push(state.manifest, state.modules.benchmarks,
+        state.modules.extensions, state.modules.ecosystem, ...deadlines());
+    }
     if (dependencies.length === viewDependencies.length && dependencies.every((item, i) => item === viewDependencies[i])) return;
     viewDependencies = dependencies;
-    disposeView?.();
+    const section = sections.get(active)!;
+    const focused = active === "pipeline" && section.contains(document.activeElement) ? document.activeElement : null;
+    disposeView?.(active === "pipeline" && root.hasAttribute("data-pipeline-cinema"));
     disposeView = undefined;
     for (const [view, section] of sections) {
       if (view !== active) section.replaceChildren();
     }
 
     const context: ViewContext = { state, domain, now, announce, retry: refresh };
-    const section = sections.get(active)!;
     const healthOpen = section.querySelector<HTMLDetailsElement>(".health")?.open;
-    if (active === "benchmarks") {
+    if (active === "pipeline") {
+      const rendered = pipelineView(derivePipeline(state, checkedAt), root, followPipelineLink);
+      section.replaceChildren(rendered.view);
+      disposeView = rendered.mount();
+      if (focused && focused !== section) {
+        const marker = focused.getAttributeNames().find((name) => name.startsWith("data-pipeline-"));
+        const matching = focused.id ? document.getElementById(focused.id) : marker
+          ? [...section.querySelectorAll<HTMLElement>("[" + marker + "]")]
+            .find((node) => node.getAttribute(marker) === focused.getAttribute(marker))
+          : null;
+        (matching && !matching.closest("[hidden]") ? matching : section).focus({ preventScroll: true });
+      }
+    } else if (active === "benchmarks") {
       const rendered = benchmarks(context, board, (signal) => domain ? loader.history(domain, signal) : Promise.resolve([]));
       section.replaceChildren(rendered.view);
       disposeView = rendered.dispose;
     } else {
-      const content = active === "briefing" ? briefing(context, openRelated, openBoard) :
+      const content = active === "briefing" ? briefing(context, openRelated, openBoard,
+        pipelinePulse(derivePipeline(state, checkedAt), () => followPipelineLink("pipeline"))) :
         active === "extensions" ? extensions(context, extension) : ecosystem(context, tools, arsenal);
       section.replaceChildren(...content.filter((node): node is HTMLElement => !!node));
       if (healthOpen) {
@@ -272,6 +318,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (document.visibilityState === "visible") refresh();
   }, { signal });
   const clock = window.setInterval(() => {
+    if (active === "pipeline" || active === "briefing") renderView();
     const checkedAt = now();
     for (const node of main.querySelectorAll<HTMLElement>("[data-stale-after]")) {
       node.hidden = !isExpired({ stale_after: node.getAttribute("data-stale-after") }, checkedAt);

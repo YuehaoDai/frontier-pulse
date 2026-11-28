@@ -1,0 +1,217 @@
+name: Daily Pulse
+
+"on":
+  schedule:
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+    inputs:
+      cadence:
+        description: Sources to refresh
+        type: choice
+        options: [daily, weekly]
+        default: daily
+      dry_run:
+        description: Collect and verify without pushing
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      cadence:
+        type: string
+        default: daily
+      dry_run:
+        type: boolean
+        default: false
+    secrets:
+      LLM_API_KEY:
+        required: false
+      PAGES_DISPATCH_TOKEN:
+        required: false
+
+permissions: {}
+concurrency:
+  group: frontier-pulse-data
+  cancel-in-progress: false
+
+env:
+  CADENCE: ${{ inputs.cadence || 'daily' }}
+
+jobs:
+  collect_and_stage:
+    name: Collect and stage validated data
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.stage.outputs.changed }}
+      base_sha: ${{ steps.stage.outputs.base_sha }}
+      artifact_name: ${{ steps.stage.outputs.artifact_name }}
+    steps:
+      - name: Check out application on main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: code
+          persist-credentials: false
+
+      - name: Check out isolated data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: archive
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Install locked project
+        working-directory: code
+        run: uv sync --locked --python 3.13
+
+      - name: Collect sources and stage changed files
+        id: stage
+        working-directory: code
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_FILTER_MODEL: ${{ vars.LLM_FILTER_MODEL }}
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/frontier-pulse.sqlite3"
+          previous="../archive/state/frontier-pulse.sqlite3"
+          if [[ -f "$previous" ]]; then
+            cp "$previous" "$state"
+          fi
+          uv run --locked frontier-pulse collect-pulse --cadence "$CADENCE" --db "$state"
+          uv run --locked frontier-pulse publish --db "$state" --out-dir ../archive --llm
+          uv run --locked frontier-pulse validate-publish --out-dir ../archive
+          uv run --locked frontier-pulse archive-state --db "$state" --out "$previous"
+
+          stage="$RUNNER_TEMP/pulse-data"
+          mkdir -p "$stage"
+          cd ../archive
+          git add -- manifest.json state/frontier-pulse.sqlite3
+          for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
+            if [[ -d "$path" ]]; then
+              git add -- "$path"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --name-only --diff-filter=AM -z |
+            xargs -0 -r cp --parents --target-directory="$stage" --
+          {
+            echo "changed=true"
+            echo "base_sha=$(git rev-parse HEAD)"
+            printf 'artifact_name=pulse-data-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload validated publication delta
+        if: inputs.dry_run != true && steps.stage.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.stage.outputs.artifact_name }}
+          path: ${{ runner.temp }}/pulse-data
+          retention-days: 1
+          if-no-files-found: error
+
+  publish_data:
+    name: Publish data and notify Pages
+    needs: collect_and_stage
+    if: inputs.dry_run != true && needs.collect_and_stage.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the same application revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: code
+          persist-credentials: false
+
+      - name: Check out isolated data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: archive
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.collect_and_stage.outputs.artifact_name }}
+          path: staged
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Validate staged data against its base revision
+        working-directory: code
+        env:
+          DATA_BASE_SHA: ${{ needs.collect_and_stage.outputs.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git -C ../archive rev-parse HEAD)" != "$DATA_BASE_SHA" ]]; then
+            echo "::error::The data branch advanced after collection. Run collection again."
+            exit 1
+          fi
+          uv sync --locked --python 3.13
+          uv run --locked frontier-pulse apply-staged-publication --staged-dir ../staged --out-dir ../archive
+
+      - name: Commit archive and state together to data
+        id: push
+        working-directory: archive
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- manifest.json state/frontier-pulse.sqlite3
+          for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
+            if [[ -d "$path" ]]; then
+              git add -- "$path"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "data: archive Frontier Pulse"
+            git push origin HEAD:refs/heads/data
+            echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Request a dashboard refresh
+        id: refresh_pages
+        if: steps.push.outputs.commit_sha != ''
+        working-directory: archive
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_DISPATCH_TOKEN }}
+          COMMIT_SHA: ${{ steps.push.outputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::notice::PAGES_DISPATCH_TOKEN is missing. Run Dashboard Pages manually."
+            exit 0
+          fi
+          python - <<'PY' | gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input - --silent
+          import json
+          import os
+          from pathlib import Path
+
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          default = next(row for row in manifest["domains"] if row["domain"] == manifest["default_domain"])
+          print(json.dumps({
+              "event_type": "frontier-pulse-data-published",
+              "client_payload": {
+                  "cadence": os.environ["CADENCE"],
+                  "commit_sha": os.environ["COMMIT_SHA"],
+                  "snapshot_id": default["modules"]["digest"]["snapshot_id"],
+              },
+          }))
+          PY

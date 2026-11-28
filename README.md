@@ -50,6 +50,32 @@ uv run frontier-pulse report-benchmarks
 
 `report-benchmarks` 从 SQLite 离线重建最新批次，支持 `--db`、`--out` 和 `--json-out`。 [榜单数据契约](docs/ARCHITECTURE.md#m1-榜单契约)
 
+## 生态雷达与发布
+
+```sh
+uv run frontier-pulse collect-pulse --cadence weekly
+uv run frontier-pulse publish
+uv run frontier-pulse validate-publish
+```
+
+`collect-pulse` 使用同一个 SQLite 数据库采集榜单、扩展、生态与观察清单。默认 `daily` 采集日更信源，`weekly` 同时采集日更和周更信源。`ecosystem collect` 可独立采集生态与观察清单，`ecosystem report` 离线重建生态 JSON，`digest build` 可单独生成 Markdown 简报。命令支持 `--db` 和 `--config-dir`。`publish` 可重复指定 `--config-dir`，首个配置对应默认领域。
+
+默认数据库为 `.frontier-pulse/radar.db`，发布目录为 `.frontier-pulse/published/`，可用 `--out-dir` 指定目录。发布包含运行清单、四模块不可变快照、`latest.json` 别名及按日期归档的 Markdown 简报。`validate-publish` 独立检查 schema v1、别名和文件引用。 [看板数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `GITHUB_TOKEN` | 可选。用于 GitHub API 的公开仓库元数据读取与限流额度。 |
+| `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
+| `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
+| `LLM_MODEL` | 第二阶段结构化评分与中文摘要模型。 |
+| `LLM_FILTER_MODEL` | 可选。第一阶段初筛模型，默认与第二阶段相同。 |
+
+缺少 LLM 配置或调用失败时，简报以 `deterministic_fallback` 模式生成。两阶段成功时记录 `llm_two_stage`。SQLite 保存结构化评分结果，供同批次离线重建。 [M3 采集与发布架构](docs/ARCHITECTURE.md#m3-采集与发布)
+
+Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集和可写发布两个作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。Actions 将 `LLM_API_KEY` 配为仓库 Secret，其他三个 LLM 参数配为 Variables。 [Git 工作流](docs/GIT_WORKFLOW.md)
+
+配置仓库 Secret `PAGES_DISPATCH_TOKEN` 后，成功推送的新数据提交会触发 Dashboard Pages 自动刷新。请使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。未配置时，可在 Actions 中手动运行 `Dashboard Pages`。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
+
 ## 情报看板
 
 使用 Node 24.15 或更新的 Node 24.x。从仓库根目录运行以下命令。
@@ -65,4 +91,4 @@ npm run preview
 
 `npm run dev` 提供本地开发服务器。四个视图支持深链，例如 `?domain=ai#benchmarks`。主题偏好和个人工具状态保存在当前浏览器。内置初始快照来自公开榜单、目录及官方发行记录，页面显示真实采集与生成时点。 [看板设计](docs/UI_DESIGN_SPEC.md) · [数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
 
-GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。M3 将快照写入 `data` 后发送 `frontier-pulse-data-published` 仓库事件，工作流会校验并发布该提交里的数据。首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)
+GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。工作流收到 `frontier-pulse-data-published` 仓库事件后，会校验并发布 `data` 的快照。首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)

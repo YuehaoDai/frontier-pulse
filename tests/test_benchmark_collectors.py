@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from benchmark_fixtures import BOARDS, LIVE_FILES
+from benchmark_fixtures import AA_FEATURED, BOARDS, LIVE_FILES, flight_html
 from pydantic import ValidationError
 
 from frontier_pulse.config import ModuleName, load_config
@@ -176,6 +176,33 @@ def test_public_board_aliases_align_claude_code_across_all_three_coding_sources(
     terminal = next(board for board in boards if board.source_id == "terminal_bench")
     fable = next(entry for entry in terminal.entries if entry.model_name == "Fable 5.2")
     assert fable.entity_key == "claude-fable-5-2@claude-code"
+
+
+def test_aa_coding_dashboard_keeps_exact_component_versions():
+    from frontier_pulse.pipeline.dashboard_benchmarks import build_benchmarks
+
+    versions = {
+        key: {"min": {"version": "0.1.8"}, "max": {"version": "0.1.8"}}
+        for key in ("frontiercode-v2.0", "swe-atlas-qna", "terminal-bench-v4")
+    }
+    unpinned = dict(versions)
+    unpinned["terminal-bench-v4"] = {
+        "min": {"version": "0.1.8"}, "max": {"version": "0.1.9"},
+    }
+    markup = flight_html({"benchmarkRows": [
+        {**AA_FEATURED, "versions": versions},
+        {**AA_FEATURED, "agentName": "Rolling CLI", "versions": unpinned},
+    ]}, "Artificial Analysis Coding Agent Index v2.1")
+    boards = _collect(["artificial_analysis_coding_agents"],
+                      lambda request: httpx.Response(200, text=markup))
+    payload, incomplete = build_benchmarks(load_config(CONFIG_DIR), boards)
+    assert incomplete
+    cohort, = payload["cohorts"]
+    assert cohort["layer"] == "model_harness"
+    assert cohort["task_set"]["version"] == "frontiercode-v2.0+swe-atlas-qna+terminal-bench-v4"
+    run, = cohort["runs"]
+    assert run["model"]["version"] == "Gemini 4 Neon"
+    assert run["harness"]["version"] == "0.1.8"
 
 
 @pytest.mark.parametrize(

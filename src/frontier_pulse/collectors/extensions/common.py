@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 import httpx
 
 from ...config.models import Source
+from ...public_data import redact_emails
 from .models import AuditSignal, ExtensionItem, SecurityAssessment, SecurityStatus
 
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
@@ -104,7 +105,7 @@ def catalog_rows(data: dict, key: str) -> list:
 def plain_text(value: object, limit: int = 1200) -> str:
     if not isinstance(value, str):
         return ""
-    value = value[: limit * 2]
+    value = redact_emails(value)[: limit * 2]
     value = "".join(
         " " if character.isspace() else character
         for character in value

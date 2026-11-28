@@ -75,7 +75,7 @@ _INSERT_ENTRY = """
         :cache_hit_rate, :output_tokens, :raw_metadata
     )
 """
-_SOURCE_FIELDS = {
+_SOURCE_FIELDS = (
     "source_id",
     "source_url",
     "layer",
@@ -84,7 +84,7 @@ _SOURCE_FIELDS = {
     "status",
     "http_status",
     "error",
-}
+)
 
 
 @dataclass(frozen=True)
@@ -155,7 +155,8 @@ def _result(connection: sqlite3.Connection, attempt: sqlite3.Row) -> SourceFetch
                 "domain": attempt["domain"],
                 **{
                     key: metadata[key]
-                    for key in _SOURCE_FIELDS - {"status", "http_status", "error"}
+                    for key in _SOURCE_FIELDS
+                    if key not in {"status", "http_status", "error"}
                 },
             }
         )
@@ -170,6 +171,8 @@ def _attempt_rows(
     board_version: str | None = None,
     successful: bool = False,
     through: sqlite3.Row | None = None,
+    at: datetime | None = None,
+    before: bool = False,
     limit: int = 1,
 ) -> list[sqlite3.Row]:
     conditions = ["r.domain = ?", "s.source_id = ?"]
@@ -182,6 +185,9 @@ def _attempt_rows(
     if through is not None:
         conditions.append("(r.observed_at, r.id) <= (?, ?)")
         params.extend((through["observed_at"], through["id"]))
+    if at is not None:
+        conditions.append("r.observed_at < ?" if before else "r.observed_at <= ?")
+        params.append(_timestamp(at))
     return connection.execute(
         f"""
         SELECT s.*, r.domain
@@ -271,6 +277,36 @@ class SQLiteStore:
     ) -> SourceFetchResult | None:
         with self._connection() as connection:
             rows = _attempt_rows(connection, domain, source_id, board_version=board_version)
+            return _result(connection, rows[0]) if rows else None
+
+    def latest_time(self, domain: str) -> datetime | None:
+        with self._connection() as connection:
+            value = connection.execute(
+                "SELECT MAX(observed_at) FROM runs WHERE domain = ?",
+                (domain,),
+            ).fetchone()[0]
+        return datetime.fromisoformat(value) if value else None
+
+    def source_history(
+        self,
+        domain: str,
+        source_id: str,
+        at: datetime,
+        *,
+        successful: bool = False,
+        before: bool = False,
+        board_version: str | None = None,
+    ) -> SourceFetchResult | None:
+        with self._connection() as connection:
+            rows = _attempt_rows(
+                connection,
+                domain,
+                source_id,
+                at=at,
+                before=before,
+                successful=successful,
+                board_version=board_version,
+            )
             return _result(connection, rows[0]) if rows else None
 
     def successful_snapshots(

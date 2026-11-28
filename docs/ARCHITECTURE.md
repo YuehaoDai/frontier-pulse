@@ -40,7 +40,7 @@ flowchart LR
 
 四家官方网站的 Sitemap 均可读取。OpenAI 提供 Sitemap 索引，其余三家返回 URL 集合。GitHub 观察清单保留七个仓库，FrontierHarness Eval 的结果由默认分支维护，核查时 GitHub Releases 为空。 [Anthropic](https://www.anthropic.com/sitemap.xml) · [OpenAI](https://openai.com/sitemap.xml) · [Google DeepMind](https://deepmind.google/sitemap.xml) · [Cognition](https://cognition.com/sitemap.xml) · [FrontierHarness Eval](https://github.com/frontier-harness-eval/eval)
 
-未来的扩展采集器只读取公共目录元数据。简报以发布者、固定版本、权限和传输范围为审计依据，发现信号经人工复核后可进入个人工具库。配置和归档保留公开地址及来源标识，凭据由运行环境提供。
+扩展采集器读取公共目录元数据。简报以发布者、固定版本、权限和传输范围为审计依据，发现信号经人工复核后可进入个人工具库。配置和归档保留公开地址及来源标识，凭据由运行环境提供。
 
 ## M1 榜单契约
 
@@ -65,11 +65,25 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 
 异动比较同源、同基准版本的相邻成功观测，并按实体、推理强度和其他明确配置对齐。`unversioned` 或带 `:unversioned` 后缀的版本标记在去除首尾空白后按不区分大小写识别，跳过异动计算。得分相对提升至少 2%，或绝对变动达到 2 个百分点、2 指数点或 25 Elo，即记为得分异动。成本异动要求同口径的正成本下降至少 20%。
 
+## M3 采集与发布
+
+`collect-pulse` 以同一 UTC 批次采集 M1 榜单、M2 扩展和 M3 生态及观察清单。`ecosystem collect` 支持独立采集，`ecosystem report` 从 SQLite 重建生态报告。Sitemap 展开同站索引和 gzip 分片，按页面路径筛选，保存完整基线。首次仅报告最近的五个匹配页面，后续报告新增 URL 和已变化的 `lastmod`。索引部分失败时保留上次完整基线。观察仓按配置读取公开 Releases 或默认分支最新提交。
+
+社区信源产生 `discovery`。生态流水线按规范 URL、仓库或工具标识及标题 64-bit SimHash 合并证据。`--simhash-distance` 控制报告和发布的汉明距离阈值。生态分类由领域 taxonomy 动态读取，无法归类的记录进入 `uncategorized`。热点帖和新锐仓默认等待十二小时，再检查热度或星标增速以及可追溯的一手证据。`ecosystem collect --rescan-hours` 可调整等待时间。来源失败独立记录，后续批次继续处理其他信号。
+
+`digest build` 和 `publish` 使用相同的简报构建器。评分权重和条目上限来自 `preferences.md`。可用 `--llm` 调用 OpenAI 兼容接口。轻模型先返回保留 ID，强模型为入围记录返回五维数值和中文摘要。接口异常或结构校验失败时沿用确定性规则。SQLite 保存候选的结构化评分结果。`analysis_mode` 记录实际使用的模式。精选和三类异动须有一手证据，异动进一步要求相同的评测口径或同源七天计数。七天增量要求两次真实观测时点恰好相距七天。若调度抖动导致缺少对应时点，该组留空。
+
+`publish` 将 SQLite 的现有数据适配为 schema v1。M1 口径或上游实体版本无法核实的记录保留在 M1 报告中，统一榜单标记 `partial`。M2 的目录扫描信号进入复核状态，无法验证精确版本的安装命令为空。日更批次沿用未到期的周更结果，模块全失败时复用上个清单的原快照标识、时间和过期阈值。零结果的有效观测仍可生成快照，首次无可用数据时模块标记 `unavailable`。 [看板数据契约](DASHBOARD_DATA_CONTRACT.md)
+
+公开说明和摘要中的邮箱会在采集、导出和归档历史 SQLite 时替换为 `[redacted-email]`。发布门禁检查 JSON、Markdown 和 SQLite 中是否残留明文邮箱，并校验公开 HTTPS、敏感字段、清单引用、领域时间和模块语义。`validate-publish` 验证已写入的归档。每个最新别名与其不可变文件逐字节一致。相同 SQLite 状态与领域配置可在不同 Python 哈希种子下离线重建相同批次。生态分类逐字段匹配关键词。默认领域使用根模块目录，其他领域写入 `domains/{domain}/`。
+
 ## `main` 与 `data`
 
 `main` 保存应用代码、四类配置、测试、文档和工作流。研发 Worktree 从 `main` 基线开始，PR 向 `main` 提交。CI 使用只读仓库权限，运行锁定依赖下的 Ruff、pytest、配置校验，以及关键 Markdown 和 workflow YAML 检查。
 
-`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。后续归档工作流在 `main` 的代码上下文运行，显式检出 `data`，生成并校验完整批次后提交。对同一归档分支的写入使用并发组串行化，写权限限制在归档作业。看板及其他读取端按数据版本消费已发布的批次。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
+`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享并发组和两项作业。`collect_and_stage` 使用 `contents: read` 检出 `main` 的触发版本和 `data` 的基线，收集、校验并暂存有改动的快照及 SQLite。`publish_data` 使用 `contents: write` 下载产物，核对 `data` 基线及契约，再将快照和 `state/frontier-pulse.sqlite3` 原子提交。状态文件保留近十天观测及每源最近尝试和有效基线。手动 `dry_run` 仅运行只读作业。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
+
+推送新提交后，发布作业使用可选 Secret `PAGES_DISPATCH_TOKEN` 调用 GitHub REST API，发送 `frontier-pulse-data-published` 事件。请求元数据包括采集频率、数据提交 SHA 和默认领域简报的快照 ID。待发布内容无变化时，流程在只读作业结束。未配置 Token 时，Pages 仍可通过手动 `workflow_dispatch` 刷新。看板及其他读端从固定数据提交读取公开快照。 [GitHub Dispatch API](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
 ## M0–M6 模块接口
 
@@ -95,4 +109,4 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 
 历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
 
-Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。M3 成功推送快照后，通过 `repository_dispatch` 发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取新提交。发起事件的归档作业使用仓库内容写入权限。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)
+Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。配置 `PAGES_DISPATCH_TOKEN` 后，M3 成功推送快照会发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取数据快照。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)

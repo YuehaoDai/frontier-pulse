@@ -173,22 +173,7 @@ class ExtensionStore:
                 "SELECT * FROM extension_source_runs WHERE run_id = ? ORDER BY position",
                 (row["run_id"],),
             )
-            results = tuple(
-                ExtensionSourceResult(
-                    source_id=source["source_id"],
-                    source_url=source["source_url"],
-                    status=source["status"],
-                    observed_at=source["observed_at"],
-                    error=source["error"],
-                    http_status=source["http_status"],
-                    upstream_total=source["upstream_total"],
-                    pages_fetched=source["pages_fetched"],
-                    has_more=bool(source["has_more"]),
-                    warnings=json.loads(source["warnings_json"]),
-                    items=self._items(db, row["run_id"], source["source_id"]),
-                )
-                for source in sources
-            )
+            results = tuple(self._result(db, source) for source in sources)
             return ExtensionRun(
                 run_id=row["run_id"],
                 domain=row["domain"],
@@ -199,6 +184,60 @@ class ExtensionStore:
                 ),
                 results=results,
             )
+
+    def _result(self, db: sqlite3.Connection, source: sqlite3.Row) -> ExtensionSourceResult:
+        return ExtensionSourceResult(
+            source_id=source["source_id"],
+            source_url=source["source_url"],
+            status=source["status"],
+            observed_at=source["observed_at"],
+            error=source["error"],
+            http_status=source["http_status"],
+            upstream_total=source["upstream_total"],
+            pages_fetched=source["pages_fetched"],
+            has_more=bool(source["has_more"]),
+            warnings=json.loads(source["warnings_json"]),
+            items=self._items(db, source["run_id"], source["source_id"]),
+        )
+
+    def latest_time(self, domain: str) -> datetime | None:
+        with self._connect() as db:
+            value = db.execute(
+                "SELECT MAX(observed_at) FROM extension_runs WHERE domain = ?", (domain,),
+            ).fetchone()[0]
+        return datetime.fromisoformat(value) if value else None
+
+    def source_history(
+        self, domain: str, source_id: str, at: datetime, *, successful: bool = False,
+    ) -> ExtensionSourceResult | None:
+        with self._connect() as db:
+            source = db.execute(
+                """
+                SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING(run_id)
+                WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
+                AND (? = 0 OR (s.status = 'ok' AND s.has_more = 0 AND s.warnings_json = '[]'))
+                ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
+                """,
+                (domain, source_id, _utc_stamp(at), successful),
+            ).fetchone()
+            return self._result(db, source) if source else None
+
+    def week_baseline(
+        self, domain: str, source_id: str, at: datetime,
+    ) -> ExtensionSourceResult | None:
+        """Find the matching observation exactly seven UTC days earlier."""
+        baseline = _utc_stamp(at - timedelta(days=7))
+        with self._connect() as db:
+            row = db.execute(
+                """
+                SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING (run_id)
+                WHERE r.domain = ? AND s.source_id = ? AND s.status = 'ok'
+                  AND s.observed_at = ?
+                ORDER BY s.observed_at DESC, r.run_id DESC LIMIT 1
+                """,
+                (domain, source_id, baseline),
+            ).fetchone()
+            return self._result(db, row) if row else None
 
     def baselines(
         self,

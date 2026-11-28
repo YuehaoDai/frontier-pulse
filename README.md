@@ -38,3 +38,14 @@ uv run frontier-pulse summary-config
 两个配置命令支持 `--config-dir`。CI 同时检查关键 Markdown 和工作流 YAML。`main` 保存研发文件，`data` 用于归档 GitHub Actions 生成的快照、日报和 SQLite 产物。 [项目架构](docs/ARCHITECTURE.md)
 
 开发约定见 [AGENTS.md](AGENTS.md) 和 [Git 与 Worktree 工作流](docs/GIT_WORKFLOW.md)。
+
+## 榜单采集
+
+```sh
+uv run frontier-pulse collect-benchmarks
+uv run frontier-pulse report-benchmarks
+```
+
+`collect-benchmarks` 默认读取 `config/` 的全部八个榜单源，支持 `--config-dir`、`--db`、`--out-dir` 及逗号分隔的 `--sources`。数据库和导出默认位于 `.frontier-pulse/`。输出包含 `benchmarks/latest.md`、`benchmarks/latest.json` 及按 UTC 日期命名的 JSON。单源失败会写入运行清单，整批均失败时保存清单并以退出码 1 结束。
+
+`report-benchmarks` 从 SQLite 离线重建最新批次，支持 `--db`、`--out` 和 `--json-out`。 [榜单数据契约](docs/ARCHITECTURE.md#m1-榜单契约)

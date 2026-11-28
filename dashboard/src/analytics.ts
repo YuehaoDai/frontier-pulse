@@ -14,6 +14,15 @@ export function cohortQualifier(board: Cohort) {
   return null;
 }
 
+export function representativeBoards(boards: Cohort[]) {
+  const byBenchmark = new Map<string, Cohort>();
+  for (const board of boards) {
+    const id = board.benchmark.id;
+    if ((byBenchmark.get(id)?.runs.length ?? -1) < board.runs.length) byBenchmark.set(id, board);
+  }
+  return [...byBenchmark.values()];
+}
+
 function byScore(direction: Cohort["metric"]["better"], left: number, right: number) {
   return direction === "higher" ? right - left : left - right;
 }

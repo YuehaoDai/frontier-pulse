@@ -1,15 +1,17 @@
-import { runName } from "../analytics.ts";
+import { rankRuns, runName } from "../analytics.ts";
 import type { pareto, compareHistory } from "../analytics.ts";
 import type { Cohort } from "../data/module-schemas.ts";
-import { evidenceLinks, html, svg, dataTable, cell, empty } from "./dom.ts";
+import { action, evidenceLinks, html, svg, dataTable, cell, empty } from "./dom.ts";
 import type { SourceHealth } from "../data/contract.ts";
+import { brandIcon, brandStyle, runBrand } from "./brands.ts";
 
-const displayed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const displayed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
 const preciseCost = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const shortNumber = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3, useGrouping: false });
 const pickRadius = 14;
 
-type PlotPoint = { id: string; x: number; y: number; name: string; value: string; node: SVGGElement };
+type PlotPoint = { id: string; brand: string; x: number; y: number; name: string; value: string; node: SVGGElement };
+type Inspect = (id: string | null) => void;
 
 function axisNumber(value: number) {
   if (Math.abs(value) >= 10_000 || (value !== 0 && Math.abs(value) < 0.001)) return value.toExponential(1);
@@ -55,27 +57,43 @@ function range(values: number[], min: number | null, max: number | null) {
   return { low, high };
 }
 
+export function scoreRuler(board: Cohort) {
+  const values = board.runs.flatMap(({ score }) => score === null ? [] : [score]);
+  const low = board.metric.scale_min ?? Math.min(0, ...values);
+  const peak = Math.max(low, ...values);
+  const step = 10 ** Math.floor(Math.log10(peak - low || 1));
+  const high = board.metric.scale_max ?? low + (Math.floor((peak - low) / step) + 1) * step;
+  return (score: number | null) => score === null ? 0 :
+    Math.min(1, Math.max(0, (score - low) / (high - low || 1)));
+}
+
+export function scoreTrack(fraction: number) {
+  return html("span", { class: "score-track", "aria-hidden": "true" },
+    html("span", { style: "width:" + (fraction * 100).toFixed(2) + "%" }));
+}
+
 export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sources: SourceHealth[],
-  selected: string | null, choose: (id: string) => void) {
+  selected: string | null, choose: (id: string) => void, inspect: Inspect = () => {}) {
   const { points, front, frontier, lowestCost, knee, missingCost, missingScore } = data;
   const svgChart = svg("svg", { id: "pareto-chart", role: "group", "aria-label": "能力成本散点图，可选择运行查看详情" });
   const tooltip = html("div", { class: "chart-tooltip", "aria-hidden": "true", hidden: true });
   const wrap = html("div", { class: "plot-wrap" }, svgChart, tooltip);
   const legend = html("div", { class: "plot-key" },
-    html("span", {}, html("b", { class: "accent", "aria-hidden": "true" }, "◆ "), "帕累托前沿"),
-    html("span", {}, html("b", { class: "info", "aria-hidden": "true" }, "○ "), "被支配"),
-    knee ? html("span", { class: "accent" }, "甜点 · 最大偏离拐点") : null,
-    (missingCost || missingScore) ? html("span", {}, [
+    html("span", {}, html("i", { class: "key-frontier", "aria-hidden": "true" }), "完整榜单前沿"),
+    html("span", {}, html("i", { class: "key-shape " + board.layer, "aria-hidden": "true" }),
+      { model: "模型", model_harness: "模型 × Harness", harness: "Harness" }[board.layer]),
+    (missingCost || missingScore) ? html("span", { class: "mono" }, [
       missingCost ? missingCost + " 条缺成本" : null, missingScore ? missingScore + " 条缺得分" : null,
     ].filter(Boolean).join("、") + "，仅列在排名表") : null);
-  const figure = html("figure", { class: "panel plot-panel", "aria-labelledby": "plot-title" },
-    html("figcaption", { class: "panel-head" }, html("h2", { id: "plot-title" }, "能力-成本帕累托前沿"),
+  const figure = html("figure", { class: "plot-panel", "aria-labelledby": "plot-title" },
+    html("figcaption", { class: "plot-head" }, html("h3", { id: "plot-title" }, "帕累托前沿"),
       html("span", { class: "mono small muted" }, points.length + " 个散点 · " + front.size + " 个前沿")),
-    points.length ? wrap : empty("当前口径暂无同时具备能力得分和成本的运行"), legend);
+    points.length ? wrap : empty(), legend);
   const source = points[0]?.evidence.filter((item) => item.kind === "primary").slice(0, 1) ?? [];
   if (source.length) legend.append(...evidenceLinks(source, sources, true).filter((node): node is HTMLAnchorElement => !!node));
 
   let current = selected;
+  let brand: string | null = null;
   const plotted = new Map<string, PlotPoint>();
   let hovered: PlotPoint | undefined;
   let focused: string | null = null;
@@ -88,6 +106,23 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     current = id;
     for (const [key, { node }] of plotted) node.setAttribute("aria-pressed", String(key === id));
   };
+  const updateVisibility = (point: PlotPoint) => {
+    const hidden = brand !== null && point.brand !== brand;
+    point.node.toggleAttribute("data-brand-hidden", hidden);
+    point.node.setAttribute("tabindex", hidden ? "-1" : "0");
+    point.node.setAttribute("aria-hidden", String(hidden));
+  };
+
+  function filter(id: string | null) {
+    brand = id;
+    focused = null;
+    hover();
+    hide();
+    for (const point of plotted.values()) updateVisibility(point);
+    for (const mark of svgChart.querySelectorAll<SVGElement>("[data-annotation-brand]")) {
+      mark.toggleAttribute("data-brand-hidden", id !== null && mark.dataset.annotationBrand !== id);
+    }
+  }
 
   function show({ x, y, name, value }: PlotPoint) {
     tooltip.replaceChildren(html("strong", {}, name), html("span", { class: "mono" }, value));
@@ -106,6 +141,7 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     let nearest: PlotPoint | undefined;
     let best = pickRadius ** 2;
     for (const point of plotted.values()) {
+      if (brand && point.brand !== brand) continue;
       const distance = (point.x - x) ** 2 + (point.y - y) ** 2;
       if (distance < best || (distance === best && (!nearest || point.id < nearest.id))) {
         nearest = point;
@@ -123,6 +159,12 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     if (point) {
       point.node.setAttribute("data-hovered", "");
       show(point);
+      inspect(point.id);
+    } else {
+      const focus = focused ? plotted.get(focused) : undefined;
+      if (focus) show(focus);
+      else hide();
+      inspect(focus?.id ?? null);
     }
   }
 
@@ -182,7 +224,10 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
       const center = x(point.cost);
       const position = Math.max(10, Math.min(center + 10, width - 75));
       const height = y(point.score) + offset;
-      marks.append(label(position, height, text, "start", "plot-annotation"));
+      const annotation = label(position, height, text, "start", "plot-annotation");
+      annotation.dataset.annotationBrand = runBrand(point).id;
+      annotation.toggleAttribute("data-brand-hidden", brand !== null && annotation.dataset.annotationBrand !== brand);
+      marks.append(annotation);
     }
     annotate(min, "最低成本", y(min.score) > bottom - 25 ? -14 : 22);
     if (bend) annotate(bend, "甜点", y(bend.score) < top + 17 ? 19 : -12);
@@ -198,16 +243,25 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
         .filter(Boolean).join(" · ");
       const centerX = x(run.cost);
       const centerY = y(run.score);
+      const provider = runBrand(run);
       const group = svg("g", { class: "plot-point" + (ahead ? " on-front" : ""), role: "button", tabindex: 0,
         "aria-label": name + " · " + value + " · " + note, "aria-pressed": String(current === id),
-        "data-run-point": id, transform: "translate(" + centerX + " " + centerY + ")" },
-        svg("circle", { class: "point-ring", r: 10 }),
-        ahead ? svg("path", { class: "point-mark", d: "M0 -6 6 0 0 6 -6 0Z" }) :
-          svg("circle", { class: "point-mark", r: 5 }));
-      const point: PlotPoint = { id, x: centerX, y: centerY, name, value, node: group };
+        "data-run-point": id, "data-brand": provider.id, style: brandStyle(provider),
+        transform: "translate(" + centerX + " " + centerY + ")" },
+        svg("circle", { class: "point-ring", r: 12 }),
+        ahead ? svg("circle", { class: "point-front", r: 8.5 }) : svg("circle", { class: "point-hit", r: 12 }),
+        board.layer === "model_harness" ? svg("path", { class: "point-mark", d: "M0 -6 6 0 0 6 -6 0Z" }) :
+          board.layer === "harness" ? svg("rect", { class: "point-mark", x: -4.5, y: -4.5, width: 9, height: 9 }) :
+            svg("circle", { class: "point-mark", r: 4.7 }));
+      const point: PlotPoint = { id, brand: provider.id, x: centerX, y: centerY, name, value, node: group };
+      updateVisibility(point);
       plotted.set(id, point);
-      group.addEventListener("focus", () => { focused = id; show(point); });
-      group.addEventListener("blur", () => { focused = null; hide(); });
+      group.addEventListener("focus", () => { focused = id; show(point); inspect(id); });
+      group.addEventListener("blur", () => {
+        focused = null;
+        if (!hovered) hide();
+        inspect(hovered?.id ?? null);
+      });
       group.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
@@ -235,7 +289,49 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     };
   }
 
-  return { figure, select, mount };
+  return { figure, select, filter, mount };
+}
+
+export function scoreBars(board: Cohort, selected: string | null, choose: Inspect, inspect: Inspect) {
+  const scored = rankRuns(board).filter(({ run }) => run.score !== null);
+  const rows = html("ol", { class: "bar-ranking" });
+  const legend = html("div", { class: "plot-key" }, html("span", {}, board.metric.label),
+    html("span", {}, board.metric.better === "lower" ? "越低越好" : "越高越好"), html("span", {}, "来源未提供可绘图的费用"));
+  const noScores = empty("当前筛选暂无有效得分");
+  const figure = html("figure", { class: "plot-panel", "aria-labelledby": "plot-title" },
+    html("figcaption", { class: "plot-head" }, html("h3", { id: "plot-title" }, "得分排名"),
+      html("span", { class: "small mono muted", "data-bar-count": true })),
+    rows, noScores, legend);
+  const count = figure.querySelector("[data-bar-count]")!;
+  const ratio = scoreRuler(board);
+  let current = selected;
+  const select = (id: string | null) => {
+    current = id;
+    for (const button of rows.querySelectorAll<HTMLElement>("[data-bar-run]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.barRun === id));
+    }
+  };
+  const filter = (id: string | null) => {
+    const entries = scored.filter(({ run }) => !id || runBrand(run).id === id).slice(0, 12);
+    count.textContent = entries.length ? "Top " + entries.length : "";
+    noScores.hidden = entries.length > 0;
+    rows.replaceChildren(...entries.map(({ run, rank, calculated }) => {
+      const name = runName(run);
+      const provider = runBrand(run);
+      const button = action("", () => choose(run.subject_id), { class: "bar-row",
+        "data-bar-run": run.subject_id, "aria-pressed": String(run.subject_id === current),
+        style: brandStyle(provider), title: name });
+      button.append(html("span", { class: "mono muted" }, rank, calculated ? "*" : null), brandIcon(provider),
+        html("span", { class: "bar-name" }, name), scoreTrack(ratio(run.score)),
+        html("span", { class: "mono" }, formatScore(run.score, board)));
+      button.addEventListener("pointerenter", () => inspect(run.subject_id));
+      button.addEventListener("focus", () => inspect(run.subject_id));
+      button.addEventListener("pointerleave", () => { if (document.activeElement !== button) inspect(null); });
+      button.addEventListener("blur", () => inspect(null));
+      return html("li", {}, button);
+    }));
+  };
+  return { figure, select, filter, mount: () => () => {} };
 }
 
 export function historicalChart(board: Cohort, points: ReturnType<typeof compareHistory>) {

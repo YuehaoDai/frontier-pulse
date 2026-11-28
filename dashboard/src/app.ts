@@ -3,6 +3,7 @@ import { isExpired, modules } from "./data/contract.ts";
 import { DashboardLoader, initialState } from "./data/loader.ts";
 import type { DashboardState, Fetch } from "./data/loader.ts";
 import type { Digest } from "./data/module-schemas.ts";
+import { dateInZone } from "./data/primitives.ts";
 import { browserStorage, readStored, writeStored } from "./data/storage.ts";
 import { readRoute, views, writeRoute } from "./navigation.ts";
 import type { View } from "./navigation.ts";
@@ -34,8 +35,10 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const lifetime = new AbortController();
   const { signal } = lifetime;
   let state = initialState;
-  const initial = readRoute(new URL(location.href));
+  const initialUrl = new URL(location.href);
+  const initial = readRoute(initialUrl);
   let requestedDomain = initial.domain;
+  let requestedBoard = initial.view === "benchmarks" ? initialUrl.searchParams.get("board") : null;
   let active = initial.view;
   let selectedDomain: string | null = null;
   let fallbackLabel: string | null = null;
@@ -54,6 +57,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     "aria-label": "领域切换 / Domain Switcher" });
   domainSwitch.addEventListener("change", () => {
     requestedDomain = domainSwitch.value;
+    requestedBoard = null;
     fallbackLabel = null;
     updateRoute("push");
     refresh();
@@ -69,14 +73,16 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     themeToggle.title = next;
     if (persist) writeStored(storage, themeKey, theme);
   }
-  setTheme(readStored(storage, themeKey) === "light" ? "light" : "dark", false);
+  setTheme(readStored(storage, themeKey) === "dark" ? "dark" : "light", false);
 
   const refreshButton = action("", refresh, { id: "refresh-dashboard", class: "control icon-button",
     title: "刷新快照", "aria-label": "刷新快照" });
   refreshButton.append(icon("refresh"));
-  const header = html("header", { class: "topbar" },
-    html("div", { class: "shell masthead" },
-      html("div", { class: "brand" }, icon("pulse", "brand-mark"), html("strong", {}, "Frontier Pulse")),
+  const metadata = html("div", { class: "publication", "aria-label": "刊期与同步状态" });
+  const header = html("header", { class: "shell masthead" },
+    html("div", { class: "masthead-grid" }, metadata,
+      html("div", { class: "brand" }, html("span", { class: "nameplate", lang: "en" }, "Frontier Pulse"),
+        html("span", { class: "brand-caption" }, icon("pulse", "brand-mark"), "前沿内参")),
       html("div", { class: "utility" }, html("label", { class: "domain" },
         html("span", { class: "muted small", "aria-hidden": "true" }, "领域"),
         domainSwitch), themeToggle, refreshButton)));
@@ -90,10 +96,6 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       class: "tab", role: "tab", id: "tab-" + view, "aria-controls": "view-" + view,
     });
     button.append(icon(symbol), label);
-    if (view === "pipeline") {
-      button.setAttribute("aria-label", "情报管线 · Pipeline");
-      button.append(html("span", { class: "pipeline-tab-name", "aria-hidden": "true" }, " · Pipeline"));
-    }
     button.addEventListener("keydown", (event) => {
       const move = new Map([
         ["ArrowRight", (index + 1) % views.length], ["ArrowLeft", (index + views.length - 1) % views.length],
@@ -114,8 +116,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const status = html("div", { class: "shell site-meta" });
   const domainNotice = html("p", { id: "domain-notice", class: "notice", role: "status", hidden: true });
   const networkNotice = html("div", { class: "notice", role: "status", hidden: true });
-  const metadata = html("div", { class: "publication" });
-  status.append(metadata, domainNotice, networkNotice);
+  status.append(domainNotice, networkNotice);
   const footer = html("footer", { class: "shell footer" });
   const live = html("div", { id: "action-status", class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   root.replaceChildren(skip, header, navigation, status, main, footer, live);
@@ -127,6 +128,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   function updateRoute(mode: "push" | "replace") {
     const url = new URL(location.href);
     writeRoute(url, requestedDomain, active);
+    if (active === "benchmarks" && requestedBoard) url.searchParams.set("board", requestedBoard);
+    else url.searchParams.delete("board");
     if (url.href === location.href) return;
     if (mode === "push") window.history.pushState(null, "", url);
     else window.history.replaceState(null, "", url);
@@ -139,6 +142,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   }
 
   function selectView(view: View, focus = false, write = true) {
+    const switched = active !== view;
     active = view;
     root.dataset.activeView = view;
     if (write) updateRoute("push");
@@ -149,6 +153,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       sections.get(name)!.hidden = !selected;
     }
     renderView();
+    if (switched) document.scrollingElement?.scrollTo({ top: 0, behavior: "instant" });
     if (focus) tabs.get(active)?.focus({ preventScroll: true });
   }
 
@@ -157,11 +162,17 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     focusAndScroll(tabs.get(view));
   }
 
-  function openBoard(id: string, run: string | null = null) {
+  function applyBoard(id: string, run: string | null = null) {
     const cohort = state.modules.benchmarks.snapshot?.cohorts.find((item) => item.id === id);
-    if (!cohort) return;
-    Object.assign(board, { mode: "pareto", layer: cohort.layer, board: cohort.id, run });
+    if (!cohort) return false;
+    Object.assign(board, { mode: "pareto", layer: cohort.layer, board: cohort.id, run, brand: null });
     viewDependencies = [];
+    return true;
+  }
+
+  function openBoard(id: string, run: string | null = null) {
+    if (!applyBoard(id, run)) return;
+    requestedBoard = id;
     selectView("benchmarks", true);
   }
 
@@ -170,8 +181,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     const { record_id, cohort_id } = item.related;
     if (item.module === "benchmarks" && cohort_id) { openBoard(cohort_id, record_id); return; }
     const view = item.module === "extensions" ? "extensions" : "ecosystem";
-    if (view === "extensions") extension = extensionFilters();
-    else tools = toolFilters();
+    if (view === "extensions") extension = { ...extensionFilters(), target: record_id };
+    else tools = { ...toolFilters(), target: record_id };
     viewDependencies = [];
     selectView(view);
     const field = view === "extensions" ? "data-extension-card" : "data-tool-event";
@@ -230,7 +241,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
         (matching && !matching.closest("[hidden]") ? matching : section).focus({ preventScroll: true });
       }
     } else if (active === "benchmarks") {
-      const rendered = benchmarks(context, board, (signal) => domain ? loader.history(domain, signal) : Promise.resolve([]));
+      const rendered = benchmarks(context, board, (signal) => domain ? loader.history(domain, signal) : Promise.resolve([]),
+        (id) => { requestedBoard = id; updateRoute("push"); });
       section.replaceChildren(rendered.view);
       disposeView = rendered.dispose;
     } else {
@@ -255,11 +267,18 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       return success && (!last || Date.parse(success) > Date.parse(last)) ? success : last;
     }, null);
     metadata.replaceChildren();
-    if (manifest) metadata.append(
-      bootstrap ? html("span", { class: "publication-flag" }, "内置初始快照") : html("span", { class: "publication-label" }, "最新发布"),
-      html("span", { class: "publication-time" }, timestamp(manifest.generated_at, zone)),
-      html("span", { class: "successful-time muted" }, "信源上次成功 ", timestamp(latestSuccess, zone)));
-    else if (busy) metadata.append(html("span", { class: "muted" }, "正在读取清单…"));
+    if (manifest) {
+      const date = dateInZone(Date.parse(manifest.generated_at), zone);
+      const weekday = new Intl.DateTimeFormat("zh-CN", { timeZone: zone, weekday: "long" })
+        .format(new Date(manifest.generated_at));
+      const publishTime = new Intl.DateTimeFormat("zh-CN", { timeZone: zone, hour: "2-digit", minute: "2-digit",
+        hourCycle: "h23" }).format(new Date(manifest.generated_at));
+      const sync = busy ? "同步中" : manifestCached ? "缓存快照" : bootstrap ? "内置初始快照" : "快照同步";
+      metadata.append(html("time", { class: "edition-date mono", datetime: date }, date.replaceAll("-", ".")),
+        html("span", { class: "edition-name" }, weekday + " · 日刊"),
+        html("span", { class: "edition-sync" }, html("span", { class: "sync-dot", "aria-hidden": "true" }),
+          sync, html("time", { class: "mono", datetime: manifest.generated_at, title: manifest.generated_at }, publishTime)));
+    } else metadata.append(html("span", { class: "muted" }, busy ? "正在读取刊期…" : "刊期暂不可用"));
 
     options(domainSwitch, manifest?.domains.map((item) => [item.domain, item.label]) ?? [["", "—"]],
       domain?.domain ?? requestedDomain);
@@ -272,7 +291,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (manifestIssue) networkNotice.replaceChildren(
       html("span", {}, manifestIssue + (manifestCached ? " · 正在使用已校验的浏览器缓存" : "")),
       action("重试清单", refresh, { class: "control" }));
-    footer.replaceChildren(html("span", {}, "Frontier Pulse"),
+    footer.replaceChildren(html("span", { class: "footer-name" }, "Frontier Pulse"),
+      ...(latestSuccess ? [html("span", { class: "muted" }, "信源上次成功 ", timestamp(latestSuccess, zone))] : []),
       html("span", { class: "mono" }, domain
         ? domain.label + " · Schema " + manifest?.schema_version + " · 分类 v" + domain.taxonomy_version : "情报看板"));
   }
@@ -289,6 +309,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       requestedDomain = update.domain.domain;
       updateRoute("replace");
     }
+    if (active === "benchmarks" && requestedBoard && requestedBoard !== board.board) applyBoard(requestedBoard);
     renderStatus();
     renderView();
     if (!update.busy && fatalRetry) {
@@ -303,7 +324,10 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   }
 
   function restoreRoute() {
-    const route = readRoute(new URL(location.href));
+    const url = new URL(location.href);
+    const route = readRoute(url);
+    requestedBoard = route.view === "benchmarks" ? url.searchParams.get("board") : null;
+    if (requestedBoard && requestedBoard !== board.board && requestedDomain === route.domain) applyBoard(requestedBoard);
     selectView(route.view, false, false);
     if (requestedDomain !== route.domain) {
       requestedDomain = route.domain;

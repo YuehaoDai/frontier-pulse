@@ -13,7 +13,7 @@ const ai = {
     agent_workspace_orchestration: "Agent 工作区与编排台", agent_interaction_surfaces: "Agent 专用交互面",
     local_runtime_sandbox: "本地运行与沙箱基建", eval_observability: "评测与可观测性",
     vertical_agents: "垂直 Agent 应用",
-    frontier_models: "前沿模型", coding_agents: "Coding Agent", open_source_frameworks: "开源框架",
+    frontier_models: "前沿模型", coding_agents: "编码代理", open_source_frameworks: "开源框架",
     benchmarks_evaluation: "评测与基准", mcp_skills: "MCP 与 Skills", engineering_architecture: "工程架构",
     safety_alignment: "安全与对齐", industry_updates: "行业动态",
   },

@@ -62,6 +62,15 @@ describe("Pages publication", () => {
     await expect(readFile(join(destination, "obsolete.json"))).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  it("stages valid live data when a fresh worktree has no live-data parent directory", async () => {
+    const root = await temp();
+    const source = join(root, "source");
+    const destination = join(root, ".frontier-pulse", "live-data");
+    await publication(source);
+    await expect(stageData(source, destination)).resolves.toMatchObject({ bootstrap: false, snapshotCount: 4 });
+    expect(await readFile(join(destination, "manifest.json"))).toEqual(await readFile(join(source, "manifest.json")));
+  });
+
   it("rejects alias differences and preserves the existing site data", async () => {
     const root = await temp();
     const source = join(root, "source");

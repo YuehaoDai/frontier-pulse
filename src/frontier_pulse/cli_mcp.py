@@ -12,7 +12,8 @@ from .mcp_server.stdio import Session, serve
 from .mcp_server.tools import TOOLS
 
 _DASHBOARD_DATA = Path("dashboard/public/data")
-_ARSENAL = Path("knowledge/arsenal")
+_LOCAL_ARSENAL = Path(".frontier-pulse/arsenal")
+_REPO_ARSENAL = Path("knowledge/arsenal")
 
 
 def register_mcp_commands(commands) -> None:
@@ -50,7 +51,7 @@ def _paths(args: argparse.Namespace) -> tuple[Path, Path]:
         root = _discover((cwd / _DASHBOARD_DATA, cwd, project / _DASHBOARD_DATA), "manifest.json")
     arsenal = args.arsenal_dir or os.environ.get("FRONTIER_PULSE_ARSENAL_DIR")
     if arsenal is None:
-        arsenal = _discover((cwd / _ARSENAL, project / _ARSENAL))
+        arsenal = _discover((cwd / _LOCAL_ARSENAL, cwd / _REPO_ARSENAL, project / _REPO_ARSENAL))
     return Path(root).expanduser().absolute(), Path(arsenal).expanduser().absolute()
 
 

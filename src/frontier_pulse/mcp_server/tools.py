@@ -238,6 +238,7 @@ def _arsenal(
             row.get("category_id"),
             row.get("verdict"),
             row.get("version"),
+            row.get("notes"),
             row["body"],
         )
     ]
@@ -347,7 +348,7 @@ TOOLS = {
         _ecosystem,
     ),
     "query_arsenal": Tool(
-        "Search locally configured personal arsenal cards and their Markdown notes.",
+        "Search locally configured personal arsenal cards, including YAML and Markdown notes.",
         {
             "domain": _text(
                 "Optional card domain ID. Defaults to all.", pattern=f"^{DOMAIN_PATTERN}$"

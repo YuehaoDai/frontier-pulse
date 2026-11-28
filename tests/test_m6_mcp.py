@@ -10,6 +10,7 @@ from queue import Queue
 from threading import Thread
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DATA = ROOT / "dashboard/public/data"
@@ -220,10 +221,10 @@ def _resource_read(identifier, uri):
     return {"jsonrpc": "2.0", "id": identifier, "method": "resources/read", "params": {"uri": uri}}
 
 
-def _card(directory, filename, *, domain="ai", status="tried"):
+def _card(directory, filename, *, domain="ai", status="tried", tool_id="task-browser"):
     path = directory / filename
     path.write_text(
-        f"---\ndomain: {domain}\ntool_id: task-browser\nstatus: {status}\n"
+        f"---\ndomain: {domain}\ntool_id: {tool_id}\nstatus: {status}\n"
         "title: 'Task Browser: local'\nupdated_at: '2026-11-28'\n---\n\n"
         "# 实测记录\n可从任务轨迹恢复操作。\n",
         encoding="utf-8",
@@ -460,18 +461,22 @@ def test_unsafe_snapshot_paths_are_rejected(mcp_process, data_dir, invalid_refer
     assert replies[2]["result"]["isError"] is False
 
 
+def _junction(link, destination):
+    subprocess.run(
+        ["cmd.exe", "/d", "/c", "mklink", "/J", str(link), str(destination)],
+        check=True,
+        capture_output=True,
+        timeout=10,
+    )
+
+
 def _link_directory(link, destination):
     try:
         link.symlink_to(destination, target_is_directory=True)
     except OSError as error:
         if os.name != "nt" or error.winerror != 1314:
             raise
-        subprocess.run(
-            ["cmd.exe", "/d", "/c", "mklink", "/J", str(link), str(destination)],
-            check=True,
-            capture_output=True,
-            timeout=10,
-        )
+        _junction(link, destination)
 
 
 def test_linked_snapshot_directory_and_linked_arsenal_root_are_denied(
@@ -514,6 +519,51 @@ def test_a_linked_arsenal_entry_is_skipped_without_reading_the_target(tmp_path):
     result = read_arsenal(root)
     assert result["cards"] == []
     assert result["warnings"] == [{"code": "unsafe_path", "count": 1}]
+
+
+def test_arsenal_rejects_links_to_domains_and_links_inside_domains(tmp_path):
+    from frontier_pulse.mcp_server.arsenal import read_arsenal
+
+    root = tmp_path / "library"
+    domain = root / "ai"
+    domain.mkdir(parents=True)
+    _card(domain, "local.md", tool_id="local")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    outside_card = _card(outside, "outside.md", tool_id="outside")
+    if os.name == "nt":
+        _junction(root / "linked-domain", outside)
+        _junction(domain / "linked-card.md", outside)
+    else:
+        (root / "linked-domain").symlink_to(outside, target_is_directory=True)
+        (domain / "linked-card.md").symlink_to(outside_card)
+
+    result = read_arsenal(root)
+
+    assert result["warnings"] == [{"code": "unsafe_path", "count": 2}]
+    assert [card["tool_id"] for card in result["cards"]] == ["local"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="uses the Windows final handle path check")
+def test_arsenal_warns_if_windows_domain_handle_path_cannot_be_verified(tmp_path, monkeypatch):
+    from frontier_pulse.mcp_server import local_files
+    from frontier_pulse.mcp_server.arsenal import read_arsenal
+
+    domain = tmp_path / "ai"
+    domain.mkdir()
+    _card(domain, "local.md")
+    final_path = local_files._final_path
+
+    def fail_for_domain(handle, buffer, size, flags):
+        length = final_path(handle, buffer, size, flags)
+        return 0 if buffer.value.endswith("\\ai") else length
+
+    monkeypatch.setattr(local_files, "_final_path", fail_for_domain)
+
+    result = read_arsenal(tmp_path)
+
+    assert result["warnings"] == [{"code": "unsafe_path", "count": 1}]
+    assert result["cards"] == []
 
 
 def test_tools_read_secondary_domain_and_resources_keep_default_domain(mcp_process, data_dir):
@@ -601,7 +651,7 @@ def test_arsenal_reads_markdown_filters_status_and_domain_and_skips_template(mcp
     template = _card(directory, "TEMPLATE.md")
     other = _card(directory, "other.md", domain="quantum", status="daily_driver")
     (directory / "broken.md").write_text("---\n[malformed\n---\n", encoding="utf-8")
-    nested = directory / "nested"
+    nested = directory / ".hidden"
     nested.mkdir()
     _card(nested, "hidden.md")
     before = {p: p.read_bytes() for p in (card, template, other)}
@@ -638,6 +688,34 @@ def test_m5_arsenal_card_metadata_and_legacy_state_are_readable(tmp_path):
     assert card["source_url"] == "https://example.org/release"
     assert card["version"] == "1.1" and card["verdict"] == "Works offline"
     assert "Verified the startup" in card["body"]
+
+
+@pytest.mark.parametrize(
+    ("notes", "query"),
+    [
+        ("仅存前言里的合成观察", "前言里的合成观察"),
+        ("首行无命中\n第二行可以离线检索", "可以离线检索"),
+        ("一次实测观察 " * 20 + "末尾也能命中", "末尾也能命中"),
+        ("含制表符\t" + "一次实测观察 " * 20 + "📝 转义后也能命中", "📝 转义后"),
+    ],
+    ids=["single-line", "multiline", "wrapped-plain", "wrapped-quoted"],
+)
+def test_query_arsenal_searches_yaml_notes_without_markdown(mcp_process, tmp_path, notes, query):
+    frontmatter = yaml.safe_dump(
+        {"tool_id": "desktop-app", "domain": "ai", "status": "tried", "notes": notes},
+        allow_unicode=True,
+        sort_keys=False,
+    )
+    (tmp_path / "desktop-app.md").write_text(f"---\n{frontmatter}---\n", encoding="utf-8")
+
+    (reply,) = _exchange(
+        mcp_process(arsenal_dir=tmp_path), [_call(2, "query_arsenal", query=query)]
+    )
+
+    result = _result(reply)
+    assert result["warnings"] == []
+    (card,) = result["cards"]
+    assert (card["tool_id"], card["notes"], card["body"]) == ("desktop-app", notes, "")
 
 
 def test_memory_transport_rejects_nonstandard_json_followed_by_valid_crlf_ping(tmp_path):
@@ -699,3 +777,54 @@ def test_check_reports_all_modules_and_missing_arsenal(data_dir, tmp_path):
     broken = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=20)
     assert broken.returncode == 1
     assert b"extensions: file_missing" in broken.stdout
+
+
+def test_mcp_check_skips_top_level_arsenal_docs_and_reports_bad_cards(
+    tmp_path, data_dir, monkeypatch, capsys
+):
+    from frontier_pulse.cli import main
+
+    arsenal = tmp_path / "knowledge" / "arsenal"
+    arsenal.mkdir(parents=True)
+    for name in ("rEaDmE.Md", "Template.md"):
+        (arsenal / name).write_text("# Arsenal documentation\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("FRONTIER_PULSE_ARSENAL_DIR", raising=False)
+    command = ["mcp", "check", "--data-dir", str(data_dir)]
+
+    assert main(command) == 0
+    healthy = capsys.readouterr().out
+    assert "Arsenal: 0\n" in healthy
+    assert "invalid_card" not in healthy
+
+    (arsenal / "broken.md").write_text("# Missing frontmatter\n", encoding="utf-8")
+    assert main(command) == 1
+    assert "invalid_card: 1\n" in capsys.readouterr().out
+
+
+def test_mcp_check_prefers_m5_arsenal_with_top_level_and_domain_cards(
+    tmp_path, data_dir, monkeypatch, capsys
+):
+    from frontier_pulse.cli import main
+
+    public = tmp_path / "knowledge" / "arsenal"
+    public.mkdir(parents=True)
+    (public / "broken.md").write_text("# Missing frontmatter\n", encoding="utf-8")
+    private = tmp_path / ".frontier-pulse" / "arsenal"
+    domain = private / "ai"
+    domain.mkdir(parents=True)
+    _card(private, "flat.md", tool_id="flat")
+    _card(domain, "m5-tool.md", tool_id="m5-tool")
+    (private / ".lock.sqlite3").touch()
+    for ignored in (private / ".hidden", domain / "deeper"):
+        ignored.mkdir()
+        (ignored / "broken.md").write_text("# Missing frontmatter\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("FRONTIER_PULSE_ARSENAL_DIR", raising=False)
+    command = ["mcp", "check", "--data-dir", str(data_dir)]
+
+    assert main(command) == 0
+    assert "Arsenal: 2\n" in capsys.readouterr().out
+
+    assert main([*command, "--arsenal-dir", str(public)]) == 1
+    assert "invalid_card: 1\n" in capsys.readouterr().out

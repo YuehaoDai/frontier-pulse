@@ -13,8 +13,9 @@ uv run --offline --locked --no-sync frontier-pulse mcp check --data-dir ./dashbo
 ```
 
 - 数据根目录优先使用 `--data-dir`，其次使用 `FRONTIER_PULSE_DATA_DIR`，最后从当前工作目录的 `dashboard/public/data`、当前目录和源码检出目录的 `dashboard/public/data` 查找 `manifest.json`。可以指向本机已有的 `data` 分支归档副本。仓库内置数据带有 `publication: "bootstrap"` 标记。
-- 武器库优先使用 `--arsenal-dir`，其次使用 `FRONTIER_PULSE_ARSENAL_DIR`，默认读取 `knowledge/arsenal/*.md`。M5 的本地卡片若按领域落盘，可指定该领域目录，例如 `--arsenal-dir ./.frontier-pulse/arsenal/ai`。
-- 卡片识别 `domain`、`tool_id`、`status` 三个必填 YAML 标量，读取 `updated_at`、`title` 或 `name`、`category_id` 或 `category`、`version`、`tested_at`、`verdict`、`source_url` 和 Markdown 正文。标量支持常见的原样、单引号和双引号写法。跳过 `TEMPLATE.md`、子目录、损坏卡片和检测到私有内容的卡片。
+- 武器库优先使用 `--arsenal-dir`，其次使用 `FRONTIER_PULSE_ARSENAL_DIR`。默认依次查找当前工作目录下的 `.frontier-pulse/arsenal`（M5 `arsenal upsert` 的默认写入位置）、当前工作目录下的 `knowledge/arsenal`、源码检出目录下的 `knowledge/arsenal`。
+- 支持根目录下的 `<tool_id>.md` 和一级非隐藏领域目录下的 `<domain>/<tool_id>.md`。根目录的 `README.md` 和 `TEMPLATE.md` 按大小写不敏感的文件名跳过。符号链接、Windows 目录联接等重解析点报告 `unsafe_path`，破损卡片报告 `invalid_card`。
+- 卡片识别 `domain`、`tool_id`、`status` 三个必填 YAML 标量，读取 `updated_at`、`title` 或 `name`、`category_id` 或 `category`、`version`、`tested_at`、`verdict`、`source_url`、`notes` 和 Markdown 正文。`query_arsenal` 会搜索 YAML `notes` 和 Markdown 正文，正文为空时仍可命中笔记。
 - `check` 输出数据根、可用领域、四模块状态、工具及卡片计数。退出码 `0` 表示可读，缺少可选武器库仍算可读。退出码 `1` 表示数据、引用或卡片存在读取错误，或有模块不可用。参数错误由 CLI 返回 `2`。
 
 ## Cursor

@@ -10,6 +10,7 @@ ExtensionType = Literal["skill", "mcp", "plugin", "cli"]
 SecurityStatus = Literal["green", "yellow", "red", "unreviewed"]
 Count = Annotated[int, Field(ge=0)]
 NO_CATEGORY_MATCH = "暂无词表命中"
+JEV_CATEGORY_REASON = "Jev 语义补分类"
 
 
 class _Record(BaseModel):

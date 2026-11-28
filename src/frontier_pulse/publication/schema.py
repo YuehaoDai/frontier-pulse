@@ -25,6 +25,9 @@ EventKind = Literal["release", "capability", "compatibility", "security"]
 AlertKind = Literal["new_leader", "value_breakthrough", "rising_extension"]
 SourceStatus = Literal["ok", "degraded", "failed", "not_run"]
 ModuleStatus = Literal["fresh", "partial", "stale", "unavailable"]
+AnalysisMode = Literal[
+    "deterministic_fallback", "llm_two_stage", "rules_only", "jev_stage1", "jev_plus_llm"
+]
 Layer = Literal["model", "model_harness", "harness"]
 Id = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")]
 Domain = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
@@ -355,6 +358,7 @@ class DigestItem(Record):
     score: Percent
     related: Related | None
     evidence: Annotated[list[Evidence], Field(min_length=1)]
+    category_id: Id | None = None
 
 
 class DigestAlert(Record):
@@ -367,10 +371,19 @@ class DigestAlert(Record):
     evidence: Annotated[list[Evidence], Field(min_length=1)]
 
 
+class DigestDecisionStats(Record):
+    evaluated: Count = 0
+    injection_blocked: Count = 0
+    irrelevant: Count = 0
+    fallback: Count = 0
+    stage2_candidates: Count = 0
+
+
 class DigestFile(Snapshot):
     digest_id: Id
     scoring_version: Id
-    analysis_mode: Literal["deterministic_fallback", "llm_two_stage"] | None = None
+    analysis_mode: AnalysisMode | None = None
+    decision_stats: DigestDecisionStats | None = None
     daily_limit: Annotated[int, Field(ge=1, le=10)]
     weights_pct: Dimensions
     items: list[DigestItem]

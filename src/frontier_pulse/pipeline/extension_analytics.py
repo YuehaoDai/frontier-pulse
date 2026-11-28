@@ -9,7 +9,13 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..collectors.extensions.models import ExtensionItem, ExtensionMetrics, SecurityAssessment
+from ..collectors.extensions.models import (
+    JEV_CATEGORY_REASON,
+    ExtensionItem,
+    ExtensionMetrics,
+    SecurityAssessment,
+)
+from ..config.models import UNCATEGORIZED
 
 _SOURCE_PRIORITY = {
     "official_mcp_registry": 0,
@@ -75,7 +81,7 @@ def _repo_alias(item: ExtensionItem) -> tuple[str, str, str] | None:
     return (item.domain, item.repo_url, slug) if slug else None
 
 
-def _group(items: Sequence[ExtensionItem]) -> dict[tuple[str, str], list[ExtensionItem]]:
+def group_extensions(items: Sequence[ExtensionItem]) -> dict[tuple[str, str], list[ExtensionItem]]:
     groups = defaultdict(list)
     for item in items:
         groups[(item.domain, item.canonical_id)].append(item)
@@ -174,7 +180,13 @@ def _merge(
                 metrics[metric], metric_sources[metric] = value, row.source_id
         if old := previous.get((row.domain, row.source_id, row.canonical_id)):
             changes.extend(_compare(row, old))
-    classification = max(rows, key=lambda row: row.category_confidence)
+    classification = max(
+        rows,
+        key=lambda row: (
+            row.category != UNCATEGORIZED and JEV_CATEGORY_REASON not in row.category_reasons,
+            row.category_confidence,
+        ),
+    )
     known = any(
         (row.domain, row.canonical_id) in known_ids or _repo_alias(row) in known_aliases
         for row in rows
@@ -315,7 +327,7 @@ def analyze_extensions(
     known_aliases = {alias for row in history if (alias := _repo_alias(row)) is not None}
     items = tuple(
         _merge(canonical_id, rows, previous, baselines, known_ids, known_aliases)
-        for (_, canonical_id), rows in sorted(_group(current).items())
+        for (_, canonical_id), rows in sorted(group_extensions(current).items())
     )
     return ExtensionAnalysis(
         items=items,

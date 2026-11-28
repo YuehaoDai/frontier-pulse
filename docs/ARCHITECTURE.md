@@ -71,11 +71,25 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 
 社区信源产生 `discovery`。生态流水线按规范 URL、仓库或工具标识及标题 64-bit SimHash 合并证据。`--simhash-distance` 控制报告和发布的汉明距离阈值。生态分类由领域 taxonomy 动态读取，无法归类的记录进入 `uncategorized`。热点帖和新锐仓默认等待十二小时，再检查热度或星标增速以及可追溯的一手证据。`ecosystem collect --rescan-hours` 可调整等待时间。来源失败独立记录，后续批次继续处理其他信号。
 
-`digest build` 和 `publish` 使用相同的简报构建器。评分权重和条目上限来自 `preferences.md`。可用 `--llm` 调用 OpenAI 兼容接口。轻模型先返回保留 ID，强模型为入围记录返回五维数值和中文摘要。接口异常或结构校验失败时沿用确定性规则。SQLite 保存候选的结构化评分结果。`analysis_mode` 记录实际使用的模式。精选和三类异动须有一手证据，异动进一步要求相同的评测口径或同源七天计数。七天增量要求两次真实观测时点恰好相距七天。若调度抖动导致缺少对应时点，该组留空。
+`digest build` 和 `publish` 使用相同的简报构建器。评分权重和条目上限来自 `preferences.md`。`analysis_mode` 记录实际运行模式。精选和三类异动须有一手证据，异动进一步要求相同的评测口径或同源七天计数。七天增量要求两次真实观测时点恰好相距七天。若调度抖动导致缺少对应时点，该组留空。
 
 `publish` 将 SQLite 的现有数据适配为 schema v1。M1 口径或上游实体版本无法核实的记录保留在 M1 报告中，统一榜单标记 `partial`。M2 的目录扫描信号进入复核状态，无法验证精确版本的安装命令为空。日更批次沿用未到期的周更结果，模块全失败时复用上个清单的原快照标识、时间和过期阈值。零结果的有效观测仍可生成快照，首次无可用数据时模块标记 `unavailable`。 [看板数据契约](DASHBOARD_DATA_CONTRACT.md)
 
 公开说明和摘要中的邮箱会在采集、导出和归档历史 SQLite 时替换为 `[redacted-email]`。发布门禁检查 JSON、Markdown 和 SQLite 中是否残留明文邮箱，并校验公开 HTTPS、敏感字段、清单引用、领域时间和模块语义。`validate-publish` 验证已写入的归档。每个最新别名与其不可变文件逐字节一致。相同 SQLite 状态与领域配置可在不同 Python 哈希种子下离线重建相同批次。生态分类逐字段匹配关键词。默认领域使用根模块目录，其他领域写入 `domains/{domain}/`。
+
+## M3.5 Jev 决策降本
+
+`DecisionBackend` 接受领域元数据和结构化题目。TypeSafe 和 OpenRouter 都使用 `POST /v1/systemone`，OpenRouter 基址为 `https://openrouter.ai/api`。题型包括二元概率 `Noul`、带置信度的枚举 `Choice` 和带置信度的有序刻度 `Score`。模型回答须与题目 ID、类型、选项和分值范围相符。429、529 和瞬态网络错误最多退避重试两次，401 或 422 直接降级。启用方式和模型环境变量见 README。 [TypeSafe 协议](https://docs.typesafe.ai/api/system-one) · [OpenRouter 接入](https://openrouter.ai/docs/guides/community/typesafe-sdk)
+
+M2 先应用词表，再按既有去重逻辑合并同一扩展的多目录观测。只有整组词表未命中才按 taxonomy 请求 Jev。默认 AI 领域含八个赛道，加一个弃权选项。置信度至少 0.65 且选择有效赛道时采用，否则保留 `uncategorized`。`collect-extensions` 和 `collect-pulse` 的 `--jev-max-items` 限制每轮新推理，缓存命中与规则命中均不占预算。
+
+M3 初筛只读取有一手证据的生态候选。每条合并询问相关性、领域赛道、信息增量、重要性和提示词注入风险。规则门禁先拦截明显的注入指令，Jev 风险达到 0.60 时剔除条目，相关性低于 0.55 时不入选。信息增量和重要性的 0–4 档分别换算为前沿性和实用性。用 `--llm` 时，相关性至少 0.70 且两项换算分均值至少 65 的候选可进入强模型，每批最多 36 条。Jev 失败的候选保留规则分且不发送给强模型。简报记录 `rules_only`、`jev_stage1` 或 `jev_plus_llm` 及初筛计数。仅配置 LLM 时继续支持原有 `llm_two_stage`。
+
+`decision_cache` 将规范化状态、题目、模型和 rubric 版本组成 JSON 数组，按键排序后计算 SHA-256。每行只保存摘要值、校验过的题型结果、模型、版本、输入 token 和估算美元费用。用于推理的描述先脱敏，表内无原始描述。默认每百万输入 token 估算 0.042 美元，输出 0 美元，本地可设置 `JEV_INPUT_USD_PER_MILLION` 和 `JEV_OUTPUT_USD_PER_MILLION`。同批次初筛与强模型产出的原始分另存于既有 `digest_evaluations`，仅改权重和条目上限时直接用原始分重排，两个阶段均零调用。SQLite 归档核对缓存列与题型，再用 `VACUUM INTO` 生成紧凑文件并复检邮箱残留。老库按需创建缓存表。
+
+`eval-decision` 只读本地 M2/M3 SQLite，从每源最近一次成功或部分成功的观测中读取记录，抽样时尽量平衡扩展与有一手证据的生态事件。默认抽 100 条，种子为 42。语料不足时按实际数量评估。三种方法使用相同的公开元数据和领域 taxonomy，赛道覆盖率按已归类条目计算。生态样本包含人工注入标签时，报告同时给出混淆矩阵。冷跑计时包括决策处理，热跑只查临时 SQLite。采集与共用语料准备时间不计入。费用基于返回的 token 与配置单价，mock 的 token 和分类均为模拟值。回放保留原运行类型。
+
+离线语料可使用 `--fixture`。JSON 顶层含 `source`、`provenance`（`recorded` 或 `synthetic`）和 `samples`。样本包含 `id`、`kind`（`extension` 或 `ecosystem`）、`title`，可提供 `summary`，生态样本可额外提供布尔值 `injection_label`。使用 `--live-jev` 和 `--live-llm` 才会发送真实 API 请求。可用 `--llm-input-usd-per-million` 与 `--llm-output-usd-per-million` 设置 LLM 估算单价。真实运行生成的 JSON 可直接用作对应模型的回放输入。
 
 ## `main` 与 `data`
 
@@ -93,6 +107,7 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 | M1 榜单追踪 | `benchmarks` 信源与抓取结果。 | 带基准版本、模型、Harness、运行设置、得分、成本和证据的快照。同版本、同任务口径的快照可计算排名变化及帕累托前沿。 |
 | M2 扩展目录 | `extensions` 信源与类型、类别分类。 | 带扩展类型、类别、发布者、上游版本、趋势与安全证据的记录，标明未审计或已复核状态。 |
 | M3 工具雷达与归档 | `ecosystem` 信源、Sitemap、仓库观察清单及 M1/M2 快照。 | 去重的生态事件、运行清单、日更与周更归档及查询产物。来源失败时保留上次有效快照和失败状态。 |
+| M3.5 决策降本 | 领域 taxonomy、公网上游元数据与一手证据。 | Jev 的缓存化初筛、注入拦截、扩展补分类及可复现评估。 |
 | M4 看板 | 已归档的版本化快照及分类。 | 通过 GitHub Pages 按领域、日期、模块和分类筛选的读视图，并呈现时间与一手出处。 |
 | M5 推送与工具库 | 简报候选、偏好与用户实测记录。 | 每日最多 10 条的简报、按简报标识去重的推送记录，以及以 `arsenal_statuses` 管理的本地工具实测条目。 |
 | M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和日期返回结构化数据及来源。 |

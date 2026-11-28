@@ -4,10 +4,10 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from urllib.parse import urlsplit
 
 import httpx
 
+from ..inference_http import inference_endpoint, post_inference, redact_inference_secrets
 from ..public_data import json_bytes
 
 
@@ -20,35 +20,31 @@ class LLM:
     filter_model: str | None = None
 
     def complete(self, instruction: str, data: dict, *, filter_stage: bool) -> str:
-        url = urlsplit(self.base_url)
-        if (
-            not url.hostname
-            or url.query
-            or url.fragment
-            or url.username is not None
-            or (
-                url.scheme != "https"
-                and (url.scheme != "http" or url.hostname not in {"localhost", "127.0.0.1", "::1"})
-            )
-        ):
-            raise ValueError("invalid LLM endpoint")
-        response = self.client.post(
-            self.base_url.rstrip("/") + "/chat/completions",
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
+        return self.complete_with_usage(instruction, data, filter_stage=filter_stage)[0]
+
+    def complete_with_usage(
+        self, instruction: str, data: dict, *, filter_stage: bool
+    ) -> tuple[str, object]:
+        endpoint = inference_endpoint(self.base_url, "/chat/completions")
+        payload = json_bytes(
+            {
                 "model": (self.filter_model or self.model) if filter_stage else self.model,
                 "response_format": {"type": "json_object"},
                 "messages": [
                     {"role": "system", "content": instruction},
                     {"role": "user", "content": json_bytes(data).decode("utf-8")},
                 ],
-            },
+            }
         )
-        response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
-        if not isinstance(content, str) or len(content) > 64000:
-            raise ValueError("invalid LLM JSON response")
-        return content
+        response = post_inference(self.client, endpoint, self.api_key, payload)
+        try:
+            body = response.json()
+            content = body["choices"][0]["message"]["content"]
+            if isinstance(content, str) and len(content) <= 64000:
+                return redact_inference_secrets(content, self.api_key), body.get("usage")
+        except (ValueError, KeyError, IndexError, TypeError, RecursionError):
+            pass
+        raise ValueError("invalid LLM JSON response")
 
 
 @contextmanager

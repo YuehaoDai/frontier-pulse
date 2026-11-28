@@ -17,6 +17,7 @@ Frontier Pulse 是个人前沿技术情报雷达。从 AI 模型、Harness、Ski
 | M1 | 模型与 Harness 榜单采集、排名异动与能力成本比较 |
 | M2 | Skill、MCP 和插件分类、趋势与安全信号 |
 | M3 | 工具雷达、官方观察清单与 GitHub Actions 日更、周更 |
+| M3.5 | Jev 决策降本、注入拦截、扩展补分类与离线对比评估 |
 | M4 | 交互式情报看板与 GitHub Pages |
 | M5 | 简报推送与个人工具实测归档 |
 | M6 | 面向 Agent 的本地 MCP Server 与 `ai-radar` Skill |
@@ -68,13 +69,36 @@ uv run frontier-pulse validate-publish
 | `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
 | `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
 | `LLM_MODEL` | 第二阶段结构化评分与中文摘要模型。 |
-| `LLM_FILTER_MODEL` | 可选。第一阶段初筛模型，默认与第二阶段相同。 |
+| `LLM_FILTER_MODEL` | 可选。旧版轻模型初筛与评估用的廉价 LLM。 |
+| `TYPESAFE_API_KEY` | 可选。原厂 Jev 密钥，优先于 OpenRouter。 |
+| `JEV_BASE_URL` | TypeSafe 基址，默认 `https://api.typesafe.ai`。 |
+| `JEV_MODEL` | TypeSafe 模型，默认 `jev-1.13`。 |
+| `OPENROUTER_API_KEY` | 可选。未配置 TypeSafe 密钥时通过 OpenRouter 调用 Jev。 |
+| `JEV_OPENROUTER_MODEL` | OpenRouter 模型，默认 `typesafe/jev-1.13`。 |
 
-缺少 LLM 配置或调用失败时，简报以 `deterministic_fallback` 模式生成。两阶段成功时记录 `llm_two_stage`。SQLite 保存结构化评分结果，供同批次离线重建。 [M3 采集与发布架构](docs/ARCHITECTURE.md#m3-采集与发布)
+简报的 `analysis_mode` 记录实际运行模式。
 
-Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集和可写发布两个作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。Actions 将 `LLM_API_KEY` 配为仓库 Secret，其他三个 LLM 参数配为 Variables。 [Git 工作流](docs/GIT_WORKFLOW.md)
+| 模式 | 启用条件 |
+| --- | --- |
+| `rules_only` | 零密钥或本批仅获得规则结果。 |
+| `jev_stage1` | Jev 完成生态候选初筛，使用结构化评分排简报。 |
+| `jev_plus_llm` | 另启用 `--llm` 且强模型成功处理通过初筛的高分项。 |
+
+旧版仅配置 LLM 的两阶段路径仍使用 `llm_two_stage`。Jev 启用后，`collect-extensions` 和 `collect-pulse` 仅为规则未覆盖的扩展补分类，每轮默认最多提交 32 个新条目。用 `--jev-max-items 0` 可以只读缓存。在 Jev 模式下，同一批次修改 `config/preferences.md` 的评分权重与条目上限时，简报复用已有评分重新排序。 [M3.5 决策架构](docs/ARCHITECTURE.md#m35-jev-决策降本)
+
+Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集和可写发布两个作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。把 `LLM_API_KEY`、`TYPESAFE_API_KEY`、`OPENROUTER_API_KEY` 配为仓库 Secrets，接口基址和模型标识配为 Variables。决策模型参数只在只读采集作业的暂存步骤注入。 [Git 工作流](docs/GIT_WORKFLOW.md)
 
 配置仓库 Secret `PAGES_DISPATCH_TOKEN` 后，成功推送的新数据提交会触发 Dashboard Pages 自动刷新。请使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。未配置时，可在 Actions 中手动运行 `Dashboard Pages`。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
+
+## 决策对比评估
+
+```sh
+uv run frontier-pulse eval-decision --db .frontier-pulse/radar.db --count 100 --seed 42
+uv run frontier-pulse eval-decision --fixture samples.json --out decision-report.md
+uv run frontier-pulse eval-decision --db .frontier-pulse/radar.db --live-jev --live-llm --out live.md
+```
+
+默认离线比较词表规则、Jev mock 和廉价 LLM mock，输出 Markdown 和同名 JSON。评估从相同的去重样本统计赛道覆盖、置信度、生态提示词注入拦截、冷暖缓存命中、估计费用和延迟。使用 `--jev-replay` 或 `--llm-replay` 可指定之前的 JSON 报告回放对应结果。真实 API 只由 `--live-jev` 和 `--live-llm` 显式开启。廉价 LLM 使用 `LLM_FILTER_MODEL` 或 `--llm-baseline-model`。 [语料格式与评估口径](docs/ARCHITECTURE.md#m35-jev-决策降本)
 
 ## 情报看板
 

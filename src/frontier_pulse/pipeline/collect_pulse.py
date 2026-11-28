@@ -10,6 +10,7 @@ from ..collectors.ecosystem.http import blocked_hosts, public_client
 from ..collectors.extensions import collect_extensions
 from ..collectors.extensions.models import ExtensionItem, ExtensionSourceResult
 from ..config import Cadence, FrontierConfig, ModuleName
+from ..decision import DecisionService
 from ..public_data import (
     clean_text,
     contains_email,
@@ -23,7 +24,7 @@ from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from .ecosystem import collect_ecosystem
-from .extension_classifier import ExtensionClassifier
+from .extension_classifier import classify_extension_results
 
 
 def _bench(result: SourceFetchResult) -> SourceFetchResult:
@@ -107,10 +108,8 @@ def _extension(row: ExtensionItem, excluded: frozenset[str]) -> ExtensionItem | 
     )
 
 
-def _catalog(result: ExtensionSourceResult, classifier, excluded) -> ExtensionSourceResult:
-    items = tuple(
-        classifier.classify(item) for row in result.items if (item := _extension(row, excluded))
-    )
+def _catalog(result: ExtensionSourceResult, excluded) -> ExtensionSourceResult:
+    items = tuple(item for row in result.items if (item := _extension(row, excluded)))
     warnings = tuple(clean for warning in result.warnings if (clean := clean_text(warning)))
     if len(items) < len(result.items):
         warnings += ("Unpublishable catalog rows were omitted",)
@@ -128,6 +127,8 @@ def collect_pulse(
     database: Path,
     at: datetime,
     cadence: Cadence,
+    *,
+    decision: DecisionService | None = None,
 ) -> tuple[tuple, tuple, tuple]:
     check_public(config.model_dump(mode="json"))
     require(
@@ -147,7 +148,6 @@ def collect_pulse(
     excluded = blocked_hosts(config)
     benchmark_db = SQLiteStore(database)
     categories = config.taxonomy.extension_categories
-    classifier = ExtensionClassifier(categories)
     with public_client(excluded, None) as http, ThreadPoolExecutor(max_workers=3) as pool:
         bench_task = pool.submit(
             collect_benchmarks,
@@ -173,10 +173,9 @@ def collect_pulse(
             for result in bench:
                 check_public(result.model_dump(mode="json"))
             benchmark_db.record_run(config.domain, at, bench)
-        ext = tuple(
-            _catalog(row, classifier, excluded) for row in (ext_task.result() if ext_task else ())
-        )
+        ext = tuple(_catalog(row, excluded) for row in (ext_task.result() if ext_task else ()))
         if ext:
+            ext = classify_extension_results(categories, ext, decision)
             for result in ext:
                 check_public(result.model_dump(mode="json"))
             ExtensionStore(database).save(config.domain, categories, ext)

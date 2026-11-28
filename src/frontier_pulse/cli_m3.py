@@ -6,13 +6,16 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from .cli_extensions import add_jev_budget
 from .collectors.ecosystem import source_entries
 from .config import Cadence, ConfigError, load_config
+from .decision import DecisionService, DecisionStats, configured_jev
 from .pipeline.collect_pulse import collect_pulse
 from .pipeline.ecosystem import DEFAULT_DISTANCE, build_ecosystem, collect_ecosystem
 from .pipeline.publish import apply_staged_publication, plan_publication, publish, validate_publish
 from .public_data import json_bytes
 from .publication.validate import PublishError, require
+from .storage.decision_cache import DecisionCache
 from .storage.ecosystem_store import EcosystemStore
 from .storage.state_archive import archive_state
 
@@ -60,12 +63,17 @@ def _eco_report(args: argparse.Namespace) -> None:
 
 def _collect(args: argparse.Namespace) -> None:
     config = load_config(args.config_dir)
-    benchmarks, extensions, ecosystem = collect_pulse(
-        config,
-        args.db,
-        datetime.now(UTC),
-        Cadence(args.cadence),
-    )
+    with configured_jev() as backend:
+        decision = (
+            DecisionService(backend, DecisionCache(args.db), max_items=args.jev_max_items)
+            if backend
+            else None
+        )
+        benchmarks, extensions, ecosystem = collect_pulse(
+            config, args.db, datetime.now(UTC), Cadence(args.cadence), decision=decision
+        )
+    if decision is not None:
+        print(f"Extension Jev {decision.stats.summary()}")
     for row in benchmarks:
         print(f"{row.source_id} {row.status} records={len(row.entries)}")
     for row in extensions:
@@ -78,6 +86,10 @@ def _configs(args: argparse.Namespace):
     return [load_config(path) for path in (args.config_dir or ["config"])]
 
 
+def _digest_decisions(stats: DecisionStats) -> None:
+    print(f"Digest Jev {stats.summary()}")
+
+
 def _publish(args: argparse.Namespace) -> None:
     manifest = publish(
         _configs(args),
@@ -85,6 +97,7 @@ def _publish(args: argparse.Namespace) -> None:
         args.out_dir,
         use_llm=args.llm,
         simhash_distance=args.simhash_distance,
+        on_decision_stats=_digest_decisions,
     )
     for row in manifest["domains"]:
         statuses = ", ".join(f"{name}={value['status']}" for name, value in row["modules"].items())
@@ -112,6 +125,7 @@ def _digest(args: argparse.Namespace) -> None:
         args.out_dir,
         use_llm=args.llm,
         simhash_distance=args.simhash_distance,
+        on_decision_stats=_digest_decisions,
     )
     require("digest/latest.md" in plan, "no digest available in the selected state")
     _write_report(args.db, args.out, plan["digest/latest.md"])
@@ -182,6 +196,7 @@ def register_m3_commands(commands) -> None:
     pulse = commands.add_parser("collect-pulse", help="collect all sources for a publication batch")
     _inputs(pulse)
     _cadence(pulse)
+    add_jev_budget(pulse)
     pulse.set_defaults(m3_handler=_collect)
 
     digest = commands.add_parser("digest", help="build a daily briefing")

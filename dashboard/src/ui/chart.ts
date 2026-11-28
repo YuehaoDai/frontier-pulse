@@ -28,8 +28,11 @@ export function formatCost(value: number | null) {
 }
 
 export function costUnit(board: Cohort) {
-  if (board.cost_basis?.unit === "usd_per_1m_tokens") return "USD / 百万 tokens";
-  return board.cost_basis ? "USD / 任务" : "计价口径未公布";
+  if (!board.cost_basis) return "计价口径未公布";
+  return {
+    usd_per_task: "USD / 任务", usd_per_trial: "USD / 试验", usd_per_rollout: "USD / rollout",
+    usd_per_pass: "USD / 通过任务", usd_per_1m_tokens: "USD / 百万 tokens",
+  }[board.cost_basis.unit];
 }
 
 function line(x1: number, y1: number, x2: number, y2: number, className: string) {

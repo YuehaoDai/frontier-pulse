@@ -54,6 +54,8 @@ export function records() {
       extensions: [
         { ...cli, name: "<strong data-injected>Fixture CLI</strong>", upstream_url: "http://example.com" },
         { ...extension("needs_review"), id: "mcp-tool", name: "Fixture MCP", type: "mcp",
+          popularity_score: 1.63, has_verified_metric: true,
+          popularity_metric: { kind: "stars", value: 42, source_id: "upstream" },
           category_ids: ["future_category", "uncategorized"] },
         { ...extension("blocked"), id: "blocked-tool", name: "Blocked Tool", category_ids: ["meta_skills"] },
       ],

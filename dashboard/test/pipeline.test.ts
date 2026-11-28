@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { URL as FileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDashboard } from "../src/app.ts";
-import { modules, parseManifest } from "../src/data/contract.ts";
+import { modules, parseManifest, parseSnapshot } from "../src/data/contract.ts";
 import type { Module } from "../src/data/contract.ts";
 import { DashboardLoader, initialState } from "../src/data/loader.ts";
 import type { DashboardState } from "../src/data/loader.ts";
@@ -60,6 +60,35 @@ describe("pipeline projection of schema v1 snapshots", () => {
     expect(model.funnel.evidence?.modules).toBe(3);
     expect(derivePipeline(state, Date.parse("2026-11-30T00:00:00Z")).snapshots.at(-1)?.status).toBe("stale");
     expect(derivePipeline(initialState, now).funnel.evidence).toBeNull();
+  });
+
+  it("reads Jev decisions and reports DeepSeek completion from the digest snapshot", async () => {
+    const state = await fromBootstrap();
+    const digest = state.modules.digest.snapshot!;
+    const fields = {
+      decision_stats: { evaluated: 41, fallback: 2, injection_blocked: 1, irrelevant: 15,
+        stage2_candidates: 8, stage2_evaluated: 8 },
+      model: "jev-latest", llm_model: "deepseek-v4.1-flash-1017",
+    };
+    state.modules.digest.snapshot = parseSnapshot("digest", {
+      ...digest, ...fields, mode: "jev_plus_llm",
+    }, state.domain!);
+    const model = derivePipeline(state, now);
+    const jev = model.nodes.find((node) => node.id === "route:system_one");
+    const stageTwo = model.nodes.find((node) => node.id === "route:stage_two");
+    expect(jev).toMatchObject({ count: 41, health: "ok" });
+    expect(jev?.facts).toContainEqual({ label: "模型", value: "jev-latest" });
+    expect(stageTwo).toMatchObject({ count: 8, health: "ok" });
+    expect(stageTwo?.caption).toContain("deepseek-v4.1-flash-1017");
+    expect(stageTwo?.facts).toContainEqual({ label: "运行状态", value: "已完成" });
+
+    state.modules.digest.snapshot = parseSnapshot("digest", {
+      ...digest, ...fields, analysis_mode: "jev_stage1", llm_model: null,
+      decision_stats: { evaluated: 41, stage2_candidates: 8 },
+    }, state.domain!);
+    const pending = derivePipeline(state, now).nodes.find((node) => node.id === "route:stage_two");
+    expect(pending).toMatchObject({ count: 0, health: "not_run" });
+    expect(pending?.facts).toContainEqual({ label: "候选条数", value: 8 });
   });
 
   it("warns on partial, explicitly stale and client-expired snapshots while silencing an unavailable output", async () => {

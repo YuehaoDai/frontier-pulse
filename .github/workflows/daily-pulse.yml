@@ -116,6 +116,9 @@ jobs:
           mkdir -p "$stage"
           cd ../archive
           git add -- manifest.json state/frontier-pulse.sqlite3
+          if [[ -f pipeline.json ]]; then
+            git add -- pipeline.json
+          fi
           for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
             if [[ -d "$path" ]]; then
               git add -- "$path"

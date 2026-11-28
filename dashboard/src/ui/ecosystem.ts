@@ -37,7 +37,10 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
   const sources = context.domain?.source_health ?? [];
   const labels = categoryLabels(domain, "ecosystem");
   const lead = hero("工具雷达", "Ecosystem & Arsenal", "ecosystem", context);
-  const choices = categoryFilters(labels, snapshot?.tools.map((tool) => tool.category_id) ?? [], "全部类目");
+  const choices = categoryFilters(labels, [
+    ...(snapshot?.tools.map((tool) => tool.category_id) ?? []),
+    ...(snapshot?.events.flatMap((event) => event.category_id ? [event.category_id] : []) ?? []),
+  ], "全部类目");
   if (snapshot && !Object.hasOwn(choices, filter.category)) filter.category = "all";
 
   const count = html("span", { id: "eco-count", class: "small muted", role: "status" });
@@ -55,6 +58,9 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
     html("div", { class: "filter-line" }, html("span", { class: "filter-label", "aria-hidden": "true" }, "个人状态"), status.group));
 
   const allTools = new Map(snapshot?.tools.map((tool) => [tool.id, tool]));
+  const eventsFor = (tool: Tool) => snapshot?.events.filter((event) => event.tool_id === tool.id) ?? [];
+  const matchesTopic = (topic: string | null | undefined) => filter.category === "all" ||
+    (topic != null && categoryKey(labels, topic) === filter.category);
   function row(tool: Tool) {
     const current = arsenal.get(domain, tool.id);
     const update = html("select", { class: "control", "data-tool-status": tool.id, "data-state": current,
@@ -75,25 +81,26 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
         summarize(relationTypes[item.type] + " · " + allTools.get(item.target_tool_id)?.name),
         html("div", { class: "relation-detail small" }, html("strong", {}, item.criterion), html("p", {}, item.summary),
           html("div", { class: "byline" }, ...evidenceLinks(item.evidence, sources)))));
-    const events = snapshot?.events.filter((event) => event.tool_id === tool.id) ?? [];
+    const events = eventsFor(tool).filter((event) => matchesTopic(tool.category_id) || matchesTopic(event.category_id));
     return html("article", { class: "tool-row", "data-tool-card": tool.id, tabindex: -1 },
       html("div", { class: "tool-main" }, html("h3", {}, tool.name), html("p", {}, tool.summary),
         html("div", { class: "byline" }, html("span", { class: "info" }, categoryLabel(labels, tool.category_id)),
           externalLink(tool.upstream_url, "上游来源"))),
       html("div", { class: "tool-state" }, update),
       relations.length ? html("div", { class: "relations" }, ...relations) : null,
-      events.length ? html("details", { class: "tool-events" },
+      events.length ? html("details", { class: "tool-events", open: !matchesTopic(tool.category_id) },
         summarize("跟踪事件 · " + events.length),
         html("ul", {}, ...events.map((event) => html("li", { "data-tool-event": event.id, tabindex: -1 },
           html("strong", {}, event.title), html("p", { class: "muted small" }, event.summary),
-          html("div", { class: "byline" }, eventTypes[event.kind], event.version,
+          html("div", { class: "byline" }, event.category_id ? html("span", { class: "info" },
+            categoryLabel(labels, event.category_id)) : null, eventTypes[event.kind], event.version,
             ...evidenceLinks(event.evidence, sources)))))) : null);
   }
 
   function render() {
     if (!snapshot) return;
     const selected = snapshot.tools.filter((tool) =>
-      (filter.category === "all" || categoryKey(labels, tool.category_id) === filter.category) &&
+      (matchesTopic(tool.category_id) || eventsFor(tool).some((event) => matchesTopic(event.category_id))) &&
       (filter.status === "all" || arsenal.get(domain, tool.id) === filter.status));
     count.textContent = selected.length + " 项";
     if (!snapshot.tools.length) list.replaceChildren(empty());

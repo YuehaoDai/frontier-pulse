@@ -68,7 +68,7 @@ uv run frontier-pulse validate-publish
 | `GITHUB_TOKEN` | 可选。用于 GitHub API 的公开仓库元数据读取与限流额度。 |
 | `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
 | `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
-| `LLM_MODEL` | 第二阶段结构化评分与中文摘要模型。 |
+| `LLM_MODEL` | 第二阶段结构化评分与中文精研模型。显式设置优先，使用兼容的 `LLM_BASE_URL` 时默认 `deepseek-v4.1-flash-1017`。默认 OpenAI 基址需要显式指定该端点支持的模型。 |
 | `LLM_FILTER_MODEL` | 可选。旧版轻模型初筛与评估用的廉价 LLM。 |
 | `TYPESAFE_API_KEY` | 可选。原厂 Jev 密钥，优先于 OpenRouter。 |
 | `JEV_BASE_URL` | TypeSafe 基址，默认 `https://api.typesafe.ai`。 |

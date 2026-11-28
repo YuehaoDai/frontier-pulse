@@ -160,7 +160,10 @@ def _benchmark(file: BenchmarksFile, sources: set[str]) -> None:
         if cost and cost.unit == "usd_per_1m_tokens":
             require(cost.input_token_share is not None, "missing pricing token mix")
         require(
-            (cohort.fixed_model is not None) == (cohort.layer == "harness"),
+            (cohort.layer == "harness" and (
+                cohort.fixed_model is not None
+                or cohort.benchmark.id in {"frontier_harness_eval", "frontier_harness_arena"}
+            )) or (cohort.layer != "harness" and cohort.fixed_model is None),
             "fixed model must agree with benchmark layer",
         )
         require(cohort.layer == "model" or cohort.fixed_harness is None, "invalid fixed harness")
@@ -197,7 +200,7 @@ def _benchmark(file: BenchmarksFile, sources: set[str]) -> None:
             first = selected[0]
             require(
                 all(
-                    row.fixed_model == first.fixed_model
+                    row.fixed_model is not None and row.fixed_model == first.fixed_model
                     and row.protocol.settings_id == first.protocol.settings_id
                     for row in selected
                 ),
@@ -211,6 +214,14 @@ def _extensions(file: ExtensionsFile, sources: set[str]) -> None:
     for row in file.extensions:
         unique(row.category_ids, "extension categories")
         _evidence(row.evidence, sources)
+        if row.has_verified_metric is not None:
+            require(row.has_verified_metric == (row.popularity_metric is not None),
+                    "extension popularity evidence does not match its metric flag")
+        if row.popularity_metric:
+            require(any(ev.source_id == row.popularity_metric.source_id for ev in row.evidence),
+                    "extension popularity does not reference one of its sources")
+            require(row.popularity_metric.kind != "rank" or row.popularity_metric.value > 0,
+                    "invalid extension source rank")
         review = row.security
         _evidence(review.evidence, sources)
         if review.status == "reviewed":

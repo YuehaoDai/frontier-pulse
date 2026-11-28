@@ -1,4 +1,4 @@
-import { cohortQualifier, compareHistory, midrankTable, pareto, rankRuns, runName } from "../analytics.ts";
+import { cohortName, compareHistory, midrankTable, pareto, rankRuns, runName } from "../analytics.ts";
 import type { HistorySample } from "../analytics.ts";
 import type { BenchmarkRun, Benchmarks, Cohort, Layer } from "../data/module-schemas.ts";
 import { costUnit, formatCost, formatScore, historicalChart, paretoPlot } from "./chart.ts";
@@ -17,16 +17,18 @@ export const benchmarkChoice = (): BenchmarkChoice => ({
 });
 
 function rubric(board: Cohort, context: ViewContext) {
-  const { benchmark, task_set, protocol, fixed_model, fixed_harness, cost_basis } = board;
-  const fixed = fixed_model ? " · 固定模型 " + fixed_model.name + " " + fixed_model.version :
-    fixed_harness ? " · 固定 Harness " + fixed_harness.name + " " + fixed_harness.version : "";
+  const { task_set, protocol, fixed_model, fixed_harness, cost_basis } = board;
+  const fixed = fixed_model ? "固定模型 " + fixed_model.name + " " + fixed_model.version :
+    fixed_harness ? "固定 Harness " + fixed_harness.name + " " + fixed_harness.version : null;
   return html("dl", { class: "scope" },
-    html("div", {}, html("dt", {}, "评测版本"), html("dd", {}, benchmark.name + " · " + benchmark.version)),
-    html("div", {}, html("dt", {}, "任务集"), html("dd", {}, task_set.id + " · " + task_set.version +
+    html("div", {}, html("dt", {}, "评测版本"), html("dd", {}, cohortName(board),
+      board.category ? " · " + board.category : null)),
+    html("div", {}, html("dt", {}, "任务集"), html("dd", {}, task_set.version +
       (task_set.task_count === null ? "" : " · " + task_set.task_count + " 项"))),
-    html("div", {}, html("dt", {}, "运行配置"), html("dd", {}, protocol.settings_id + fixed)),
+    html("div", {}, html("dt", {}, "运行配置"), html("dd", {},
+      [board.description ?? protocol.description, fixed, board.evaluation_models].filter(Boolean).join(" · "))),
     html("div", {}, html("dt", {}, "计价口径"), html("dd", {}, cost_basis
-      ? costUnit(board) + " · " + cost_basis.metering_id : "未公布",
+      ? costUnit(board) + " · " + cost_basis.scope : "未公布",
     cost_basis?.pricing_at ? html("span", { class: "small muted" }, " · 定价时点 ",
       timestamp(cost_basis.pricing_at, context.domain?.timezone ?? "UTC")) : null)));
 }
@@ -43,7 +45,7 @@ function compositePanel(snapshot: Benchmarks, choice: BenchmarkChoice, context: 
     const composite = composites.find((item) => item.id === select.value)!;
     choice.composite = composite.id;
     const { components, rows } = midrankTable(composite, snapshot.cohorts);
-    const labels = components.map((item) => item.board.benchmark.name + " " + item.board.benchmark.version);
+    const labels = components.map((item) => cohortName(item.board));
     const details = html("details", { class: "composite-method", open: true }, summarize("组件榜与计算口径"),
       html("div", { class: "panel-body small" },
         html("p", { class: "muted" }, "并列中位秩 · " + composite.method),
@@ -119,9 +121,7 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const boards = snapshot?.cohorts.filter((board) => board.layer === choice.layer) ?? [];
     const board = boards.find((board) => board.id === choice.board) ?? boards[0];
     choice.board = board?.id ?? null;
-    options(select, boards.map((item) => [
-      item.id, [item.benchmark.name, item.benchmark.version, cohortQualifier(item)].filter(Boolean).join(" · "),
-    ]), choice.board);
+    options(select, boards.map((item) => [item.id, cohortName(item)]), choice.board);
     select.disabled = !board;
     boardControls.hidden = choice.mode !== "pareto";
     boardMeta.hidden = choice.mode !== "pareto" || !board;
@@ -186,9 +186,7 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
         html("div", { class: "run-extras" },
           html("p", {}, "排名 " + (rank ?? "—") + (calculated ? " · 按得分计算" : "") + (sameRank ? " · 并列" : "")),
           html("p", {}, versions),
-          html("p", {}, "运行口径 · " + board.protocol.description),
-          html("p", {}, [board.protocol.evaluator_version, board.protocol.environment_id,
-            board.protocol.settings_id, board.protocol.budget_id].join(" · ")),
+          run.evaluation_set ? html("p", {}, "评测组件 · " + run.evaluation_set) : null,
           html("p", {}, "成本范围 · " + scope + (price == null ? "" : " · 输入占比 " + price * 100 + "%")),
           html("p", {}, "取样 ", timestamp(run.evidence[0]?.observed_at ?? snapshot.generated_at, zone)),
           (run.started_tasks !== null || run.runtime_seconds !== null) ? html("p", {}, [

@@ -1,4 +1,4 @@
-import { cohortQualifier } from "../analytics.ts";
+import { cohortName } from "../analytics.ts";
 import { dateInZone } from "../data/primitives.ts";
 import type { Digest } from "../data/module-schemas.ts";
 import type { ViewContext } from "./context.ts";
@@ -114,7 +114,8 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
   const feed = listed.length ? html("ol", { class: "brief-list" }, ...listed.map((item) =>
     html("li", { id: "brief-" + item.id, tabindex: -1 },
       html("span", { class: "mono brief-rank", "aria-label": "顺位 " + item.rank }, String(item.rank).padStart(2, "0")),
-      html("div", {}, html("h3", {}, item.title), html("p", {}, item.summary),
+      html("div", {}, html("h3", {}, item.title_zh ?? item.title), html("p", {}, item.summary_zh ?? item.summary),
+        item.why_it_matters ? html("p", { class: "small muted" }, item.why_it_matters) : null,
         html("div", { class: "byline" }, html("span", { class: "info" }, labels[item.module]),
           ...evidenceLinks(item.evidence, sources, true),
           matchingTarget(context, item) ? action("查看对应记录", () => openRelated(item),
@@ -128,9 +129,8 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
   const versions = html("div", {}, versionNotice,
     boards.length ? html("ul", { class: "version-list" }, ...boards.map((board) => {
       const button = action("", () => openBoard(board.id), { class: "version-button", "data-open-board": board.id });
-      button.append(html("span", {}, html("strong", {}, board.benchmark.name),
-        html("span", { class: "small muted" }, [categories[board.layer], board.benchmark.version, cohortQualifier(board)]
-          .filter(Boolean).join(" · "))),
+      button.append(html("span", {}, html("strong", {}, cohortName(board)),
+        html("span", { class: "small muted" }, board.category ?? categories[board.layer])),
         icon("arrow", "icon muted"));
       return html("li", {}, button);
     })) : boardModule.snapshot ? empty() : unavailable(boardModule, context));
@@ -143,7 +143,9 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
         html("span", { class: "mono num" }, value + "%"));
     }));
   children.push(cards, html("div", { class: "split" },
-    panel(headline, feed, html("span", { class: "mono small muted" }, listed.length + " / " + snapshot.daily_limit + " 条")),
+    panel(headline, snapshot.executive_summary ? html("div", {},
+      html("p", { class: "panel-body" }, snapshot.executive_summary), feed) : feed,
+    html("span", { class: "mono small muted" }, listed.length + " / " + snapshot.daily_limit + " 条")),
     html("aside", { class: "stack", "aria-label": "简报背景" },
       panel("版本观察", versions, boardModule.snapshot ? timestamp(boardModule.snapshot.generated_at, zone) : null),
       panel("简报评分权重", weights, html("span", { class: "mono small muted" }, snapshot.scoring_version)))));

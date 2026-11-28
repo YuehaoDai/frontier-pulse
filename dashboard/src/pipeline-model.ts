@@ -1,6 +1,7 @@
 import { runName } from "./analytics.ts";
 import { isExpired, modules } from "./data/contract.ts";
 import type { Module, ModuleFile, SourceHealth } from "./data/contract.ts";
+import { digestPipeline } from "./data/digest-pipeline.ts";
 import type { DashboardState } from "./data/loader.ts";
 import type { Evidence } from "./data/module-schemas.ts";
 import type { View } from "./navigation.ts";
@@ -66,6 +67,7 @@ const aiExclusions = [{ id: "clawhub", name: "ClawHub", host: "clawhub.ai",
 const gateLabels = { prompt: "prompt 提示指令", non_https: "非公开 HTTPS 地址", command_injection: "命令注入语法" } as const;
 const routeLabels = { rules: "确定性规则", system_one: "Jev System One", stage_two: "Stage 2 强 LLM" } as const;
 const systemOneNames = { ready: "就绪", fallback: "规则兜底", not_run: "未运行" } as const;
+const stageTwoNames = { completed: "已完成", fallback: "规则兜底", not_run: "未运行", not_reported: "未上报" } as const;
 const routeKeys = ["rules", "system_one", "stage_two"] as const;
 const routeTones = { rules: "teal", system_one: "blue", stage_two: "gold" } as const;
 const snapshotHealth: Record<ModuleFile["status"], PipelineHealth> = {
@@ -129,7 +131,7 @@ export function derivePipeline(state: DashboardState, now: number) {
       ...(ecosystem.snapshot?.tools.map(({ name, evidence }) => ({ label: name, evidence })) ?? []),
       ...(ecosystem.snapshot?.events.map(({ title, evidence }) => ({ label: title, evidence })) ?? []),
     ],
-    digest: digest.snapshot?.items.map(({ title, evidence }) => ({ label: title, evidence })) ?? [],
+    digest: digest.snapshot?.items.map(({ title, title_zh, evidence }) => ({ label: title_zh ?? title, evidence })) ?? [],
   };
   const snapshots = modules.map((module) => {
     const { snapshot, status, cached, issue, descriptor } = entries[module];
@@ -155,11 +157,18 @@ export function derivePipeline(state: DashboardState, now: number) {
   const measured = inputs ? funnel(inputs.total, inputs.deduplicated) : null;
   const currentFunnel = measured ?? evidence;
   const decisions = telemetry?.decisions;
-  const routed = decisions ? decisions.rules + decisions.system_one + decisions.stage_two : null;
-  const systemOneStatus = decisions?.system_one_status ?? null;
+  const analysis = digest.snapshot ? digestPipeline(digest.snapshot) : null;
+  const jev = analysis?.jev;
+  const stageTwo = analysis?.stage_two;
+  const systemOneStatus = jev && jev.status !== "not_reported" ? jev.status : decisions?.system_one_status ?? null;
+  const counts = { rules: decisions?.rules ?? null, system_one: jev?.evaluated ?? decisions?.system_one ?? null,
+    stage_two: stageTwo?.evaluated ?? decisions?.stage_two ?? null };
+  const digestRoute = { rules: false, system_one: jev?.evaluated != null, stage_two: stageTwo?.evaluated != null };
+  const routed = decisions && !digestRoute.system_one && !digestRoute.stage_two
+    ? decisions.rules + decisions.system_one + decisions.stage_two : null;
   const scored = digest.snapshot?.items.length ?? null;
   const channels = routeKeys.map((key) => ({
-    key, count: decisions?.[key] ?? null, share: decisions && routed ? decisions[key] / routed : null,
+    key, count: counts[key], share: decisions && routed ? decisions[key] / routed : null,
   }));
   const reviews = extensions.snapshot?.extensions.reduce((counts, { security }) => {
     counts[security.status] += 1;
@@ -206,23 +215,30 @@ export function derivePipeline(state: DashboardState, now: number) {
   ];
   const routeNodes: PipelineNode[] = channels.map(({ key, count, share }) => {
     const fallback = key === "rules" && count === null;
-    const status = key === "system_one" && systemOneStatus ? systemOneNames[systemOneStatus] : null;
-    const health = key === "system_one" && (systemOneStatus === "fallback" || systemOneStatus === "not_run")
-      ? systemOneStatus === "fallback" ? "degraded" : "not_run"
-      : count !== null ? manifestCached ? "stale" : "ok"
-        : fallback && scored !== null ? digestHealth : "unavailable";
+    const routeStatus = key === "system_one" ? systemOneStatus : key === "stage_two" ? stageTwo?.status : null;
+    const status = key === "system_one" && systemOneStatus ? systemOneNames[systemOneStatus]
+      : key === "stage_two" && stageTwo && stageTwo.status !== "not_reported" ? stageTwoNames[stageTwo.status] : null;
+    const model = key === "system_one" ? jev?.model : key === "stage_two" ? stageTwo?.model : null;
+    const stale = manifestCached || (key !== "rules" && analysis?.mode != null && digestHealth === "stale");
+    const health = routeStatus === "fallback" ? "degraded" : routeStatus === "not_run" ? "not_run"
+      : count !== null || status ? stale ? "stale" : "ok" : fallback && scored !== null ? digestHealth : "unavailable";
     return { id: "route:" + key, stage: 3, title: routeLabels[key], count: fallback ? scored : count,
-      unit: fallback ? "条可复算评分" : "条决策", health, tone: routeTones[key],
-      caption: fallback && scored !== null ? "本地复算 · 无需模型" : count === null ? "执行量未上报" :
-        [status, percentLabel(share)].filter(Boolean).join(" · "),
+      unit: fallback ? "条可复算评分" : key === "stage_two" && analysis?.mode ? "条已精研" : "条决策",
+      health, tone: routeTones[key],
+      caption: fallback && scored !== null ? "本地复算 · 无需模型" :
+        [status, model, percentLabel(share)].filter(Boolean).join(" · ") || (count === null ? "执行量未上报" : null),
       description: key === "rules" ? "综合分等于五维分项与发布权重的加权和。"
-        : key === "system_one" ? "快速决策通道。通道状态与执行量来自发布遥测。"
-          : "强模型精选通道。执行量与分流占比来自发布遥测。",
+        : key === "system_one" ? "统计简报初筛收到有效 Jev 决策的候选。"
+          : "统计简报精选中通过强模型结构校验的条目。",
       facts: [{ label: "执行条数", value: count }, { label: "占已上报决策", value: routed === 0 ? "—" : percentLabel(share) },
         ...(key === "rules" ? [{ label: "评分版本", value: digest.snapshot?.scoring_version ?? null },
           { label: "已发布可复算评分", value: scored }] : []),
         ...(key === "system_one" ? [{ label: "通道状态", value: status ?? "未上报" },
-          { label: "本地规则评分", value: scored === null ? null : "可用" }] : [])],
+          { label: "模型", value: model ?? null }, { label: "规则兜底", value: jev?.fallback ?? null },
+          { label: "低相关", value: jev?.irrelevant ?? null }, { label: "注入拦截", value: jev?.injection_blocked ?? null },
+          { label: "本地规则评分", value: scored === null ? null : "可用" }] : []),
+        ...(key === "stage_two" ? [{ label: "运行状态", value: status ?? "未上报" },
+          { label: "模型", value: model ?? null }, { label: "候选条数", value: stageTwo?.candidates ?? null }] : [])],
       examples: key === "rules" ? records.digest.slice(0, 3).map(({ label }) => label) : undefined,
     };
   });
@@ -316,10 +332,10 @@ export function derivePipeline(state: DashboardState, now: number) {
     event("gate:" + key, 2, telemetry!.observed_at, null, label + "拦截", count, "项", count ? "degraded" : "ok");
   }
   for (const [index, node] of routeNodes.entries()) {
-    const measuredRoute = channels[index].count !== null;
-    const ruleFallback = !measuredRoute && channels[index].key === "rules";
-    event(node.id, 3, measuredRoute ? telemetry!.observed_at : ruleFallback ? digest.snapshot?.generated_at ?? null : null,
-      ruleFallback ? "digest" : null, node.title, node.count, node.unit, node.health);
+    const { key, count } = channels[index];
+    const fromDigest = digestRoute[key] || (count === null && key === "rules");
+    const time = fromDigest ? digest.snapshot?.generated_at ?? null : count !== null ? telemetry?.observed_at ?? null : null;
+    event(node.id, 3, time, fromDigest ? "digest" : null, node.title, node.count, node.unit, node.health);
   }
   for (const item of snapshots) {
     const name = pipelineModules[item.module];

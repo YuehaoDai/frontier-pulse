@@ -1,5 +1,6 @@
-"""Adapt M2 structure, audit limitations and compatible activity counters."""
+"""Publish measured extension popularity and source-specific activity rankings."""
 
+import math
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import timedelta
@@ -13,6 +14,7 @@ from .ecosystem import merge_evidence
 from .extension_analytics import analyze_extensions
 
 _COUNTERS = {"total_installs": "installs", "stars": "stars"}
+_POPULARITY = {**_COUNTERS, "recent_installs": "trending", "rank": "rank"}
 
 
 def _evidence(row, *, metric: bool = False) -> Evidence | None:
@@ -117,6 +119,24 @@ def _metric_groups(records, baselines, labels):
     return output
 
 
+def _popularity(observations: Sequence[ExtensionItem]) -> tuple[float, dict | None]:
+    measurements = []
+    for observation in observations:
+        if not public_url(observation.source_url):
+            continue
+        for field, kind in _POPULARITY.items():
+            value = getattr(observation.metrics, field)
+            if value is not None:
+                # Keep the source's actual unit with the value. The log-scaled score
+                # orders recommendations across sources without adding unlike counts.
+                score = 1 / value if kind == "rank" else math.log10(1 + value)
+                measurements.append((score, kind, observation.source_id, value))
+    if not measurements:
+        return 0.0, None
+    score, kind, source, value = max(measurements, key=lambda row: (row[0], row[1] != "rank", row))
+    return score, {"kind": kind, "value": value, "source_id": source}
+
+
 def build_extensions(
     config: FrontierConfig,
     results: Sequence[ExtensionSourceResult],
@@ -137,6 +157,7 @@ def build_extensions(
         if not evidence:
             continue
         identifier = stable_id("extension", config.domain, row.canonical_id)
+        popularity_score, popularity_metric = _popularity(row.observations)
         extensions.append(
             {
                 "id": identifier,
@@ -149,12 +170,18 @@ def build_extensions(
                 "upstream_url": public_url(row.repo_url),
                 "evidence": evidence,
                 "security": _review(row, evidence),
+                "popularity_score": popularity_score,
+                "has_verified_metric": popularity_metric is not None,
+                "popularity_metric": popularity_metric,
                 # M2 suggestions are not verified version-locked commands.
                 "install": None,
             }
         )
         records.append((identifier, row))
     return {
-        "extensions": sorted(extensions, key=lambda row: row["id"]),
+        "extensions": sorted(extensions, key=lambda row: (
+            not row["has_verified_metric"], -row["popularity_score"],
+            row["name"].casefold(), row["id"],
+        )),
         "ranking_groups": _metric_groups(records, old, labels),
     }

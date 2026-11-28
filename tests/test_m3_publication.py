@@ -106,6 +106,7 @@ def test_records_with_missing_summaries_still_provide_readable_text(tmp_path):
         "sensitive_query",
         "wrong_score",
         "discovery_only",
+        "pipeline",
     ],
 )
 def test_publication_gate_refuses_corruption(tmp_path, corruption):
@@ -119,7 +120,12 @@ def test_publication_gate_refuses_corruption(tmp_path, corruption):
     live = publish([config], db, root)
     desc = live["domains"][0]["modules"]["digest"]
     immutable, alias = root / desc["path"], root / "digest/latest.json"
-    if corruption == "outside":
+    if corruption == "pipeline":
+        telemetry = root / "pipeline.json"
+        payload = json.loads(telemetry.read_bytes())
+        payload["jev"]["evaluated"] = 123
+        telemetry.write_text(json.dumps(payload), encoding="utf-8")
+    elif corruption == "outside":
         desc["path"] = "../digest.json"
         (root / "manifest.json").write_text(json.dumps(live), encoding="utf8")
     elif corruption == "missing":

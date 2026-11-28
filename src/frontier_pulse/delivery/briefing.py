@@ -78,7 +78,11 @@ def read_briefing(root: Path, domain: str | None, redact: Callable[[str], str]) 
         line = " ".join(redact(text).split())
         return line[: limit - 1] + "…" if len(line) > limit else line
 
-    paragraphs = [Paragraph("关键异动", "本次没有已验证的关键异动。" if not digest.alerts else "")]
+    paragraphs = []
+    if digest.executive_summary:
+        paragraphs.append(Paragraph("当日总评", compact(digest.executive_summary, 480)))
+    headline = "本次没有已验证的关键异动。" if not digest.alerts else ""
+    paragraphs.append(Paragraph("关键异动", headline))
     for alert in digest.alerts:
         link = next(
             evidence.source_url for evidence in alert.evidence if evidence.kind == "primary"
@@ -93,10 +97,13 @@ def read_briefing(root: Path, domain: str | None, redact: Callable[[str], str]) 
     paragraphs.append(Paragraph(f"今日精选（{len(digest.items)} 条）"))
     for item in digest.items:
         link = next(evidence.source_url for evidence in item.evidence if evidence.kind == "primary")
+        summary = compact(item.summary_zh or item.summary, 360 if item.summary_zh else 240)
+        if item.why_it_matters:
+            summary += f"\n{compact(item.why_it_matters, 240)}"
         paragraphs.append(
             Paragraph(
-                f"{item.rank}. {compact(item.title, 120)}",
-                compact(item.summary, 240),
+                f"{item.rank}. {compact(item.title_zh or item.title, 120)}",
+                summary,
                 link if redact(link) == link else None,
             )
         )

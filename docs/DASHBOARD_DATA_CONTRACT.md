@@ -15,6 +15,7 @@ M1 和 M2 提供归一化榜单与扩展记录，M3 组装模块快照、简报�
 | `extensions/latest.json` | 默认领域的扩展观察 |
 | `ecosystem/latest.json` | 默认领域的工具和发布事件 |
 | `digest/latest.json` | 默认领域的精选简报和关键异动 |
+| `pipeline.json` | 默认领域对应简报批次的 Jev 与 Stage 2 遥测 |
 | `domains/{domain}/{module}/latest.json` | 非默认领域的模块入口 |
 | `snapshots/{domain}/{snapshot_date}/{snapshot_id}/{module}.json` | 由清单引用的不可变模块快照 |
 
@@ -76,6 +77,7 @@ type DomainEntry = {
   source_health: SourceHealth[]
   modules: Record<Module, ModuleFile>
   pipeline_telemetry?: PipelineTelemetry
+  pipeline_path?: string | null       // 同一简报目录下的不可变 pipeline.json
 }
 type SourceHealth = {
   source_id: Id
@@ -115,6 +117,8 @@ type ModuleFile = {
 
 `pipeline_telemetry` 记录本领域对应发布批次的实际观测。各计数组可以独立省略。
 
+简报决策通道以该批 `digest` 自带的模式、模型和计数为准。`pipeline_path` 指向按同一份简报生成的 `pipeline.json`。其他领域的别名为 `domains/{domain}/pipeline.json`。这份文件随简报回退，并保留当时的生成时间。
+
 ```ts
 type PipelineTelemetry = {
   observed_at: UtcTime
@@ -151,6 +155,7 @@ type PipelineTelemetry = {
 type BenchmarksFile = Snapshot & {
   cohorts: Cohort[]
   composites: Composite[]
+  coverage?: { status: "complete" | "incomplete"; mapped_source_ids: Id[]; unmapped_source_ids: Id[] }
 }
 type Layer = "model" | "model_harness" | "harness"
 type VersionedEntity = { id: Id; name: string; version: string }
@@ -158,6 +163,10 @@ type Cohort = {
   id: Id
   layer: Layer
   benchmark: VersionedEntity
+  label?: string
+  description?: string
+  metric_label?: string
+  category?: string
   task_set: { id: Id; version: string; task_count: number | null }
   protocol: {
     evaluator_version: string
@@ -168,6 +177,7 @@ type Cohort = {
   }
   fixed_model: VersionedEntity | null
   fixed_harness: VersionedEntity | null
+  evaluation_models?: string | null  // 发布方声明的汇总模型集合
   metric: {
     id: Id
     label: string
@@ -177,7 +187,7 @@ type Cohort = {
     scale_max: number | null
   }
   cost_basis: {
-    unit: "usd_per_task" | "usd_per_1m_tokens"
+    unit: "usd_per_task" | "usd_per_trial" | "usd_per_rollout" | "usd_per_pass" | "usd_per_1m_tokens"
     scope: string                     // 纳入的开销、汇总方法
     metering_id: Id                    // 计量口径 ID
     pricing_at: UtcTime | null
@@ -189,6 +199,10 @@ type BenchmarkRun = {
   subject_id: Id                     // 层内实体版本或组合版本的稳定标识
   model: VersionedEntity | null
   harness: VersionedEntity | null
+  display_name?: string
+  effort?: string | null
+  variant?: string | null
+  evaluation_set?: string | null
   rank: number | null                // 正整数；并列允许相同名次
   score: number | null
   cost: number | null                // 非负；cost_basis 缺失时必须为空
@@ -205,8 +219,8 @@ type Composite = {
 }
 ```
 
-- 每个 cohort 对应一个层级、精确基准版本、任务集版本、运行协议、计分口径及计价口径。上述维度或固定模型/Harness 变化时换 ID。缺少可核实的评测设置的记录留在上游观察记录，M4 图表只使用已确认的 cohort。`task_count` 未公布时可为空，任务集版本仍须可核对。
-- `model` 层的运行包含模型，`harness: null`。若评测使用固定脚手架，版本记录在 cohort 的 `fixed_harness`。组合层每条运行同时包含模型和 Harness，两个固定字段均为 `null`。`harness` 层每条运行只有 Harness，`fixed_model` 必有值，推理配置由 `settings_id` 固定。其他固定字段为 `null`。
+- 一个发布版本对应一个 cohort，年鉴按子基准单独组榜。任务集、环境、计分或计价口径改变时换 ID。运行级的 `effort`、`variant` 和已知组件保留在其行内。`task_count` 未公布时可为空。`coverage` 描述参与投影的来源，采集缺失仍由清单信源状态记录。
+- `model` 层的运行包含模型，可记录统一的 `fixed_harness`。组合层每条运行包含模型和 Harness。`harness` 层通常填写 `fixed_model`。FrontierHarness Eval 与 Arena 发布汇总口径，保留已公布的 `evaluation_models`，固定单模型和未公布的信息为空。
 - `subject_id` 在比较层内唯一，重跑同一实体与口径后保留 ID。原榜提供可验证排名时保留原排名；否则填 `null`，UI 可按得分方向排序并标注计算排序。百分数单位约定 `62.4` 显示为 `62.4%`，其他单位按原值显示。已知的边界校验所有非空得分。
 - 图只绘制同 cohort 的有限得分和成本，空字段的运行留在表中。根据 `metric.better` 判断能力优劣。点 A 的成本不高、能力不低且一项严格占优时支配 B。浮点比较使用原始归档数值，舍入只用于显示。相同权衡的运行在支配关系上相同，界面可合并坐标并列出记录。
 - 合成至少选两个不同组件榜，所有权重为正且合计 100%。每个组件引用文件内同层 cohort，`harness` 层组件还需同一固定模型及推理配置。组件集合与权重变化时更新 `id`。使用同一 `subject_id` 联结成员，记录覆盖数、组件版本和样本数。组件按有效得分方向计算并列中位秩 `r`。若有效样本数 `N ≥ 2`，百分位为 `100 × (N − r) / (N − 1)`。并列记录占用相邻位置并共享其平均名次。合成值为 `sum(百分位 × weight_pct / 100)`。缺席任一组件、得分未知或组件不足两项有效成绩时，合成值为空。
@@ -230,6 +244,9 @@ type Extension = {
   upstream_url: HttpsUrl | null
   evidence: Evidence[]
   security: SecurityReview
+  has_verified_metric?: boolean
+  popularity_score?: number
+  popularity_metric?: { kind: "installs" | "stars" | "trending" | "rank"; value: number; source_id: Id } | null
   install: {
     command: string                  // 非空单行纯文本
     version: string
@@ -263,6 +280,8 @@ type ExtensionRanking = {
 
 分类和形态按 [taxonomy](../config/taxonomy.yaml) 解释。七天黑马组必须填 `window_start`，与 `observed_at` 相距七个 UTC 日，值为两次同口径非负计数之差，允许负值，不能用缺失基线补零。存量组 `window_start: null`，值为该时点的累计计数，非负。值与名次都是整数，名次为正、值同分可并列，按值降序。同一榜型可包含多个统计组，前端分组显示，未上榜候选保留可搜索的记录。
 
+默认热门视图先展示带来源指标的扩展。排序分取 `log10(1 + 计数)` 或 `1 / 官方名次` 的最大值。`popularity_metric` 保留实际安装量、星标、近期安装量或排行位次，来源须在条目证据中出现。
+
 复核时间、范围和复核版本已知时填写。权限、数据流或网络目标未知填 `null`，经核对没有用到时填 `[]`。已复核必须填复核时间、精确版本、三组范围与证据。已阻止需有可指向规则或风险的证据。任何安装命令必须来自已查证的上游分发路径并锁定有效版本，`install.version` 须与条目版本一致。只有已复核或待复核且存在有效安装信息时可复制。未审计或已阻止时 `install` 必须为 `null`。页面不执行命令。
 
 ## `ecosystem/latest.json`
@@ -288,6 +307,7 @@ type ToolRelation = {
 type ToolEvent = {
   id: Id
   tool_id: Id
+  category_id?: Id | null             // 独立于工具类别的事件主题
   kind: "release" | "capability" | "compatibility" | "security"
   version: string | null
   title: string
@@ -304,6 +324,14 @@ type ToolEvent = {
 type DigestFile = Snapshot & {
   digest_id: Id
   scoring_version: Id
+  analysis_mode?: string | null
+  model?: string | null               // Jev 决策模型
+  llm_model?: string | null           // 实际调用 Stage 2 的模型
+  decision_stats?: {
+    evaluated: number; fallback: number; irrelevant: number; injection_blocked: number;
+    stage2_candidates: number; stage2_evaluated?: number | null;
+  } | null
+  executive_summary?: string | null
   daily_limit: number                // 配置值，整数 1–10
   weights_pct: Dimensions
   items: DigestItem[]
@@ -322,6 +350,10 @@ type DigestItem = {
   module: "benchmarks" | "extensions" | "ecosystem"
   title: string
   summary: string
+  title_zh?: string | null
+  summary_zh?: string | null
+  why_it_matters?: string | null
+  category_id?: Id | null
   scores: Dimensions
   score: number
   related: {
@@ -345,6 +377,8 @@ type DigestAlert = {
 条目数量最多 `daily_limit`。顺位为连续正整数，按综合分降序，平分以 ID 升序稳定排序。五个分项及总分使用 [0,100]，权重合计 100%，合成得分为 `sum(分项值 × 分项权重 / 100)`，排序使用未舍入值。权重读取 [个人偏好](../config/preferences.md)。完整简报随 `digest_id` 去重，对同一领域同日的重发使用同一标识，并用 `snapshot_id` 指示修订版本。
 
 每类异动最多一条并指向精选条目。「新榜首」须在相同 cohort 的前次有效快照有不同单独榜首。「性价比突破」须有可比基线和成本口径；在满足等能力或更高能力时成本严格降低，或等成本及以下能力严格更高。「本周黑马」引用同源七天组及可验证增幅。缺少适当证据时省略异动。原数据模块回退或缺失时，简报仍能通过自己的原始证据独立展示；模块内跳转仅在 `related.snapshot_id` 和目标记录匹配时提供。
+
+Stage 2 完成后，每条精选提供中文标题、技术摘要和实用判断，并提供两到三句当日总评。`pipeline.json` 的 `jev.evaluated` 统计已获得有效决策的条目。`stage_two.candidates` 为候选数，`stage_two.evaluated` 为通过输出校验的条目数。历史快照中缺失的模型名称保留为空。
 
 ## 联调验收
 

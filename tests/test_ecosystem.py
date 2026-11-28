@@ -9,6 +9,129 @@ from frontier_pulse.config import load_config
 NOW = datetime(2026, 11, 28, 0, tzinfo=UTC)
 
 
+def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_path):
+    from frontier_pulse.pipeline.ecosystem import collect_ecosystem
+    from frontier_pulse.storage.ecosystem_store import EcosystemStore
+
+    config = load_config()
+    config = config.model_copy(update={
+        "watchlist": config.watchlist.model_copy(update={
+            "sitemaps": config.watchlist.sitemaps[:2], "repositories": [],
+        }),
+        "sources": config.sources.model_copy(update={"sources": []}),
+    })
+    requested = []
+    first = True
+
+    def respond(request):
+        host = request.url.host
+        if request.url.path == "/sitemap.xml":
+            prefix = "news" if "anthropic" in host else "index"
+            paths = [] if first else [f"entry-{i:02}" for i in range(18)]
+            urls = "".join(
+                f"<url><loc>https://{host}/{prefix}/{slug}</loc></url>" for slug in paths
+            )
+            return httpx.Response(200, text=f"<urlset>{urls}</urlset>")
+        requested.append(str(request.url))
+        assert all(t <= 5 for t in request.extensions["timeout"].values())
+        assert request.headers["range"] == "bytes=0-49151"
+        assert "authorization" not in request.headers
+        if request.url.path.endswith("17"):
+            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
+                '<html><head><title>Fallback Title</title><meta property="og:title" '
+                'content="Model API &amp; Release"><meta name="description" content="fallback">'
+                '<meta property="og:description" content="A 128K context window and JSON output">'
+                '</head></html>'
+            ))
+        if request.url.path.endswith("16"):
+            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
+                " " * 49152 + "<title>Too far into the document</title>"
+            ))
+        if request.url.path.endswith("15"):
+            raise httpx.ReadTimeout("unavailable")
+        if request.url.path.endswith("14"):
+            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
+                '<title>Official SDK Update</title>'
+                '<meta name="description" content="Adds batching">'
+            ))
+        return httpx.Response(404)
+
+    store = EcosystemStore(tmp_path / "sitemap.sqlite3")
+    transport = httpx.MockTransport(respond)
+    collect_ecosystem(config, store, NOW, transport=transport)
+    first = False
+    results = collect_ecosystem(config, store, NOW + timedelta(days=1), transport=transport)
+    assert len(requested) == 25
+    assert {httpx.URL(url).host for url in requested} == {"www.anthropic.com", "openai.com"}
+    assert all(result.status == "ok" for result in results)
+    pages = {row.url: row for result in results for row in result.signals}
+    assert len(pages) == 36
+    for suffix, expected in {
+        "17": ("Model API & Release", "A 128K context window and JSON output"),
+        "14": ("Official SDK Update", "Adds batching"),
+        "16": ("entry 16", "官方站点新增该页面（Sitemap）。"),
+        "15": ("entry 15", "官方站点新增该页面（Sitemap）。"),
+    }.items():
+        signal = pages[f"https://www.anthropic.com/news/entry-{suffix}"]
+        assert (signal.title, signal.summary) == expected
+        assert signal.evidence.source_url == signal.url
+
+
+def test_ecosystem_topics_and_digest_drop_noise_even_with_primary_evidence():
+    from frontier_pulse.collectors.ecosystem.models import Signal, SourceResult
+    from frontier_pulse.pipeline.digest import Candidate, score_candidates
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+    from frontier_pulse.publication.schema import Evidence
+
+    cases = [
+        ("GPT-6 API expands to 128K context", "New reasoning model", "frontier_models"),
+        ("Claude Code adds background agents", "Release notes", "coding_agents"),
+        ("Open-source inference framework released", "Dynamic batching", "open_source_frameworks"),
+        ("FrontierCode 2.0 benchmarks coding agents", "Protocol", "benchmarks_evaluation"),
+        ("MCP Registry adds signed Skills", "Registry release", "mcp_skills"),
+        ("Migrating our Messages API to Rust", "API reimplementation", "engineering_architecture"),
+        ("Alignment research update", "Safety evaluations", "safety_alignment"),
+        ("Our 2026 partner summit", "Events calendar", "industry_updates"),
+        ("Mercor $750m Series D", "AI hiring site", None),
+        ("Startup raises $8M at larger valuation", "It uses AI models for hiring", None),
+        ("某公司宣布获融资", "估值上涨", None),
+        ("Custom Beard Design", "Find your Face Shape", None),
+        ("Lab raises $8M and releases open-weight model", "Weights now public", "frontier_models"),
+    ]
+    signals, candidates = [], []
+    source = "anthropic_sitemap"
+    for i, (title, summary, _) in enumerate(cases):
+        url = f"https://www.anthropic.com/news/topic-{i}"
+        proof = Evidence(source_id=source, source_url=url, observed_at="2026-11-28T00:00:00Z",
+                         published_at=None, external_id=url, kind="primary")
+        signals.append(Signal(
+            url=url, tool_url="https://www.anthropic.com/", name="Lab", title=title,
+            summary=summary, evidence=proof, event_kind="capability",
+        ))
+        candidates.append(Candidate(id=f"item-{i}", module="ecosystem", title=title,
+                                    summary=summary, evidence=(proof,)))
+    config = load_config()
+    ecosystem = build_ecosystem(config, [SourceResult(source_id=source, observed_at=NOW,
+                                                      signals=tuple(signals))])
+    expected = {title: category for title, _, category in cases if category}
+    assert {row["title"]: row["category_id"] for row in ecosystem["events"]} == expected
+    digest = score_candidates(candidates, config.preferences.model_copy(update={"daily_limit": 10}))
+    assert {row["title"] for row in digest.items} == set(expected)
+
+
+def test_tool_topics_use_watchlist_source_and_curated_news_context():
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+
+    signals = [
+        _result("vercel_skills_repo", "https://github.com/vercel-labs/skills", "v1.7.6"),
+        _result("smol_ai_news", "https://www.latent.space/p/ai-news", "Week in review"),
+    ]
+    tools = build_ecosystem(load_config(), signals)["tools"]
+    assert {row["name"]: row["category_id"] for row in tools} == {
+        "v1.7.6": "mcp_skills", "Week in review": "industry_updates",
+    }
+
+
 def test_index_gzip_lastmod_diff_and_cold_start_cap():
     from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap
 

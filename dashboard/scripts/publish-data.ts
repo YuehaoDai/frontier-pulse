@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { modules, parseManifest, parseSnapshot } from "../src/data/contract.ts";
 import type { Manifest } from "../src/data/contract.ts";
+import { digestPipeline } from "../src/data/digest-pipeline.ts";
 import { dateInZone, dateKey, domainId } from "../src/data/primitives.ts";
 import { publicHttps } from "../src/data/security.ts";
 
@@ -60,12 +61,29 @@ async function gather(root: string) {
 
   async function attachSnapshots(manifest: Manifest, aliases: boolean) {
     for (const domain of manifest.domains) {
+      const prefix = domain.domain === manifest.default_domain ? "" : "domains/" + domain.domain + "/";
+      if (domain.pipeline_path && !domain.modules.digest?.path) throw new Error("流水线遥测缺少对应简报");
       for (const module of modules) {
         const descriptor = domain.modules[module];
         if (!descriptor) throw new Error(domain.domain + " 的 " + module + " 描述符无效");
         if (!descriptor.path) continue;
         const { bytes, value } = await load(descriptor.path);
         const snapshot = parseSnapshot(module, value, domain);
+        if (module === "digest" && "digest_id" in snapshot && domain.pipeline_path) {
+          const path = descriptor.path.replace(/\/digest\.json$/, "/pipeline.json");
+          if (domain.pipeline_path !== path) throw new Error("流水线遥测路径与简报不匹配");
+          const telemetry = await load(path);
+          if (!isDeepStrictEqual(telemetry.value, digestPipeline(snapshot))) {
+            throw new Error("流水线遥测与简报统计不一致");
+          }
+          if (aliases) {
+            const alias = prefix + "pipeline.json";
+            if (!(await localFile(root, alias)).equals(telemetry.bytes)) {
+              throw new Error(alias + " 与流水线快照的字节不一致");
+            }
+            assets.set(alias, telemetry.bytes);
+          }
+        }
         if (module === "extensions" && "extensions" in snapshot && value && typeof value === "object" &&
             "extensions" in value && Array.isArray(value.extensions)) {
           const rawExtensions = value.extensions;
@@ -75,7 +93,6 @@ async function gather(root: string) {
         }
         paths.add(descriptor.path);
         if (aliases) {
-          const prefix = domain.domain === manifest.default_domain ? "" : "domains/" + domain.domain + "/";
           const alias = prefix + module + "/latest.json";
           if (!(await localFile(root, alias)).equals(bytes)) {
             throw new Error(alias + " 与清单引用快照的字节不一致");

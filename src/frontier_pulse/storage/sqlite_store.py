@@ -114,7 +114,7 @@ def _run_id(domain: str, timestamp: str, attempts: Sequence[SourceFetchResult]) 
         item = attempt.model_dump(mode="json", exclude={"entries"})
         item["entries"] = [
             entry.model_dump(mode="json")
-            for entry in sorted(attempt.entries, key=lambda entry: entry.identity)
+            for entry in sorted(attempt.entries, key=lambda row: (row.identity, row.sub_benchmark))
         ]
         data.append(item)
     payload = json.dumps([domain, timestamp, data], sort_keys=True, separators=(",", ":"))
@@ -125,11 +125,16 @@ def _entry_fields(run_id: str, entry: BenchmarkEntry) -> dict:
     fields = entry.model_dump(
         exclude={"observed_at", "source_url", "domain", "board_version", "layer", "raw_metadata"}
     )
+    _, effort, variant = entry.identity
+    if entry.raw_metadata.get("sub_benchmark") and entry.sub_benchmark:
+        # The variant column participates in the existing storage key. Actual run
+        # variants and sub-benchmarks are decoded from raw_metadata on read.
+        variant = json.dumps([entry.sub_benchmark, variant], ensure_ascii=False)
     return {
         **fields,
         "run_id": run_id,
-        "effort": entry.identity[1],
-        "variant": entry.identity[2],
+        "effort": effort,
+        "variant": variant,
         "raw_metadata": json.dumps(entry.raw_metadata, ensure_ascii=False, sort_keys=True),
     }
 

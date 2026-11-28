@@ -19,11 +19,24 @@ from ..config.models import UNCATEGORIZED, Category
 from ..public_data import clean_text, public_url, stable_id
 from ..publication.schema import Evidence
 from ..storage.ecosystem_store import EcosystemStore
+from .editorial import is_editorial_noise
 
 DEFAULT_DISTANCE = 3
 DEFAULT_RESCAN_DELAY = timedelta(hours=12)
 _RESCAN_WINDOW = timedelta(days=7)
 _RESCAN_LIMIT = 12
+_TOPIC_SOURCES = {
+    "claude_code_repo": "coding_agents", "codex_repo": "coding_agents",
+    "opencode_repo": "coding_agents", "paseo_repo": "engineering_architecture",
+    "frontier_harness_eval_repo": "benchmarks_evaluation",
+    "vercel_skills_repo": "mcp_skills", "mcp_registry_repo": "mcp_skills",
+    "smol_ai_news": "industry_updates",
+}
+_AI_NEWS = re.compile(r"\b(?:ai|llms?|large language models?|artificial intelligence)\b|人工智能")
+_AI_TOPICS = frozenset({
+    "frontier_models", "coding_agents", "open_source_frameworks", "benchmarks_evaluation",
+    "mcp_skills", "engineering_architecture", "safety_alignment", "industry_updates",
+})
 
 
 def _text(value: str) -> str:
@@ -124,7 +137,7 @@ def _category(config: FrontierConfig, rows: list[Signal]) -> str:
     override = next((row.category_id for row in rows if row.category_id in valid_ids), None)
     if override:
         return override
-    return keyword_category(
+    classified = keyword_category(
         categories,
         [
             field
@@ -136,6 +149,16 @@ def _category(config: FrontierConfig, rows: list[Signal]) -> str:
             )
         ],
     )
+    if classified != UNCATEGORIZED or config.domain != "ai":
+        return classified
+    for row in rows:
+        source = row.evidence.source_id
+        topic = _TOPIC_SOURCES.get(source)
+        if source == "hacker_news_algolia" and _AI_NEWS.search(_text(row.title)):
+            topic = "industry_updates"
+        if topic in valid_ids:
+            return topic
+    return UNCATEGORIZED
 
 
 def keyword_category(categories: Sequence[Category], texts: Sequence[str]) -> str:
@@ -160,6 +183,24 @@ def _event_identity(row: Signal) -> tuple[str, str, str]:
     return row.event_kind, row.version or row.revision or "", url if row.version is None else ""
 
 
+def _event_category(config: FrontierConfig, row: Signal, tool_category: str) -> str:
+    categories = config.taxonomy.ecosystem_categories
+    if config.domain == "ai":
+        topics = [cat for cat in categories if cat.id in _AI_TOPICS]
+        ids = {cat.id for cat in topics}
+        source_topic = _TOPIC_SOURCES.get(row.evidence.source_id)
+        for match in (
+            keyword_category(topics, [row.title]),
+            source_topic,
+            keyword_category(topics, [row.summary]),
+            "industry_updates",
+        ):
+            if match in ids:
+                return match
+    classified = keyword_category(categories, [row.title, row.summary])
+    return classified if classified != UNCATEGORIZED else tool_category
+
+
 def build_ecosystem(
     config: FrontierConfig,
     results: Sequence[SourceResult],
@@ -168,7 +209,10 @@ def build_ecosystem(
 ) -> dict:
     if not 0 <= simhash_distance <= 64:
         raise ValueError("SimHash distance must be between 0 and 64")
-    signals = [signal for row in results for signal in row.signals]
+    signals = [
+        signal for row in results for signal in row.signals
+        if not is_editorial_noise(signal.title, signal.summary)
+    ]
     tools, events = [], []
     for group in _groups(signals, simhash_distance):
         canonical = min(
@@ -177,11 +221,12 @@ def build_ecosystem(
         )
         identity = _identity(canonical)
         tool_id = stable_id("tool", config.domain, identity)
+        tool_category = _category(config, group)
         tools.append(
             {
                 "id": tool_id,
                 "name": clean_text(canonical.name) or "未命名工具",
-                "category_id": _category(config, group),
+                "category_id": tool_category,
                 "summary": clean_text(canonical.summary) or "公开信源未提供简介。",
                 "upstream_url": identity,
                 "relations": [],
@@ -215,6 +260,7 @@ def build_ecosystem(
                     "version": primary.version,
                     "title": clean_text(primary.title) or "一手更新",
                     "summary": clean_text(primary.summary) or "已记录一手更新。",
+                    "category_id": _event_category(config, primary, tool_category),
                     "evidence": merge_evidence([*(row.evidence for row in rows), *supporting]),
                 }
             )
@@ -281,7 +327,9 @@ def collect_ecosystem(
     updated = {}
     excluded = blocked_hosts(config)
     with public_client(excluded, transport) as client:
-        base = collect_sources(config, at, client, baselines, excluded, cadence)
+        base = collect_sources(
+            config, at, client, baselines, excluded, cadence, transport=transport,
+        )
         by_source = {row.source_id: row for row in base}
         primary = {}
         for result in base:

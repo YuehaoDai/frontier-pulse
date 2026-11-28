@@ -6,6 +6,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
+    AliasChoices,
     BaseModel,
     ConfigDict,
     Field,
@@ -148,6 +149,7 @@ class DomainEntry(Record):
     taxonomy_version: Positive
     source_health: list[SourceHealth]
     modules: dict[Module, ModuleFile]
+    pipeline_path: Nonempty | None = None
 
 
 class Manifest(Record):
@@ -195,7 +197,9 @@ class Metric(Record):
 
 
 class CostBasis(Record):
-    unit: Literal["usd_per_task", "usd_per_1m_tokens"]
+    unit: Literal[
+        "usd_per_task", "usd_per_trial", "usd_per_rollout", "usd_per_pass", "usd_per_1m_tokens"
+    ]
     scope: Nonempty
     metering_id: Id
     pricing_at: UtcTime | None
@@ -212,6 +216,10 @@ class BenchmarkRun(Record):
     started_tasks: Count | None
     runtime_seconds: NonNegative | None
     evidence: Annotated[list[Evidence], Field(min_length=1)]
+    display_name: Nonempty | None = None
+    effort: Nonempty | None = None
+    variant: Nonempty | None = None
+    evaluation_set: Nonempty | None = None
 
 
 class Cohort(Record):
@@ -225,6 +233,11 @@ class Cohort(Record):
     metric: Metric
     cost_basis: CostBasis | None
     runs: list[BenchmarkRun]
+    label: Nonempty | None = None
+    description: Nonempty | None = None
+    metric_label: Nonempty | None = None
+    category: Nonempty | None = None
+    evaluation_models: Nonempty | None = None
 
 
 class Component(Record):
@@ -240,9 +253,16 @@ class Composite(Record):
     components: Annotated[list[Component], Field(min_length=2)]
 
 
+class BenchmarkCoverage(Record):
+    status: Literal["complete", "incomplete"]
+    mapped_source_ids: list[Id]
+    unmapped_source_ids: list[Id]
+
+
 class BenchmarksFile(Snapshot):
     cohorts: list[Cohort]
     composites: list[Composite]
+    coverage: BenchmarkCoverage | None = None
 
 
 class SecurityReview(Record):
@@ -263,6 +283,12 @@ class Install(Record):
     verified_at: UtcTime
 
 
+class PopularityMetric(Record):
+    kind: Literal["installs", "stars", "trending", "rank"]
+    value: Count
+    source_id: Id
+
+
 class Extension(Record):
     id: Id
     name: Nonempty
@@ -275,6 +301,9 @@ class Extension(Record):
     evidence: Annotated[list[Evidence], Field(min_length=1)]
     security: SecurityReview
     install: Install | None
+    popularity_score: NonNegative | None = None
+    has_verified_metric: bool | None = None
+    popularity_metric: PopularityMetric | None = None
 
 
 class RankingEntry(Record):
@@ -327,6 +356,7 @@ class ToolEvent(Record):
     title: Nonempty
     summary: Nonempty
     evidence: Annotated[list[Evidence], Field(min_length=1)]
+    category_id: Id | None = None
 
 
 class EcosystemFile(Snapshot):
@@ -359,6 +389,9 @@ class DigestItem(Record):
     related: Related | None
     evidence: Annotated[list[Evidence], Field(min_length=1)]
     category_id: Id | None = None
+    title_zh: Nonempty | None = None
+    summary_zh: Nonempty | None = None
+    why_it_matters: Nonempty | None = None
 
 
 class DigestAlert(Record):
@@ -377,13 +410,19 @@ class DigestDecisionStats(Record):
     irrelevant: Count = 0
     fallback: Count = 0
     stage2_candidates: Count = 0
+    stage2_evaluated: Count | None = None
 
 
 class DigestFile(Snapshot):
     digest_id: Id
     scoring_version: Id
-    analysis_mode: AnalysisMode | None = None
+    analysis_mode: AnalysisMode | None = Field(
+        default=None, validation_alias=AliasChoices("analysis_mode", "mode"),
+    )
     decision_stats: DigestDecisionStats | None = None
+    model: Nonempty | None = None
+    llm_model: Nonempty | None = None
+    executive_summary: Nonempty | None = None
     daily_limit: Annotated[int, Field(ge=1, le=10)]
     weights_pct: Dimensions
     items: list[DigestItem]

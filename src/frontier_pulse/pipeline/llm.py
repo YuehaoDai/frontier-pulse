@@ -10,6 +10,9 @@ import httpx
 from ..inference_http import inference_endpoint, post_inference, redact_inference_secrets
 from ..public_data import json_bytes
 
+DEFAULT_STAGE2_MODEL = "deepseek-v4.1-flash-1017"
+_OPENAI_BASE_URL = "https://api.openai.com/v1"
+
 
 @dataclass(frozen=True, repr=False)
 class LLM:
@@ -51,14 +54,15 @@ class LLM:
 def configured_llm(enabled: bool) -> Iterator[LLM | None]:
     key = os.getenv("LLM_API_KEY", "").strip()
     model = os.getenv("LLM_MODEL", "").strip()
-    if not enabled or not key or not model:
+    base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/") or _OPENAI_BASE_URL
+    if not enabled or not key or (not model and base_url == _OPENAI_BASE_URL):
         yield None
         return
     with httpx.Client(timeout=httpx.Timeout(35, connect=8), follow_redirects=False) as client:
         yield LLM(
             client,
-            os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip(),
+            base_url,
             key,
-            model,
+            model or DEFAULT_STAGE2_MODEL,
             os.getenv("LLM_FILTER_MODEL", "").strip() or None,
         )

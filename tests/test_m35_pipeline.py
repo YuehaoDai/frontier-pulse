@@ -295,14 +295,21 @@ def test_jev_blocks_injection_and_reweights_published_batch_without_inference(
         assert request_json["model"] == "strong-fixture"
         data = json.loads(request_json["messages"][-1]["content"])
         assert "weights_pct" not in data
+        instructions = request_json["messages"][0]["content"]
+        assert all(field in instructions for field in (
+            "title_zh", "summary_zh", "why_it_matters", "executive_summary",
+        ))
         rows = sorted(data["candidates"], key=lambda row: row["title"])
         strong_calls.append([row["title"] for row in rows])
         assert strong_calls[-1] == ["High importance", "High novelty"]
         result = {
+            "executive_summary": "工作区的两个版本均已发布。可按工作流优先级安排验证。",
             "items": [
                 {
                     "id": row["id"],
-                    "summary": "该版本已公开发布",
+                    "title_zh": "工作区版本公开发布",
+                    "summary_zh": "发布说明确认了工作区版本变化，兼容性仍需核查。",
+                    "why_it_matters": "维护者可以先在现有工作树核对兼容性。",
                     "scores": {
                         "novelty": 10 if row["title"] == "High importance" else 100,
                         "utility": 100 if row["title"] == "High importance" else 10,
@@ -350,6 +357,11 @@ def test_jev_blocks_injection_and_reweights_published_batch_without_inference(
     assert stage1["decision_stats"]["injection_blocked"] == 1
     assert stage1["decision_stats"]["irrelevant"] == 1
     assert stage1["decision_stats"]["fallback"] == 1
+    pipe = json.loads((root / "pipeline.json").read_bytes())
+    assert pipe["jev"]["evaluated"] == stage1["decision_stats"]["evaluated"] == 5
+    assert pipe["jev"]["status"] == "ready"
+    assert pipe["stage_two"]["status"] == "not_run"
+    assert pipe["stage_two"]["evaluated"] == 0
     assert "Suspicious purported release" not in {row["title"] for row in stage1["items"]}
     assert any(row.get("category_id") == "agent_workspace_orchestration" for row in stage1["items"])
 
@@ -357,6 +369,16 @@ def test_jev_blocks_injection_and_reweights_published_batch_without_inference(
     first = json.loads((root / "digest/latest.json").read_bytes())
     assert first["analysis_mode"] == "jev_plus_llm"
     assert first["items"][0]["title"] == "High novelty"
+    assert len(first["items"]) == 2
+    assert all(row["title_zh"] and row["why_it_matters"] for row in first["items"])
+    assert first["llm_model"] == "strong-fixture"
+    assert first["executive_summary"].count("。") == 2
+    pipe = json.loads((root / "pipeline.json").read_bytes())
+    assert pipe["stage_two"] == {
+        "candidates": 2, "evaluated": 2, "model": "strong-fixture", "status": "completed",
+    }
+    assert pipe["snapshot_id"] == first["snapshot_id"]
+    assert "工作区版本公开发布" in (root / "digest/latest.md").read_text(encoding="utf-8")
     assert len(strong_calls) == 1
     assert len(jev_calls) == 7  # Only the rejected response remains uncached across modes.
 

@@ -159,5 +159,54 @@ ecosystem_categories:
     name_en: Vertical Agent Applications
     description: 服务研究、设计或运营等明确场景，能够完成面向用户的具体交付。
     keywords: [vertical agent, domain workflow, research agent, design agent, operations]
+  - id: frontier_models
+    name_zh: 前沿模型
+    name_en: Frontier Models
+    description: 跟踪模型发布、推理能力、上下文及模型 API 更新。
+    keywords: [GPT 6, Gemini, Claude Opus, Claude Sonnet, Claude Fable, DeepSeek, Kimi K3, GLM 5,
+      AlphaGenome, SWE 2, LLM pretraining, pretraining, neural network weights, reasoning model,
+      language model, foundation model, open weight model, model weights, 大模型, 模型权重]
+  - id: coding_agents
+    name_zh: Coding Agent
+    name_en: Coding Agents
+    description: 跟踪编码 Agent、终端工具与开发工作流的变化。
+    keywords: [coding agent, coding agents, Claude Code, OpenAI Codex, Codex CLI, OpenCode, GitHub Copilot,
+      Devin, coding assistant, background agents, software development methodology, 编码助手, 编程智能体]
+  - id: open_source_frameworks
+    name_zh: 开源框架
+    name_en: Open Source Frameworks
+    description: 跟踪开源库、推理框架与开发工具包的发布。
+    keywords: [open source framework, open source library, open source toolkit, inference framework, SDK,
+      vLLM, SGLang, LangGraph, PyTorch, OpenVINO, 开源框架, 开源库, 推理框架]
+  - id: benchmarks_evaluation
+    name_zh: 评测与基准
+    name_en: Evaluation and Benchmarks
+    description: 跟踪基准成绩、任务集、对照实验和评测方法。
+    keywords: [FrontierCode, Frontier Code, FrontierHarness, Terminal Bench, LiveBench, benchmark, benchmarks,
+      leaderboard, evaluation protocol, 评测, 基准, 榜单]
+  - id: mcp_skills
+    name_zh: MCP 与 Skills
+    name_en: MCP and Skills
+    description: 跟踪模型上下文协议、扩展目录及 Agent 技能的更新。
+    keywords: [MCP, Model Context Protocol, MCP registry, MCP server, agent skills, skills sh, signed skills,
+      agent skill, agentic skills, Skills for Antigravity, Vercel Skills, vercel labs skills, 技能目录]
+  - id: engineering_architecture
+    name_zh: 工程架构
+    name_en: Engineering Architecture
+    description: 跟踪推理服务、系统实现、数据基础设施和 Agent 工程。
+    keywords: [serving architecture, architecture, KV cache, context engineering, distributed inference,
+      throughput, batching, infrastructure, developer platform, Messages API, API migration, formal verification,
+      formal software verification, foundational datasets, DevOps, CI CD, SRE, SQLite, 工程架构, 吞吐, 基础设施]
+  - id: safety_alignment
+    name_zh: 安全与对齐
+    name_en: Safety and Alignment
+    description: 跟踪模型对齐、风险评测、安全修复与治理机制。
+    keywords: [alignment, interpretability, safety, security, safeguards, red teaming, prompt injection,
+      vulnerability, security patch, system card, 安全, 对齐, 防护]
+  - id: industry_updates
+    name_zh: 行业动态
+    name_en: Industry Updates
+    description: 关注行业合作、活动、政策与其他值得记录的公开进展。
+    keywords: [partnership, summit, devday, policy, regulation, industry, hiring, IPO, 行业, 合作, 政策]
 
 arsenal_statuses: [to_try, tried, daily_driver, dropped]

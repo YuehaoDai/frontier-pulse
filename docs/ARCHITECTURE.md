@@ -95,7 +95,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 
 `main` 保存应用代码、四类配置、测试、文档和工作流。研发 Worktree 从 `main` 基线开始，PR 向 `main` 提交。CI 使用只读仓库权限，运行锁定依赖下的 Ruff、pytest、配置校验，以及关键 Markdown 和 workflow YAML 检查。
 
-`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享并发组和两项作业。`collect_and_stage` 使用 `contents: read` 检出 `main` 的触发版本和 `data` 的基线，收集、校验并暂存有改动的快照及 SQLite。`publish_data` 使用 `contents: write` 下载产物，核对 `data` 基线及契约，再将快照和 `state/frontier-pulse.sqlite3` 原子提交。状态文件保留近十天观测及每源最近尝试和有效基线。手动 `dry_run` 仅运行只读作业。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
+`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享并发组和作业定义。`collect_and_stage` 使用 `contents: read` 检出 `main` 的触发版本和 `data` 的基线，收集、校验并暂存有改动的快照及 SQLite。`publish_data` 使用 `contents: write` 下载产物，核对 `data` 基线及契约，再将快照和 `state/frontier-pulse.sqlite3` 原子提交。状态文件保留近十天观测及每源最近尝试和有效基线。手动 `dry_run` 仅运行只读作业。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
 
 推送新提交后，发布作业使用可选 Secret `PAGES_DISPATCH_TOKEN` 调用 GitHub REST API，发送 `frontier-pulse-data-published` 事件。请求元数据包括采集频率、数据提交 SHA 和默认领域简报的快照 ID。待发布内容无变化时，流程在只读作业结束。未配置 Token 时，Pages 仍可通过手动 `workflow_dispatch` 刷新。看板及其他读端从固定数据提交读取公开快照。 [GitHub Dispatch API](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
@@ -109,7 +109,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 | M3 工具雷达与归档 | `ecosystem` 信源、Sitemap、仓库观察清单及 M1/M2 快照。 | 去重的生态事件、运行清单、日更与周更归档及查询产物。来源失败时保留上次有效快照和失败状态。 |
 | M3.5 决策降本 | 领域 taxonomy、公网上游元数据与一手证据。 | Jev 的缓存化初筛、注入拦截、扩展补分类及可复现评估。 |
 | M4 看板 | 已归档的版本化快照及分类。 | 通过 GitHub Pages 按领域、日期、模块和分类筛选的读视图，并呈现时间与一手出处。 |
-| M5 推送与工具库 | 简报候选、偏好与用户实测记录。 | 每日最多 10 条的简报、按简报标识去重的推送记录，以及以 `arsenal_statuses` 管理的本地工具实测条目。 |
+| M5 推送与工具库 | 已发布的清单及简报、用户实测记录。 | 按渠道、领域、快照去重的简报推送和以 `arsenal_statuses` 管理的本地实测卡。 |
 | M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和日期返回结构化数据及来源。 |
 
 ## M4 情报看板与 Pages
@@ -125,3 +125,13 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
 
 Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。配置 `PAGES_DISPATCH_TOKEN` 后，M3 成功推送快照会发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取数据快照。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)
+
+## M5 推送与个人实测卡
+
+推送端检查已发布的领域、快照 ID、日期及生成时间，沿用发布验证对简报条数、权重、异动与一手证据的约束。消息包含简报日期、关键异动、至多十条精选、每条的一手证据及清单中的信源健康计数。飞书富文本支持 HMAC-SHA256 签名。企业微信 Markdown 和 Telegram HTML 按通道上限分段，链接与标记保持完整。Heptabase 写入带 YAML frontmatter 的 Markdown，显式请求 CLI 模式时创建本地卡片。 [飞书自定义机器人](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot) · [企业微信群机器人](https://developer.work.weixin.qq.com/document/path/91770) · [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage)
+
+凭据由进程环境注入。HTTP 发送使用 HTTPS、禁用重定向，在日志记录生成时清除 `httpx` 和 `httpcore` 的传输细节。HTTP 失败只显示状态码或固定错误摘要。台账保存渠道、领域、快照 ID、已确认分段与脱敏布局摘要。普通重试从上次确认的位置继续，SQLite 保证同一台账中的并发发送串行确认。若上游接收成功但确认丢失，重试可能重复当时正在发送的一段。
+
+Daily Pulse 的 `notify_digest` 在 `collect_and_stage` 和 `publish_data` 之后运行，要求成功推送的提交 SHA、新简报产物且 `dry_run` 关闭。Weekly Pulse 通过复用 Daily Pulse 运行同一尾部。采集作业先校验数据，再为通知单独暂存公开清单与默认领域简报，以及从同一代码提交构建的 wheel 和锁定依赖清单。通知作业使用 `permissions: {}`，从当前运行下载该产物，按提交绑定的依赖哈希安装。缺少目的地时跳过下载和发送。仅通知发送步骤读取渠道凭据，自动重跑使用独立的临时台账。 [复用工作流](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows) · [下载当前运行产物](https://github.com/actions/download-artifact)
+
+实测卡以领域和工具 ID 定位本地 Markdown。卡片保留个人结论、来源、版本、优缺点和笔记。看板桥接按 `localStorage` 原生键值导出状态，导入仅以较新的有效状态覆盖已有的状态和时间。`publish` 只组装显式契约中的公开路径，`apply-staged-publication` 拒绝清单外文件，SQLite 归档验证固定的公共采集表。卡片和投递台账各自写入 `.frontier-pulse/` 的独立本地路径。 [实测卡规范](../knowledge/arsenal/README.md)

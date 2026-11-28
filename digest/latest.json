@@ -1,0 +1,328 @@
+{
+  "alerts": [],
+  "analysis_mode": "rules_only",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 41,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 0
+  },
+  "digest_id": "digest-fb4786fd85949139bbfa1b67",
+  "domain": "ai",
+  "generated_at": "2026-11-28T10:34:14.942265Z",
+  "items": [
+    {
+      "evidence": [
+        {
+          "external_id": "665c67ca-09eb-48f0-a7a3-0096e1d5de51",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+        }
+      ],
+      "id": "digest-item-39146ccb0e3ed3d7698156d8",
+      "module": "benchmarks",
+      "rank": 1,
+      "related": {
+        "cohort_id": "cohort-4a48fc3c1195e469e257a8fb",
+        "record_id": "subject-49b7dc741a686dba6627f970",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。Artificial Analysis Models 5.0.2 的独立最高得分为 46.5536。",
+      "title": "Kimi K3.1 Pro · Artificial Analysis Models"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "7853ef55ffc046be0c351cb5ba7d0290",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "id": "digest-item-445596064f73219d5fc8a489",
+      "module": "benchmarks",
+      "rank": 2,
+      "related": {
+        "cohort_id": "cohort-dfe9fab20f6fd4a87ccac5b0",
+        "record_id": "subject-70b5c0e2de5e5f5ba85a7855",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。Artificial Analysis Coding Agents 2.1 的独立最高得分为 53.4702。",
+      "title": "GPT-6.2 Astra × Codex · Artificial Analysis Coding Agents"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "gpt-6.2-astra",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": null,
+          "source_id": "livebench",
+          "source_url": "https://livebench.ai/data/20261106/table.csv"
+        }
+      ],
+      "id": "digest-item-ea77234957f1c92159374b15",
+      "module": "benchmarks",
+      "rank": 3,
+      "related": {
+        "cohort_id": "cohort-89b55085bdfe0fabc9e2a9e6",
+        "record_id": "subject-a8cb32406bccfcfae3c2b43a",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。LiveBench 2.0 2.0/2026-11-06 的独立最高得分为 84.87。",
+      "title": "GPT-6.2 Astra · LiveBench 2.0"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "460098814",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-27T03:10:21Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.17.6"
+        }
+      ],
+      "id": "digest-item-0e53cf33619eb8f7f026b5bb",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-3da30e4117531e38fa19e790",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。getpaseo/paseo 发布版本 v0.17.6。",
+      "title": "Paseo v0.17.6"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "460901960",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-27T18:06:05Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1"
+        }
+      ],
+      "id": "digest-item-1d9c3f302617a1149f467c71",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-1ba7a9484e6d2ef9212dc54f",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。getpaseo/paseo 发布版本 v0.18.1。",
+      "title": "Paseo v0.18.1"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "459096840",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-26T15:04:14Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.17.5"
+        }
+      ],
+      "id": "digest-item-51e353837611cc529bf5b966",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-1ba5e0c7022139fc1623a61b",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。getpaseo/paseo 发布版本 v0.17.5。",
+      "title": "Paseo v0.17.5"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "460381539",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-27T09:56:22Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.0"
+        }
+      ],
+      "id": "digest-item-a9ae01f1838f7a0663b053ec",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f08ec640514dc12232a8dec5",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。getpaseo/paseo 发布版本 v0.18.0。",
+      "title": "Paseo v0.18.0"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "456053939",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-23T22:34:48Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.17.4"
+        }
+      ],
+      "id": "digest-item-f4b0abe82d2232f0ee772833",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f80aa61aea314badbf6d483d",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。getpaseo/paseo 发布版本 v0.17.4。",
+      "title": "Paseo v0.17.4"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "455202350",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": "2026-11-23T09:22:21Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.0"
+        }
+      ],
+      "id": "digest-item-05011cc5f58dbaf5987b80f7",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-ec426c3cca7f3c6bc42ee8dd",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 62.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 56,
+        "value": 40
+      },
+      "summary": "生态更新。anomalyco/opencode 发布版本 v2.4.0。",
+      "title": "v2.4.0"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "https://cognition.com/blog/practical-guide-to-security-november-2026",
+          "kind": "primary",
+          "observed_at": "2026-11-28T10:34:14.942265Z",
+          "published_at": null,
+          "source_id": "cognition_sitemap",
+          "source_url": "https://cognition.com/blog/practical-guide-to-security-november-2026"
+        }
+      ],
+      "id": "digest-item-08cfc6eb8a1a394671def416",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d9f3f0f8aab5f23b0d5f9b9f",
+        "snapshot_id": "pulse-5ae6994550e5c736e5b70570"
+      },
+      "score": 62.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 56,
+        "value": 40
+      },
+      "summary": "生态更新。官方站点首次观察到该页面（Sitemap）。",
+      "title": "practical guide to security november 2026"
+    }
+  ],
+  "schema_version": 1,
+  "scoring_version": "weighted-v1",
+  "snapshot_date": "2026-11-28",
+  "snapshot_id": "pulse-5ae6994550e5c736e5b70570",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

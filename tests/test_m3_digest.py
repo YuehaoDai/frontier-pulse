@@ -261,3 +261,30 @@ def test_first_benchmark_observation_does_not_fill_digest_with_one_source(tmp_pa
     )
     assert len(candidates) == 1
     assert alerts == []
+
+
+def test_same_day_rerun_falls_back_to_current_snapshot_candidates(tmp_path):
+    from frontier_pulse.pipeline.digest_candidates import build_candidates
+    from frontier_pulse.pipeline.publish import publish
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+    benchmark = json.loads((root / "benchmarks/latest.json").read_bytes())
+    extensions = json.loads((root / "extensions/latest.json").read_bytes())
+    ecosystem = json.loads((root / "ecosystem/latest.json").read_bytes())
+    seen_ids = {event["id"] for event in ecosystem["events"]}
+    candidates, alerts = build_candidates(
+        {
+            "benchmarks": benchmark,
+            "extensions": extensions,
+            "ecosystem": ecosystem,
+        },
+        benchmark,
+        seen_ids,
+        {"livebench", "anthropic_sitemap", "claude_code_repo"},
+        NOW,
+    )
+    assert len(candidates) >= 1
+    assert alerts == []

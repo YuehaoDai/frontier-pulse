@@ -75,13 +75,15 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 
 `publish` 将 SQLite 的现有数据适配为 schema v1。M1 口径或上游实体版本无法核实的记录保留在 M1 报告中，统一榜单标记 `partial`。M2 的目录扫描信号进入复核状态，无法验证精确版本的安装命令为空。日更批次沿用未到期的周更结果，模块全失败时复用上个清单的原快照标识、时间和过期阈值。零结果的有效观测仍可生成快照，首次无可用数据时模块标记 `unavailable`。 [看板数据契约](DASHBOARD_DATA_CONTRACT.md)
 
-发布前检查公开 HTTPS、敏感字段、清单引用、领域时间和模块语义。`validate-publish` 验证已写入的归档。每个最新别名与其不可变文件逐字节一致。相同 SQLite 状态与领域配置可离线重建相同批次。默认领域使用根模块目录，其他领域写入 `domains/{domain}/`。
+公开说明和摘要中的邮箱会在采集、导出和归档历史 SQLite 时替换为 `[redacted-email]`。发布门禁检查 JSON、Markdown 和 SQLite 中是否残留明文邮箱，并校验公开 HTTPS、敏感字段、清单引用、领域时间和模块语义。`validate-publish` 验证已写入的归档。每个最新别名与其不可变文件逐字节一致。相同 SQLite 状态与领域配置可在不同 Python 哈希种子下离线重建相同批次。生态分类逐字段匹配关键词。默认领域使用根模块目录，其他领域写入 `domains/{domain}/`。
 
 ## `main` 与 `data`
 
 `main` 保存应用代码、四类配置、测试、文档和工作流。研发 Worktree 从 `main` 基线开始，PR 向 `main` 提交。CI 使用只读仓库权限，运行锁定依赖下的 Ruff、pytest、配置校验，以及关键 Markdown 和 workflow YAML 检查。
 
-`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享归档作业和并发组，从 `main` 检出代码，从 `data` 读取上次清单和 SQLite。作业校验快照并压缩状态后，将整批结果与 `state/frontier-pulse.sqlite3` 一起提交。状态文件保留近十天观测及每源最近尝试和有效基线，供 Sitemap 差异、七天统计及异动比较使用。手动 `dry_run` 执行完整验证并跳过提交。看板及其他读端从固定数据提交读取公开快照。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
+`data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享并发组和两项作业。`collect_and_stage` 使用 `contents: read` 检出 `main` 的触发版本和 `data` 的基线，收集、校验并暂存有改动的快照及 SQLite。`publish_data` 使用 `contents: write` 下载产物，核对 `data` 基线及契约，再将快照和 `state/frontier-pulse.sqlite3` 原子提交。状态文件保留近十天观测及每源最近尝试和有效基线。手动 `dry_run` 仅运行只读作业。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
+
+推送新提交后，发布作业使用可选 Secret `PAGES_DISPATCH_TOKEN` 调用 GitHub REST API，发送 `frontier-pulse-data-published` 事件。请求元数据包括采集频率、数据提交 SHA 和默认领域简报的快照 ID。待发布内容无变化时，流程在只读作业结束。未配置 Token 时，Pages 仍可通过手动 `workflow_dispatch` 刷新。看板及其他读端从固定数据提交读取公开快照。 [GitHub Dispatch API](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
 ## M0–M6 模块接口
 

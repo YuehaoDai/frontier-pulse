@@ -285,13 +285,13 @@ def _coding_protocol(record: dict) -> tuple[str | None, str | None]:
     versions = obj(record.get("versions"))
     if not versions or len(versions) != rank(record.get("indexComponentCount")):
         return None, None
-    known = set()
+    known = {}
     for component, interval in versions.items():
         minimum = text(obj(obj(interval).get("min")).get("version"))
         maximum = text(obj(obj(interval).get("max")).get("version"))
         if not re.fullmatch(r"[\w.-]+", component) or minimum is None or minimum != maximum:
             return None, None
-        known.add(minimum)
+        known[minimum] = None
     return "+".join(sorted(versions)), next(iter(known)) if len(known) == 1 else None
 
 

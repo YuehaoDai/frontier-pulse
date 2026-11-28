@@ -75,7 +75,7 @@ _INSERT_ENTRY = """
         :cache_hit_rate, :output_tokens, :raw_metadata
     )
 """
-_SOURCE_FIELDS = {
+_SOURCE_FIELDS = (
     "source_id",
     "source_url",
     "layer",
@@ -84,7 +84,7 @@ _SOURCE_FIELDS = {
     "status",
     "http_status",
     "error",
-}
+)
 
 
 @dataclass(frozen=True)
@@ -155,7 +155,8 @@ def _result(connection: sqlite3.Connection, attempt: sqlite3.Row) -> SourceFetch
                 "domain": attempt["domain"],
                 **{
                     key: metadata[key]
-                    for key in _SOURCE_FIELDS - {"status", "http_status", "error"}
+                    for key in _SOURCE_FIELDS
+                    if key not in {"status", "http_status", "error"}
                 },
             }
         )
@@ -281,18 +282,30 @@ class SQLiteStore:
     def latest_time(self, domain: str) -> datetime | None:
         with self._connection() as connection:
             value = connection.execute(
-                "SELECT MAX(observed_at) FROM runs WHERE domain = ?", (domain,),
+                "SELECT MAX(observed_at) FROM runs WHERE domain = ?",
+                (domain,),
             ).fetchone()[0]
         return datetime.fromisoformat(value) if value else None
 
     def source_history(
-        self, domain: str, source_id: str, at: datetime,
-        *, successful: bool = False, before: bool = False, board_version: str | None = None,
+        self,
+        domain: str,
+        source_id: str,
+        at: datetime,
+        *,
+        successful: bool = False,
+        before: bool = False,
+        board_version: str | None = None,
     ) -> SourceFetchResult | None:
         with self._connection() as connection:
             rows = _attempt_rows(
-                connection, domain, source_id, at=at, before=before,
-                successful=successful, board_version=board_version,
+                connection,
+                domain,
+                source_id,
+                at=at,
+                before=before,
+                successful=successful,
+                board_version=board_version,
             )
             return _result(connection, rows[0]) if rows else None
 

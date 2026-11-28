@@ -10,7 +10,14 @@ from ..collectors.ecosystem.http import blocked_hosts, public_client
 from ..collectors.extensions import collect_extensions
 from ..collectors.extensions.models import ExtensionItem, ExtensionSourceResult
 from ..config import Cadence, FrontierConfig, ModuleName
-from ..public_data import clean_text, excluded_url, public_url, safe_text
+from ..public_data import (
+    clean_text,
+    contains_email,
+    excluded_url,
+    public_url,
+    redact_description_fields,
+    safe_text,
+)
 from ..publication.validate import check_public, require
 from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
@@ -23,7 +30,7 @@ def _bench(result: SourceFetchResult) -> SourceFetchResult:
     entries = []
     for row in result.entries:
         if not all(
-            safe_text(text)
+            safe_text(text) and not contains_email(text)
             for text in (
                 row.entity_key,
                 row.model_name or "",
@@ -33,9 +40,10 @@ def _bench(result: SourceFetchResult) -> SourceFetchResult:
         ):
             continue
         metadata = {
-            key: value
+            key: cleaned
             for key, value in row.raw_metadata.items()
-            if not isinstance(value, str) or safe_text(value)
+            if not isinstance(cleaned := redact_description_fields(value, key), str)
+            or (safe_text(cleaned) and not contains_email(cleaned))
         }
         entries.append(row.model_copy(update={"raw_metadata": metadata}))
     if result.status == "ok" and not entries:
@@ -58,7 +66,12 @@ def _bench(result: SourceFetchResult) -> SourceFetchResult:
 def _extension(row: ExtensionItem, excluded: frozenset[str]) -> ExtensionItem | None:
     source_url = public_url(row.source_url)
     canonical = clean_text(row.canonical_id)
-    if not source_url or not canonical or excluded_url(source_url, excluded):
+    if (
+        not source_url
+        or not canonical
+        or contains_email(row.canonical_id)
+        or excluded_url(source_url, excluded)
+    ):
         return None
     upstream = public_url(row.repo_url)
     if upstream and excluded_url(upstream, excluded):

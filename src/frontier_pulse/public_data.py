@@ -26,7 +26,49 @@ _SENSITIVE_QUERY = re.compile(
 _TRACKING_PARAMETERS = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src"}
 _HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*\Z")
 _PRIVATE_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home.arpa", ".onion")
-_SECRET_ENV = ("GITHUB_TOKEN", "GH_TOKEN", "LLM_API_KEY")
+_SECRET_ENV = ("GITHUB_TOKEN", "GH_TOKEN", "LLM_API_KEY", "PAGES_DISPATCH_TOKEN")
+_EMAIL = re.compile(
+    r"(?i)[\w.!#$%&'*+/=?^`{|}~-]+(?:@|%40)"
+    r"(?:[^\W_][\w-]*(?:\.|%2e))+(?:xn--[a-z0-9-]{2,59}|[^\W\d_]{2,63})(?![\w-])"
+)
+_DESCRIPTION_FIELDS = frozenset(
+    {
+        "category_reasons",
+        "description",
+        "display_name",
+        "error",
+        "label",
+        "message",
+        "name",
+        "protocol_description",
+        "risk_notes",
+        "summary",
+        "title",
+        "verification_signals",
+        "warnings",
+    }
+)
+
+
+def contains_email(value: str) -> bool:
+    return ("@" in value or "%40" in value) and _EMAIL.search(value) is not None
+
+
+def redact_emails(value: str) -> str:
+    if "@" in value or "%40" in value:
+        return _EMAIL.sub("[redacted-email]", value)
+    return value
+
+
+def redact_description_fields(value: object, field: str = "") -> object:
+    """Mask observed free text while retaining identities, URLs and measurements."""
+    if isinstance(value, dict):
+        return {key: redact_description_fields(child, key) for key, child in value.items()}
+    if isinstance(value, list):
+        return [redact_description_fields(child, field) for child in value]
+    if isinstance(value, str) and field in _DESCRIPTION_FIELDS:
+        return redact_emails(value)
+    return value
 
 
 def utc_time(value: datetime) -> str:
@@ -74,7 +116,7 @@ def public_url(value: object) -> str | None:
     """Canonicalize public addresses and preserve meaningful query parameters."""
     if not isinstance(value, str) or len(value) > 2048:
         return None
-    if re.search(r"[\s\x00-\x20\x7f\\]", value) or secret_text(value):
+    if re.search(r"[\s\x00-\x20\x7f\\]", value) or secret_text(value) or contains_email(value):
         return None
     try:
         parts = urlsplit(value)
@@ -116,7 +158,10 @@ def safe_text(value: str) -> bool:
 
 
 def clean_text(value: object, limit: int = 500) -> str:
-    if not isinstance(value, str) or not safe_text(value):
+    if not isinstance(value, str):
+        return ""
+    value = redact_emails(value)
+    if not safe_text(value):
         return ""
     return " ".join(value.split())[:limit].strip()
 

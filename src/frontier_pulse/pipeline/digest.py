@@ -10,7 +10,7 @@ import httpx
 from pydantic import Field
 
 from ..config.models import Preferences
-from ..public_data import safe_text
+from ..public_data import redact_emails, safe_text
 from ..publication.schema import (
     AlertKind,
     ContentModule,
@@ -173,14 +173,15 @@ def _analyze(candidates, preferences: Preferences, llm: LLM) -> dict[str, tuple[
     ).items
     if len(rated) != len(filtered) or {row.id for row in rated} != set(filtered):
         raise ValueError("invalid stage-two selection")
+    scores = {
+        row.id: (row.scores.model_dump(), redact_emails(row.summary).strip()) for row in rated
+    }
     if any(
-        not safe_text(row.summary)
-        or not re.search(r"[\u3400-\u9fff]", row.summary)
-        or "://" in row.summary
-        for row in rated
+        not safe_text(summary) or not re.search(r"[\u3400-\u9fff]", summary) or "://" in summary
+        for _, summary in scores.values()
     ):
         raise ValueError("invalid stage-two summary")
-    return {row.id: (row.scores.model_dump(), row.summary.strip()) for row in rated}
+    return scores
 
 
 def score_candidates(
@@ -191,6 +192,12 @@ def score_candidates(
     weights = weights_for(preferences)
     eligible = {}
     for row in candidates:
+        row = row.model_copy(
+            update={
+                "title": redact_emails(row.title),
+                "summary": redact_emails(row.summary),
+            }
+        )
         if (
             any(evidence.kind == "primary" for evidence in row.evidence)
             and row.title.strip()

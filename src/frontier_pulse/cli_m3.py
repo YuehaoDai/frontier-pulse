@@ -10,7 +10,7 @@ from .collectors.ecosystem import source_entries
 from .config import Cadence, ConfigError, load_config
 from .pipeline.collect_pulse import collect_pulse
 from .pipeline.ecosystem import DEFAULT_DISTANCE, build_ecosystem, collect_ecosystem
-from .pipeline.publish import plan_publication, publish, validate_publish
+from .pipeline.publish import apply_staged_publication, plan_publication, publish, validate_publish
 from .public_data import json_bytes
 from .publication.validate import PublishError, require
 from .storage.ecosystem_store import EcosystemStore
@@ -122,6 +122,11 @@ def _archive_state(args: argparse.Namespace) -> None:
     print(f"Verified public SQLite state at {args.out}")
 
 
+def _apply_staged(args: argparse.Namespace) -> None:
+    apply_staged_publication(args.staged_dir, args.out_dir)
+    print("Validated staged publication and SQLite state")
+
+
 def run(args: argparse.Namespace) -> int:
     try:
         args.m3_handler(args)
@@ -200,3 +205,11 @@ def register_m3_commands(commands) -> None:
     _database(state)
     state.add_argument("--out", type=Path, required=True)
     state.set_defaults(m3_handler=_archive_state)
+
+    staged = commands.add_parser(
+        "apply-staged-publication",
+        help="validate and apply a data job artifact",
+    )
+    staged.add_argument("--staged-dir", type=Path, required=True, help="artifact directory")
+    _out_dir(staged)
+    staged.set_defaults(m3_handler=_apply_staged)

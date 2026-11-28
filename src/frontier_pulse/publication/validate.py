@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import ValidationError
 
-from ..public_data import public_url, safe_text
+from ..public_data import contains_email, public_url, safe_text
 from .schema import (
     MODULES,
     BenchmarksFile,
@@ -52,7 +52,9 @@ def unique(values: Iterable[object], label: str) -> None:
 def check_public(value: object) -> None:
     if isinstance(value, dict):
         for key, child in value.items():
-            require(isinstance(key, str) and safe_text(key), "private or unsafe object key")
+            require(isinstance(key, str), "invalid object key")
+            require(not contains_email(key), "email address is forbidden in public data")
+            require(safe_text(key), "private or unsafe object key")
             if re.fullmatch(r"[\w.-]+", key):
                 require(not _PRIVATE_FIELD.search(key), "private or forbidden field")
             check_public(child)
@@ -60,6 +62,7 @@ def check_public(value: object) -> None:
         for child in value:
             check_public(child)
     elif isinstance(value, str):
+        require(not contains_email(value), "email address is forbidden in public data")
         require(safe_text(value), "unsafe text or non-public address")
 
 
@@ -401,7 +404,7 @@ def check_markdown(data: bytes) -> None:
         text = data.decode("utf-8")
     except UnicodeError:
         raise PublishError("invalid UTF-8 Markdown") from None
-    require(safe_text(text), "unsafe Markdown")
+    check_public(text)
     require(
         all(public_url(a or b) for a, b in _MARKDOWN_LINK.findall(text)), "non-public Markdown link"
     )

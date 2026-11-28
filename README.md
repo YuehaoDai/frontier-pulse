@@ -72,4 +72,6 @@ uv run frontier-pulse validate-publish
 
 缺少 LLM 配置或调用失败时，简报以 `deterministic_fallback` 模式生成。两阶段成功时记录 `llm_two_stage`。SQLite 保存结构化评分结果，供同批次离线重建。 [M3 采集与发布架构](docs/ARCHITECTURE.md#m3-采集与发布)
 
-Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者支持手动 `dry_run`，完成采集和验证后跳过推送。正式运行从 `main` 读取代码，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。Actions 将 `LLM_API_KEY` 配为仓库 Secret，其他三个 LLM 参数配为 Variables。 [Git 工作流](docs/GIT_WORKFLOW.md)
+Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集和可写发布两个作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。Actions 将 `LLM_API_KEY` 配为仓库 Secret，其他三个 LLM 参数配为 Variables。 [Git 工作流](docs/GIT_WORKFLOW.md)
+
+配置仓库 Secret `PAGES_DISPATCH_TOKEN` 后，成功推送的新数据提交会触发 Dashboard Pages 自动刷新。请使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。未配置时，可在 Actions 中手动运行 `Dashboard Pages`。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)

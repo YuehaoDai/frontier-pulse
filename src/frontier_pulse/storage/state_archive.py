@@ -8,6 +8,7 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from ..public_data import contains_email, redact_description_fields
 from ..publication.validate import PublishError, check_public, require
 
 _STATE_TABLES = {
@@ -28,9 +29,19 @@ _HISTORY = (
     ("ecosystem_runs", "ecosystem_sources", "run_id", ("ecosystem_sources", "ecosystem_runs")),
 )
 _KEEP_DAYS = 10
+_LEGACY_DESCRIPTIONS = {
+    "benchmark_entries": ("raw_metadata",),
+    "source_runs": ("error",),
+    "extension_runs": ("categories_json",),
+    "extension_source_runs": ("error", "warnings_json"),
+    "extension_items": ("item_json",),
+    "ecosystem_sources": ("result_json",),
+    "ecosystem_observations": ("observation_json",),
+    "digest_evaluations": ("result_json",),
+}
 
 
-def _audit(connection: sqlite3.Connection) -> set[str]:
+def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set[str]:
     require(
         connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)],
         "invalid SQLite archive",
@@ -47,11 +58,17 @@ def _audit(connection: sqlite3.Connection) -> set[str]:
     )
     tables = {name for name, kind in schema if kind == "table"}
     require(tables <= _STATE_TABLES, "unexpected SQLite state table")
+    if clean_legacy:
+        _clean_legacy_descriptions(connection, tables)
     for table in sorted(tables):
         with closing(connection.execute(f"SELECT * FROM {table}")) as cursor:
             columns = [column[0] for column in cursor.description]
             check_public(dict.fromkeys(columns))
             for row in cursor:
+                require(
+                    not any(isinstance(value, str) and contains_email(value) for value in row),
+                    "email address is forbidden in SQLite state",
+                )
                 check_public(
                     {
                         column: _state_value(column, value)
@@ -59,6 +76,32 @@ def _audit(connection: sqlite3.Connection) -> set[str]:
                     }
                 )
     return tables
+
+
+def _clean_legacy_descriptions(connection: sqlite3.Connection, tables: set[str]) -> None:
+    for table, columns in _LEGACY_DESCRIPTIONS.items():
+        if table not in tables:
+            continue
+        for column in columns:
+            with closing(connection.execute(f"SELECT rowid, {column} FROM {table}")) as cursor:
+                for rowid, raw in cursor:
+                    value = _state_value(column, raw)
+                    cleaned = redact_description_fields(value, column.removesuffix("_json"))
+                    if cleaned != value:
+                        serialized = (
+                            cleaned
+                            if column == "error"
+                            else json.dumps(
+                                cleaned,
+                                ensure_ascii=False,
+                                allow_nan=False,
+                                separators=(",", ":"),
+                            )
+                        )
+                        connection.execute(
+                            f"UPDATE {table} SET {column} = ? WHERE rowid = ?",
+                            (serialized, rowid),
+                        )
 
 
 def _state_value(column: str, value: object) -> object:
@@ -154,11 +197,27 @@ def archive_state(database: Path, destination: Path) -> None:
             source.backup(prepared)
             prepared.execute("PRAGMA journal_mode = DELETE")
             prepared.execute("PRAGMA foreign_keys = ON")
-            tables = _audit(prepared)
             with prepared:
+                tables = _audit(prepared, clean_legacy=True)
                 _prune(prepared, tables)
             prepared.execute("VACUUM")
+        _check_file_for_emails(temporary)
         os.replace(temporary, destination)
     finally:
         if temporary:
             temporary.unlink(missing_ok=True)
+
+
+def _check_file_for_emails(database: Path) -> None:
+    require(
+        not contains_email(database.read_bytes().decode("utf-8", errors="replace")),
+        "email address is forbidden in archived SQLite bytes",
+    )
+
+
+def validate_state(database: Path) -> None:
+    """Validate a stage artifact in read-only mode, with no redaction or repair."""
+    require(database.is_file(), "SQLite state is missing")
+    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        _audit(conn)
+    _check_file_for_emails(database)

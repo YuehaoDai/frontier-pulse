@@ -13,7 +13,14 @@ from ..collectors.ecosystem.models import SourceResult
 from ..collectors.extensions.models import ExtensionSourceResult
 from ..config import Cadence, FrontierConfig, ModuleName
 from ..config.models import Repository, Sitemap, Source
-from ..public_data import json_bytes, public_url, stable_id, utc_time
+from ..public_data import (
+    clean_text,
+    json_bytes,
+    public_url,
+    redact_description_fields,
+    stable_id,
+    utc_time,
+)
 from ..publication.schema import MODULES, DigestFile, Issue, IssueCode, Manifest
 from ..publication.validate import (
     alias_path,
@@ -30,6 +37,7 @@ from ..publication.validate import (
 from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
+from ..storage.state_archive import validate_state
 from .dashboard_benchmarks import build_benchmarks
 from .dashboard_extensions import build_extensions
 from .digest import SCORING_VERSION, score_candidates, weights_for
@@ -45,6 +53,7 @@ _MESSAGES = {
     "no_snapshot": "暂无可用快照。",
     "other": "信源本轮未能完成更新。",
 }
+_STATE_PATH = "state/frontier-pulse.sqlite3"
 
 
 def _issue(code: IssueCode) -> dict:
@@ -124,7 +133,7 @@ def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
         selected.health.append(
             {
                 "source_id": source.id,
-                "label": name,
+                "label": clean_text(name) or source.id,
                 "source_url": url,
                 "cadence": cadence.value,
                 "status": status,
@@ -207,6 +216,7 @@ def _digest(config, at, day, contents, selections, stores, llm, distance) -> dic
             evaluation,
             {"mode": result.mode, "items": result.items},
         )
+    scored = redact_description_fields(scored)
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
     for alert in sorted(
@@ -322,6 +332,56 @@ def _validate(root: Path, overlay: dict[str, bytes]) -> Manifest:
 
 def validate_publish(root: Path) -> Manifest:
     return _validate(root, {})
+
+
+def _referenced_files(manifest: Manifest) -> set[str]:
+    names = {"manifest.json"}
+    for domain in manifest.domains:
+        for module, file in domain.modules.items():
+            if file.path is None:
+                continue
+            names.add(file.path)
+            names.add(alias_path(domain.domain, manifest.default_domain, module))
+            if module == "digest":
+                day = day_key(file.generated_at, domain.timezone)
+                names.update(_digest_paths(domain.domain, manifest.default_domain, day))
+    return names
+
+
+def apply_staged_publication(staged: Path, root: Path) -> None:
+    """Validate the data-job artifact as an overlay before writing to the data checkout."""
+    staged, root = staged.absolute(), root.absolute()
+    require(staged.is_dir() and not staged.is_symlink(), "staged publication is missing")
+    require(
+        not staged.resolve().is_relative_to(root.resolve())
+        and not root.resolve().is_relative_to(staged.resolve()),
+        "staged publication and archive must use separate directories",
+    )
+    overlay = {}
+    staged_state = None
+    for path in sorted(staged.rglob("*")):
+        name = path.relative_to(staged).as_posix()
+        require(not path.is_symlink(), "symlink in staged publication")
+        if path.is_dir():
+            continue
+        require(path.is_file(), "unexpected staged file type")
+        if name == _STATE_PATH:
+            staged_state = target(staged, name)
+        else:
+            overlay[name] = read_file(staged, name)
+
+    require(bool(overlay) or staged_state is not None, "staged publication is empty")
+    manifest = _validate(root, overlay)
+    require(overlay.keys() <= _referenced_files(manifest), "unexpected staged publication file")
+    if staged_state is not None:
+        validate_state(staged_state)
+    else:
+        validate_state(target(root, _STATE_PATH))
+
+    _check_destinations(root, overlay)
+    if staged_state is not None:
+        _stage_file(root, _STATE_PATH, staged_state.read_bytes())
+    _write_publication(root, overlay)
 
 
 def _fallback(previous, name, selection) -> dict:
@@ -517,6 +577,19 @@ def plan_publication(
     return overlay
 
 
+def _check_destinations(root: Path, overlay: dict[str, bytes]) -> None:
+    for name, content in overlay.items():
+        file = target(root, name)
+        if name.startswith("snapshots/") and file.exists():
+            require(file.read_bytes() == content, "immutable snapshot already has different bytes")
+
+
+def _write_publication(root: Path, overlay: dict[str, bytes]) -> None:
+    # A manifest only advances after every immutable file and its alias is written.
+    for name in sorted(overlay, key=lambda name: (name == "manifest.json", name)):
+        _stage_file(root, name, overlay[name])
+
+
 def publish(
     configs: Sequence[FrontierConfig],
     database: Path,
@@ -534,12 +607,10 @@ def publish(
         simhash_distance=simhash_distance,
     )
     manifest = _validate(root, overlay)
-    for name, content in overlay.items():
-        file = target(root, name)
-        if name.startswith("snapshots/") and file.exists():
-            require(file.read_bytes() == content, "immutable snapshot already has different bytes")
-        require(file.resolve() != database.resolve(), "archive file collides with SQLite state")
-    # The workflow commits the whole tree together. Write manifest last for local readers.
-    for name, content in overlay.items():
-        _stage_file(root, name, content)
+    _check_destinations(root, overlay)
+    require(
+        all(target(root, name).resolve() != database.resolve() for name in overlay),
+        "archive file collides with SQLite state",
+    )
+    _write_publication(root, overlay)
     return manifest.model_dump()

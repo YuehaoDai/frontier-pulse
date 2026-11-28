@@ -16,7 +16,7 @@ from ..collectors.ecosystem.models import Observation, Signal, SourceResult
 from ..collectors.extensions.common import count
 from ..config import Cadence, FrontierConfig
 from ..config.models import UNCATEGORIZED
-from ..public_data import public_url, stable_id
+from ..public_data import clean_text, public_url, stable_id
 from ..publication.schema import Evidence
 from ..storage.ecosystem_store import EcosystemStore
 
@@ -33,7 +33,7 @@ def _text(value: str) -> str:
 def simhash(text: str) -> int:
     normalized = _text(text)
     # Character trigrams support both spaced languages and Chinese titles.
-    features = set(normalized[i : i + 3] for i in range(max(1, len(normalized) - 2)))
+    features = dict.fromkeys(normalized[i : i + 3] for i in range(max(1, len(normalized) - 2)))
     votes = [0] * 64
     for feature in features:
         bits = int.from_bytes(hashlib.blake2b(feature.encode(), digest_size=8).digest())
@@ -124,12 +124,20 @@ def _category(config: FrontierConfig, rows: list[Signal]) -> str:
     override = next((row.category_id for row in rows if row.category_id in valid_ids), None)
     if override:
         return override
-    text = _text(" ".join({val for row in rows for val in (row.name, row.title, row.summary)}))
+    fields = tuple(
+        dict.fromkeys(
+            _text(clean_text(field)) for row in rows for field in (row.name, row.title, row.summary)
+        )
+    )
     scored = []
     for category in categories:
-        terms = {_text(keyword) for keyword in category.keywords} - {""}
+        terms = dict.fromkeys(_text(keyword) for keyword in category.keywords)
         score = sum(
-            f" {term} " in f" {text} " if term.isascii() else term in text for term in terms
+            any(
+                f" {term} " in f" {field} " if term.isascii() else term in field for field in fields
+            )
+            for term in terms
+            if term
         )
         if score:
             scored.append((-score, category.id))
@@ -161,9 +169,9 @@ def build_ecosystem(
         tools.append(
             {
                 "id": tool_id,
-                "name": canonical.name,
+                "name": clean_text(canonical.name) or "未命名工具",
                 "category_id": _category(config, group),
-                "summary": canonical.summary or "公开信源未提供简介。",
+                "summary": clean_text(canonical.summary) or "公开信源未提供简介。",
                 "upstream_url": identity,
                 "relations": [],
                 "evidence": merge_evidence([row.evidence for row in group]),
@@ -194,8 +202,8 @@ def build_ecosystem(
                     "tool_id": tool_id,
                     "kind": primary.event_kind,
                     "version": primary.version,
-                    "title": primary.title,
-                    "summary": primary.summary or "已记录一手更新。",
+                    "title": clean_text(primary.title) or "一手更新",
+                    "summary": clean_text(primary.summary) or "已记录一手更新。",
                     "evidence": merge_evidence([*(row.evidence for row in rows), *supporting]),
                 }
             )

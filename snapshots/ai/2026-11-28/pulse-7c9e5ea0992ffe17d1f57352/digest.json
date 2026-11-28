@@ -1,0 +1,27 @@
+{
+  "alerts": [],
+  "analysis_mode": "rules_only",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 0
+  },
+  "digest_id": "digest-fb4786fd85949139bbfa1b67",
+  "domain": "ai",
+  "generated_at": "2026-11-28T11:08:53.008885Z",
+  "items": [],
+  "schema_version": 1,
+  "scoring_version": "weighted-v1",
+  "snapshot_date": "2026-11-28",
+  "snapshot_id": "pulse-7c9e5ea0992ffe17d1f57352",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

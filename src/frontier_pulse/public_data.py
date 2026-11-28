@@ -26,7 +26,14 @@ _SENSITIVE_QUERY = re.compile(
 _TRACKING_PARAMETERS = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src"}
 _HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*\Z")
 _PRIVATE_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home.arpa", ".onion")
-_SECRET_ENV = ("GITHUB_TOKEN", "GH_TOKEN", "LLM_API_KEY", "PAGES_DISPATCH_TOKEN")
+_SECRET_ENV = (
+    "GITHUB_TOKEN",
+    "GH_TOKEN",
+    "LLM_API_KEY",
+    "PAGES_DISPATCH_TOKEN",
+    "TYPESAFE_API_KEY",
+    "OPENROUTER_API_KEY",
+)
 _EMAIL = re.compile(
     r"(?i)[\w.!#$%&'*+/=?^`{|}~-]+(?:@|%40)"
     r"(?:[^\W_][\w-]*(?:\.|%2e))+(?:xn--[a-z0-9-]{2,59}|[^\W\d_]{2,63})(?![\w-])"

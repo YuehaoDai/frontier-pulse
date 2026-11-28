@@ -40,6 +40,24 @@ def test_collect_and_publish_have_separate_workflow_permissions():
     assert "PAGES_DISPATCH_TOKEN" in weekly["jobs"]["archive"]["secrets"]
 
 
+def test_jev_credentials_reach_only_the_read_only_collection_step():
+    daily = _workflow("daily-pulse.yml")
+    weekly = _workflow("weekly-pulse.yml")
+    keys = ("TYPESAFE_API_KEY", "OPENROUTER_API_KEY")
+    variables = ("JEV_BASE_URL", "JEV_MODEL", "JEV_OPENROUTER_MODEL")
+    staging = next(
+        step for step in daily["jobs"]["collect_and_stage"]["steps"] if step.get("id") == "stage"
+    )
+    for key in keys:
+        assert daily["on"]["workflow_call"]["secrets"][key] == {"required": False}
+        assert weekly["jobs"]["archive"]["secrets"][key] == "${{ secrets." + key + " }}"
+        assert staging["env"][key] == "${{ secrets." + key + " }}"
+    for variable in variables:
+        assert staging["env"][variable] == "${{ vars." + variable + " }}"
+    for name in (*keys, *variables):
+        assert name not in str(daily["jobs"]["publish_data"])
+
+
 @pytest.mark.parametrize(
     "with_token,snapshot_id",
     [

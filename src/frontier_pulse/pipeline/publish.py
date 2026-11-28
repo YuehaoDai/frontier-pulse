@@ -2,8 +2,8 @@
 
 import os
 import tempfile
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from html import escape
 from pathlib import Path
@@ -13,6 +13,8 @@ from ..collectors.ecosystem.models import SourceResult
 from ..collectors.extensions.models import ExtensionSourceResult
 from ..config import Cadence, FrontierConfig, ModuleName
 from ..config.models import Repository, Sitemap, Source
+from ..decision import DecisionService, DecisionStats, configured_jev
+from ..decision.rubrics import DIGEST_RUBRIC
 from ..public_data import (
     clean_text,
     json_bytes,
@@ -34,13 +36,21 @@ from ..publication.validate import (
     snapshot_path,
     target,
 )
+from ..storage.decision_cache import DecisionCache
 from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from ..storage.state_archive import validate_state
 from .dashboard_benchmarks import build_benchmarks
 from .dashboard_extensions import build_extensions
-from .digest import SCORING_VERSION, score_candidates, weights_for
+from .digest import (
+    SCORING_VERSION,
+    ScoredDigest,
+    evaluate_candidates,
+    rank_candidates,
+    score_candidates,
+    weights_for,
+)
 from .digest_candidates import build_candidates
 from .ecosystem import DEFAULT_DISTANCE, build_ecosystem
 from .llm import configured_llm
@@ -177,7 +187,7 @@ def _previous_events(config, stores, at, selected, distance) -> set[str]:
     return {row["id"] for row in content["events"]}
 
 
-def _digest(config, at, day, contents, selections, stores, llm, distance) -> dict:
+def _digest(config, at, day, contents, selections, stores, llm, decision, distance) -> dict:
     prev = [
         previous
         for row in selections["benchmarks"].current
@@ -201,21 +211,55 @@ def _digest(config, at, day, contents, selections, stores, llm, distance) -> dic
         at,
     )
     preferences = config.preferences
-    evaluation = stable_id(
-        "evaluation",
-        SCORING_VERSION,
-        config.domain,
-        utc_time(at),
-        preferences.model_dump(mode="json"),
-        [row.model_dump(mode="json") for row in candidates],
-    )
-    scored = stores.ecosystem.read_evaluation(evaluation)
-    if scored is None:
-        result = score_candidates(candidates, preferences, llm)
-        scored = stores.ecosystem.save_evaluation(
-            evaluation,
-            {"mode": result.mode, "items": result.items},
+    rows = [row.model_dump(mode="json") for row in candidates]
+    if decision is not None:
+        categories = config.taxonomy.ecosystem_categories
+        evaluation = stable_id(
+            "jev-evaluation",
+            SCORING_VERSION,
+            DIGEST_RUBRIC,
+            config.domain,
+            utc_time(at),
+            rows,
+            [category.model_dump(mode="json") for category in categories],
+            decision.backend.model,
+            (llm.base_url, llm.model, preferences.focus, preferences.exclusions) if llm else None,
         )
+        analyzed = stores.ecosystem.read_evaluation(evaluation)
+        if analyzed is None:
+            analyzed = stores.ecosystem.save_evaluation(
+                evaluation,
+                asdict(
+                    evaluate_candidates(
+                        candidates,
+                        preferences,
+                        llm,
+                        decision=decision,
+                        domain=config.domain,
+                        categories=categories,
+                    )
+                ),
+            )
+        else:
+            decision.stats.batch_hits += 1
+        scored = asdict(rank_candidates(ScoredDigest(**analyzed), preferences))
+    else:
+        evaluation = stable_id(
+            "evaluation",
+            SCORING_VERSION,
+            config.domain,
+            utc_time(at),
+            preferences.model_dump(mode="json"),
+            rows,
+        )
+        scored = stores.ecosystem.read_evaluation(evaluation)
+        if scored is None:
+            result = score_candidates(candidates, preferences, llm)
+            mode = "rules_only" if result.mode == "deterministic_fallback" else result.mode
+            scored = stores.ecosystem.save_evaluation(
+                evaluation,
+                {**asdict(result), "mode": mode},
+            )
     scored = redact_description_fields(scored)
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
@@ -249,6 +293,7 @@ def _digest(config, at, day, contents, selections, stores, llm, distance) -> dic
         "weights_pct": weights_for(preferences),
         "items": scored["items"],
         "alerts": list(chosen.values()),
+        **({"decision_stats": scored["decision_stats"]} if scored.get("decision_stats") else {}),
     }
 
 
@@ -266,6 +311,15 @@ def render_digest(payload: DigestFile) -> bytes:
     ]
     if payload.analysis_mode:
         lines.extend((f"研判模式 {payload.analysis_mode}", ""))
+    if payload.decision_stats:
+        stats = payload.decision_stats
+        lines.extend(
+            (
+                f"初筛 {stats.evaluated} 条 · 注入拦截 {stats.injection_blocked} 条"
+                f" · 低相关 {stats.irrelevant} 条 · 规则降级 {stats.fallback} 条",
+                "",
+            )
+        )
     if not payload.items:
         lines.extend(("本批暂无符合一手证据要求的精选。", ""))
     for item in payload.items:
@@ -411,6 +465,7 @@ def _domain(
     stores,
     previous,
     llm,
+    decision,
     distance,
     root,
     default,
@@ -450,7 +505,9 @@ def _domain(
         any(selection.incomplete for selection in selected.values()),
     )
     if digest.current:
-        content["digest"] = _digest(config, at, day, content, selected, stores, llm, distance)
+        content["digest"] = _digest(
+            config, at, day, content, selected, stores, llm, decision, distance
+        )
     selected["digest"] = digest
     batch_id = stable_id(
         "pulse",
@@ -523,6 +580,7 @@ def plan_publication(
     *,
     use_llm: bool = False,
     simhash_distance: int = DEFAULT_DISTANCE,
+    on_decision_stats: Callable[[DecisionStats], None] | None = None,
 ) -> dict[str, bytes]:
     root = root.absolute()
     require(
@@ -550,7 +608,8 @@ def plan_publication(
         )
         require(previous.default_domain == default, "keep the existing default domain first")
     overlay = {}
-    with configured_llm(use_llm) as llm:
+    with configured_llm(use_llm) as llm, configured_jev() as backend:
+        decision = DecisionService(backend, DecisionCache(database)) if backend else None
         domains = [
             _domain(
                 cfg,
@@ -559,6 +618,7 @@ def plan_publication(
                 stores,
                 previous,
                 llm,
+                decision,
                 simhash_distance,
                 root,
                 default,
@@ -566,6 +626,8 @@ def plan_publication(
             )
             for cfg in sorted(configs, key=lambda row: row.domain)
         ]
+        if decision is not None and on_decision_stats is not None:
+            on_decision_stats(decision.stats)
     overlay["manifest.json"] = json_bytes(
         {
             "schema_version": 1,
@@ -597,6 +659,7 @@ def publish(
     *,
     use_llm: bool = False,
     simhash_distance: int = DEFAULT_DISTANCE,
+    on_decision_stats: Callable[[DecisionStats], None] | None = None,
 ) -> dict:
     root = root.absolute()
     overlay = plan_publication(
@@ -605,6 +668,7 @@ def publish(
         root,
         use_llm=use_llm,
         simhash_distance=simhash_distance,
+        on_decision_stats=on_decision_stats,
     )
     manifest = _validate(root, overlay)
     _check_destinations(root, overlay)

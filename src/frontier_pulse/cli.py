@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .cli_decision import register_decision_command
 from .cli_extensions import register_extension_commands
 from .cli_m3 import register_m3_commands
 from .cli_m3 import run as run_m3
@@ -123,6 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report.add_argument("--json-out", type=Path, default=_OUTPUT_ROOT / "benchmarks/latest.json")
     register_extension_commands(commands)
     register_m3_commands(commands)
+    register_decision_command(commands)
     args = parser.parse_args(argv)
     if hasattr(args, "m3_handler"):
         return run_m3(args)

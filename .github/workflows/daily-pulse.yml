@@ -25,6 +25,10 @@ name: Daily Pulse
     secrets:
       LLM_API_KEY:
         required: false
+      TYPESAFE_API_KEY:
+        required: false
+      OPENROUTER_API_KEY:
+        required: false
       PAGES_DISPATCH_TOKEN:
         required: false
 
@@ -80,6 +84,11 @@ jobs:
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           LLM_FILTER_MODEL: ${{ vars.LLM_FILTER_MODEL }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          JEV_BASE_URL: ${{ vars.JEV_BASE_URL }}
+          JEV_MODEL: ${{ vars.JEV_MODEL }}
+          JEV_OPENROUTER_MODEL: ${{ vars.JEV_OPENROUTER_MODEL }}
         run: |
           set -euo pipefail
           state="$RUNNER_TEMP/frontier-pulse.sqlite3"

@@ -20,6 +20,11 @@ class LLM:
     filter_model: str | None = None
 
     def complete(self, instruction: str, data: dict, *, filter_stage: bool) -> str:
+        return self.complete_with_usage(instruction, data, filter_stage=filter_stage)[0]
+
+    def complete_with_usage(
+        self, instruction: str, data: dict, *, filter_stage: bool
+    ) -> tuple[str, object]:
         url = urlsplit(self.base_url)
         if (
             not url.hostname
@@ -45,10 +50,11 @@ class LLM:
             },
         )
         response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
+        body = response.json()
+        content = body["choices"][0]["message"]["content"]
         if not isinstance(content, str) or len(content) > 64000:
             raise ValueError("invalid LLM JSON response")
-        return content
+        return content, body.get("usage")
 
 
 @contextmanager

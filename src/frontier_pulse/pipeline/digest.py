@@ -9,11 +9,22 @@ from typing import Annotated, Literal
 import httpx
 from pydantic import Field
 
-from ..config.models import Preferences
+from ..config.models import Category, Preferences
+from ..decision import DecisionService
+from ..decision.models import ChoiceAnswer, NoulAnswer, ScoreAnswer
+from ..decision.rubrics import (
+    DIGEST_RUBRIC,
+    INJECTION_THRESHOLD,
+    category_prediction,
+    digest_questions,
+    rule_injection_risk,
+)
 from ..public_data import redact_emails, safe_text
 from ..publication.schema import (
     AlertKind,
+    AnalysisMode,
     ContentModule,
+    DigestDecisionStats,
     Dimensions,
     Evidence,
     Id,
@@ -25,6 +36,18 @@ from .llm import LLM
 
 SCORING_VERSION = "weighted-v1"
 _MAX_LLM_CANDIDATES = 36
+_MIN_RELEVANCE = 0.55
+_STAGE2_MIN_RELEVANCE = 0.7
+_STAGE2_MIN_SCORE = 65
+_LLM_ERRORS = (
+    httpx.HTTPError,
+    httpx.InvalidURL,
+    ValueError,
+    KeyError,
+    IndexError,
+    TypeError,
+    OverflowError,
+)
 _NOISE = re.compile(
     r"(?i)\b(?:bump dependencies|dependency updates?|fix typo|typo fix|chore:|"
     r"funding round|raises? \$\d+|appoints? new)\b|融资[了获]|例行依赖更新"
@@ -74,8 +97,9 @@ class AlertProposal(Record):
 
 @dataclass(frozen=True)
 class ScoredDigest:
-    mode: Literal["llm_two_stage", "deterministic_fallback"]
+    mode: AnalysisMode
     items: list[dict]
+    decision_stats: dict[str, int] | None = None
 
 
 class _FilterResult(Record):
@@ -122,11 +146,23 @@ def _rules(candidate: Candidate) -> tuple[dict[str, int], str]:
     return scores, f"{labels[candidate.module]}。{summary}"
 
 
-def _payload(candidates, preferences):
+def candidate_decision_state(candidate: Candidate, domain: str) -> dict:
     return {
-        "focus": preferences.focus,
-        "exclusions": preferences.exclusions,
-        "weights_pct": weights_for(preferences),
+        "domain": domain,
+        "title": candidate.title,
+        "summary": candidate.summary,
+        "change": candidate.change,
+        "primary_sources": sorted(
+            dict.fromkeys(ev.source_id for ev in candidate.evidence if ev.kind == "primary")
+        ),
+    }
+
+
+def _payload(candidates, preferences, *, include_weights: bool = True):
+    return {
+        "focus": redact_emails(preferences.focus),
+        "exclusions": redact_emails(preferences.exclusions),
+        **({"weights_pct": weights_for(preferences)} if include_weights else {}),
         "candidates": [
             {
                 "id": row.id,
@@ -145,7 +181,7 @@ def _payload(candidates, preferences):
     }
 
 
-def _analyze(candidates, preferences: Preferences, llm: LLM) -> dict[str, tuple[dict, str]]:
+def _legacy_analyze(candidates, preferences: Preferences, llm: LLM) -> dict[str, tuple[dict, str]]:
     # Send only normalized metadata and evidence identifiers to a configured provider.
     want = {row.id for row in candidates}
     filtered = _FilterResult.model_validate(
@@ -159,19 +195,24 @@ def _analyze(candidates, preferences: Preferences, llm: LLM) -> dict[str, tuple[
     ).keep_ids
     if len(filtered) != len(set(filtered)) or not set(filtered) <= want:
         raise ValueError("invalid stage-one selection")
-    if not filtered:
+    passing_ids = set(filtered)
+    passing = [row for row in candidates if row.id in passing_ids]
+    return _rate(passing, preferences, llm, include_weights=True)
+
+
+def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bool) -> dict:
+    if not candidates:
         return {}
-    passing = [row for row in candidates if row.id in set(filtered)]
     rated = _Ratings.model_validate(
         read_json(
             llm.complete(
                 _SCORE,
-                _payload(passing, preferences),
+                _payload(candidates, preferences, include_weights=include_weights),
                 filter_stage=False,
             ).encode()
         )
     ).items
-    if len(rated) != len(filtered) or {row.id for row in rated} != set(filtered):
+    if len(rated) != len(candidates) or {row.id for row in rated} != {row.id for row in candidates}:
         raise ValueError("invalid stage-two selection")
     scores = {
         row.id: (row.scores.model_dump(), redact_emails(row.summary).strip()) for row in rated
@@ -184,12 +225,15 @@ def _analyze(candidates, preferences: Preferences, llm: LLM) -> dict[str, tuple[
     return scores
 
 
-def score_candidates(
+def evaluate_candidates(
     candidates: Sequence[Candidate],
     preferences: Preferences,
     llm: LLM | None = None,
+    *,
+    decision: DecisionService | None = None,
+    domain: str = "",
+    categories: Sequence[Category] = (),
 ) -> ScoredDigest:
-    weights = weights_for(preferences)
     eligible = {}
     for row in candidates:
         row = row.model_copy(
@@ -207,20 +251,78 @@ def score_candidates(
         ):
             eligible.setdefault(row.id, row)
     mode = "deterministic_fallback"
-    rated = {identifier: _rules(row) for identifier, row in eligible.items()}
-    if llm and eligible:
+    rated, tags, stats = {}, {}, dict.fromkeys(DigestDecisionStats.model_fields, 0)
+    stage2 = []
+    questions = digest_questions(categories) if decision is not None else {}
+    for identifier, row in sorted(eligible.items()):
+        if rule_injection_risk(row.title, row.summary):
+            stats["injection_blocked"] += 1
+            continue
+        scores, summary = _rules(row)
+        if decision is not None and row.module == "ecosystem":
+            answer = decision.evaluate(
+                candidate_decision_state(row, domain), questions, DIGEST_RUBRIC
+            )
+            if answer is None:
+                stats["fallback"] += 1
+            else:
+                stats["evaluated"] += 1
+                gate = answer.answers
+                risk, relevance = gate["prompt_injection_risk"], gate["relevance"]
+                category, novelty, importance = (
+                    gate["category"],
+                    gate["information_gain"],
+                    gate["importance"],
+                )
+                assert isinstance(risk, NoulAnswer) and isinstance(relevance, NoulAnswer)
+                assert isinstance(category, ChoiceAnswer)
+                assert isinstance(novelty, ScoreAnswer) and isinstance(importance, ScoreAnswer)
+                if risk.noul >= INJECTION_THRESHOLD:
+                    stats["injection_blocked"] += 1
+                    continue
+                if relevance.noul < _MIN_RELEVANCE:
+                    stats["irrelevant"] += 1
+                    continue
+                tags[identifier] = category_prediction(category)
+                scores["novelty"] = round(25 * novelty.score)
+                scores["utility"] = round(25 * importance.score)
+                score = (scores["novelty"] + scores["utility"]) / 2
+                if relevance.noul >= _STAGE2_MIN_RELEVANCE and score >= _STAGE2_MIN_SCORE:
+                    stage2.append((-score, -relevance.noul, identifier))
+        rated[identifier] = scores, summary
 
-        def priority(row: Candidate) -> tuple[float, str]:
-            return -_weighted(rated[row.id][0], weights), row.id
-
+    if decision is not None:
+        mode = "jev_stage1" if stats["evaluated"] else "rules_only"
+        shortlist = sorted(stage2)[:_MAX_LLM_CANDIDATES]
+        stats["stage2_candidates"] = len(shortlist)
+        if llm and shortlist:
+            try:
+                rated.update(
+                    _rate(
+                        [eligible[identifier] for _, _, identifier in shortlist],
+                        preferences,
+                        llm,
+                        include_weights=False,
+                    )
+                )
+                mode = "jev_plus_llm"
+            except _LLM_ERRORS:
+                pass
+    elif llm and rated:
+        weights = weights_for(preferences)
         try:
-            subset = sorted(eligible.values(), key=priority)[:_MAX_LLM_CANDIDATES]
-            rated = _analyze(subset, preferences, llm)
+            subset = sorted(rated, key=lambda key: (-_weighted(rated[key][0], weights), key))
+            rated = _legacy_analyze(
+                [eligible[identifier] for identifier in subset[:_MAX_LLM_CANDIDATES]],
+                preferences,
+                llm,
+            )
             mode = "llm_two_stage"
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, OverflowError):
+        except _LLM_ERRORS:
             pass
+
     items = []
-    for identifier, (scores, summary) in rated.items():
+    for identifier, (scores, summary) in sorted(rated.items()):
         row = eligible[identifier]
         items.append(
             {
@@ -229,16 +331,29 @@ def score_candidates(
                 "title": row.title,
                 "summary": summary,
                 "scores": scores,
-                "score": _weighted(scores, weights),
                 "related": row.related.model_dump() if row.related else None,
                 "evidence": [ev.model_dump() for ev in row.evidence],
+                **({"category_id": tags[identifier]} if identifier in tags else {}),
             }
         )
+    return ScoredDigest(mode, items, stats if decision is not None or any(stats.values()) else None)
+
+
+def rank_candidates(evaluation: ScoredDigest, preferences: Preferences) -> ScoredDigest:
+    weights = weights_for(preferences)
+    items = [{**row, "score": _weighted(row["scores"], weights)} for row in evaluation.items]
     items.sort(key=lambda row: (-row["score"], row["id"]))
     return ScoredDigest(
-        mode,
+        evaluation.mode,
         [{**row, "rank": rank} for rank, row in enumerate(items[: preferences.daily_limit], 1)],
+        evaluation.decision_stats,
     )
+
+
+def score_candidates(
+    candidates: Sequence[Candidate], preferences: Preferences, llm: LLM | None = None
+) -> ScoredDigest:
+    return rank_candidates(evaluate_candidates(candidates, preferences, llm), preferences)
 
 
 def _weighted(scores: dict, weights: dict) -> float:

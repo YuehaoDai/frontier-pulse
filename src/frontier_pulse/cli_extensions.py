@@ -7,8 +7,10 @@ from pathlib import Path
 
 from .collectors.extensions import collect_extensions
 from .config import ConfigError, load_config
-from .pipeline.extension_classifier import ExtensionClassifier
+from .decision import DecisionService, configured_jev
+from .pipeline.extension_classifier import DEFAULT_JEV_MAX_ITEMS, classify_extension_results
 from .pipeline.extension_report import write_extension_report
+from .storage.decision_cache import DecisionCache
 from .storage.extensions_store import ExtensionRun, ExtensionStore
 
 DEFAULT_OUT_DIR = Path("data")
@@ -33,15 +35,14 @@ def _collect(args: argparse.Namespace) -> int:
             else None
         )
         categories = tuple(config.taxonomy.extension_categories)
-        classifier = ExtensionClassifier(categories)
-        results = tuple(
-            result.model_copy(
-                update={
-                    "items": tuple(classifier.classify(row) for row in result.items),
-                }
+        collected = collect_extensions(config, selected)
+        with configured_jev() as backend:
+            decision = (
+                DecisionService(backend, DecisionCache(args.db), max_items=args.jev_max_items)
+                if backend
+                else None
             )
-            for result in collect_extensions(config, selected)
-        )
+            results = classify_extension_results(categories, collected, decision)
         store = ExtensionStore(args.db)
         run_id = store.save(config.domain, categories, results)
         run = ExtensionRun(run_id, config.domain, results[0].observed_at, categories, results)
@@ -52,6 +53,8 @@ def _collect(args: argparse.Namespace) -> int:
     for result in results:
         detail = f" ({result.error})" if result.error else ""
         print(f"{result.source_id} {result.status} {len(result.items)} items{detail}")
+    if decision is not None:
+        print(f"Extension Jev {decision.stats.summary()}")
     print(f"Extension snapshot {run_id} has {len(analysis.items)} unique items")
     print(f"Wrote {markdown} and {json_path}")
     return 0 if any(result.status == "ok" for result in results) else 1
@@ -73,12 +76,28 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def add_jev_budget(parser: argparse.ArgumentParser) -> None:
+    def nonnegative(argument: str) -> int:
+        amount = int(argument)
+        if amount < 0:
+            raise argparse.ArgumentTypeError("Jev budget must be non-negative")
+        return amount
+
+    parser.add_argument(
+        "--jev-max-items",
+        type=nonnegative,
+        default=DEFAULT_JEV_MAX_ITEMS,
+        help="maximum new Jev extension decisions per run (cache hits are free)",
+    )
+
+
 def register_extension_commands(commands: argparse._SubParsersAction) -> None:
     collect = commands.add_parser("collect-extensions", help="collect public extension catalogs")
     collect.add_argument("--config-dir", type=Path, default=Path("config"), help="bundle path")
     collect.add_argument("--db", type=Path, default=DEFAULT_DB, help="SQLite database path")
     collect.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR, help="report root")
     collect.add_argument("--sources", help="comma-separated extension source IDs")
+    add_jev_budget(collect)
     collect.set_defaults(extension_handler=_collect)
 
     report = commands.add_parser("report-extensions", help="render the latest extension snapshot")

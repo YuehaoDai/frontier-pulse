@@ -22,4 +22,6 @@ jobs:
       dry_run: ${{ inputs.dry_run || false }}
     secrets:
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       PAGES_DISPATCH_TOKEN: ${{ secrets.PAGES_DISPATCH_TOKEN }}

@@ -1,11 +1,22 @@
-"""Deterministic, taxonomy-driven classification for extension metadata."""
+"""Keyword classification with optional semantic completion of uncovered extensions."""
 
 import re
 import unicodedata
 from collections.abc import Sequence
 
-from ..collectors.extensions.models import NO_CATEGORY_MATCH, ExtensionItem
+from ..collectors.extensions.models import (
+    JEV_CATEGORY_REASON,
+    NO_CATEGORY_MATCH,
+    ExtensionItem,
+    ExtensionSourceResult,
+)
 from ..config.models import UNCATEGORIZED, Category
+from ..decision import DecisionService
+from ..decision.models import ChoiceAnswer, Questions
+from ..decision.rubrics import EXTENSION_RUBRIC, category_prediction, extension_questions
+from .extension_analytics import group_extensions
+
+DEFAULT_JEV_MAX_ITEMS = 32
 
 
 def _words(text: str) -> str:
@@ -27,11 +38,25 @@ class ExtensionClassifier:
         )
 
     def classify(self, item: ExtensionItem) -> ExtensionItem:
+        category, confidence, reasons = self.classify_metadata(
+            item.name, item.topics, item.description, item.publisher
+        )
+        return item.model_copy(
+            update={
+                "category": category,
+                "category_confidence": confidence,
+                "category_reasons": reasons,
+            }
+        )
+
+    def classify_metadata(
+        self, name: str, topics: Sequence[str], description: str, publisher: str
+    ) -> tuple[str, float, tuple[str, ...]]:
         fields = (
-            ("名称", 4, _words(item.name)),
-            ("上游标签", 3, _words(" ".join(item.topics))),
-            ("简介", 2, _words(item.description)),
-            ("发布者", 1, _words(item.publisher)),
+            ("名称", 4, _words(name)),
+            ("上游标签", 3, _words(" ".join(topics))),
+            ("简介", 2, _words(description)),
+            ("发布者", 1, _words(publisher)),
         )
         scored = []
         for category, keywords in self.categories:
@@ -60,20 +85,63 @@ class ExtensionClassifier:
                 )
 
         if not scored:
-            return item.model_copy(
-                update={
-                    "category": UNCATEGORIZED,
-                    "category_confidence": 0.0,
-                    "category_reasons": (NO_CATEGORY_MATCH,),
-                }
-            )
+            return UNCATEGORIZED, 0.0, (NO_CATEGORY_MATCH,)
         scored.sort(key=lambda result: result[0], reverse=True)
         score, category, reasons = scored[0]
         runner_up = scored[1][0] if len(scored) > 1 else 0
+        return category, round(score / (score + runner_up + 2), 3), reasons
+
+
+def extension_state(item: ExtensionItem) -> dict:
+    return {
+        "domain": item.domain,
+        "name": item.name,
+        "description": item.description,
+        "publisher": item.publisher,
+        "topics": sorted(dict.fromkeys(item.topics))[:30],
+    }
+
+
+def _complete_category(
+    item: ExtensionItem, decision: DecisionService, questions: Questions
+) -> ExtensionItem:
+    result = decision.evaluate(extension_state(item), questions, EXTENSION_RUBRIC)
+    answer = result.answers["category"] if result else None
+    if isinstance(answer, ChoiceAnswer) and (category := category_prediction(answer)) != (
+        UNCATEGORIZED
+    ):
         return item.model_copy(
             update={
                 "category": category,
-                "category_confidence": round(score / (score + runner_up + 2), 3),
-                "category_reasons": reasons,
+                "category_confidence": answer.confidence,
+                "category_reasons": (NO_CATEGORY_MATCH, JEV_CATEGORY_REASON),
             }
         )
+    return item
+
+
+def classify_extension_results(
+    categories: Sequence[Category],
+    results: Sequence[ExtensionSourceResult],
+    decision: DecisionService | None = None,
+) -> tuple[ExtensionSourceResult, ...]:
+    rules = ExtensionClassifier(categories)
+    classified = [list(map(rules.classify, result.items)) for result in results]
+    if decision is not None:
+        questions = extension_questions(categories)
+        positions = {
+            id(item): (i, j) for i, rows in enumerate(classified) for j, item in enumerate(rows)
+        }
+        groups = group_extensions([item for rows in classified for item in rows])
+        for _, group in sorted(groups.items()):
+            if any(item.category != UNCATEGORIZED for item in group):
+                continue
+            item = min(
+                group, key=lambda row: (not row.description, row.source_id, row.canonical_id)
+            )
+            i, j = positions[id(item)]
+            classified[i][j] = _complete_category(item, decision, questions)
+    return tuple(
+        result.model_copy(update={"items": tuple(items)})
+        for result, items in zip(results, classified, strict=True)
+    )

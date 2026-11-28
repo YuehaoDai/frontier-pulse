@@ -10,6 +10,7 @@ from pathlib import Path
 
 from ..public_data import contains_email, redact_description_fields
 from ..publication.validate import PublishError, check_public, require
+from .decision_cache import audit_decision_cache
 
 _STATE_TABLES = {
     "runs",
@@ -22,6 +23,7 @@ _STATE_TABLES = {
     "ecosystem_sources",
     "ecosystem_observations",
     "digest_evaluations",
+    "decision_cache",
 }
 _HISTORY = (
     ("runs", "source_runs", "id", ("benchmark_entries", "source_runs")),
@@ -61,6 +63,9 @@ def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set
     if clean_legacy:
         _clean_legacy_descriptions(connection, tables)
     for table in sorted(tables):
+        if table == "decision_cache":
+            audit_decision_cache(connection)
+            continue
         with closing(connection.execute(f"SELECT * FROM {table}")) as cursor:
             columns = [column[0] for column in cursor.description]
             check_public(dict.fromkeys(columns))

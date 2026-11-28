@@ -15,7 +15,7 @@ from ..collectors.ecosystem.http import CollectionError, blocked_hosts, fetch, p
 from ..collectors.ecosystem.models import Observation, Signal, SourceResult
 from ..collectors.extensions.common import count
 from ..config import Cadence, FrontierConfig
-from ..config.models import UNCATEGORIZED
+from ..config.models import UNCATEGORIZED, Category
 from ..public_data import clean_text, public_url, stable_id
 from ..publication.schema import Evidence
 from ..storage.ecosystem_store import EcosystemStore
@@ -124,11 +124,22 @@ def _category(config: FrontierConfig, rows: list[Signal]) -> str:
     override = next((row.category_id for row in rows if row.category_id in valid_ids), None)
     if override:
         return override
-    fields = tuple(
-        dict.fromkeys(
-            _text(clean_text(field)) for row in rows for field in (row.name, row.title, row.summary)
-        )
+    return keyword_category(
+        categories,
+        [
+            field
+            for row in rows
+            for field in (
+                row.name,
+                row.title,
+                row.summary,
+            )
+        ],
     )
+
+
+def keyword_category(categories: Sequence[Category], texts: Sequence[str]) -> str:
+    fields = tuple(dict.fromkeys(_text(clean_text(field)) for field in texts))
     scored = []
     for category in categories:
         terms = dict.fromkeys(_text(keyword) for keyword in category.keywords)

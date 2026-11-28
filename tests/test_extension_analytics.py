@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from frontier_pulse.collectors.extensions.models import (
     ExtensionItem,
@@ -9,6 +10,7 @@ from frontier_pulse.collectors.extensions.models import (
     ExtensionSourceResult,
 )
 from frontier_pulse.config import load_config
+from frontier_pulse.config.models import TaxonomyConfig
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 NOW = datetime(2026, 11, 28, 12, tzinfo=UTC)
@@ -64,8 +66,76 @@ def test_classifier_uses_custom_domain_and_weights_names_above_other_fields(conf
     assert classified.category == "visualization"
     assert any("diagram" in reason for reason in classified.category_reasons)
     unknown = classifier.classify(item("Obscure Name", domain="quantum_computing"))
-    assert unknown.category == "visualization"
+    assert unknown.category == "uncategorized"
     assert unknown.category_confidence == 0
+
+
+@pytest.mark.parametrize(
+    ("name", "category"),
+    [
+        ("Pull Request Linter", "coding_engineering"),
+        ("Tailwind shadcn component library", "frontend_ui_ux"),
+        ("Chrome DevTools MCP", "browser_desktop_control"),
+        ("arXiv paper lookup", "research_knowledge"),
+        ("Podcast TTS producer", "content_multimedia"),
+        ("Postgres Query Monitor", "data_devops"),
+        ("Subagent Task Delegation", "agent_orchestration"),
+        ("MCP Server Generator", "meta_skills"),
+    ],
+)
+def test_classifies_common_extension_ecosystem_names(name: str, category: str) -> None:
+    from frontier_pulse.pipeline.extension_classifier import ExtensionClassifier
+
+    classifier = ExtensionClassifier(load_config(CONFIG_DIR).taxonomy.extension_categories)
+    classified = classifier.classify(item(name))
+    assert classified.category == category
+    assert classified.category_confidence > 0
+
+
+@pytest.mark.parametrize(
+    ("name", "description"),
+    [
+        ("Local Weather", "MCP server for forecasts, written in Python. Provides a REST API."),
+        ("Team Calendar", "Check the schedule and react to calendar events."),
+        ("Real Estate Listings", "Search for homes and stores. Built on a partner SDK."),
+        (
+            "Accounting Ledger on Supabase or Postgres",
+            "Manages invoices, VAT, and bank transactions.",
+        ),
+    ],
+)
+def test_generic_extension_metadata_keeps_unrelated_tools_uncategorized(
+    name: str,
+    description: str,
+) -> None:
+    from frontier_pulse.pipeline.extension_classifier import ExtensionClassifier
+
+    classifier = ExtensionClassifier(load_config(CONFIG_DIR).taxonomy.extension_categories)
+    classified = classifier.classify(item(name, description=description, publisher="postgres"))
+    assert classified.category == "uncategorized"
+    assert classified.category_confidence == 0.0
+    assert classified.category_reasons
+
+
+def test_reserved_uncategorized_id_cannot_be_a_configured_category() -> None:
+    taxonomy = load_config(CONFIG_DIR).taxonomy.model_dump()
+    taxonomy["extension_categories"][0]["id"] = "uncategorized"
+    with pytest.raises(ValidationError, match="uncategorized"):
+        TaxonomyConfig.model_validate(taxonomy)
+
+
+def test_terminal_tool_is_classified_by_purpose_over_product_name() -> None:
+    from frontier_pulse.pipeline.extension_classifier import ExtensionClassifier
+
+    classifier = ExtensionClassifier(load_config(CONFIG_DIR).taxonomy.extension_categories)
+    named_tool = item("Desktop Commander")
+    with_purpose = named_tool.model_copy(
+        update={
+            "description": "Server for terminal commands, file operations, and process management",
+        }
+    )
+    assert classifier.classify(with_purpose).category == "coding_engineering"
+    assert classifier.classify(named_tool).category == "uncategorized"
 
 
 def test_merges_metrics_without_summing_and_compares_same_source_over_seven_days() -> None:
@@ -266,3 +336,38 @@ def test_storage_replaces_exact_run_and_finds_latest_successful_weekly_baseline(
     (baseline,) = store.baselines("ai", NOW, ("skills_sh_leaderboard",))["skills_sh_leaderboard"]
     assert baseline.observed_at == baseline_day
     assert baseline.metrics.total_installs == 3
+
+
+def test_legacy_zero_confidence_assignment_is_uncategorized_when_loaded(tmp_path: Path) -> None:
+    from frontier_pulse.storage.extensions_store import ExtensionStore
+
+    store = ExtensionStore(tmp_path / "legacy.sqlite3")
+    categories = load_config(CONFIG_DIR).taxonomy.extension_categories
+    # model_copy bypasses validation to reconstruct the pre-fix serialized assignment.
+    legacy = item("Local Weather").model_copy(
+        update={
+            "category": "coding_engineering",
+            "category_confidence": 0.0,
+            "category_reasons": ("Use the first configured category",),
+        }
+    )
+    store.save(
+        "ai",
+        categories,
+        (
+            ExtensionSourceResult(
+                source_id=legacy.source_id,
+                source_url=legacy.source_url,
+                status="ok",
+                observed_at=NOW,
+                items=(legacy,),
+            ),
+        ),
+    )
+
+    snapshot = store.latest()
+    assert snapshot is not None
+    (restored,) = snapshot.results[0].items
+    assert restored.category == "uncategorized"
+    assert restored.category_confidence == 0.0
+    assert restored.category_reasons != legacy.category_reasons

@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -323,7 +325,18 @@ def test_cli_exports_reports_from_database_after_an_isolated_source_failure(
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "mcptoplist.com":
             return httpx.Response(503, text=UNTRUSTED)
-        return _public_catalog(request)
+        catalog = _public_catalog(request).json()
+        catalog["skills"].extend(
+            {
+                "namespace": "weather",
+                "slug": f"forecast-{index}",
+                "displayName": f"Local Weather Station {index}",
+                "description": "Hourly forecast and air quality",
+            }
+            for index in range(7)
+        )
+        catalog["pagination"]["totalCount"] = 8
+        return httpx.Response(200, json=catalog)
 
     client_class = httpx.Client
 
@@ -353,13 +366,34 @@ def test_cli_exports_reports_from_database_after_an_isolated_source_failure(
     assert records["schema_version"] == 1
     assert records["domain"] == "ai"
     assert [(row["status"], row["item_count"]) for row in records["source_runs"]] == [
-        ("ok", 1),
+        ("ok", 8),
         ("failed", 0),
     ]
     assert records["source_runs"][1]["error"] == "HTTP 503"
-    assert records["items"][0]["category"] == "coding_engineering"
+    assert records["uncategorized"]["item_count"] == 7
+    assert {row["category"] for row in records["items"] if row["category_confidence"] == 0} == {
+        "uncategorized"
+    }
+    assert (
+        next(row for row in records["items"] if row["category_confidence"] > 0)["category"]
+        == "coding_engineering"
+    )
+    with closing(sqlite3.connect(database)) as connection:
+        persisted = [
+            json.loads(row[0])
+            for row in connection.execute("SELECT item_json FROM extension_items")
+        ]
+    zero_confidence = [row for row in persisted if row["category_confidence"] == 0]
+    assert len(zero_confidence) == 7
+    assert {row["category"] for row in zero_confidence} == {"uncategorized"}
     assert UNTRUSTED not in json.dumps(records)
-    assert "本周黑马" in (latest / "latest.md").read_text(encoding="utf-8")
+    markdown = (latest / "latest.md").read_text(encoding="utf-8")
+    assert "本周黑马" in markdown
+    categories, fallback = markdown.split("## 未归类（uncategorized）")
+    assert "###" not in fallback
+    assert "Local Weather Station" not in categories
+    assert "7 条" in fallback
+    assert fallback.count("Local Weather Station") == 5
 
     def forbid_http(*args, **kwargs):
         pytest.fail("report-extensions must read only the SQLite snapshot")
@@ -381,3 +415,4 @@ def test_cli_exports_reports_from_database_after_an_isolated_source_failure(
         == 0
     )
     assert json.loads(output.read_text(encoding="utf-8")) == records
+    assert (tmp_path / "offline.md").read_text(encoding="utf-8") == markdown

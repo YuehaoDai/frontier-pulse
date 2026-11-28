@@ -7,10 +7,12 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
+from ..config.models import UNCATEGORIZED
 from ..storage.extensions_store import ExtensionRun, ExtensionStore
 from .extension_analytics import ExtensionAnalysis, RankedExtension, analyze_extensions
 
 SCHEMA_VERSION = 1
+_UNCATEGORIZED_SAMPLE_LIMIT = 5
 _METRIC_LABELS = {
     "total_installs": "累计安装",
     "weekly_installs": "周安装",
@@ -128,7 +130,7 @@ def _markdown(run: ExtensionRun, analysis: ExtensionAnalysis) -> str:
     for category in run.categories:
         rows = []
         for item in directory:
-            if item.category != category.id:
+            if item.category != category.id or item.category_confidence == 0:
                 continue
             metrics = (
                 " · ".join(
@@ -162,6 +164,15 @@ def _markdown(run: ExtensionRun, analysis: ExtensionAnalysis) -> str:
                 rows,
             )
         )
+    uncategorized = [item for item in directory if item.category == UNCATEGORIZED]
+    lines.extend([f"## 未归类（{UNCATEGORIZED}）", "", f"共 {len(uncategorized):,} 条。", ""])
+    if uncategorized:
+        lines.extend(
+            f"- {_link(item.name, item.source_url)}"
+            f"（{_md(item.publisher)} · {item.extension_type}）"
+            for item in uncategorized[:_UNCATEGORIZED_SAMPLE_LIMIT]
+        )
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -212,6 +223,12 @@ def write_extension_report(
             for source in run.results
         ],
         "categories": [category.model_dump(mode="json") for category in run.categories],
+        "uncategorized": {
+            "id": UNCATEGORIZED,
+            "name_zh": "未归类",
+            "name_en": "Uncategorized",
+            "item_count": sum(item.category == UNCATEGORIZED for item in analysis.items),
+        },
         "items": [item.model_dump(mode="json") for item in analysis.items],
         "top_all_time": [rank.model_dump(mode="json") for rank in analysis.top_all_time],
         "rising_stars": [rank.model_dump(mode="json") for rank in analysis.rising_stars],

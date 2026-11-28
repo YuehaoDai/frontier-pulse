@@ -2,11 +2,14 @@
 
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from ...config.models import UNCATEGORIZED
 
 ExtensionType = Literal["skill", "mcp", "plugin", "cli"]
 SecurityStatus = Literal["green", "yellow", "red", "unreviewed"]
 Count = Annotated[int, Field(ge=0)]
+NO_CATEGORY_MATCH = "暂无词表命中"
 
 
 class _Record(BaseModel):
@@ -54,10 +57,26 @@ class ExtensionItem(_Record):
     version: str | None = None
     topics: tuple[str, ...] = ()
     metrics: ExtensionMetrics = Field(default_factory=ExtensionMetrics)
-    category: str | None = None
+    category: str = UNCATEGORIZED
     category_confidence: Annotated[float, Field(ge=0, le=1)] = 0
     category_reasons: tuple[str, ...] = ()
     security: SecurityAssessment = Field(default_factory=SecurityAssessment)
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_legacy_category(cls, value: object) -> object:
+        # Old SQLite snapshots assigned zero-confidence observations to the first category.
+        if (
+            isinstance(value, dict)
+            and value.get("category_confidence", 0) == 0
+            and value.get("category", UNCATEGORIZED) != UNCATEGORIZED
+        ):
+            return {
+                **value,
+                "category": UNCATEGORIZED,
+                "category_reasons": (NO_CATEGORY_MATCH,),
+            }
+        return value
 
 
 class ExtensionSourceResult(_Record):

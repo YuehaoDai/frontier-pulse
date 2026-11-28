@@ -149,7 +149,9 @@ export async function stageData(source: string, destination: string) {
   }
   const { assets, domainCount, snapshotCount } = await gather(source);
   const target = resolve(destination);
-  const staging = await mkdtemp(join(dirname(target), ".data-stage-"));
+  const parent = dirname(target);
+  await mkdir(parent, { recursive: true });
+  const staging = await mkdtemp(join(parent, ".data-stage-"));
   const contents = join(staging, "published");
   const previous = join(staging, "previous");
   let retained = false;

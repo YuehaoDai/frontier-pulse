@@ -76,7 +76,7 @@ describe("pipeline projection of schema v1 snapshots", () => {
     const model = derivePipeline(state, now);
     const jev = model.nodes.find((node) => node.id === "route:system_one");
     const stageTwo = model.nodes.find((node) => node.id === "route:stage_two");
-    expect(jev).toMatchObject({ count: 41, health: "ok" });
+    expect(jev).toMatchObject({ count: 41, health: "ok", unit: "条已评估" });
     expect(jev?.facts).toContainEqual({ label: "模型", value: "jev-latest" });
     expect(stageTwo).toMatchObject({ count: 8, health: "ok" });
     expect(stageTwo?.caption).toContain("deepseek-v4.1-flash-1017");

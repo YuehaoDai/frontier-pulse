@@ -215,6 +215,11 @@ export function derivePipeline(state: DashboardState, now: number) {
   ];
   const routeNodes: PipelineNode[] = channels.map(({ key, count, share }) => {
     const fallback = key === "rules" && count === null;
+    const unit = {
+      rules: fallback ? "条可复算评分" : "条决策",
+      system_one: digestRoute.system_one ? "条已评估" : "条决策",
+      stage_two: analysis?.mode ? "条已精研" : "条决策",
+    }[key];
     const routeStatus = key === "system_one" ? systemOneStatus : key === "stage_two" ? stageTwo?.status : null;
     const status = key === "system_one" && systemOneStatus ? systemOneNames[systemOneStatus]
       : key === "stage_two" && stageTwo && stageTwo.status !== "not_reported" ? stageTwoNames[stageTwo.status] : null;
@@ -222,8 +227,7 @@ export function derivePipeline(state: DashboardState, now: number) {
     const stale = manifestCached || (key !== "rules" && analysis?.mode != null && digestHealth === "stale");
     const health = routeStatus === "fallback" ? "degraded" : routeStatus === "not_run" ? "not_run"
       : count !== null || status ? stale ? "stale" : "ok" : fallback && scored !== null ? digestHealth : "unavailable";
-    return { id: "route:" + key, stage: 3, title: routeLabels[key], count: fallback ? scored : count,
-      unit: fallback ? "条可复算评分" : key === "stage_two" && analysis?.mode ? "条已精研" : "条决策",
+    return { id: "route:" + key, stage: 3, title: routeLabels[key], count: fallback ? scored : count, unit,
       health, tone: routeTones[key],
       caption: fallback && scored !== null ? "本地复算 · 无需模型" :
         [status, model, percentLabel(share)].filter(Boolean).join(" · ") || (count === null ? "执行量未上报" : null),

@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDashboard } from "../src/app.ts";
 import { readRoute } from "../src/navigation.ts";
-import { records } from "./records.ts";
-import { deadline, fixture, generated, modules } from "./fixtures.ts";
+import { board, records, run } from "./records.ts";
+import { deadline, evidence, extension, fixture, generated, modules } from "./fixtures.ts";
 
 let dispose: (() => void) | undefined;
 const element = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -16,9 +16,11 @@ const change = (selector: string, value: string) => {
 const visible = () => element(".view:not([hidden])");
 let manifestCalls = 0;
 
-async function start(path = "?domain=ai#briefing", empty = false, now = () => Date.parse(generated)) {
+type DashboardFixture = Omit<ReturnType<typeof fixture>, "files"> & { files: Record<typeof modules[number], unknown> };
+
+async function start(path = "?domain=ai#briefing", empty = false, now = () => Date.parse(generated),
+  sample: DashboardFixture = empty ? fixture() : records()) {
   window.history.replaceState(null, "", "/" + path);
-  const sample = empty ? fixture() : records();
   const other = fixture("infra", "infra-one");
   sample.manifest.domains.push(other.entry);
   dispose = mountDashboard({ root: document.body, base: new URL("/project/data/", location.href),
@@ -43,6 +45,17 @@ beforeEach(() => { manifestCalls = 0; window.localStorage.clear(); });
 afterEach(() => { dispose?.(); dispose = undefined; vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("dashboard views", () => {
+  it("opens on light newsprint for new readers and restores a chosen dark theme", async () => {
+    await start();
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(element("header.masthead").textContent).toContain("前沿内参");
+    click("#theme-toggle");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    dispose?.();
+    await start();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
   it("parses a deep link and falls back from unknown domains without changing the tab", async () => {
     expect(readRoute(new URL("https://example.com/app/?domain=ai#briefing"))).toEqual({ domain: "ai", view: "briefing" });
     await start("?domain=unknown#extensions");
@@ -51,8 +64,8 @@ describe("dashboard views", () => {
     expect(location.search + location.hash).toBe("?domain=ai#extensions");
     expect(element("#domain-notice").textContent).toMatch(/未知领域.*AI/);
     click("#theme-toggle");
-    expect(document.documentElement.dataset.theme).toBe("light");
-    expect(window.localStorage.getItem("frontier-pulse.theme.v1")).toBe('"light"');
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(window.localStorage.getItem("frontier-pulse.theme.v1")).toBe('"dark"');
   });
 
   it("remembers filters across tabs and resets them on a domain switch", async () => {
@@ -75,6 +88,33 @@ describe("dashboard views", () => {
     expect(top.dataset.extensionCard).toBe("mcp-tool");
     expect(top.textContent).toContain("42");
     expect(top.textContent).toContain("星标");
+  });
+
+  it("renders 24 extensions at a time and returns to page one when searching", async () => {
+    const sample = records();
+    sample.files.extensions.extensions = Array.from({ length: 50 }, (_, index) => ({
+      ...extension(), type: "skill", id: "skill-" + index, name: "Fixture Skill " + index,
+      popularity_score: 50 - index, has_verified_metric: true,
+      popularity_metric: { kind: "installs", value: 200 - index, source_id: "upstream" },
+    }));
+    sample.files.extensions.ranking_groups = [];
+    await start("?domain=ai#extensions", false, undefined, sample);
+    const cards = () => [...visible().querySelectorAll<HTMLElement>("[data-extension-card]")];
+    expect(cards()).toHaveLength(24);
+    expect(element("[data-extension-page]").textContent).toContain("1 / 3");
+    expect(element<HTMLButtonElement>("[data-extension-prev]").disabled).toBe(true);
+    click("[data-extension-next]");
+    expect(cards()[0].dataset.extensionCard).toBe("skill-24");
+    click("[data-extension-next]");
+    expect(cards()).toHaveLength(2);
+    expect(element<HTMLButtonElement>("[data-extension-next]").disabled).toBe(true);
+    click("[data-extension-prev]");
+    expect(cards()[0].dataset.extensionCard).toBe("skill-24");
+    const field = element<HTMLInputElement>("#extension-search");
+    field.value = "Fixture Skill 49";
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(element("[data-extension-page]").textContent).toContain("1 / 1");
+    expect(cards().map((card) => card.dataset.extensionCard)).toEqual(["skill-49"]);
   });
 
   it("revalidates on return to the foreground and on explicit refresh", async () => {
@@ -108,7 +148,6 @@ describe("dashboard views", () => {
     click(".health summary");
     expect(element<HTMLDetailsElement>(".health").open).toBe(true);
     expect(visible().textContent).toMatch(/待运行来源/);
-    expect(visible().textContent).toMatch(/暂无同口径基线/);
     click('[data-alert="new_leader"]');
     expect(document.activeElement?.id).toBe("brief-new");
     click("#brief-new [data-related]");
@@ -134,6 +173,7 @@ describe("dashboard views", () => {
     const point = element('[data-run-point="pair-b"]');
     point.dispatchEvent(new FocusEvent("focus"));
     expect(element(".chart-tooltip").hidden).toBe(false);
+    expect(element(".run-summary").textContent).toContain("PAIR-B");
     point.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(element(".run-summary").textContent).toContain("PAIR-B");
     expect(element('[data-ranking-id="pair-b"]').dataset.selected).toBe("true");
@@ -142,6 +182,58 @@ describe("dashboard views", () => {
     click('[data-select-run="pair-a"]');
     expect(element('[data-run-point="pair-a"]').getAttribute("aria-pressed")).toBe("true");
     expect(visible().textContent).toMatch(/1 条缺成本/);
+  });
+
+  it("filters scatter points and matrix rows through the brand legend, then restores both", async () => {
+    const sample = records();
+    const runs = sample.files.benchmarks.cohorts[0].runs;
+    runs[0].model!.name = "Claude Opus";
+    runs[1].model!.name = "GPT-6 Sol";
+    await start("?domain=ai#benchmarks", false, undefined, sample);
+    const legend = '[data-brand-filter="openai"]';
+    const points = () => [...visible().querySelectorAll("[data-run-point]:not([data-brand-hidden])")];
+    expect(element(legend).querySelector("svg")).not.toBeNull();
+    expect(element(legend).textContent).toContain("OpenAI");
+    click(legend);
+    expect(element(legend).getAttribute("aria-pressed")).toBe("true");
+    expect(points().map((point) => point.getAttribute("data-run-point"))).toEqual(["pair-b"]);
+    expect(visible().querySelectorAll("[data-ranking-id]")).toHaveLength(1);
+    expect(element(".run-summary").textContent).toContain("GPT-6 Sol");
+    click(legend);
+    expect(points()).toHaveLength(4);
+    expect(visible().querySelectorAll("[data-ranking-id]")).toHaveLength(5);
+  });
+
+  it("opens an unpriced board from the rail and draws the top 12 branded bars", async () => {
+    const sample = records();
+    const runs = Array.from({ length: 14 }, (_, index) => ({
+      ...run("almanac-" + index, 90 - index, null, index + 1),
+      model: { id: "almanac-model-" + index, name: (index % 2 ? "Gemini " : "Claude ") + index, version: "1" },
+    }));
+    sample.files.benchmarks.cohorts.push(board("almanac", runs,
+      { benchmark: { id: "benchmark_almanac", name: "Benchmark Almanac", version: "1.0" }, cost_basis: null }));
+    await start("?domain=ai#benchmarks", false, undefined, sample);
+    click('[data-board-shortcut="almanac"]');
+    expect(element<HTMLSelectElement>("#benchmark-board").value).toBe("almanac");
+    expect(visible().querySelector("#pareto-chart")).toBeNull();
+    expect(visible().querySelectorAll("[data-bar-run]")).toHaveLength(12);
+    expect(element("[data-bar-run] svg").getAttribute("data-brand")).toBe("anthropic");
+    click('[data-brand-filter="google"]');
+    expect(visible().querySelectorAll("[data-bar-run]")).toHaveLength(7);
+    expect(element("[data-bar-run]").textContent).toContain("Gemini 1");
+  });
+
+  it("sorts the benchmark matrix by cost and pins a run from anywhere on its row", async () => {
+    await start("?domain=ai#benchmarks");
+    const rows = () => [...visible().querySelectorAll<HTMLTableRowElement>("[data-ranking-id]")];
+    click('[data-sort-runs="cost"]');
+    expect(rows().map((row) => row.dataset.rankingId)).toEqual(["pair-c", "pair-b", "pair-d", "pair-a", "pair-e"]);
+    rows()[2].click();
+    expect(element(".run-summary").textContent).toContain("PAIR-D");
+    expect(element('[data-run-point="pair-d"]').getAttribute("aria-pressed")).toBe("true");
+    click('[data-sort-runs="cost"]');
+    expect(rows()[0].dataset.rankingId).toBe("pair-a");
+    expect(rows().at(-1)?.dataset.rankingId).toBe("pair-e");
   });
 
   it("isolates each benchmark layer and shows composite coverage and history empty state", async () => {
@@ -207,6 +299,28 @@ describe("dashboard views", () => {
     await start("?domain=ai#ecosystem");
     expect(element<HTMLSelectElement>('[data-tool-status="ego-lite"]').value).toBe("daily_driver");
     expect(visible().textContent).toContain("浏览器方案对照");
+  });
+
+  it("prioritizes published radar updates and keeps prereleases available through a filter", async () => {
+    const sample = records();
+    Object.assign(sample.files.ecosystem, { events: [
+      { id: "alpha", tool_id: "ego-lite", kind: "release", version: "v2.0.0-alpha.1", title: "Ego Lite alpha",
+        summary: "预发布说明", category_id: "coding_agents", evidence },
+      { id: "official", tool_id: "ego-lite", kind: "capability", version: null, title: "Browser controls update",
+        summary: "官方站点提供的能力说明", category_id: "engineering_architecture",
+        evidence: [{ ...evidence[0], published_at: "2026-11-27T12:00:00Z" }] },
+    ] });
+    await start("?domain=ai#ecosystem", false, undefined, sample);
+    const event = element('[data-tool-event="official"]');
+    expect(event.textContent).toContain("Browser controls update");
+    expect(event.querySelector("time")?.dateTime).toBe("2026-11-27T12:00:00Z");
+    expect(event.querySelector("a")?.href).toBe(evidence[0].source_url);
+    expect(visible().querySelector('[data-tool-event="alpha"]')).toBeNull();
+    click("[data-radar-prereleases]");
+    expect(visible().querySelector('[data-tool-event="alpha"]')).not.toBeNull();
+    click('[data-eco-category="engineering_architecture"]');
+    expect(visible().querySelector('[data-tool-event="alpha"]')).toBeNull();
+    expect(visible().querySelector('[data-tool-event="official"]')).not.toBeNull();
   });
 
   it.each(["briefing", "benchmarks", "extensions", "ecosystem"])("shows a valid empty snapshot for %s", async (view) => {

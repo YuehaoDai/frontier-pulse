@@ -9,14 +9,14 @@ import { pipelineFlow } from "./pipeline-flow.ts";
 const format = new Intl.NumberFormat("zh-CN");
 const display = (value: string | number | null, missing = "—") =>
   typeof value === "number" ? format.format(value) : value ?? missing;
-const marks: Record<PipelineHealth, string> = {
-  ok: "●", degraded: "▲", failed: "×", not_run: "○", stale: "◷", unavailable: "—",
+const marks: Record<PipelineHealth, Parameters<typeof icon>[0]> = {
+  ok: "check", degraded: "alert", failed: "stop", not_run: "info", stale: "alert", unavailable: "info",
 };
 const stageTime = 3200;
 
 function indicator(health: PipelineHealth, label: string = healthNames[health]) {
   return html("span", { class: "pipeline-state", "data-health": health },
-    html("span", { "aria-hidden": "true", class: "pipeline-state-mark" }, marks[health]), label);
+    icon(marks[health], "icon pipeline-state-mark"), label);
 }
 
 function decorate(button: HTMLButtonElement, symbol: Parameters<typeof icon>[0], label: string) {
@@ -25,9 +25,9 @@ function decorate(button: HTMLButtonElement, symbol: Parameters<typeof icon>[0],
 
 export function pipelinePulse(model: PipelineModel, open: () => void) {
   const button = action("", open, { class: "control pipeline-pulse-open", "data-open-pipeline": true });
-  button.append(html("span", {}, "打开动态拓扑 / 演播"), icon("arrow"));
-  return html("section", { class: "pipeline-pulse", "data-pipeline-pulse": true, "aria-label": "Live Pipeline Pulse" },
-    html("div", { class: "pipeline-pulse-label" }, icon("pulse"), html("h2", {}, "Live Pipeline Pulse")),
+  button.append(html("span", {}, "打开情报管线"), icon("arrow"));
+  return html("section", { class: "pipeline-pulse", "data-pipeline-pulse": true, "aria-label": "管线摘要" },
+    html("div", { class: "pipeline-pulse-label" }, icon("pulse"), html("h2", {}, "管线摘要")),
     html("ol", { class: "pipeline-pulse-track" }, ...model.stages.map((stage, index) => {
       const { count, unit, health } = model.pulse[index];
       return html("li", { "data-health": health }, html("span", { class: "pipeline-pulse-beacon", "aria-hidden": "true" }),
@@ -39,9 +39,9 @@ export function pipelinePulse(model: PipelineModel, open: () => void) {
 
 function inspect(node: PipelineNode, zone: string, stage: string) {
   return [
-    html("div", { class: "pipeline-inspector-heading" },
-      html("span", { class: "pipeline-code" }, stage), indicator(node.health)),
     html("h3", {}, node.title),
+    html("div", { class: "pipeline-inspector-heading" },
+      html("span", { class: "small muted" }, stage), indicator(node.health)),
     html("div", { class: "pipeline-inspector-metric", "data-tone": node.tone },
       html("strong", { class: "mono" }, display(node.count, "未上报")), html("span", {}, node.unit)),
     node.description ? html("p", { class: "pipeline-inspector-note" }, node.description) : null,
@@ -120,7 +120,7 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
   html("header", { class: "pipeline-panel-head" }, html("h2", { id: "pipeline-inspector-title" }, "节点遥测"),
     icon("pulse")), inspectorBody);
   const eventRows = model.telemetry.map((event) => ({ stage: event.stage, row: eventRow(event, model.zone) }));
-  const log = html("ol", { class: "pipeline-log", tabindex: 0, "aria-label": "Mission Telemetry 遥测日志",
+  const log = html("ol", { class: "pipeline-log", tabindex: 0, "aria-label": "遥测日志",
     "data-pipeline-log": true });
 
   function nodeCard(node: PipelineNode) {
@@ -171,8 +171,8 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
   const lanes = model.stages.map((stage) =>
     html("section", { class: "pipeline-lane", "data-stage": stage.id, "aria-labelledby": "pipeline-stage-" + stage.id },
       html("header", { class: "pipeline-lane-head" }, icon(stage.icon),
-        html("div", {}, html("p", { class: "pipeline-code" }, "0" + stage.id + " / " + stage.key),
-          html("h3", { id: "pipeline-stage-" + stage.id }, stage.title))),
+        html("h3", { id: "pipeline-stage-" + stage.id }, stage.title),
+        html("span", { class: "pipeline-code", "aria-label": "阶段 " + stage.id }, "0" + stage.id)),
       html("div", { class: "pipeline-lane-nodes" },
         ...model.nodes.filter((node) => node.stage === stage.id).map(nodeCard),
         stage.id === 4 ? archiveStatus(model) : null)));
@@ -199,14 +199,13 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
       cinemaButton),
     html("section", { class: "panel pipeline-replay", "aria-labelledby": "pipeline-replay-title" },
       html("div", { class: "pipeline-replay-actions" },
-        html("h2", { id: "pipeline-replay-title" }, "Replay Pipeline"), playButton, restart, step, speed),
+        html("h2", { id: "pipeline-replay-title" }, "管线演播"), playButton, restart, step, speed),
       html("div", { class: "pipeline-progress" }, stageStatus, progress)),
     html("p", { id: "pipeline-output-hint", class: "sr-only" }, "键盘聚焦查看遥测，按 Enter 打开对应视图。"),
     workspace,
     html("section", { class: "panel pipeline-telemetry", "aria-labelledby": "pipeline-telemetry-title" },
       html("header", { class: "pipeline-panel-head" },
-        html("h2", { id: "pipeline-telemetry-title" }, icon("pulse"), "Mission Telemetry"),
-        html("span", { class: "pipeline-map-meta" }, "快照遥测日志")), log));
+        html("h2", { id: "pipeline-telemetry-title" }, icon("pulse"), "遥测日志")), log));
 
   function updateHighlight() {
     const narrow = !!mobile?.matches;
@@ -248,7 +247,7 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
     }
     if (inspected !== detail.id) {
       inspected = detail.id;
-      inspectorBody.replaceChildren(...inspect(detail, model.zone, model.stages[detail.stage - 1].key));
+      inspectorBody.replaceChildren(...inspect(detail, model.zone, model.stages[detail.stage - 1].title));
       inspectorBody.scrollTop = 0;
       layoutChanged ||= !!anchor;
     }

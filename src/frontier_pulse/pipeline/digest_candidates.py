@@ -209,6 +209,99 @@ def _extension_candidates(extensions, current_sources) -> tuple[list, list]:
     return candidates, alerts
 
 
+def _fallback_snapshot_candidates(
+    contents: dict[str, dict],
+    current_sources: set[str],
+    at: datetime,
+) -> list[Candidate]:
+    """Keep the daily briefing populated on same-day re-runs when no unseen delta arrived."""
+    candidates: list[Candidate] = []
+    seen_sources: set[str] = set()
+    for cohort in sorted(
+        contents["benchmarks"]["cohorts"],
+        key=lambda row: (-len(row["runs"]), row["id"]),
+    ):
+        source = cohort["benchmark"]["id"]
+        if source in seen_sources or (current_sources and source not in current_sources):
+            continue
+        leader = _leader(cohort)
+        if not leader or not _primary(leader["evidence"]):
+            continue
+        seen_sources.add(source)
+        score = f"{leader['score']:g}"
+        label = cohort["benchmark"]["name"]
+        candidates.append(
+            _candidate(
+                "benchmarks",
+                leader["subject_id"],
+                f"{_benchmark_name(leader)} · {label}",
+                f"{label} {cohort['benchmark']['version']} 的独立最高得分为 {score}。",
+                _proofs(leader["evidence"]),
+                "observation",
+                cohort_id=cohort["id"],
+                measured=True,
+            )
+        )
+
+    tool_by_id = {row["id"]: row for row in contents["ecosystem"]["tools"]}
+    for event in contents["ecosystem"]["events"]:
+        recent = [
+            proof
+            for proof in event["evidence"]
+            if proof["kind"] == "primary"
+            and (not current_sources or proof["source_id"] in current_sources)
+            and (
+                at - timedelta(days=7)
+                <= datetime.fromisoformat(proof["published_at"] or proof["observed_at"])
+                <= at
+            )
+        ]
+        if not recent:
+            continue
+        tool = tool_by_id[event["tool_id"]]
+        category = event.get("category_id") or tool["category_id"]
+        candidates.append(
+            _candidate(
+                "ecosystem",
+                event["id"],
+                event["title"],
+                event["summary"],
+                _proofs(event["evidence"]),
+                event["kind"],
+                categorized=category != UNCATEGORIZED,
+                category_id=category,
+            )
+        )
+
+    items = {row["id"]: row for row in contents["extensions"]["extensions"]}
+    seen_ext: set[str] = set()
+    for group in contents["extensions"]["ranking_groups"]:
+        if group["kind"] != "established" or not group["entries"]:
+            continue
+        units = {"installs": "安装", "stars": "星标", "downloads": "下载"}.get(
+            group["metric"],
+            group["metric"],
+        )
+        for top in group["entries"][:2]:
+            row = items.get(top["extension_id"])
+            if not row or row["id"] in seen_ext or row["security"]["status"] == "blocked":
+                continue
+            seen_ext.add(row["id"])
+            candidates.append(
+                _candidate(
+                    "extensions",
+                    row["id"],
+                    f"{row['name']} · {group['label']}",
+                    f"{group['scope']}排名第 {top['rank']}，累计 {top['value']:,} 次{units}。",
+                    _proofs(row["evidence"]),
+                    "observation",
+                    measured=True,
+                    audited=row["security"]["status"] == "reviewed",
+                )
+            )
+    return candidates
+
+
 def build_candidates(
     contents: dict[str, dict],
     previous_benchmarks: dict,
@@ -255,4 +348,6 @@ def build_candidates(
                 category_id=category,
             )
         )
+    if not candidates:
+        candidates = _fallback_snapshot_candidates(contents, current_sources, at)
     return candidates, alerts

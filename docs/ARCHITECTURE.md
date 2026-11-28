@@ -96,3 +96,17 @@ JSON 的 `schema_version` 为 `1`，包含 `run_id`、`domain`、`observed_at`�
 | M4 看板 | 已归档的版本化快照及分类。 | 通过 GitHub Pages 按领域、日期、模块和分类筛选的读视图，并呈现时间与一手出处。 |
 | M5 推送与工具库 | 简报候选、偏好与用户实测记录。 | 每日最多 10 条的简报、按简报标识去重的推送记录，以及以 `arsenal_statuses` 管理的本地工具实测条目。 |
 | M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和日期返回结构化数据及来源。 |
+
+## M4 情报看板与 Pages
+
+`dashboard/` 使用 Vite、严格 TypeScript、原生 CSS 和 SVG，基址为 `./`，静态资源与数据均从站点自身目录加载。浏览器先重验证清单，再并发读取选定领域的四个模块。各模块检查契约版本、不可变路径、领域、快照 ID 和时点。模块失败时其余数据继续显示。浏览器缓存覆盖已校验的快照，应用打开后遇到网络故障时可继续读取缓存，并显示原生成时间、缓存及过期状态。 [数据契约](DASHBOARD_DATA_CONTRACT.md) · [界面规范](UI_DESIGN_SPEC.md)
+
+发布方以 `config/taxonomy.yaml` 的 ID 和名称为准。更新分类时同步 `dashboard/src/taxonomy.ts`，并在清单声明对应领域的 `taxonomy_version`。新增的分类 ID 在旧站点仍可浏览。简报读取快照中的五维权重和算法版本，汇编方从 `config/preferences.md` 取值。
+
+`dashboard/public/data/` 自带 `publication: "bootstrap"` 的 v1 清单和只读快照。榜单记录取自 Artificial Analysis、LiveBench 与 FrontierHarness Eval 的公开结果。固定模型评测采用发布方的有效尝试与按任务平均报价口径。扩展与工具保留公开目录及官方发行证据。初始化简报评分由人工策展，缺少同口径基线时省略异动和七日增量。页面持续标记内置初始快照。
+
+每次 Pages 构建锁定一个 `main` 代码提交和一个 `data` 提交。 `npm run stage-data -- ../published-data` 在构建区验证根清单、每个快照和字节一致的 `latest.json` 别名，仅复制这些数据及有效归档引用。若归档分支没有清单，保留并再次验证内置快照。发布清单已存在但数据无效时，作业失败，保留线上版本。
+
+历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
+
+Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。配置 `PAGES_DISPATCH_TOKEN` 后，M3 成功推送快照会发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取数据快照。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)

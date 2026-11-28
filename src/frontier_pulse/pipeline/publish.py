@@ -53,7 +53,7 @@ from .digest import (
     score_candidates,
     weights_for,
 )
-from .digest_candidates import build_candidates
+from .digest_candidates import build_candidates, fallback_snapshot_candidates
 from .ecosystem import DEFAULT_DISTANCE, build_ecosystem
 from .llm import configured_llm
 
@@ -189,32 +189,7 @@ def _previous_events(config, stores, at, selected, distance) -> set[str]:
     return {row["id"] for row in content["events"]}
 
 
-def _digest(config, at, day, contents, selections, stores, llm, decision, distance) -> dict:
-    prev = {
-        row.source_id: previous
-        for row in selections["benchmarks"].current
-        if (
-            previous := stores.benchmarks.source_history(
-                config.domain,
-                row.source_id,
-                row.observed_at,
-                successful=True,
-                before=True,
-            )
-        )
-    }
-    history, _ = build_benchmarks(config, list(prev.values()))
-    sources = {row.source_id for selection in selections.values() for row in selection.current}
-    for row in selections["benchmarks"].current:
-        if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
-            sources.discard(row.source_id)
-    candidates, alerts = build_candidates(
-        contents,
-        history,
-        _previous_events(config, stores, at, selections["ecosystem"], distance),
-        sources,
-        at,
-    )
+def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> dict:
     preferences = config.preferences
     rows = [row.model_dump(mode="json") for row in candidates]
     llm_config = (llm.base_url, llm.model, llm.filter_model) if llm else None
@@ -261,7 +236,85 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
             scored = {**asdict(result), "mode": mode}
             if not llm or mode in STAGE2_COMPLETED:
                 scored = stores.ecosystem.save_evaluation(evaluation, scored)
-    scored = redact_description_fields(scored)
+    return redact_description_fields(scored)
+
+
+def _preserved_same_day_digest(root: Path, prior, day: str, known_sources: set[str]) -> dict | None:
+    if prior is None or prior.modules["digest"].path is None:
+        return None
+    raw = read_json(read_file(root, prior.modules["digest"].path))
+    archived = model(DigestFile, raw)
+    if archived.snapshot_date != day or not archived.items:
+        return None
+    cited = {
+        ev.source_id
+        for row in (*archived.items, *archived.alerts)
+        for ev in row.evidence
+    }
+    if not cited <= known_sources:
+        return None
+    payload = dict(raw)
+    for key in ("schema_version", "domain", "snapshot_id", "snapshot_date", "generated_at"):
+        payload.pop(key, None)
+    return payload
+
+
+def _digest(
+    config,
+    at,
+    day,
+    contents,
+    selections,
+    stores,
+    llm,
+    decision,
+    distance,
+    *,
+    preserved_same_day: dict | None = None,
+) -> tuple[dict, bool]:
+    prev = {
+        row.source_id: previous
+        for row in selections["benchmarks"].current
+        if (
+            previous := stores.benchmarks.source_history(
+                config.domain,
+                row.source_id,
+                row.observed_at,
+                successful=True,
+                before=True,
+            )
+        )
+    }
+    history, _ = build_benchmarks(config, list(prev.values()))
+    sources = {row.source_id for selection in selections.values() for row in selection.current}
+    for row in selections["benchmarks"].current:
+        if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
+            sources.discard(row.source_id)
+    candidates, alerts = build_candidates(
+        contents,
+        history,
+        _previous_events(config, stores, at, selections["ecosystem"], distance),
+        sources,
+        at,
+        fallback=False,
+    )
+    preferences = config.preferences
+    if not candidates and preserved_same_day is not None:
+        return preserved_same_day, True
+    scored = (
+        _score_digest_candidates(config, at, candidates, stores, llm, decision)
+        if candidates
+        else None
+    )
+    if scored is None or not scored["items"]:
+        if preserved_same_day is not None:
+            return preserved_same_day, True
+        fallback = fallback_snapshot_candidates(contents, sources, at)
+        if fallback:
+            scored = _score_digest_candidates(config, at, fallback, stores, llm, decision)
+            alerts = []
+        elif scored is None:
+            scored = _score_digest_candidates(config, at, [], stores, llm, decision)
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
     for alert in sorted(
@@ -286,20 +339,23 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
                 "evidence": [ev.model_dump() for ev in alert.evidence],
             },
         )
-    return {
-        "digest_id": stable_id("digest", config.domain, day),
-        "scoring_version": SCORING_VERSION,
-        "analysis_mode": scored["mode"],
-        "daily_limit": preferences.daily_limit,
-        "weights_pct": weights_for(preferences),
-        "items": scored["items"],
-        "alerts": list(chosen.values()),
-        **{
-            field: scored[field]
-            for field in ("decision_stats", "model", "llm_model", "executive_summary")
-            if scored.get(field) is not None
+    return (
+        {
+            "digest_id": stable_id("digest", config.domain, day),
+            "scoring_version": SCORING_VERSION,
+            "analysis_mode": scored["mode"],
+            "daily_limit": preferences.daily_limit,
+            "weights_pct": weights_for(preferences),
+            "items": scored["items"],
+            "alerts": list(chosen.values()),
+            **{
+                field: scored[field]
+                for field in ("decision_stats", "model", "llm_model", "executive_summary")
+                if scored.get(field) is not None
+            },
         },
-    }
+        False,
+    )
 
 
 def _plain(value: str) -> str:
@@ -529,9 +585,20 @@ def _domain(
         list(health.values()),
         any(selection.incomplete for selection in selected.values()),
     )
+    preserved_digest = False
     if digest.current:
-        content["digest"] = _digest(
-            config, at, day, content, selected, stores, llm, decision, distance
+        preserved_same_day = _preserved_same_day_digest(root, prior, day, set(health))
+        content["digest"], preserved_digest = _digest(
+            config,
+            at,
+            day,
+            content,
+            selected,
+            stores,
+            llm,
+            decision,
+            distance,
+            preserved_same_day=preserved_same_day,
         )
     selected["digest"] = digest
     batch_id = stable_id(
@@ -565,9 +632,10 @@ def _domain(
             **content[name],
         }
         if name == "digest":
-            for item in payload["items"]:
-                if item["related"]:
-                    item["related"]["snapshot_id"] = batch_id
+            if not preserved_digest:
+                for item in payload["items"]:
+                    if item["related"]:
+                        item["related"]["snapshot_id"] = batch_id
             markdown = render_digest(model(DigestFile, payload))
             for path in _digest_paths(domain, default, day):
                 overlay[path] = markdown

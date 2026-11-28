@@ -288,3 +288,83 @@ def test_same_day_rerun_falls_back_to_current_snapshot_candidates(tmp_path):
     )
     assert len(candidates) >= 1
     assert alerts == []
+
+
+def test_same_day_rerun_preserves_existing_digest_when_delta_is_filtered_out(
+    tmp_path,
+    monkeypatch,
+):
+    from frontier_pulse.pipeline import publish as publish_module
+    from frontier_pulse.pipeline.publish import publish
+    from frontier_pulse.publication.validate import check_archive, read_file
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+    first = json.loads((root / "digest/latest.json").read_bytes())
+    assert len(first["items"]) >= 1
+
+    later = NOW + timedelta(hours=1)
+    seed_batch(db, config, later, ok=True)
+    monkeypatch.setattr(
+        publish_module,
+        "_score_digest_candidates",
+        lambda *args, **kwargs: {
+            "mode": "jev_stage1",
+            "items": [],
+            "model": "jev-latest",
+            "decision_stats": {
+                "evaluated": 1,
+                "irrelevant": 1,
+                "injection_blocked": 0,
+                "fallback": 0,
+                "stage2_candidates": 0,
+                "stage2_evaluated": 0,
+            },
+        },
+    )
+    publish([config], db, root)
+    second = json.loads((root / "digest/latest.json").read_bytes())
+    assert [row["id"] for row in second["items"]] == [row["id"] for row in first["items"]]
+    assert second["analysis_mode"] == first["analysis_mode"]
+    check_archive(lambda path: read_file(root, path))
+
+
+def test_new_day_falls_back_to_snapshot_candidates_when_delta_is_filtered_out(
+    tmp_path,
+    monkeypatch,
+):
+    from frontier_pulse.pipeline import publish as publish_module
+    from frontier_pulse.pipeline.digest_candidates import fallback_snapshot_candidates
+    from frontier_pulse.pipeline.publish import publish
+    from frontier_pulse.publication.validate import check_archive, read_file
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+
+    next_day = NOW + timedelta(days=1)
+    seed_batch(db, config, next_day, ok=True)
+    real_score = publish_module._score_digest_candidates
+    calls = []
+
+    def one_delta(contents, previous_benchmarks, previous_event_ids, sources, at, *, fallback=True):
+        return fallback_snapshot_candidates(contents, sources, at)[:1], []
+
+    def score_once_empty(cfg, at, candidates, stores, llm, decision):
+        calls.append(len(candidates))
+        if len(calls) == 1:
+            return {"mode": "jev_stage1", "items": [], "model": "jev-latest"}
+        return real_score(cfg, at, candidates, stores, llm, decision)
+
+    monkeypatch.setattr(publish_module, "build_candidates", one_delta)
+    monkeypatch.setattr(publish_module, "_score_digest_candidates", score_once_empty)
+    publish([config], db, root)
+    second = json.loads((root / "digest/latest.json").read_bytes())
+    assert calls[0] == 1
+    assert len(calls) == 2
+    assert calls[1] >= 1
+    assert len(second["items"]) >= 1
+    check_archive(lambda path: read_file(root, path))

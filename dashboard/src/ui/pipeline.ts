@@ -7,7 +7,8 @@ import { action, html, icon, timestamp } from "./dom.ts";
 import { pipelineFlow } from "./pipeline-flow.ts";
 
 const format = new Intl.NumberFormat("zh-CN");
-const display = (value: string | number | null) => typeof value === "number" ? format.format(value) : value ?? "—";
+const display = (value: string | number | null, missing = "—") =>
+  typeof value === "number" ? format.format(value) : value ?? missing;
 const marks: Record<PipelineHealth, string> = {
   ok: "●", degraded: "▲", failed: "×", not_run: "○", stale: "◷", unavailable: "—",
 };
@@ -42,11 +43,11 @@ function inspect(node: PipelineNode, zone: string, stage: string) {
       html("span", { class: "pipeline-code" }, stage), indicator(node.health)),
     html("h3", {}, node.title),
     html("div", { class: "pipeline-inspector-metric", "data-tone": node.tone },
-      html("strong", { class: "mono" }, display(node.count)), html("span", {}, node.unit)),
+      html("strong", { class: "mono" }, display(node.count, "未上报")), html("span", {}, node.unit)),
     node.description ? html("p", { class: "pipeline-inspector-note" }, node.description) : null,
     node.facts?.length ? html("dl", { class: "pipeline-facts" }, ...node.facts.map(({ label, value }) =>
       html("div", {}, html("dt", {}, label), html("dd", { class: typeof value === "number" || label === "snapshot_id" ? "mono" : null },
-        display(value))))) : null,
+        display(value, "未上报"))))) : null,
     node.sources?.length ? html("ul", { class: "pipeline-source-details", "aria-label": "信源状态明细" },
       ...node.sources.map((source) => html("li", {},
         html("div", {}, html("strong", {}, source.label), indicator(source.status)),
@@ -77,10 +78,10 @@ function eventRow(event: PipelineEvent, zone: string) {
 }
 
 export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (view: View) => void) {
-  const flow = pipelineFlow(model.edges);
+  const mobile = window.matchMedia?.("(max-width: 759px)");
+  const flow = pipelineFlow(model.edges, mobile);
   const lifetime = new AbortController();
   const { signal } = lifetime;
-  const mobile = window.matchMedia?.("(max-width: 759px)");
   const nodes = new Map<string, HTMLButtonElement>();
   const modelById = new Map(model.nodes.map((node) => [node.id, node]));
   const lineage = new Map(model.nodes.map(({ id }) => [id, pipelineLineage(model.edges, id)]));
@@ -157,7 +158,12 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
       hovered = null;
       updateHighlight();
     });
-    button.addEventListener("focus", () => { focused = id; hovered = null; updateHighlight(); });
+    button.addEventListener("focus", () => {
+      focused = id;
+      hovered = null;
+      if (mobile?.matches && node.view && button.matches(":focus-visible")) inline = id;
+      updateHighlight();
+    });
     button.addEventListener("blur", () => { if (focused === id) focused = null; updateHighlight(); });
     return button;
   }
@@ -178,6 +184,7 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
       html("span", { class: "pipeline-map-meta" }, sourceLabel)),
     board, html("div", { class: "pipeline-key" },
       html("span", {}, html("i", { "aria-hidden": "true" }), "已知流量"),
+      html("span", {}, html("i", { class: "pipeline-key-warn", "aria-hidden": "true" }), "降级 / 陈旧"),
       html("span", {}, html("i", { class: "pipeline-key-quiet", "aria-hidden": "true" }), "零流量 / 未上报"),
       html("span", {}, html("i", { class: "pipeline-key-gold", "aria-hidden": "true" }), "精选"),
       html("span", {}, html("i", { class: "pipeline-key-red", "aria-hidden": "true" }), "安全隔离")));
@@ -194,6 +201,7 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
       html("div", { class: "pipeline-replay-actions" },
         html("h2", { id: "pipeline-replay-title" }, "Replay Pipeline"), playButton, restart, step, speed),
       html("div", { class: "pipeline-progress" }, stageStatus, progress)),
+    html("p", { id: "pipeline-output-hint", class: "sr-only" }, "键盘聚焦查看遥测，按 Enter 打开对应视图。"),
     workspace,
     html("section", { class: "panel pipeline-telemetry", "aria-labelledby": "pipeline-telemetry-title" },
       html("header", { class: "pipeline-panel-head" },
@@ -202,12 +210,21 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
 
   function updateHighlight() {
     const narrow = !!mobile?.matches;
-    const id = narrow ? inline : hovered ?? focused ?? pinned;
+    const id = narrow ? inline ?? focused : hovered ?? focused ?? pinned;
     const selected = id ? lineage.get(id) : undefined;
     for (const [key, button] of nodes) {
       button.toggleAttribute("data-picked", key === id);
       button.toggleAttribute("data-muted", selected?.nodes.has(key) === false);
-      if (modelById.get(key)?.view) continue;
+      if (modelById.get(key)?.view) {
+        if (narrow) {
+          button.setAttribute("aria-controls", inspector.id);
+          button.setAttribute("aria-describedby", "pipeline-output-hint");
+        } else {
+          button.removeAttribute("aria-controls");
+          button.removeAttribute("aria-describedby");
+        }
+        continue;
+      }
       button.setAttribute("aria-controls", inspector.id);
       if (narrow) {
         button.removeAttribute("aria-pressed");
@@ -218,15 +235,24 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
       }
     }
     flow.emphasize(selected?.edges ?? null, replay.stage);
-    const detail = modelById.get(id ?? "archive")!;
+    const detail = modelById.get((narrow ? inline : id) ?? "archive")!;
     const anchor = narrow && inline ? nodes.get(inline) : null;
     inspector.hidden = narrow && !anchor;
-    if (anchor && anchor.nextElementSibling !== inspector) anchor.after(inspector);
-    else if (!anchor && inspector.parentElement !== workspace) workspace.append(inspector);
-    if (inspected === detail.id) return;
-    inspected = detail.id;
-    inspectorBody.replaceChildren(...inspect(detail, model.zone, model.stages[detail.stage - 1].key));
-    inspectorBody.scrollTop = 0;
+    let layoutChanged = false;
+    if (anchor && anchor.nextElementSibling !== inspector) {
+      anchor.after(inspector);
+      layoutChanged = true;
+    } else if (!anchor && inspector.parentElement !== workspace) {
+      workspace.append(inspector);
+      layoutChanged = true;
+    }
+    if (inspected !== detail.id) {
+      inspected = detail.id;
+      inspectorBody.replaceChildren(...inspect(detail, model.zone, model.stages[detail.stage - 1].key));
+      inspectorBody.scrollTop = 0;
+      layoutChanged ||= !!anchor;
+    }
+    if (layoutChanged) flow.layout();
   }
 
   function paintReplay() {
@@ -298,10 +324,12 @@ export function pipelineView(model: PipelineModel, app: HTMLElement, navigate: (
         event.preventDefault();
         setCinema(false, true);
       } else if (pinned || inline) {
+        event.preventDefault();
         const trigger = nodes.get(inline ?? pinned!);
+        trigger?.focus({ preventScroll: true });
         pinned = null;
         inline = null;
-        trigger?.focus({ preventScroll: true });
+        if (mobile?.matches) focused = null;
         updateHighlight();
       }
     }, { signal });

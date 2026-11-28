@@ -27,7 +27,7 @@ export const snapshotNames = { fresh: "新鲜", partial: "部分", stale: "陈�
 
 export type PipelineStage = typeof pipelineStages[number]["id"];
 export type PipelineHealth = keyof typeof healthNames;
-export type PipelineTone = "teal" | "blue" | "gold" | "red";
+export type PipelineTone = "teal" | "blue" | "gold" | "red" | "warn";
 type Metric = { label: string; value: number | string | null };
 type PublishedRecord = { label: string; evidence: Evidence[] };
 type Funnel = { observations: number; retained: number; rate: number | null };
@@ -51,6 +51,7 @@ export type PipelineNode = {
 
 export type PipelineEdge = {
   id: string; from: string; to: string; stage: PipelineStage; weight: number | null; tone: PipelineTone;
+  health: PipelineHealth; quiet: boolean; memberFailed: boolean;
 };
 
 export type PipelineEvent = {
@@ -70,6 +71,7 @@ const routeTones = { rules: "teal", system_one: "blue", stage_two: "gold" } as c
 const snapshotHealth: Record<ModuleFile["status"], PipelineHealth> = {
   fresh: "ok", partial: "degraded", stale: "stale", unavailable: "unavailable",
 };
+const edgeHealthPriority: PipelineHealth[] = ["failed", "unavailable", "not_run", "stale", "degraded", "ok"];
 
 function healthCounts(sources: SourceHealth[]) {
   const counts = { ok: 0, degraded: 0, failed: 0, not_run: 0 };
@@ -197,10 +199,10 @@ export function derivePipeline(state: DashboardState, now: number) {
   const funnelFacts = [
     { label: "观测总数", value: measured?.observations ?? null },
     { label: "去重收敛", value: measured?.retained ?? null },
-    { label: "采集保留率", value: percentLabel(measured?.rate ?? null) },
+    { label: "采集保留率", value: measured ? percentLabel(measured.rate) ?? "—" : null },
     { label: "快照证据引用", value: evidence?.observations ?? null },
     { label: "快照唯一证据", value: evidence?.retained ?? null },
-    { label: "快照证据保留率", value: percentLabel(evidence?.rate ?? null) },
+    { label: "快照证据保留率", value: evidence ? percentLabel(evidence.rate) ?? "—" : null },
   ];
   const routeNodes: PipelineNode[] = channels.map(({ key, count, share }) => {
     const fallback = key === "rules" && count === null;
@@ -216,7 +218,7 @@ export function derivePipeline(state: DashboardState, now: number) {
       description: key === "rules" ? "综合分等于五维分项与发布权重的加权和。"
         : key === "system_one" ? "快速决策通道。通道状态与执行量来自发布遥测。"
           : "强模型精选通道。执行量与分流占比来自发布遥测。",
-      facts: [{ label: "执行条数", value: count }, { label: "占已上报决策", value: percentLabel(share) },
+      facts: [{ label: "执行条数", value: count }, { label: "占已上报决策", value: routed === 0 ? "—" : percentLabel(share) },
         ...(key === "rules" ? [{ label: "评分版本", value: digest.snapshot?.scoring_version ?? null },
           { label: "已发布可复算评分", value: scored }] : []),
         ...(key === "system_one" ? [{ label: "通道状态", value: status ?? "未上报" },
@@ -266,9 +268,18 @@ export function derivePipeline(state: DashboardState, now: number) {
             (cached ? " · 浏览器缓存" : "") + (issue ? " · " + issue : "") }))] },
     ...outputs,
   ];
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
   const edges: PipelineEdge[] = [];
   function connect(from: string, to: string, stage: PipelineStage, weight: number | null, tone: PipelineTone) {
-    edges.push({ id: from + ">" + to, from, to, stage, weight, tone });
+    const start = nodeById.get(from)!;
+    const end = nodeById.get(to)!;
+    // The archive fan-out carries each module's own file status.
+    const startHealth = start.id === "archive" ? end.health : start.health;
+    const health = edgeHealthPriority.find((state) => state === startHealth || state === end.health)!;
+    const quiet = !weight || health === "failed" || health === "unavailable" || health === "not_run";
+    const memberFailed = start.sources?.some((source) => source.status === "failed") ?? false;
+    const signal = health === "failed" ? "red" : health === "stale" || health === "degraded" ? "warn" : tone;
+    edges.push({ id: from + ">" + to, from, to, stage, weight, health, quiet, memberFailed, tone: signal });
   }
   for (const node of sourceNodes) {
     const activeSources = node.sources?.filter(({ status }) => status === "ok" || status === "degraded").length;

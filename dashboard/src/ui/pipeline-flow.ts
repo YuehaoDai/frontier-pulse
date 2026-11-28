@@ -3,7 +3,9 @@ import { html, svg } from "./dom.ts";
 
 type Point = { x: number; y: number };
 type Curve = [Point, Point, Point, Point];
-const palette: Record<PipelineTone, string> = { teal: "#76dfca", blue: "#a9c3ff", gold: "#f0c076", red: "#f6a0aa" };
+const palette: Record<PipelineTone, string> = {
+  teal: "#76dfca", blue: "#a9c3ff", gold: "#f0c076", red: "#f6a0aa", warn: "#ffb05e",
+};
 
 function cable(from: DOMRect, to: DOMRect, stage: DOMRect): Curve {
   if (Math.abs(from.left - to.left) < 4) {
@@ -24,6 +26,25 @@ const coordinates = ({ x, y }: Point) => x.toFixed(1) + " " + y.toFixed(1);
 const curvePath = ([start, a, b, end]: Curve) =>
   "M" + coordinates(start) + " C" + [a, b, end].map(coordinates).join(" ");
 
+function verticalCable(from: DOMRect, to: DOMRect, board: DOMRect, index: number) {
+  // Connect to the outside of split rows so the cables never run behind a neighboring card.
+  const narrow = from.width < to.width ? from : to;
+  const left = narrow.width < board.width / 2
+    ? narrow.left + narrow.width / 2 < board.left + board.width / 2 : index % 2 === 0;
+  const inset = 5 + index % 6 * 3;
+  const rail = left ? inset : board.width - inset;
+  const port = (node: DOMRect) => ({ x: (left ? node.left : node.right) - board.left,
+    y: node.top + node.height / 2 - board.top });
+  const start = port(from);
+  const end = port(to);
+  const turn = Math.sign(end.y - start.y) * Math.min(14, Math.abs(end.y - start.y) / 3);
+  return "M" + coordinates(start)
+    + " C" + [coordinates({ x: rail, y: start.y }), coordinates({ x: rail, y: start.y }),
+      coordinates({ x: rail, y: start.y + turn })].join(" ")
+    + " V" + (end.y - turn).toFixed(1)
+    + " C" + [coordinates({ x: rail, y: end.y }), coordinates({ x: rail, y: end.y }), coordinates(end)].join(" ");
+}
+
 function sample([start, a, b, end]: Curve, t: number) {
   const u = 1 - t;
   const left = u ** 3;
@@ -34,23 +55,24 @@ function sample([start, a, b, end]: Curve, t: number) {
     y: left * start.y + innerLeft * a.y + innerRight * b.y + right * end.y };
 }
 
-export function pipelineFlow(edges: PipelineEdge[]) {
+export function pipelineFlow(edges: PipelineEdge[], mobile: MediaQueryList | undefined) {
   const canvas = html("canvas", { class: "pipeline-particles", "aria-hidden": "true" });
-  const wires = svg("svg", { class: "pipeline-wires", "aria-hidden": "true", focusable: "false" });
-  const strongest = Math.max(1, ...edges.map(({ weight }) => weight ?? 0));
+  const wires = svg("svg", { class: "pipeline-wires", "aria-hidden": "true", focusable: "false", preserveAspectRatio: "none" });
+  const strongest = Math.max(1, ...edges.map(({ weight, quiet }) => quiet ? 0 : weight ?? 0));
   const paths = edges.map((edge, index) => {
     const glow = svg("path", { class: "pipeline-wire-glow" });
     const line = svg("path", { class: "pipeline-wire-line" });
-    const group = svg("g", { "data-pipeline-edge": edge.id, "data-tone": edge.tone,
-      "data-quiet": !edge.weight || null }, glow, line);
+    const group = svg("g", { "data-pipeline-edge": edge.id, "data-tone": edge.tone, "data-health": edge.health,
+      "data-member-failed": edge.memberFailed ? "true" : null, "data-quiet": edge.quiet ? "true" : null }, glow, line);
     wires.append(group);
     return { edge, glow, line, group, curve: null as Curve | null, alpha: 1,
-      particles: edge.weight ? Math.ceil(Math.sqrt(edge.weight / strongest) * 4) : 0, seed: index * 0.381966 };
+      particles: !edge.quiet && edge.weight ? Math.ceil(Math.sqrt(edge.weight / strongest) * 4) : 0,
+      seed: index * 0.381966 };
   });
 
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const mobile = window.matchMedia?.("(max-width: 759px)");
   let board: HTMLElement | null = null;
+  let buttons: Map<string, HTMLButtonElement> | null = null;
   let context: CanvasRenderingContext2D | null | undefined;
   let frame: number | null = null;
   let width = 0;
@@ -129,14 +151,48 @@ export function pipelineFlow(edges: PipelineEdge[]) {
       const related = linked?.has(path.edge.id);
       const future = stage > 0 && path.edge.stage > stage;
       path.group.toggleAttribute("data-related", related === true);
-      path.group.toggleAttribute("data-dim", related === false || future);
+      path.group.toggleAttribute("data-dim", related === false || (related === undefined && future));
       path.group.toggleAttribute("data-active", stage === path.edge.stage);
-      path.alpha = related === false ? 0.12 : future ? 0.18 : 1;
+      path.alpha = related === false ? 0.12 : related === undefined && future ? 0.18 : 1;
     }
+  }
+
+  function layout() {
+    if (!board || !buttons) return;
+    const bounds = board.getBoundingClientRect();
+    width = Math.round(bounds.width);
+    height = Math.round(bounds.height);
+    density = Math.min(2, window.devicePixelRatio || 1);
+    if (width && height) {
+      const vertical = mobile?.matches === true;
+      const viewBox = "0 0 " + width + " " + height;
+      if (wires.getAttribute("viewBox") !== viewBox) wires.setAttribute("viewBox", viewBox);
+      if (!vertical) {
+        const pixelWidth = Math.round(width * density);
+        const pixelHeight = Math.round(height * density);
+        if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+        if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      }
+      const positions = new Map([...buttons].map(([id, node]) => [id, node.getBoundingClientRect()]));
+      for (const [index, path] of paths.entries()) {
+        const from = positions.get(path.edge.from);
+        const to = positions.get(path.edge.to);
+        if (!from || !to) continue;
+        const curve = vertical ? null : cable(from, to, bounds);
+        path.curve = curve;
+        const d = curve ? curvePath(curve) : verticalCable(from, to, bounds, index);
+        if (d !== path.line.getAttribute("d")) {
+          path.glow.setAttribute("d", d);
+          path.line.setAttribute("d", d);
+        }
+      }
+    }
+    syncMotion();
   }
 
   function mount(element: HTMLElement, nodes: Map<string, HTMLButtonElement>) {
     board = element;
+    buttons = nodes;
     function theme() {
       const props = window.getComputedStyle(element);
       colors = {
@@ -144,38 +200,8 @@ export function pipelineFlow(edges: PipelineEdge[]) {
         blue: props.getPropertyValue("--pipeline-blue").trim() || palette.blue,
         gold: props.getPropertyValue("--pipeline-gold").trim() || palette.gold,
         red: props.getPropertyValue("--pipeline-red").trim() || palette.red,
+        warn: props.getPropertyValue("--pipeline-warn").trim() || palette.warn,
       };
-    }
-    function layout() {
-      const bounds = element.getBoundingClientRect();
-      const nextWidth = Math.round(bounds.width);
-      const nextHeight = Math.round(bounds.height);
-      const nextDensity = Math.min(2, window.devicePixelRatio || 1);
-      if (nextWidth !== width || nextHeight !== height || nextDensity !== density) {
-        width = nextWidth;
-        height = nextHeight;
-        density = nextDensity;
-        if (!mobile?.matches) {
-          wires.setAttribute("viewBox", "0 0 " + width + " " + height);
-          if (width && height) {
-            canvas.width = Math.round(width * density);
-            canvas.height = Math.round(height * density);
-          }
-        }
-      }
-      if (width && height && !mobile?.matches) {
-        const positions = new Map([...nodes].map(([id, node]) => [id, node.getBoundingClientRect()]));
-        for (const path of paths) {
-          const from = positions.get(path.edge.from);
-          const to = positions.get(path.edge.to);
-          if (!from || !to) continue;
-          path.curve = cable(from, to, bounds);
-          const d = curvePath(path.curve);
-          path.glow.setAttribute("d", d);
-          path.line.setAttribute("d", d);
-        }
-      }
-      syncMotion();
     }
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(layout);
     resize?.observe(element);
@@ -190,6 +216,7 @@ export function pipelineFlow(edges: PipelineEdge[]) {
     return () => {
       clear();
       board = null;
+      buttons = null;
       resize?.disconnect();
       watchTheme.disconnect();
       motion?.removeEventListener("change", syncMotion);
@@ -199,5 +226,5 @@ export function pipelineFlow(edges: PipelineEdge[]) {
     };
   }
 
-  return { wires, canvas, mount, emphasize };
+  return { wires, canvas, mount, layout, emphasize };
 }

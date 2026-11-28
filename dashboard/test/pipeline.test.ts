@@ -6,6 +6,7 @@ import { mountDashboard } from "../src/app.ts";
 import { modules, parseManifest } from "../src/data/contract.ts";
 import type { Module } from "../src/data/contract.ts";
 import { DashboardLoader, initialState } from "../src/data/loader.ts";
+import type { DashboardState } from "../src/data/loader.ts";
 import { derivePipeline, pipelineLineage, initialReplay, reduceReplay } from "../src/pipeline-model.ts";
 import { fixture } from "./fixtures.ts";
 
@@ -23,6 +24,9 @@ async function fromBootstrap() {
   await loader.load("ai", (value) => { state = value; });
   return state;
 }
+
+const edge = (state: DashboardState, id: string, checkedAt = now) =>
+  derivePipeline(state, checkedAt).edges.find((item) => item.id === id);
 
 describe("pipeline projection of schema v1 snapshots", () => {
   it("derives source health, snapshot evidence convergence and four output counts from the published files", async () => {
@@ -56,6 +60,37 @@ describe("pipeline projection of schema v1 snapshots", () => {
     expect(model.funnel.evidence?.modules).toBe(3);
     expect(derivePipeline(state, Date.parse("2026-11-30T00:00:00Z")).snapshots.at(-1)?.status).toBe("stale");
     expect(derivePipeline(initialState, now).funnel.evidence).toBeNull();
+  });
+
+  it("warns on partial, explicitly stale and client-expired snapshots while silencing an unavailable output", async () => {
+    const state = await fromBootstrap();
+    const id = "archive>output:extensions";
+    const extensions = state.modules.extensions;
+    expect(edge(state, id)).toMatchObject({ health: "degraded", tone: "warn", quiet: false, weight: 8 });
+    expect(edge(state, id, Date.parse("2026-11-30T00:00:00Z"))).toMatchObject({
+      health: "stale", tone: "warn", quiet: false, weight: 8,
+    });
+    state.modules.extensions = { ...extensions, status: "stale" };
+    expect(edge(state, id)).toMatchObject({ health: "stale", tone: "warn", quiet: false, weight: 8 });
+    state.modules.extensions = { ...initialState.modules.extensions, status: "unavailable" };
+    expect(edge(state, id)).toMatchObject({ health: "unavailable", quiet: true, weight: null });
+  });
+
+  it("distinguishes one failed source from an entirely failed cluster", async () => {
+    const state = await fromBootstrap();
+    const domain = state.domain!;
+    const id = "source:benchmarks>ingest";
+    const ids = domain.modules.benchmarks!.source_ids;
+    expect(edge(state, id)).toMatchObject({ memberFailed: false, weight: 3 });
+    for (const failed of [ids.slice(0, 1), ids]) {
+      state.domain = { ...domain, source_health: domain.source_health.map((source) =>
+        failed.includes(source.source_id) ? { ...source, status: "failed",
+          issue: { code: "upstream_unavailable", message: "QA 信源不可用" } } : source) };
+      const expected = failed.length === 1
+        ? { health: "degraded", tone: "warn", memberFailed: true, quiet: false, weight: 2 }
+        : { health: "failed", tone: "red", memberFailed: true, quiet: true, weight: 0 };
+      expect(edge(state, id)).toMatchObject(expected);
+    }
   });
 
   it("calculates measured funnel and routing shares only from explicitly published counters", async () => {
@@ -146,18 +181,29 @@ const snapshotModule = (path: string) => modules.find((module) => path.endsWith(
 const boot = async (hash = "pipeline", resolve = published, clock = () => now) => {
   window.history.replaceState(null, "", "/?domain=ai#" + hash);
   const other = fixture("infra", "infra-one");
-  const manifest = manifestData();
-  manifest.domains.push(other.entry);
   unmount = mountDashboard({ root: document.body, base: dataRoot, now: clock,
     fetcher: async (request) => {
       const path = new URL(request).pathname.slice("/data/".length);
-      if (path === "manifest.json") return Response.json(manifest);
+      if (path === "manifest.json") {
+        const manifest = resolve(path) as ReturnType<typeof manifestData>;
+        return Response.json({ ...manifest, domains: [...manifest.domains, other.entry] });
+      }
       if (path.includes("/infra/")) return Response.json(other.files[snapshotModule(path)]);
       return Response.json(resolve(path));
     },
   });
   await vi.waitFor(() => expect(node("#main-content").getAttribute("aria-busy")).toBe("false"));
 };
+
+function mobileMedia(reduce = false) {
+  vi.stubGlobal("matchMedia", (query: string) => Object.assign(new EventTarget(), {
+    matches: query.includes("max-width") || reduce && query.includes("prefers-reduced-motion"),
+  }));
+}
+
+const wire = (id: string) => document.querySelector<SVGGElement>('[data-pipeline-edge="' + id + '"]')!;
+const metric = (label: string) => [...document.querySelectorAll("#pipeline-inspector dt")]
+  .find((item) => item.textContent === label)?.nextElementSibling?.textContent;
 
 beforeEach(() => window.localStorage.clear());
 afterEach(() => { unmount?.(); unmount = undefined; vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -208,6 +254,121 @@ describe("pipeline dashboard integration", () => {
     click("[data-pipeline-play]");
     vi.advanceTimersByTime(3200);
     expect(node<HTMLProgressElement>("[data-replay-progress]").value).toBe(2);
+  });
+
+  it("labels all nine missing runtime facts and preserves explicitly reported zeros on refresh", async () => {
+    let counters: object | undefined;
+    await boot("pipeline", (path) => {
+      if (path !== "manifest.json" || !counters) return published(path);
+      const raw = manifestData();
+      return { ...raw, domains: raw.domains.map((domain) => ({ ...(domain as object), pipeline_telemetry: counters })) };
+    });
+    const focus = (id: string) => node('[data-pipeline-node="' + id + '"]').focus();
+    const funnelFields = ["观测总数", "去重收敛", "采集保留率"];
+    const rejectionFields = ["prompt 提示指令拦截", "非公开 HTTPS 地址拦截", "命令注入语法拦截"];
+    focus("gateway");
+    expect(funnelFields.map(metric)).toEqual(["未上报", "未上报", "未上报"]);
+    focus("security");
+    expect(rejectionFields.map(metric)).toEqual(["未上报", "未上报", "未上报"]);
+    expect(metric("已阻止扩展")).toBe("0");
+    for (const route of ["rules", "system_one", "stage_two"]) {
+      focus("route:" + route);
+      expect(metric("执行条数")).toBe("未上报");
+    }
+
+    counters = { observed_at: "2026-11-28T07:45:00Z", observations: { total: 0, deduplicated: 0 },
+      decisions: { rules: 0, system_one: 0, stage_two: 0 },
+      rejections: { prompt: 0, non_https: 0, command_injection: 0 } };
+    click("#refresh-dashboard");
+    await vi.waitFor(() => expect(node("#main-content").getAttribute("aria-busy")).toBe("false"));
+    focus("security");
+    expect(rejectionFields.map(metric)).toEqual(["0", "0", "0"]);
+    focus("gateway");
+    expect(funnelFields.map(metric)).toEqual(["0", "0", "—"]);
+    for (const route of ["rules", "system_one", "stage_two"]) {
+      focus("route:" + route);
+      expect(metric("执行条数")).toBe("0");
+      expect(metric("占已上报决策")).toBe("—");
+    }
+  });
+
+  it("shares warning colors between SVG and Canvas after the snapshot expires", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    const addColorStop = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      clearRect: vi.fn(), setTransform: vi.fn(), createLinearGradient: () => ({ addColorStop }),
+      beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fill: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const frame = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(123);
+    await boot("pipeline", published, () => Date.parse("2026-11-30T00:00:00Z"));
+    expect(wire("archive>output:extensions").dataset).toMatchObject({ health: "stale", tone: "warn" });
+    expect(wire("archive>output:extensions").hasAttribute("data-quiet")).toBe(false);
+    expect(wire("route:system_one>archive").dataset.quiet).toBe("true");
+    node('[data-pipeline-node="output:extensions"]').focus();
+    frame.mock.calls.at(-1)![0](16);
+    expect(addColorStop).toHaveBeenCalledWith(1, "#ffb05e");
+  });
+
+  it("draws vertical Bézier paths without RAF in mobile reduced motion and repositions them with the inspector", async () => {
+    mobileMedia(true);
+    const source = '[data-pipeline-node="source:benchmarks"]';
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.hasAttribute("data-pipeline-topology")) return new DOMRect(0, 0, 362, 1400);
+      if (this.matches(source)) return new DOMRect(30, 68, 135, 54);
+      const expanded = !!document.querySelector(source + " + #pipeline-inspector");
+      return new DOMRect(30, expanded ? 635 : 330, 300, 60);
+    });
+    const frame = vi.spyOn(window, "requestAnimationFrame");
+    await boot();
+    const svg = document.querySelector(".pipeline-wires")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 362 1400");
+    const group = wire("source:benchmarks>ingest");
+    const path = group.querySelector(".pipeline-wire-line")!;
+    const original = path.getAttribute("d");
+    expect(original).toMatch(/^M.+C.+[LV].+C/);
+    click("[data-pipeline-step]");
+    expect(wire("archive>output:extensions").hasAttribute("data-dim")).toBe(true);
+    node(source).focus();
+    expect(group.hasAttribute("data-related")).toBe(true);
+    expect(wire("source:extensions>ingest").hasAttribute("data-dim")).toBe(true);
+    expect(wire("archive>output:extensions").hasAttribute("data-related")).toBe(true);
+    expect(wire("archive>output:extensions").hasAttribute("data-dim")).toBe(false);
+    click(source);
+    expect(path.getAttribute("d")).not.toBe(original);
+    expect(node<HTMLCanvasElement>(".pipeline-particles").hidden).toBe(true);
+    expect(frame).not.toHaveBeenCalled();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.activeElement?.getAttribute("data-pipeline-node")).toBe("source:benchmarks");
+    expect(group.hasAttribute("data-related")).toBe(false);
+  });
+
+  it("reveals each mobile output's details on focus and keeps the output button as navigation", async () => {
+    mobileMedia();
+    await boot();
+    click('[data-pipeline-node="gateway"]');
+    click('[data-pipeline-node="gateway"]');
+    expect(node("#pipeline-inspector").hidden).toBe(true);
+    for (const [module, view, status] of [["digest", "briefing", "新鲜"], ["benchmarks", "benchmarks", "部分"],
+      ["extensions", "extensions", "部分"], ["ecosystem", "ecosystem", "部分"]]) {
+      const terminal = node('[data-pipeline-node="output:' + module + '"]');
+      terminal.focus();
+      const inspector = node("#pipeline-inspector");
+      expect(inspector.hidden).toBe(false);
+      expect(terminal.nextElementSibling?.id).toBe(inspector.id);
+      expect(metric("快照状态")).toBe(status);
+      expect(metric("snapshot_id")).toBe("20261128T074500Z-bootstrap-v1");
+      expect(inspector.querySelectorAll(".pipeline-examples li").length).toBeGreaterThan(0);
+      expect(wire("archive>output:" + module).hasAttribute("data-related")).toBe(true);
+      node("#pipeline-node-details").focus();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      expect(inspector.hidden).toBe(true);
+      expect(document.activeElement?.getAttribute("data-pipeline-node")).toBe("output:" + module);
+      terminal.click();
+      expect(location.hash).toBe("#" + view);
+      expect(document.activeElement?.id).toBe("tab-" + view);
+      click("#tab-pipeline");
+    }
   });
 
   it("enters cinema, restores focus on Escape and clears cinema when navigating away", async () => {
@@ -274,6 +435,7 @@ describe("pipeline dashboard integration", () => {
     time = Date.parse("2026-11-30T00:00:00Z");
     vi.advanceTimersByTime(30_000);
     expect(node(output).dataset.health).toBe("stale");
+    expect(wire("archive>output:digest").dataset).toMatchObject({ health: "stale", tone: "warn" });
     expect(document.activeElement).toBe(node(output));
   });
 

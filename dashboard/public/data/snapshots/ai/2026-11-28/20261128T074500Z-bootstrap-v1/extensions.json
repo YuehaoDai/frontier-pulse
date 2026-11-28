@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "domain": "ai",
+  "snapshot_id": "20261128T074500Z-bootstrap-v1",
+  "snapshot_date": "2026-11-28",
+  "generated_at": "2026-11-28T07:45:00Z",
+  "extensions": [
+    {
+      "id": "vercel-labs-skills.find-skills",
+      "name": "find-skills",
+      "type": "skill",
+      "category_ids": [
+        "research_knowledge"
+      ],
+      "publisher": "vercel-labs",
+      "version": null,
+      "summary": "检索并发现可添加的 Agent 技能。",
+      "upstream_url": "https://www.skills.sh/vercel-labs/skills/find-skills",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/vercel-labs/skills/find-skills",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "vercel-labs/skills/find-skills",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "anthropics-skills.frontend-design",
+      "name": "frontend-design",
+      "type": "skill",
+      "category_ids": [
+        "frontend_ui_ux"
+      ],
+      "publisher": "anthropics",
+      "version": null,
+      "summary": "为生产前端提供布局、视觉和组件设计指导。",
+      "upstream_url": "https://www.skills.sh/anthropics/skills/frontend-design",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/anthropics/skills/frontend-design",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "anthropics/skills/frontend-design",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "vercel-labs-agent-skills.vercel-react-best-practices",
+      "name": "vercel-react-best-practices",
+      "type": "skill",
+      "category_ids": [
+        "coding_engineering"
+      ],
+      "publisher": "vercel-labs",
+      "version": null,
+      "summary": "面向 React 与 Next.js 性能优化的工程指南。",
+      "upstream_url": "https://www.skills.sh/vercel-labs/agent-skills/vercel-react-best-practices",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/vercel-labs/agent-skills/vercel-react-best-practices",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "vercel-labs/agent-skills/vercel-react-best-practices",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "remotion-dev-skills.remotion-best-practices",
+      "name": "remotion-best-practices",
+      "type": "skill",
+      "category_ids": [
+        "content_multimedia"
+      ],
+      "publisher": "remotion-dev",
+      "version": null,
+      "summary": "覆盖用 React 制作 Remotion 视频的实践。",
+      "upstream_url": "https://www.skills.sh/remotion-dev/skills/remotion-best-practices",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/remotion-dev/skills/remotion-best-practices",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "remotion-dev/skills/remotion-best-practices",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "obra-superpowers.brainstorming",
+      "name": "brainstorming",
+      "type": "skill",
+      "category_ids": [
+        "meta_skills"
+      ],
+      "publisher": "obra",
+      "version": null,
+      "summary": "为开发任务整理需求及设计选项。",
+      "upstream_url": "https://www.skills.sh/obra/superpowers/brainstorming",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "obra/superpowers/brainstorming",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "anthropics-skills.skill-creator",
+      "name": "skill-creator",
+      "type": "skill",
+      "category_ids": [
+        "meta_skills"
+      ],
+      "publisher": "anthropics",
+      "version": null,
+      "summary": "创建、评估和改进 Skill。",
+      "upstream_url": "https://www.skills.sh/anthropics/skills/skill-creator",
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/anthropics/skills/skill-creator",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": "anthropics/skills/skill-creator",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对目录记录，版本与运行权限待复核。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    },
+    {
+      "id": "skills-cli",
+      "name": "Skills CLI",
+      "type": "cli",
+      "category_ids": [
+        "meta_skills"
+      ],
+      "publisher": "Vercel Labs",
+      "version": "1.9.1",
+      "summary": "搜索、安装并管理 Agent Skill。",
+      "upstream_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1",
+      "evidence": [
+        {
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1",
+          "observed_at": "2026-11-28T07:38:38Z",
+          "published_at": "2026-11-27T05:06:21Z",
+          "external_id": null,
+          "kind": "primary"
+        },
+        {
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://www.npmjs.com/package/skills/v/1.9.1",
+          "observed_at": "2026-11-28T07:45:00Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "needs_review",
+        "summary": "CLI 可从指定来源下载技能并写入 Agent 技能目录。待核对各目标技能的数据流。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": [
+          "写入选择的 Agent 技能目录"
+        ],
+        "data_access": null,
+        "network_targets": [
+          "技能上游仓库与 npm 分发源"
+        ],
+        "evidence": [
+          {
+            "source_id": "vercel_skills_repo",
+            "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1",
+            "observed_at": "2026-11-28T07:38:38Z",
+            "published_at": "2026-11-27T05:06:21Z",
+            "external_id": null,
+            "kind": "primary"
+          },
+          {
+            "source_id": "vercel_skills_repo",
+            "source_url": "https://www.npmjs.com/package/skills/v/1.9.1",
+            "observed_at": "2026-11-28T07:45:00Z",
+            "published_at": null,
+            "external_id": null,
+            "kind": "primary"
+          }
+        ]
+      },
+      "install": {
+        "command": "npm install -g skills@1.9.1",
+        "version": "1.9.1",
+        "verified_at": "2026-11-28T07:45:00Z",
+        "upstream_url": "https://www.npmjs.com/package/skills/v/1.9.1"
+      }
+    },
+    {
+      "id": "playwright-cloud-browsers",
+      "name": "Playwright Cloud Browsers",
+      "type": "mcp",
+      "category_ids": [
+        "browser_desktop_control"
+      ],
+      "publisher": "Microsoft",
+      "version": "1.0.1",
+      "summary": "从 MCP 客户端使用 Azure Playwright 云端浏览器。",
+      "upstream_url": "https://github.com/Azure/playwright-workspaces/",
+      "evidence": [
+        {
+          "source_id": "official_mcp_registry",
+          "source_url": "https://registry.modelcontextprotocol.io/v0.1/servers?search=com.microsoft%2Fplaywright-cloud-browsers",
+          "observed_at": "2026-11-28T07:44:28Z",
+          "published_at": null,
+          "external_id": "com.microsoft/playwright-cloud-browsers",
+          "kind": "primary"
+        }
+      ],
+      "security": {
+        "status": "unreviewed",
+        "summary": "已核对公开注册条目，待复核浏览器会话权限和云端数据流。",
+        "reviewed_at": null,
+        "reviewed_version": null,
+        "permissions": null,
+        "data_access": null,
+        "network_targets": null,
+        "evidence": []
+      },
+      "install": null
+    }
+  ],
+  "ranking_groups": [
+    {
+      "id": "skills-sh-total-installs",
+      "kind": "established",
+      "label": "skills.sh 安装统计",
+      "source_id": "skills_sh_leaderboard",
+      "metric": "installs",
+      "scope": "同一目录的累计安装量（节选）",
+      "observed_at": "2026-11-28T07:42:06Z",
+      "window_start": null,
+      "entries": [
+        {
+          "extension_id": "vercel-labs-skills.find-skills",
+          "value": 4576267,
+          "rank": 1
+        },
+        {
+          "extension_id": "anthropics-skills.frontend-design",
+          "value": 1179762,
+          "rank": 16
+        },
+        {
+          "extension_id": "vercel-labs-agent-skills.vercel-react-best-practices",
+          "value": 940164,
+          "rank": 54
+        },
+        {
+          "extension_id": "remotion-dev-skills.remotion-best-practices",
+          "value": 939382,
+          "rank": 56
+        },
+        {
+          "extension_id": "obra-superpowers.brainstorming",
+          "value": 446177,
+          "rank": 204
+        },
+        {
+          "extension_id": "anthropics-skills.skill-creator",
+          "value": 444973,
+          "rank": 205
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/",
+          "observed_at": "2026-11-28T07:42:06Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ]
+    }
+  ]
+}

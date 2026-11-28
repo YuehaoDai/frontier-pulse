@@ -1,0 +1,1755 @@
+{
+  "schema_version": 1,
+  "domain": "ai",
+  "snapshot_id": "20261128T074500Z-bootstrap-v1",
+  "snapshot_date": "2026-11-28",
+  "generated_at": "2026-11-28T07:45:00Z",
+  "cohorts": [
+    {
+      "id": "frontier-harness-eval-1.1-combos",
+      "layer": "model_harness",
+      "benchmark": {
+        "id": "frontier-harness-eval",
+        "name": "FrontierHarness Eval",
+        "version": "1.1"
+      },
+      "task_set": {
+        "id": "frontier-harness-eval",
+        "version": "v1.1.0",
+        "task_count": 62
+      },
+      "protocol": {
+        "evaluator_version": "FrontierHarness Eval 1.1",
+        "environment_id": "runta",
+        "settings_id": "baseten-max",
+        "budget_id": "fhe-1.1-four-attempts",
+        "description": "Baseten · max 推理 · Runta · 62 个锁定任务各 4 次。基础设施失败不计分，核实违规的成功按失败计。"
+      },
+      "fixed_model": null,
+      "fixed_harness": null,
+      "metric": {
+        "id": "pass-rate",
+        "label": "任务通过率",
+        "unit": "percentage_points",
+        "better": "higher",
+        "scale_min": 0,
+        "scale_max": 100
+      },
+      "cost_basis": {
+        "unit": "usd_per_task",
+        "scope": "已计费有效尝试按任务取均值，再对任务等权平均。耗时为 Agent 与验证器执行时间。",
+        "metering_id": "fhe-v1.1-usd-per-task",
+        "pricing_at": null,
+        "input_token_share": null
+      },
+      "runs": [
+        {
+          "subject_id": "glm-5-3.codex-0-164-0-baseten-catalog-1",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "codex",
+            "name": "Codex CLI",
+            "version": "0.164.0+baseten-catalog.1"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.4629569892473118,
+          "started_tasks": 248,
+          "runtime_seconds": 1245.0524193548388,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/codex",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.claude-code-2-1-308",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "claude-code",
+            "name": "Claude Code",
+            "version": "2.1.308"
+          },
+          "rank": null,
+          "score": 54.435483870967744,
+          "cost": 0.9628942204301075,
+          "started_tasks": 248,
+          "runtime_seconds": 2566.4314516129034,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/claude-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.pi-1-4-0",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "pi",
+            "name": "Pi",
+            "version": "1.4.0"
+          },
+          "rank": null,
+          "score": 56.45161290322581,
+          "cost": 0.8754112903225807,
+          "started_tasks": 248,
+          "runtime_seconds": 2188.891129032258,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.oh-my-pi-18-12-6",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "oh-my-pi",
+            "name": "Oh My Pi",
+            "version": "18.12.6"
+          },
+          "rank": null,
+          "score": 54.435483870967744,
+          "cost": 0.9451181451612903,
+          "started_tasks": 248,
+          "runtime_seconds": 2385.6370967741937,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/oh-my-pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.mini-swe-agent-2-4-6",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "mini-swe-agent",
+            "name": "mini-SWE-agent",
+            "version": "2.4.6"
+          },
+          "rank": null,
+          "score": 54.03225806451613,
+          "cost": 1.0978217741935483,
+          "started_tasks": 248,
+          "runtime_seconds": 2543.375,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/mini-swe-agent",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.hermes-0-22-5",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "hermes",
+            "name": "Hermes Agent",
+            "version": "0.22.5"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.9561060483870968,
+          "started_tasks": 248,
+          "runtime_seconds": 2571.8346774193546,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/hermes",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.opencode-1-19-4",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "opencode",
+            "name": "OpenCode 1.19.4",
+            "version": "1.19.4"
+          },
+          "rank": null,
+          "score": 54.03225806451613,
+          "cost": 0.8751217741935484,
+          "started_tasks": 248,
+          "runtime_seconds": 2469.0080645161293,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/opencode",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "glm-5-3.kimi-code-2-3-1",
+          "model": {
+            "id": "glm-5.3",
+            "name": "GLM-5.3",
+            "version": "GLM-5.3"
+          },
+          "harness": {
+            "id": "kimi-code",
+            "name": "KimiCode",
+            "version": "2.3.1"
+          },
+          "rank": null,
+          "score": 58.064516129032256,
+          "cost": 0.8986362903225806,
+          "started_tasks": 248,
+          "runtime_seconds": 2160.4475806451615,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/kimi-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.codex-0-164-0-baseten-catalog-1",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "codex",
+            "name": "Codex CLI",
+            "version": "0.164.0+baseten-catalog.1"
+          },
+          "rank": null,
+          "score": 67.33870967741936,
+          "cost": 0.1596252688172043,
+          "started_tasks": 248,
+          "runtime_seconds": 1836.733870967742,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/codex",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.claude-code-2-1-308",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "claude-code",
+            "name": "Claude Code",
+            "version": "2.1.308"
+          },
+          "rank": null,
+          "score": 68.14516129032258,
+          "cost": 0.19404193548387097,
+          "started_tasks": 248,
+          "runtime_seconds": 2452.875,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/claude-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.pi-1-4-0",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "pi",
+            "name": "Pi",
+            "version": "1.4.0"
+          },
+          "rank": null,
+          "score": 61.29032258064516,
+          "cost": 0.12876465053763442,
+          "started_tasks": 248,
+          "runtime_seconds": 2110.2862903225805,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.oh-my-pi-18-12-6",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "oh-my-pi",
+            "name": "Oh My Pi",
+            "version": "18.12.6"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.1439364247311828,
+          "started_tasks": 248,
+          "runtime_seconds": 2113.3669354838707,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/oh-my-pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.mini-swe-agent-2-4-6",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "mini-swe-agent",
+            "name": "mini-SWE-agent",
+            "version": "2.4.6"
+          },
+          "rank": null,
+          "score": 64.91935483870968,
+          "cost": 0.1423986559139785,
+          "started_tasks": 248,
+          "runtime_seconds": 1795.7379032258063,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/mini-swe-agent",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.hermes-0-22-5",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "hermes",
+            "name": "Hermes Agent",
+            "version": "0.22.5"
+          },
+          "rank": null,
+          "score": 62.5,
+          "cost": 0.1964383064516129,
+          "started_tasks": 248,
+          "runtime_seconds": 2129.076612903226,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/hermes",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.opencode-1-19-4",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "opencode",
+            "name": "OpenCode 1.19.4",
+            "version": "1.19.4"
+          },
+          "rank": null,
+          "score": 61.29032258064516,
+          "cost": 0.10837594086021506,
+          "started_tasks": 248,
+          "runtime_seconds": 2107.048387096774,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/opencode",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "deepseek-v4-1-flash-1017.kimi-code-2-3-1",
+          "model": {
+            "id": "deepseek-v4.1-flash-1017",
+            "name": "DeepSeek-V4.1-Flash-1017",
+            "version": "DeepSeek-V4.1-Flash-1017"
+          },
+          "harness": {
+            "id": "kimi-code",
+            "name": "KimiCode",
+            "version": "2.3.1"
+          },
+          "rank": null,
+          "score": 66.53225806451613,
+          "cost": 0.17543897849462367,
+          "started_tasks": 248,
+          "runtime_seconds": 2090.0967741935483,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/kimi-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontier-harness-eval-1.1-glm-5.3",
+      "layer": "harness",
+      "benchmark": {
+        "id": "frontier-harness-eval",
+        "name": "FrontierHarness Eval",
+        "version": "1.1"
+      },
+      "task_set": {
+        "id": "frontier-harness-eval",
+        "version": "v1.1.0",
+        "task_count": 62
+      },
+      "protocol": {
+        "evaluator_version": "FrontierHarness Eval 1.1",
+        "environment_id": "runta",
+        "settings_id": "baseten-max-glm-5.3",
+        "budget_id": "fhe-1.1-four-attempts",
+        "description": "Baseten · max 推理 · Runta · 62 个锁定任务各 4 次。基础设施失败不计分，核实违规的成功按失败计。"
+      },
+      "fixed_model": {
+        "id": "glm-5.3",
+        "name": "GLM-5.3",
+        "version": "GLM-5.3"
+      },
+      "fixed_harness": null,
+      "metric": {
+        "id": "pass-rate",
+        "label": "任务通过率",
+        "unit": "percentage_points",
+        "better": "higher",
+        "scale_min": 0,
+        "scale_max": 100
+      },
+      "cost_basis": {
+        "unit": "usd_per_task",
+        "scope": "已计费有效尝试按任务取均值，再对任务等权平均。耗时为 Agent 与验证器执行时间。",
+        "metering_id": "fhe-v1.1-usd-per-task",
+        "pricing_at": null,
+        "input_token_share": null
+      },
+      "runs": [
+        {
+          "subject_id": "codex-0-164-0-baseten-catalog-1",
+          "model": null,
+          "harness": {
+            "id": "codex",
+            "name": "Codex CLI",
+            "version": "0.164.0+baseten-catalog.1"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.4629569892473118,
+          "started_tasks": 248,
+          "runtime_seconds": 1245.0524193548388,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/codex",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "claude-code-2-1-308",
+          "model": null,
+          "harness": {
+            "id": "claude-code",
+            "name": "Claude Code",
+            "version": "2.1.308"
+          },
+          "rank": null,
+          "score": 54.435483870967744,
+          "cost": 0.9628942204301075,
+          "started_tasks": 248,
+          "runtime_seconds": 2566.4314516129034,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/claude-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "pi-1-4-0",
+          "model": null,
+          "harness": {
+            "id": "pi",
+            "name": "Pi",
+            "version": "1.4.0"
+          },
+          "rank": null,
+          "score": 56.45161290322581,
+          "cost": 0.8754112903225807,
+          "started_tasks": 248,
+          "runtime_seconds": 2188.891129032258,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "oh-my-pi-18-12-6",
+          "model": null,
+          "harness": {
+            "id": "oh-my-pi",
+            "name": "Oh My Pi",
+            "version": "18.12.6"
+          },
+          "rank": null,
+          "score": 54.435483870967744,
+          "cost": 0.9451181451612903,
+          "started_tasks": 248,
+          "runtime_seconds": 2385.6370967741937,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/oh-my-pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "mini-swe-agent-2-4-6",
+          "model": null,
+          "harness": {
+            "id": "mini-swe-agent",
+            "name": "mini-SWE-agent",
+            "version": "2.4.6"
+          },
+          "rank": null,
+          "score": 54.03225806451613,
+          "cost": 1.0978217741935483,
+          "started_tasks": 248,
+          "runtime_seconds": 2543.375,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/mini-swe-agent",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "hermes-0-22-5",
+          "model": null,
+          "harness": {
+            "id": "hermes",
+            "name": "Hermes Agent",
+            "version": "0.22.5"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.9561060483870968,
+          "started_tasks": 248,
+          "runtime_seconds": 2571.8346774193546,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/hermes",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "opencode-1-19-4",
+          "model": null,
+          "harness": {
+            "id": "opencode",
+            "name": "OpenCode 1.19.4",
+            "version": "1.19.4"
+          },
+          "rank": null,
+          "score": 54.03225806451613,
+          "cost": 0.8751217741935484,
+          "started_tasks": 248,
+          "runtime_seconds": 2469.0080645161293,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/opencode",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "kimi-code-2-3-1",
+          "model": null,
+          "harness": {
+            "id": "kimi-code",
+            "name": "KimiCode",
+            "version": "2.3.1"
+          },
+          "rank": null,
+          "score": 58.064516129032256,
+          "cost": 0.8986362903225806,
+          "started_tasks": 248,
+          "runtime_seconds": 2160.4475806451615,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "glm-5.3/kimi-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontier-harness-eval-1.1-deepseek-v4.1-flash-1017",
+      "layer": "harness",
+      "benchmark": {
+        "id": "frontier-harness-eval",
+        "name": "FrontierHarness Eval",
+        "version": "1.1"
+      },
+      "task_set": {
+        "id": "frontier-harness-eval",
+        "version": "v1.1.0",
+        "task_count": 62
+      },
+      "protocol": {
+        "evaluator_version": "FrontierHarness Eval 1.1",
+        "environment_id": "runta",
+        "settings_id": "baseten-max-deepseek-v4.1-flash-1017",
+        "budget_id": "fhe-1.1-four-attempts",
+        "description": "Baseten · max 推理 · Runta · 62 个锁定任务各 4 次。基础设施失败不计分，核实违规的成功按失败计。"
+      },
+      "fixed_model": {
+        "id": "deepseek-v4.1-flash-1017",
+        "name": "DeepSeek-V4.1-Flash-1017",
+        "version": "DeepSeek-V4.1-Flash-1017"
+      },
+      "fixed_harness": null,
+      "metric": {
+        "id": "pass-rate",
+        "label": "任务通过率",
+        "unit": "percentage_points",
+        "better": "higher",
+        "scale_min": 0,
+        "scale_max": 100
+      },
+      "cost_basis": {
+        "unit": "usd_per_task",
+        "scope": "已计费有效尝试按任务取均值，再对任务等权平均。耗时为 Agent 与验证器执行时间。",
+        "metering_id": "fhe-v1.1-usd-per-task",
+        "pricing_at": null,
+        "input_token_share": null
+      },
+      "runs": [
+        {
+          "subject_id": "codex-0-164-0-baseten-catalog-1",
+          "model": null,
+          "harness": {
+            "id": "codex",
+            "name": "Codex CLI",
+            "version": "0.164.0+baseten-catalog.1"
+          },
+          "rank": null,
+          "score": 67.33870967741936,
+          "cost": 0.1596252688172043,
+          "started_tasks": 248,
+          "runtime_seconds": 1836.733870967742,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/codex",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "claude-code-2-1-308",
+          "model": null,
+          "harness": {
+            "id": "claude-code",
+            "name": "Claude Code",
+            "version": "2.1.308"
+          },
+          "rank": null,
+          "score": 68.14516129032258,
+          "cost": 0.19404193548387097,
+          "started_tasks": 248,
+          "runtime_seconds": 2452.875,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/claude-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "pi-1-4-0",
+          "model": null,
+          "harness": {
+            "id": "pi",
+            "name": "Pi",
+            "version": "1.4.0"
+          },
+          "rank": null,
+          "score": 61.29032258064516,
+          "cost": 0.12876465053763442,
+          "started_tasks": 248,
+          "runtime_seconds": 2110.2862903225805,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "oh-my-pi-18-12-6",
+          "model": null,
+          "harness": {
+            "id": "oh-my-pi",
+            "name": "Oh My Pi",
+            "version": "18.12.6"
+          },
+          "rank": null,
+          "score": 57.66129032258065,
+          "cost": 0.1439364247311828,
+          "started_tasks": 248,
+          "runtime_seconds": 2113.3669354838707,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/oh-my-pi",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "mini-swe-agent-2-4-6",
+          "model": null,
+          "harness": {
+            "id": "mini-swe-agent",
+            "name": "mini-SWE-agent",
+            "version": "2.4.6"
+          },
+          "rank": null,
+          "score": 64.91935483870968,
+          "cost": 0.1423986559139785,
+          "started_tasks": 248,
+          "runtime_seconds": 1795.7379032258063,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/mini-swe-agent",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "hermes-0-22-5",
+          "model": null,
+          "harness": {
+            "id": "hermes",
+            "name": "Hermes Agent",
+            "version": "0.22.5"
+          },
+          "rank": null,
+          "score": 62.5,
+          "cost": 0.1964383064516129,
+          "started_tasks": 248,
+          "runtime_seconds": 2129.076612903226,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/hermes",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "opencode-1-19-4",
+          "model": null,
+          "harness": {
+            "id": "opencode",
+            "name": "OpenCode 1.19.4",
+            "version": "1.19.4"
+          },
+          "rank": null,
+          "score": 61.29032258064516,
+          "cost": 0.10837594086021506,
+          "started_tasks": 248,
+          "runtime_seconds": 2107.048387096774,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/opencode",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "kimi-code-2-3-1",
+          "model": null,
+          "harness": {
+            "id": "kimi-code",
+            "name": "KimiCode",
+            "version": "2.3.1"
+          },
+          "rank": null,
+          "score": 66.53225806451613,
+          "cost": 0.17543897849462367,
+          "started_tasks": 248,
+          "runtime_seconds": 2090.0967741935483,
+          "evidence": [
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://frontierharness.org/leaderboard/v1.1/deepseek-v4.1-flash-1017/",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": "deepseek-v4.1-flash-1017/kimi-code",
+              "kind": "primary"
+            },
+            {
+              "source_id": "frontier_harness_eval",
+              "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+              "observed_at": "2026-11-28T07:43:54Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artificial-analysis-5.0.2",
+      "layer": "model",
+      "benchmark": {
+        "id": "artificial-analysis-index",
+        "name": "Artificial Analysis Intelligence Index",
+        "version": "5.0.2"
+      },
+      "task_set": {
+        "id": "artificial-analysis-index",
+        "version": "5.0.2",
+        "task_count": null
+      },
+      "protocol": {
+        "evaluator_version": "Artificial Analysis Intelligence Index 5.0.2",
+        "environment_id": "artificial-analysis-protocol",
+        "settings_id": "published-xhigh",
+        "budget_id": "published-evaluation",
+        "description": "收录同一上游评测版本中标注 xhigh 且无回退变体的运行。"
+      },
+      "fixed_model": null,
+      "fixed_harness": null,
+      "metric": {
+        "id": "overall",
+        "label": "能力指数",
+        "unit": "points",
+        "better": "higher",
+        "scale_min": null,
+        "scale_max": null
+      },
+      "cost_basis": {
+        "unit": "usd_per_task",
+        "scope": "上游 Intelligence Index 各评测归一后的平均单任务费用。",
+        "metering_id": "artificial-analysis-5.0.2-per-task",
+        "pricing_at": null,
+        "input_token_share": null
+      },
+      "runs": [
+        {
+          "subject_id": "gpt-6-2-astra.xhigh",
+          "model": {
+            "id": "gpt-6-2-astra",
+            "name": "GPT-6.2 Astra",
+            "version": "GPT-6.2 Astra"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 61.762252739159,
+          "cost": 2.5211433764120375,
+          "started_tasks": null,
+          "runtime_seconds": 537.5508504129949,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "592572d5-f789-4106-abbc-fadf2206d10b",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gemini-4-neon.xhigh",
+          "model": {
+            "id": "gemini-4-neon",
+            "name": "Gemini 4 Neon",
+            "version": "Gemini 4 Neon"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 61.5497642907825,
+          "cost": 6.444838101104699,
+          "started_tasks": null,
+          "runtime_seconds": 1571.6929130423098,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gpt-6-2-sol.xhigh",
+          "model": {
+            "id": "gpt-6-2-sol",
+            "name": "GPT-6.2 Sol",
+            "version": "GPT-6.2 Sol"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 55.6340966236337,
+          "cost": 0.6479676730055945,
+          "started_tasks": null,
+          "runtime_seconds": 436.21538169560756,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "27c326a6-ec9b-415f-a29e-b1f4927484dc",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gemini-4-hydrogen.xhigh",
+          "model": {
+            "id": "gemini-4-hydrogen",
+            "name": "Gemini 4 Hydrogen",
+            "version": "Gemini 4 Hydrogen"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 54.0707438832693,
+          "cost": 3.1601590757006157,
+          "started_tasks": null,
+          "runtime_seconds": 860.3956508398071,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "dad0e3b1-e3e7-477a-99f9-c14457a91114",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gpt-6-1-terra.xhigh",
+          "model": {
+            "id": "gpt-6-1-terra",
+            "name": "GPT-6.1 Terra",
+            "version": "GPT-6.1 Terra"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 45.250051789066,
+          "cost": 0.40068900166662513,
+          "started_tasks": null,
+          "runtime_seconds": 442.05057107468696,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "e8d443ba-8aca-4830-a186-ae869bb9c6fe",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "grok-4-7.xhigh",
+          "model": {
+            "id": "grok-4-7",
+            "name": "Grok 4.7",
+            "version": "Grok 4.7"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 35.3663261006589,
+          "cost": 7.771539401587139,
+          "started_tasks": null,
+          "runtime_seconds": 1352.6949892091404,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "59627802-1546-422c-9a65-65b61c022d36",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "claude-haiku-5-5.xhigh",
+          "model": {
+            "id": "claude-haiku-5-5",
+            "name": "Claude Haiku 5.5",
+            "version": "Claude Haiku 5.5"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 34.5882708981578,
+          "cost": 0.24836110126596478,
+          "started_tasks": null,
+          "runtime_seconds": 583.5149158723844,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "41b5bf5e-daf6-42d9-b8d1-60e340a3028d",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "muse-ember.xhigh",
+          "model": {
+            "id": "muse-ember",
+            "name": "Muse Ember",
+            "version": "Muse Ember"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 34.1654659114838,
+          "cost": 0.1162277983030469,
+          "started_tasks": null,
+          "runtime_seconds": 187.69993478144443,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "7a64ffc4-36c3-4369-981e-73abdd6ff5e2",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "muse-spark-open.xhigh",
+          "model": {
+            "id": "muse-spark-open",
+            "name": "Muse Spark Open",
+            "version": "Muse Spark Open"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 24.8815868992913,
+          "cost": 1.7656761794720652,
+          "started_tasks": null,
+          "runtime_seconds": 335.95638134480373,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "3661c8fb-caf7-4118-aa18-65b84fea8e44",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gpt-6-luna.xhigh",
+          "model": {
+            "id": "gpt-6-luna",
+            "name": "GPT-6 Luna",
+            "version": "GPT-6 Luna"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 23.4508728089378,
+          "cost": 0.10409320921120957,
+          "started_tasks": null,
+          "runtime_seconds": 343.97545879650863,
+          "evidence": [
+            {
+              "source_id": "artificial_analysis_models",
+              "source_url": "https://artificialanalysis.ai/leaderboards/models",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "19813eb2-460a-475c-af65-810bb8660fec",
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "livebench-2.0-20261106",
+      "layer": "model",
+      "benchmark": {
+        "id": "livebench",
+        "name": "LiveBench",
+        "version": "2.0/2026-11-06"
+      },
+      "task_set": {
+        "id": "livebench",
+        "version": "2026-11-06",
+        "task_count": null
+      },
+      "protocol": {
+        "evaluator_version": "LiveBench 2.0/2026-11-06",
+        "environment_id": "livebench-weighted-overall",
+        "settings_id": "published-xhigh",
+        "budget_id": "published-evaluation",
+        "description": "收录同一上游评测版本中标注 xhigh 且无回退变体的运行。"
+      },
+      "fixed_model": null,
+      "fixed_harness": null,
+      "metric": {
+        "id": "overall",
+        "label": "Overall 得分",
+        "unit": "percentage_points",
+        "better": "higher",
+        "scale_min": 0,
+        "scale_max": 100
+      },
+      "cost_basis": {
+        "unit": "usd_per_task",
+        "scope": "用上游表格的总支出除以报告的任务数量。",
+        "metering_id": "livebench-2.0-20261106-per-task",
+        "pricing_at": null,
+        "input_token_share": null
+      },
+      "runs": [
+        {
+          "subject_id": "gemini-4-neon.xhigh",
+          "model": {
+            "id": "gemini-4-neon",
+            "name": "Gemini 4 Neon",
+            "version": "Gemini 4 Neon"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 87.44,
+          "cost": 2.3205010858369097,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "gemini-4-neon",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "claude-fable-5-2.xhigh",
+          "model": {
+            "id": "claude-fable-5-2",
+            "name": "Claude Fable 5.2",
+            "version": "Claude Fable 5.2"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 84.88,
+          "cost": 8.36072563948498,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "claude-fable-5.2",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "gemini-4-hydrogen.xhigh",
+          "model": {
+            "id": "gemini-4-hydrogen",
+            "name": "Gemini 4 Hydrogen",
+            "version": "Gemini 4 Hydrogen"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 77.0,
+          "cost": 1.4811830987124461,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "gemini-4-hydrogen",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "qwen4-max.xhigh",
+          "model": {
+            "id": "qwen4-max",
+            "name": "Qwen4-Max",
+            "version": "Qwen4-Max"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 73.06,
+          "cost": 0.5071170965665236,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "qwen4-max",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "grok-4-7.xhigh",
+          "model": {
+            "id": "grok-4-7",
+            "name": "Grok 4.7",
+            "version": "Grok 4.7"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 67.91,
+          "cost": 2.8349682832618024,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "grok-4.7",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "grok-4-6.xhigh",
+          "model": {
+            "id": "grok-4-6",
+            "name": "Grok 4.6",
+            "version": "Grok 4.6"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 63.51,
+          "cost": 1.22092939055794,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "grok-4.6",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "inkling-2-small.xhigh",
+          "model": {
+            "id": "inkling-2-small",
+            "name": "Inkling 2 Small",
+            "version": "Inkling 2 Small"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 62.82,
+          "cost": 0.18506069957081545,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "inkling-2-small",
+              "kind": "primary"
+            }
+          ]
+        },
+        {
+          "subject_id": "inkling-2-mini.xhigh",
+          "model": {
+            "id": "inkling-2-mini",
+            "name": "Inkling 2 Mini",
+            "version": "Inkling 2 Mini"
+          },
+          "harness": null,
+          "rank": null,
+          "score": 54.93,
+          "cost": 0.08677382832618026,
+          "started_tasks": null,
+          "runtime_seconds": null,
+          "evidence": [
+            {
+              "source_id": "livebench",
+              "source_url": "https://livebench.ai/data/20261106/table.csv",
+              "observed_at": "2026-11-28T07:37:58.190919Z",
+              "published_at": null,
+              "external_id": "inkling-2-mini",
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "composites": [
+    {
+      "id": "public-model-xhigh-midrank-v1",
+      "label": "模型能力 · 两榜百分位",
+      "layer": "model",
+      "method": "weighted_midrank_v1",
+      "components": [
+        {
+          "cohort_id": "artificial-analysis-5.0.2",
+          "weight_pct": 50
+        },
+        {
+          "cohort_id": "livebench-2.0-20261106",
+          "weight_pct": 50
+        }
+      ]
+    }
+  ]
+}

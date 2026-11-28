@@ -49,3 +49,20 @@ uv run frontier-pulse report-benchmarks
 `collect-benchmarks` 默认读取 `config/` 的全部八个榜单源，支持 `--config-dir`、`--db`、`--out-dir` 及逗号分隔的 `--sources`。数据库和导出默认位于 `.frontier-pulse/`。输出包含 `benchmarks/latest.md`、`benchmarks/latest.json` 及按 UTC 日期命名的 JSON。单源失败会写入运行清单，整批均失败时保存清单并以退出码 1 结束。
 
 `report-benchmarks` 从 SQLite 离线重建最新批次，支持 `--db`、`--out` 和 `--json-out`。 [榜单数据契约](docs/ARCHITECTURE.md#m1-榜单契约)
+
+## 情报看板
+
+使用 Node 24.15 或更新的 Node 24.x。从仓库根目录运行以下命令。
+
+```sh
+cd dashboard
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+`npm run dev` 提供本地开发服务器。四个视图支持深链，例如 `?domain=ai#benchmarks`。主题偏好和个人工具状态保存在当前浏览器。内置初始快照来自公开榜单、目录及官方发行记录，页面显示真实采集与生成时点。 [看板设计](docs/UI_DESIGN_SPEC.md) · [数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
+
+GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。归档分支有清单时，工作流会校验并发布该提交里的数据。数据分支建立后、首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)

@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "domain": "ai",
+  "snapshot_id": "20261128T074500Z-bootstrap-v1",
+  "snapshot_date": "2026-11-28",
+  "generated_at": "2026-11-28T07:45:00Z",
+  "digest_id": "ai-2026-11-28",
+  "scoring_version": "bootstrap-editorial-v1",
+  "daily_limit": 10,
+  "weights_pct": {
+    "novelty": 30,
+    "utility": 25,
+    "authority": 20,
+    "value": 10,
+    "safety": 15
+  },
+  "items": [
+    {
+      "id": "fhe-fixed-model",
+      "module": "benchmarks",
+      "title": "FrontierHarness Eval v1.1 · 固定模型看 Harness",
+      "summary": "公开结果可按 GLM-5.3 或 DeepSeek-V4.1-Flash-1017 比较脚手架表现。每个模型评测 62 个任务。",
+      "scores": {
+        "novelty": 90,
+        "utility": 93,
+        "authority": 95,
+        "value": 88,
+        "safety": 84
+      },
+      "score": 90.65,
+      "related": {
+        "snapshot_id": "20261128T074500Z-bootstrap-v1",
+        "record_id": "codex-0-164-0-baseten-catalog-1",
+        "cohort_id": "frontier-harness-eval-1.1-glm-5.3"
+      },
+      "evidence": [
+        {
+          "source_id": "frontier_harness_eval",
+          "source_url": "https://frontierharness.org/leaderboard/v1.1/glm-5.3/",
+          "observed_at": "2026-11-28T07:43:54Z",
+          "published_at": null,
+          "external_id": "glm-5.3/codex",
+          "kind": "primary"
+        },
+        {
+          "source_id": "frontier_harness_eval",
+          "source_url": "https://github.com/frontier-harness-eval/eval/blob/660291ecc8961a7c818996602adf8c6f2842c577/suites/baseten-eval.json",
+          "observed_at": "2026-11-28T07:43:54Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "id": "paseo-release",
+      "module": "ecosystem",
+      "title": "Paseo v0.18.1 已发布",
+      "summary": "可从版本页核对安装包与发布记录。工具雷达收录工作区浏览器入口和用法。",
+      "scores": {
+        "novelty": 84,
+        "utility": 90,
+        "authority": 94,
+        "value": 76,
+        "safety": 80
+      },
+      "score": 86.1,
+      "related": {
+        "snapshot_id": "20261128T074500Z-bootstrap-v1",
+        "record_id": "paseo-0.18.1",
+        "cohort_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1",
+          "observed_at": "2026-11-28T07:38:34Z",
+          "published_at": "2026-11-27T18:06:05Z",
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "id": "livebench-release",
+      "module": "benchmarks",
+      "title": "LiveBench · 11 月 6 日评测版本",
+      "summary": "模型层保留上游 Overall 得分和单任务费用，可在同一版本查看能力与成本。",
+      "scores": {
+        "novelty": 75,
+        "utility": 86,
+        "authority": 93,
+        "value": 80,
+        "safety": 85
+      },
+      "score": 83.35,
+      "related": {
+        "snapshot_id": "20261128T074500Z-bootstrap-v1",
+        "record_id": "gemini-4-neon.xhigh",
+        "cohort_id": "livebench-2.0-20261106"
+      },
+      "evidence": [
+        {
+          "source_id": "livebench",
+          "source_url": "https://livebench.ai/data/20261106/table.csv",
+          "observed_at": "2026-11-28T07:37:58.190919Z",
+          "published_at": null,
+          "external_id": "gemini-4-neon",
+          "kind": "primary"
+        }
+      ],
+      "rank": 3
+    },
+    {
+      "id": "skills-cli-release",
+      "module": "extensions",
+      "title": "Skills CLI v1.9.1 · 固定分发版本",
+      "summary": "扩展条目列出经核对的分发版本。安装前可展开文件写入和网络范围。",
+      "scores": {
+        "novelty": 81,
+        "utility": 87,
+        "authority": 91,
+        "value": 79,
+        "safety": 65
+      },
+      "score": 81.9,
+      "related": {
+        "snapshot_id": "20261128T074500Z-bootstrap-v1",
+        "record_id": "skills-cli",
+        "cohort_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1",
+          "observed_at": "2026-11-28T07:38:38Z",
+          "published_at": "2026-11-27T05:06:21Z",
+          "external_id": null,
+          "kind": "primary"
+        },
+        {
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://www.npmjs.com/package/skills/v/1.9.1",
+          "observed_at": "2026-11-28T07:45:00Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "rank": 4
+    },
+    {
+      "id": "codex-release",
+      "module": "ecosystem",
+      "title": "Codex CLI 0.172.0 · 官方版本记录",
+      "summary": "工具条目保留版本和原始发布页，便于回查运行环境。",
+      "scores": {
+        "novelty": 75,
+        "utility": 81,
+        "authority": 92,
+        "value": 71,
+        "safety": 79
+      },
+      "score": 80.1,
+      "related": {
+        "snapshot_id": "20261128T074500Z-bootstrap-v1",
+        "record_id": "codex-cli-0.172.0",
+        "cohort_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0",
+          "observed_at": "2026-11-28T07:38:37Z",
+          "published_at": "2026-11-24T00:03:55Z",
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "rank": 5
+    }
+  ],
+  "alerts": []
+}

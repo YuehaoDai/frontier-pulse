@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "domain": "ai",
+  "snapshot_id": "20261128T074500Z-bootstrap-v1",
+  "snapshot_date": "2026-11-28",
+  "generated_at": "2026-11-28T07:45:00Z",
+  "tools": [
+    {
+      "id": "paseo",
+      "name": "Paseo",
+      "category_id": "agent_workspace_orchestration",
+      "summary": "在同一工作区管理编码 Agent、工作树和交付进度。",
+      "upstream_url": "https://github.com/getpaseo/paseo",
+      "evidence": [
+        {
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo",
+          "observed_at": "2026-11-28T07:38:27Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "relations": [
+        {
+          "type": "integrates_with",
+          "target_tool_id": "paseo-browser",
+          "criterion": "工作区内的页面验证",
+          "summary": "可在工作区打开浏览器标签，按快照引用控制页面元素。",
+          "evidence": [
+            {
+              "source_id": "paseo_repo",
+              "source_url": "https://github.com/getpaseo/paseo/blob/main/public-docs/browser.zh-CN.md",
+              "observed_at": "2026-11-28T07:42:05Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paseo-browser",
+      "name": "Paseo 内置浏览器",
+      "category_id": "agent_interaction_surfaces",
+      "summary": "工作区内查看页面快照、操作控件并排查界面问题。",
+      "upstream_url": "https://github.com/getpaseo/paseo/blob/main/public-docs/browser.zh-CN.md",
+      "evidence": [
+        {
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/blob/main/public-docs/browser.zh-CN.md",
+          "observed_at": "2026-11-28T07:42:05Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "relations": [
+        {
+          "type": "related_to",
+          "target_tool_id": "paseo",
+          "criterion": "工作区内的浏览器标签",
+          "summary": "与 Paseo 的桌面工作区共享入口。",
+          "evidence": [
+            {
+              "source_id": "paseo_repo",
+              "source_url": "https://github.com/getpaseo/paseo/blob/main/public-docs/browser.zh-CN.md",
+              "observed_at": "2026-11-28T07:42:05Z",
+              "published_at": null,
+              "external_id": null,
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontier-harness-eval",
+      "name": "FrontierHarness Eval",
+      "category_id": "eval_observability",
+      "summary": "公开任务定义、脚手架运行配置与对照结果。",
+      "upstream_url": "https://frontierharness.org/leaderboard/v1.1/",
+      "evidence": [
+        {
+          "source_id": "frontier_harness_eval_repo",
+          "source_url": "https://github.com/frontier-harness-eval/eval/tree/release/v1.1",
+          "observed_at": "2026-11-28T07:43:54Z",
+          "published_at": null,
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "codex-cli",
+      "name": "Codex CLI",
+      "category_id": "agent_interaction_surfaces",
+      "summary": "从命令行运行编码 Agent，仓库发布可核对的 CLI 版本。",
+      "upstream_url": "https://github.com/openai/codex",
+      "evidence": [
+        {
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0",
+          "observed_at": "2026-11-28T07:38:37Z",
+          "published_at": "2026-11-24T00:03:55Z",
+          "external_id": null,
+          "kind": "primary"
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "events": [
+    {
+      "id": "paseo-0.18.1",
+      "tool_id": "paseo",
+      "kind": "release",
+      "version": "v0.18.1",
+      "title": "Paseo v0.18.1",
+      "summary": "上游发布说明附版本记录和安装包。",
+      "evidence": [
+        {
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1",
+          "observed_at": "2026-11-28T07:38:34Z",
+          "published_at": "2026-11-27T18:06:05Z",
+          "external_id": null,
+          "kind": "primary"
+        }
+      ]
+    },
+    {
+      "id": "codex-cli-0.172.0",
+      "tool_id": "codex-cli",
+      "kind": "release",
+      "version": "rust-v0.172.0",
+      "title": "Codex CLI 0.172.0",
+      "summary": "上游版本记录可用于核对升级与复现环境。",
+      "evidence": [
+        {
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0",
+          "observed_at": "2026-11-28T07:38:37Z",
+          "published_at": "2026-11-24T00:03:55Z",
+          "external_id": null,
+          "kind": "primary"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T07:45:00Z",
+  "default_domain": "ai",
+  "publication": "bootstrap",
+  "domains": [
+    {
+      "domain": "ai",
+      "label": "AI",
+      "timezone": "Asia/Shanghai",
+      "taxonomy_version": 1,
+      "source_health": [
+        {
+          "source_id": "frontier_harness_eval",
+          "label": "FrontierHarness Eval",
+          "source_url": "https://frontierharness.org/leaderboard/v1.1/",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:43:54Z",
+          "last_success_at": "2026-11-28T07:43:54Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "artificial_analysis_models",
+          "label": "Artificial Analysis Models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:37:58.190919Z",
+          "last_success_at": "2026-11-28T07:37:58.190919Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "livebench",
+          "label": "LiveBench",
+          "source_url": "https://livebench.ai/",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:37:58.190919Z",
+          "last_success_at": "2026-11-28T07:37:58.190919Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "skills_sh_leaderboard",
+          "label": "skills.sh Leaderboard",
+          "source_url": "https://www.skills.sh/",
+          "cadence": "weekly",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:42:06Z",
+          "last_success_at": "2026-11-28T07:42:06Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "official_mcp_registry",
+          "label": "Official MCP Registry",
+          "source_url": "https://registry.modelcontextprotocol.io/",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:44:28Z",
+          "last_success_at": "2026-11-28T07:44:28Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "vercel_skills_repo",
+          "label": "Vercel Skills",
+          "source_url": "https://github.com/vercel-labs/skills",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:38:38Z",
+          "last_success_at": "2026-11-28T07:38:38Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "paseo_repo",
+          "label": "Paseo",
+          "source_url": "https://github.com/getpaseo/paseo",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:38:34Z",
+          "last_success_at": "2026-11-28T07:38:34Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "codex_repo",
+          "label": "Codex",
+          "source_url": "https://github.com/openai/codex",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:38:37Z",
+          "last_success_at": "2026-11-28T07:38:37Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "frontier_harness_eval_repo",
+          "label": "FrontierHarness 仓库",
+          "source_url": "https://github.com/frontier-harness-eval/eval",
+          "cadence": "daily",
+          "status": "ok",
+          "attempted_at": "2026-11-28T07:43:54Z",
+          "last_success_at": "2026-11-28T07:43:54Z",
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "skills_sh_trending",
+          "label": "skills.sh Trending",
+          "source_url": "https://www.skills.sh/trending",
+          "cadence": "daily",
+          "status": "not_run",
+          "attempted_at": null,
+          "last_success_at": null,
+          "next_due_at": null,
+          "issue": null
+        },
+        {
+          "source_id": "smol_ai_news",
+          "label": "AINews",
+          "source_url": "https://news.smol.ai/",
+          "cadence": "daily",
+          "status": "not_run",
+          "attempted_at": null,
+          "last_success_at": null,
+          "next_due_at": null,
+          "issue": null
+        }
+      ],
+      "modules": {
+        "benchmarks": {
+          "status": "partial",
+          "path": "snapshots/ai/2026-11-28/20261128T074500Z-bootstrap-v1/benchmarks.json",
+          "snapshot_id": "20261128T074500Z-bootstrap-v1",
+          "generated_at": "2026-11-28T07:45:00Z",
+          "stale_after": "2026-11-29T07:45:00Z",
+          "source_ids": [
+            "frontier_harness_eval",
+            "artificial_analysis_models",
+            "livebench"
+          ],
+          "issue": {
+            "code": "incomplete",
+            "message": "内置快照收录已核对的公开榜单与代表性运行。定时归档启用后更新覆盖。"
+          }
+        },
+        "extensions": {
+          "status": "partial",
+          "path": "snapshots/ai/2026-11-28/20261128T074500Z-bootstrap-v1/extensions.json",
+          "snapshot_id": "20261128T074500Z-bootstrap-v1",
+          "generated_at": "2026-11-28T07:45:00Z",
+          "stale_after": "2026-11-29T07:45:00Z",
+          "source_ids": [
+            "skills_sh_leaderboard",
+            "official_mcp_registry",
+            "vercel_skills_repo",
+            "skills_sh_trending"
+          ],
+          "issue": {
+            "code": "incomplete",
+            "message": "当前只有已核对的存量统计，尚无同源七日增量。"
+          }
+        },
+        "ecosystem": {
+          "status": "partial",
+          "path": "snapshots/ai/2026-11-28/20261128T074500Z-bootstrap-v1/ecosystem.json",
+          "snapshot_id": "20261128T074500Z-bootstrap-v1",
+          "generated_at": "2026-11-28T07:45:00Z",
+          "stale_after": "2026-11-29T07:45:00Z",
+          "source_ids": [
+            "paseo_repo",
+            "frontier_harness_eval_repo",
+            "codex_repo",
+            "smol_ai_news"
+          ],
+          "issue": {
+            "code": "incomplete",
+            "message": "当前工具记录来自公开观察清单，定时采集尚未运行。"
+          }
+        },
+        "digest": {
+          "status": "fresh",
+          "path": "snapshots/ai/2026-11-28/20261128T074500Z-bootstrap-v1/digest.json",
+          "snapshot_id": "20261128T074500Z-bootstrap-v1",
+          "generated_at": "2026-11-28T07:45:00Z",
+          "stale_after": "2026-11-29T07:45:00Z",
+          "source_ids": [
+            "frontier_harness_eval",
+            "livebench",
+            "paseo_repo",
+            "vercel_skills_repo",
+            "codex_repo"
+          ],
+          "issue": null
+        }
+      }
+    }
+  ]
+}

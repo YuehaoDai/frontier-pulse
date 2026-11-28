@@ -40,7 +40,7 @@ type Family = Brand & { names: RegExp };
 
 const families: Family[] = [
   { id: "anthropic", label: "Anthropic", color: "#D97757", dark: "#F0A98E", mark: "starburst",
-    names: /\b(?:anthropic|claude)\b/i },
+    names: /\b(?:anthropic|claude|(?:fable|haiku|opus|sonnet)\s+\d)\b/i },
   { id: "openai", label: "OpenAI", color: "#10A37F", dark: "#56C5A5", mark: "knot",
     names: /\b(?:openai|codex|gpt(?:\b|[0-9])|o[134]\b|chatgpt)\b/i },
   { id: "google", label: "Google", color: "#2563EB", dark: "#88ACFF", mark: "sparkle",
@@ -55,7 +55,7 @@ const families: Family[] = [
   { id: "zhipu", label: "Zhipu / Z.ai", color: "#4F46E5", dark: "#A8A5FF", mark: "zigzag",
     names: /\b(?:zhipu|glm(?:\b|[0-9])|z[\s.-]?code|z\.ai)\b/i },
   { id: "alibaba", label: "Alibaba", color: "#7C3AED", dark: "#C0A2FF", mark: "prism", names: /\b(?:alibaba|qwen)(?=\b|\d)/i },
-  { id: "meta", label: "Meta", color: "#0668E1", dark: "#75B2FF", mark: "loop", names: /\b(?:meta|llama)(?=\b|\d)/i },
+  { id: "meta", label: "Meta", color: "#0668E1", dark: "#75B2FF", mark: "loop", names: /\b(?:meta|llama|muse)(?=\b|\d)/i },
   { id: "mistral", label: "Mistral", color: "#D97706", dark: "#F3BC67", mark: "stair",
     names: /\b(?:mistral|devstral|magistral|pixtral|codestral)(?=\b|\d)/i },
   { id: "minimax", label: "MiniMax", color: "#BE2F59", dark: "#F497B4", mark: "waves", names: /\bmini[\s-]?max\b/i },
@@ -67,7 +67,7 @@ const families: Family[] = [
     names: /\b(?:cohere|command[\s-]?[ar]\b|north mini)\b/i },
   { id: "nvidia", label: "NVIDIA", color: "#5D820F", dark: "#BAE46A", mark: "eye", names: /\b(?:nvidia|nemotron)\b/i },
   { id: "cognition", label: "Cognition", color: "#575C6D", dark: "#AEBCD4", mark: "chevrons",
-    names: /\b(?:cognition|devin)\b/i },
+    names: /\b(?:cognition|devin|swe-[12](?:\.\d+)?)\b/i },
   { id: "cursor", label: "Cursor", color: "#383B42", dark: "#D8DCE5", mark: "cube", names: /\bcursor\b/i },
   { id: "windsurf", label: "Windsurf", color: "#0C756A", dark: "#83DACA", mark: "wave", names: /\b(?:windsurf|cascade)\b/i },
   { id: "opencode", label: "OpenCode", color: "#5753A2", dark: "#AEA9EE", mark: "terminal", names: /\bopen[\s-]?code\b/i },

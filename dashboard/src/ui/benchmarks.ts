@@ -324,9 +324,24 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       tableBody.replaceChildren(...ordered.map(({ run }) => rows.get(run.subject_id)!.row));
     }
 
-    const plot = analysis.points.length
-      ? paretoPlot(board, analysis, sources, choice.run, selectRun, inspectRun)
-      : scoreBars(board, choice.run, selectRun, inspectRun);
+    const scatter = analysis.points.length ? paretoPlot(board, analysis, sources, choice.run, selectRun, inspectRun) : null;
+    const bars = scoreBars(board, choice.run, selectRun, inspectRun);
+    let plot = scatter ?? bars;
+    const plotSlot = html("div", { class: "plot-slot" }, plot.figure);
+    const viewSwitch = scatter ? toggleGroup("图表视图", "chart-view", { scatter: "帕累托散点", bars: "品牌柱图" },
+      "scatter", (value) => {
+        const next = value === "bars" ? bars : scatter;
+        if (plot === next) return;
+        unmountPlot?.();
+        plot = next;
+        plotSlot.replaceChildren(plot.figure);
+        plot.filter(choice.brand);
+        plot.select(choice.run);
+        unmountPlot = plot.mount();
+        inspectRun(null);
+      }) : null;
+    const chartDesk = html("div", { class: "chart-desk" },
+      viewSwitch ? html("div", { class: "chart-view-switch" }, viewSwitch.group) : null, plotSlot);
 
     const headers: [string, SortKey?][] = [
       ["名次", "rank"], ["模型 / Harness"], ["得分", "score"], ["费用 (USD)", "cost"], ["帕累托状态"], ["证据"],
@@ -400,7 +415,7 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     };
 
     body.replaceChildren(boardInfo, legend.content,
-      html("div", { class: "analysis-split" }, plot.figure, inspector), matrix, historyBox);
+      html("div", { class: "analysis-split" }, chartDesk, inspector), matrix, historyBox);
     filterBrand(choice.brand);
     unmountPlot = plot.mount();
     if (historyBox.open) loadHistory();

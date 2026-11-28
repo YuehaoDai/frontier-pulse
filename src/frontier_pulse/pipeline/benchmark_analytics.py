@@ -264,6 +264,15 @@ def _aligned_identity(entry: BenchmarkEntry) -> tuple[str, str, str]:
     return align_entity_key(entry.layer, key), effort, variant
 
 
+def same_run_coverage(current: SourceFetchResult, previous: SourceFetchResult) -> bool:
+    if current.source_id != "cognition_frontiercode":
+        return True
+    # The ranked HTML table covers only each model's best tier. The release asset covers all runs.
+    return current.entries[0].raw_metadata.get("rank_basis") == (
+        previous.entries[0].raw_metadata.get("rank_basis")
+    )
+
+
 def detect_events(
     current: SourceFetchResult,
     previous: SourceFetchResult | None,
@@ -284,6 +293,8 @@ def detect_events(
     if current.entries[0].domain != previous.entries[0].domain or {
         entry.score_unit for entry in current.entries
     } != {entry.score_unit for entry in previous.entries}:
+        return []
+    if not same_run_coverage(current, previous):
         return []
 
     old = defaultdict(list)

@@ -41,6 +41,7 @@ from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from ..storage.state_archive import validate_state
+from .benchmark_analytics import same_run_coverage
 from .dashboard_benchmarks import build_benchmarks
 from .dashboard_extensions import build_extensions
 from .dashboard_pipeline import STAGE2_COMPLETED, build_pipeline
@@ -189,8 +190,8 @@ def _previous_events(config, stores, at, selected, distance) -> set[str]:
 
 
 def _digest(config, at, day, contents, selections, stores, llm, decision, distance) -> dict:
-    prev = [
-        previous
+    prev = {
+        row.source_id: previous
         for row in selections["benchmarks"].current
         if (
             previous := stores.benchmarks.source_history(
@@ -201,9 +202,12 @@ def _digest(config, at, day, contents, selections, stores, llm, decision, distan
                 before=True,
             )
         )
-    ]
-    history, _ = build_benchmarks(config, prev)
+    }
+    history, _ = build_benchmarks(config, list(prev.values()))
     sources = {row.source_id for selection in selections.values() for row in selection.current}
+    for row in selections["benchmarks"].current:
+        if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
+            sources.discard(row.source_id)
     candidates, alerts = build_candidates(
         contents,
         history,

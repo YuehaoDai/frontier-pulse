@@ -223,6 +223,30 @@ describe("dashboard views", () => {
     expect(element("[data-bar-run]").textContent).toContain("Gemini 1");
   });
 
+  it("switches a priced board to branded bars, ranks by cost or value and keeps the selected run", async () => {
+    const sample = records();
+    const [first] = sample.files.benchmarks.cohorts[0].runs;
+    first.model!.name = "Claude Opus";
+    first.harness!.name = "Codex";
+    await start("?domain=ai#benchmarks", false, undefined, sample);
+    expect(element('[data-chart-view="scatter"]').getAttribute("aria-pressed")).toBe("true");
+    click('[data-chart-view="bars"]');
+    const order = () => [...visible().querySelectorAll("[data-bar-run]")].map((node) => node.getAttribute("data-bar-run"));
+    expect(visible().querySelector("#pareto-chart")).toBeNull();
+    expect(order()).toEqual(["pair-a", "pair-b", "pair-d", "pair-e", "pair-c"]);
+    expect([...element('[data-bar-run="pair-a"]').querySelectorAll("svg")].map((node) => node.dataset.brand))
+      .toEqual(["anthropic", "openai"]);
+    click('[data-bar-sort="cost"]');
+    expect(order()).toEqual(["pair-c", "pair-b", "pair-d", "pair-a"]);
+    click('[data-bar-sort="value"]');
+    expect(order()).toEqual(["pair-b", "pair-d", "pair-a"]);
+    click('[data-bar-run="pair-b"]');
+    expect(element(".run-summary").textContent).toContain("PAIR-B");
+    expect(element('[data-bar-run="pair-b"]').getAttribute("aria-pressed")).toBe("true");
+    click('[data-chart-view="scatter"]');
+    expect(element('[data-run-point="pair-b"]').getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("sorts the benchmark matrix by cost and pins a run from anywhere on its row", async () => {
     await start("?domain=ai#benchmarks");
     const rows = () => [...visible().querySelectorAll<HTMLTableRowElement>("[data-ranking-id]")];

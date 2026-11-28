@@ -6,6 +6,7 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
+from .cli_extensions import register_extension_commands
 from .config import ConfigError, FrontierConfig, ModuleName, SourceTier, load_config
 
 
@@ -45,7 +46,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     summary = commands.add_parser("summary-config", help="summarize the configuration bundle")
     for command in (validate, summary):
         command.add_argument("--config-dir", type=Path, default=Path("config"), help="bundle path")
+    register_extension_commands(commands)
     args = parser.parse_args(argv)
+    if hasattr(args, "extension_handler"):
+        return args.extension_handler(args)
 
     try:
         config = load_config(args.config_dir)

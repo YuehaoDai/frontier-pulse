@@ -1,8 +1,11 @@
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -113,3 +116,108 @@ def test_pages_notification_posts_only_public_metadata(tmp_path, with_token, sna
     else:
         assert not request.exists()
         assert "PAGES_DISPATCH_TOKEN" in result.stdout
+
+
+def test_restored_legacy_archive_does_not_stage_a_second_publication(tmp_path):
+    from test_m3_publication import NOW, seed_batch
+
+    from frontier_pulse.config import load_config
+    from frontier_pulse.pipeline.publish import publish
+    from frontier_pulse.storage.state_archive import archive_state
+
+    bash, git = _bash(), shutil.which("git")
+    if not bash or not git:
+        pytest.skip("Bash and Git are required to exercise the workflow")
+
+    config_dir = WORKFLOWS.parents[1] / "config"
+    config = load_config(config_dir)
+    legacy, initial = tmp_path / "legacy.sqlite3", tmp_path / "initial"
+    state_path = Path("state/frontier-pulse.sqlite3")
+    seed_batch(legacy, config, NOW, ok=True)
+    with closing(sqlite3.connect(legacy)) as db, db:
+        row = json.loads(db.execute("SELECT item_json FROM extension_items").fetchone()[0])
+        row["description"] = "Request access from qa@example.invalid."
+        db.execute("UPDATE extension_items SET item_json=?", (json.dumps(row),))
+    publish([config], legacy, initial)
+    archive_state(legacy, initial / state_path)
+    first = (initial / state_path).read_bytes()
+    assert b"[redacted-email]" in first and b"qa@example.invalid" not in first
+
+    def run_git(cwd, *args):
+        return subprocess.run(
+            [git, *map(str, args)],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    run_git(initial, "init", "--quiet", "--initial-branch=data")
+    run_git(initial, "config", "core.autocrlf", "false")
+    run_git(initial, "add", ".")
+    run_git(
+        initial,
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=qa@example.invalid",
+        "commit",
+        "--quiet",
+        "-m",
+        "Archive migrated state",
+    )
+    head = run_git(initial, "rev-parse", "HEAD")
+    code, checkout = tmp_path / "code", tmp_path / "archive"
+    code.mkdir()
+    shutil.copytree(config_dir, code / "config")
+    run_git(tmp_path, "clone", "--quiet", "-c", "core.autocrlf=false", initial, checkout)
+    assert (checkout / state_path).read_bytes() == first
+
+    steps = _workflow("daily-pulse.yml")["jobs"]["collect_and_stage"]["steps"]
+    stage = next(step["run"] for step in steps if step.get("id") == "stage")
+    collect = 'uv run --locked frontier-pulse collect-pulse --cadence "$CADENCE" --db "$state"'
+    assert collect in stage
+    script = tmp_path / "stage.sh"
+    # Freeze source observations after the workflow restores its committed SQLite.
+    script.write_text(stage.replace(collect, 'test -f "$state"'), encoding="utf-8", newline="\n")
+    mock_bin = tmp_path / "bin"
+    mock_bin.mkdir()
+    uv = mock_bin / "uv"
+    uv.write_text(
+        "#!/usr/bin/env bash\nset -euo pipefail\n"
+        'test "$1 $2 $3" = "run --locked frontier-pulse"\nshift 3\n'
+        'exec "$FIXTURE_PYTHON" -c "from frontier_pulse.cli import main; '
+        'raise SystemExit(main())" "$@"\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    uv.chmod(0o755)
+    runner, output = tmp_path / "runner", tmp_path / "outputs.txt"
+    runner.mkdir()
+    env = {
+        **os.environ,
+        "PATH": os.pathsep.join((str(mock_bin), os.environ["PATH"])),
+        "RUNNER_TEMP": runner.as_posix(),
+        "GITHUB_OUTPUT": output.as_posix(),
+        "FIXTURE_PYTHON": Path(sys.executable).as_posix(),
+        "CADENCE": "weekly",
+        "LLM_API_KEY": "",
+        "GITHUB_RUN_ID": "1",
+        "GITHUB_RUN_ATTEMPT": "1",
+    }
+    result = subprocess.run(
+        [bash, str(script)],
+        cwd=code,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    second = (checkout / state_path).read_bytes()
+    assert sha256(first).hexdigest() == sha256(second).hexdigest()
+    assert first == second
+    assert output.read_text(encoding="utf-8").splitlines() == ["changed=false"]
+    assert not any(path.is_file() for path in (runner / "pulse-data").rglob("*"))
+    assert run_git(checkout, "status", "--porcelain") == ""
+    assert run_git(checkout, "rev-parse", "HEAD") == head
+    assert run_git(initial, "rev-parse", "HEAD") == head

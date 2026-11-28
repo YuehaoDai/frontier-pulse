@@ -65,7 +65,7 @@ def test_state_gate_refuses_credentials_and_leaves_previous_file(tmp_path, monke
     with pytest.raises(PublishError, match="unsafe"):
         archive_state(db, dest)
     assert dest.read_bytes() == original
-    assert not list(tmp_path.glob(".state-*.sqlite3"))
+    assert not list(tmp_path.glob(".state-*"))
 
 
 def test_state_allows_public_sitemap_page_about_prompts(tmp_path):

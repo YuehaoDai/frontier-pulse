@@ -181,18 +181,12 @@ def archive_state(database: Path, destination: Path) -> None:
     require(database.resolve() != destination.resolve(), "state archive must use a separate file")
     require(not destination.is_symlink(), "state archive must use a regular file")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            dir=destination.parent,
-            prefix=".state-",
-            suffix=".sqlite3",
-            delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".state-") as directory:
+        staging = Path(directory)
+        archive = staging / "archive.sqlite3"
         with (
             closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as source,
-            closing(sqlite3.connect(temporary)) as prepared,
+            closing(sqlite3.connect(staging / "prepared.sqlite3")) as prepared,
         ):
             source.backup(prepared)
             prepared.execute("PRAGMA journal_mode = DELETE")
@@ -200,12 +194,10 @@ def archive_state(database: Path, destination: Path) -> None:
             with prepared:
                 tables = _audit(prepared, clean_legacy=True)
                 _prune(prepared, tables)
-            prepared.execute("VACUUM")
-        _check_file_for_emails(temporary)
-        os.replace(temporary, destination)
-    finally:
-        if temporary:
-            temporary.unlink(missing_ok=True)
+            # A fresh file keeps its header independent of writes made during preparation.
+            prepared.execute("VACUUM INTO ?", (str(archive),))
+        _check_file_for_emails(archive)
+        os.replace(archive, destination)
 
 
 def _check_file_for_emails(database: Path) -> None:

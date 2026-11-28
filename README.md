@@ -152,3 +152,13 @@ uv run frontier-pulse arsenal import-dashboard --in .frontier-pulse/dashboard-st
 ```
 
 实测卡默认写入 `.frontier-pulse/arsenal/<domain>/<tool_id>.md`。看板同步只交换工具状态和更新时间，实测笔记留在本地。 [模板、状态流转与看板导入导出](knowledge/arsenal/README.md)
+
+## 本地 MCP 与 ai-radar
+
+MCP 提供本地情报概览、同口径榜单对比、扩展安全查询、生态事件和个人实测卡。仓库根目录下可直接检查内置快照和 `arsenal upsert` 写入的实测卡。
+
+```sh
+uv run --offline --locked frontier-pulse mcp check
+```
+
+在 Cursor、Codex 或 Paseo 中配置 `frontier-pulse mcp serve`，再用 `ai-radar` 查询快照、一手证据和实测笔记。 [客户端接入和端到端联调](docs/MCP_AND_SKILL_GUIDE.md) · [ai-radar Skill](skills/ai-radar/SKILL.md)

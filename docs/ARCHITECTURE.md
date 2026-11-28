@@ -110,7 +110,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 | M3.5 决策降本 | 领域 taxonomy、公网上游元数据与一手证据。 | Jev 的缓存化初筛、注入拦截、扩展补分类及可复现评估。 |
 | M4 看板 | 已归档的版本化快照及分类。 | 通过 GitHub Pages 按领域、日期、模块和分类筛选的读视图，并呈现时间与一手出处。 |
 | M5 推送与工具库 | 已发布的清单及简报、用户实测记录。 | 按渠道、领域、快照去重的简报推送和以 `arsenal_statuses` 管理的本地实测卡。 |
-| M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和日期返回结构化数据及来源。 |
+| M6 Agent 接口 | 已归档情报与用户授权的工具库读视图。 | 本地 MCP 查询和 `ai-radar` Skill，按领域、类型和关键词检索，返回快照时点及证据。 |
 
 ## M4 情报看板与 Pages
 
@@ -135,3 +135,9 @@ Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages 
 Daily Pulse 的 `notify_digest` 在 `collect_and_stage` 和 `publish_data` 之后运行，要求成功推送的提交 SHA、新简报产物且 `dry_run` 关闭。Weekly Pulse 通过复用 Daily Pulse 运行同一尾部。采集作业先校验数据，再为通知单独暂存公开清单与默认领域简报，以及从同一代码提交构建的 wheel 和锁定依赖清单。通知作业使用 `permissions: {}`，从当前运行下载该产物，按提交绑定的依赖哈希安装。缺少目的地时跳过下载和发送。仅通知发送步骤读取渠道凭据，自动重跑使用独立的临时台账。 [复用工作流](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows) · [下载当前运行产物](https://github.com/actions/download-artifact)
 
 实测卡以领域和工具 ID 定位本地 Markdown。卡片保留个人结论、来源、版本、优缺点和笔记。看板桥接按 `localStorage` 原生键值导出状态，导入仅以较新的有效状态覆盖已有的状态和时间。`publish` 只组装显式契约中的公开路径，`apply-staged-publication` 拒绝清单外文件，SQLite 归档验证固定的公共采集表。卡片和投递台账各自写入 `.frontier-pulse/` 的独立本地路径。 [实测卡规范](../knowledge/arsenal/README.md)
+
+## M6 本地 MCP 与 ai-radar
+
+`mcp serve` 使用 stdio JSON-RPC 暴露五个查询工具和五个固定资源。每次公开查询先读清单，再独立读取领域下所需的不可变模块路径。读端校验路径、v1 版本与快照身份并保留发布状态及原始时点。模块加载失败时返回结构化错误，其余模块可继续查询。资源 URI 使用默认领域。
+
+榜单的排名、帕累托前沿、甜点和最低成本在各自 `cohort_id` 内计算。跨榜结果仅来自已发布的百分位合成定义，保留组件、样本数和覆盖情况。扩展查询和资源应用相同的安装字段过滤。个人卡片默认优先从 M5 写入的 `.frontier-pulse/arsenal` 读取，可显式配置本地目录。服务仅通过 stdio 返回查询结果。 [数据契约](DASHBOARD_DATA_CONTRACT.md) · [接入与验证](MCP_AND_SKILL_GUIDE.md)

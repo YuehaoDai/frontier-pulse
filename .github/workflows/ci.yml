@@ -1,0 +1,83 @@
+name: CI
+
+"on":
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Frontier Pulse checks
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Lint and test the Python project
+        if: ${{ hashFiles('pyproject.toml') != '' }}
+        run: |
+          uv run --python 3.13 --with ruff ruff check .
+          uv run --python 3.13 --with pytest pytest
+
+      - name: Validate bootstrap docs and workflows
+        if: ${{ hashFiles('pyproject.toml') == '' }}
+        run: |
+          uv run --no-project --python 3.13 --with 'markdown-it-py==4.0.0' --with 'PyYAML==6.0.3' python - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          import yaml
+          from markdown_it import MarkdownIt
+
+          docs = [
+              Path('README.md'),
+              Path('AGENTS.md'),
+              Path('docs/GIT_WORKFLOW.md'),
+              Path('.github/PULL_REQUEST_TEMPLATE.md'),
+          ]
+          workflow_dir = Path('.github/workflows')
+          ci_workflow = workflow_dir / 'ci.yml'
+          required = [*docs, Path('.gitignore'), ci_workflow]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit(f'Missing bootstrap files: {", ".join(missing)}')
+          print(f'Repository structure OK ({len(required)} files)')
+
+          parser = MarkdownIt('commonmark')
+          for path in docs:
+              tokens = parser.parse(path.read_text(encoding='utf-8'))
+              if not any(token.type == 'heading_open' for token in tokens):
+                  raise SystemExit(f'{path}: missing Markdown heading')
+              for block in tokens:
+                  for token in block.children or []:
+                      if token.type != 'link_open':
+                          continue
+                      link = urlsplit(token.attrGet('href'))
+                      if not link.scheme and not link.netloc and link.path:
+                          if not (path.parent / unquote(link.path)).exists():
+                              raise SystemExit(f'{path}: missing link target {link.path}')
+              print(f'Markdown OK: {path}')
+
+          workflows = sorted([*workflow_dir.glob('*.yml'), *workflow_dir.glob('*.yaml')])
+          for path in workflows:
+              config = yaml.safe_load(path.read_text(encoding='utf-8'))
+              if not isinstance(config, dict) or not isinstance(config.get('jobs'), dict):
+                  raise SystemExit(f'{path}: expected a workflow with jobs')
+              if path == ci_workflow:
+                  pr = config.get('on', {}).get('pull_request', {})
+                  if pr.get('branches') != ['main']:
+                      raise SystemExit(f'{path}: expected pull requests targeting main')
+              print(f'Workflow YAML OK: {path}')
+          PY

@@ -1,0 +1,30 @@
+# Frontier Pulse
+
+Frontier Pulse 是个人前沿技术情报雷达。从 AI 模型、Harness、Skill、MCP 和插件起步，持续追踪更广泛的技术与工具。系统将有来源和时间戳的信号整理为可比较的快照、可读的简报和可复用的工具实测记录。
+
+## 核心模块
+
+- **榜单追踪**汇集模型和 Harness 的评测、排名变化与成本数据。
+- **Skill、MCP 和插件目录**按用途、增速与安全信号整理生态工具。
+- **工具雷达**跟踪新工具、官方发布与观察清单，去重后生成日报和周报。
+- **情报看板与个人工具库**支持浏览、筛选、推送、实测归档和 Agent 查询。
+
+## 路线图
+
+| 里程碑 | 目标 |
+| --- | --- |
+| M0 | 仓库治理、项目脚手架与核心配置 |
+| M1 | 模型与 Harness 榜单采集、排名异动与能力成本比较 |
+| M2 | Skill、MCP 和插件分类、趋势与安全信号 |
+| M3 | 工具雷达、官方观察清单与 GitHub Actions 日更、周更 |
+| M4 | 交互式情报看板与 GitHub Pages |
+| M5 | 简报推送与个人工具实测归档 |
+| M6 | 面向 Agent 的本地 MCP Server 与 `ai-radar` Skill |
+
+## 本地开发
+
+使用 Git、Python 3.13 和 `uv`。Windows 上由 Manager 用 `fp-wt new` 分配任务目录，Worker 在分配的 Worktree 内开发并通过 PR 交付。
+
+项目脚手架落地后，从任务目录运行 `uv sync`、`uv run ruff check .` 和 `uv run pytest`。创世阶段由 CI 检查仓库结构、Markdown 和工作流 YAML。`main` 保存研发文件，`data` 保存 GitHub Actions 生成的快照、日报和 SQLite 产物。
+
+开发约定见 [AGENTS.md](AGENTS.md) 和 [Git 与 Worktree 工作流](docs/GIT_WORKFLOW.md)。

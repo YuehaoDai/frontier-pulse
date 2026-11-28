@@ -189,6 +189,7 @@ def _run(entry: BenchmarkEntry, cost_basis: dict | None, tier: str) -> dict | No
     name = " × ".join(entity["name"] for entity in (model, harness) if entity)
     qualifiers = ", ".join(value for value in (effort, variant) if value)
     started = meta.get("n_trials")
+    official_rank = source in {"terminal_bench", "cognition_frontiercode"}
     return {
         "subject_id": stable_id(
             "subject", layer, model["id"] if model else None, harness["id"] if harness else None,
@@ -200,7 +201,7 @@ def _run(entry: BenchmarkEntry, cost_basis: dict | None, tier: str) -> dict | No
         "effort": effort,
         "variant": variant,
         "evaluation_set": clean_text(meta.get("evaluation_set")) or None,
-        "rank": entry.rank if source in {"terminal_bench", "cognition_frontiercode"} else None,
+        "rank": entry.rank if official_rank and meta.get("rank_basis") != "score" else None,
         "score": entry.score,
         "cost": entry.cost_usd
         if cost_basis and meta.get("cost_basis") == cost_basis["unit"] else None,

@@ -259,6 +259,40 @@ def test_elo_significant_absolute_gain_can_be_below_two_percent():
     assert [event.kind for event in detect_events(current, earlier)] == ["score_jump"]
 
 
+def test_frontiercode_coverage_expansion_establishes_a_new_alert_baseline(tmp_path):
+    from frontier_pulse.config import load_config
+    from frontier_pulse.pipeline.benchmark_analytics import detect_events
+    from frontier_pulse.pipeline.publish import publish
+    from frontier_pulse.storage.sqlite_store import SQLiteStore
+
+    source = "cognition_frontiercode"
+    best = [("model-a", 1, 50, 3, "high"), ("model-b", 2, 45, 2, "high")]
+    earlier = board(source, best, version="2.0", layer="coding_agent")
+
+    def full_board(day, score):
+        rows = [*best, ("model-a", 2, score, 1, "low")]
+        result = board(source, rows, day=day, version="2.0", layer="coding_agent")
+        for entry in result.entries:
+            entry.raw_metadata["rank_basis"] = "score"
+        return result
+
+    db, root = tmp_path / "state.db", tmp_path / "output"
+    store = SQLiteStore(db)
+    current = full_board(1, 48)
+    assert detect_events(current, earlier) == []
+    for attempt in (earlier, current):
+        store.record_run("ai", attempt.observed_at, [attempt])
+    publish([load_config()], db, root)
+    digest = json.loads((root / "digest/latest.json").read_bytes())
+    assert not digest["alerts"]
+
+    improved = full_board(2, 55)
+    store.record_run("ai", improved.observed_at, [improved])
+    publish([load_config()], db, root)
+    digest = json.loads((root / "digest/latest.json").read_bytes())
+    assert {alert["kind"] for alert in digest["alerts"]} == {"new_leader", "value_breakthrough"}
+
+
 def test_significant_absolute_score_decline_is_reported():
     from frontier_pulse.pipeline.benchmark_analytics import detect_events
 

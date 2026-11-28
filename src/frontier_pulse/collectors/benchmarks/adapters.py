@@ -94,6 +94,60 @@ def frontier_harness_arena(fetch: Fetch, url: str) -> Board:
     return _harness_results(fetch, url, lite=True)
 
 
+def _frontiercode_dataset(fetch: Fetch, url: str, board_version: str) -> Board:
+    # This release asset is also the data source for the publisher's All reasoning levels view.
+    response = fetch.get(urljoin(url, f"/data/frontier-code-{board_version}/data.json"))
+    try:
+        payload = obj(response.json())
+    except ValueError as error:
+        raise ParseError("FrontierCode dataset is not valid JSON") from error
+    models = payload.get("models")
+    if not isinstance(models, list) or not models:
+        raise ParseError("FrontierCode dataset has no model list")
+    harnesses, efforts, results = (obj(payload.get(key)) for key in ("harness", "efforts", "data"))
+    rows = []
+    for model in models:
+        name = text(model)
+        if not name:
+            raise ParseError("FrontierCode dataset contains an invalid model name")
+        harness, levels = text(harnesses.get(model)), efforts.get(model)
+        model_data = obj(results.get(model))
+        if not harness or not isinstance(levels, list) or not levels:
+            raise ParseError("FrontierCode dataset lacks a Harness or reasoning level list")
+        for level in levels:
+            mode = text(level)
+            if not mode:
+                raise ParseError("FrontierCode dataset contains an invalid reasoning level")
+            metrics = obj(obj(model_data.get(level)).get("main"))
+            score = fraction_as_percent(metrics.get("new_score"))
+            if score is None:
+                raise ParseError("FrontierCode dataset lacks a valid main score for a declared run")
+
+            # The old HTML collector included the rendered "na" suffix in these model IDs.
+            model_name = f"{name} na" if mode == "na" else name
+            effort, variant = effort_and_variant(mode) if mode != "na" else (None, None)
+            rows.append(
+                BenchmarkRow(
+                    model_name=model_name,
+                    harness_name=harness,
+                    effort=effort,
+                    score=round(score, 10),
+                    score_unit="percent",
+                    pass_rate=fraction_as_percent(metrics.get("correct")),
+                    cost_usd=nonnegative(metrics.get("cost")),
+                    output_tokens=nonnegative(metrics.get("tokens")),
+                    raw_metadata={
+                        "cost_basis": "usd_per_rollout",
+                        "output_tokens_basis": "per_rollout",
+                        "flag_rate_percent": fraction_as_percent(metrics.get("flagged_rate")),
+                        "rank_basis": "score",
+                        "variant": variant,
+                    },
+                )
+            )
+    return Board(board_version, public_url(response.url), rows)
+
+
 def cognition_frontiercode(fetch: Fetch, url: str) -> Board:
     response = fetch.get(url)
     page = Markup(response.text)
@@ -105,6 +159,9 @@ def cognition_frontiercode(fetch: Fetch, url: str) -> Board:
     board_version = version(
         r"FrontierCode\s+v?" + _DOTTED_VERSION + r"\s+Leaderboard", index_names, "FrontierCode"
     )
+    if int(board_version.split(".", 1)[0]) >= 2:
+        return _frontiercode_dataset(fetch, str(response.url), board_version)
+
     required = {"rank", "model", "harness", "score", "pass-rate", "cost-rollout", "output-tokens"}
     rows = []
     for record in table_rows(page.tables, required):

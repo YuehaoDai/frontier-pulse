@@ -62,6 +62,26 @@ COGNITION = """\
 <p>Past results are on the FrontierCode 1.1 leaderboard.</p>
 """
 
+COGNITION_DATA_PATH = "/data/frontier-code-2.0/data.json"
+COGNITION_DATA = {
+    "models": ["Claude Fable 5.2", "Claude Opus 5.5"],
+    "harness": {"Claude Fable 5.2": "Claude Code", "Claude Opus 5.5": "Claude Code"},
+    "efforts": {"Claude Fable 5.2": ["low", "xhigh"], "Claude Opus 5.5": ["max"]},
+    "subsets": {"main": 132},
+    "data": {
+        "Claude Fable 5.2": {
+            "low": {"main": {"new_score": 0.3526, "correct": 0.3864, "cost": 2.623,
+                             "tokens": 23907, "flagged_rate": 0.0}},
+            "xhigh": {"main": {"new_score": 0.5018, "correct": 0.547, "cost": 17.734,
+                               "tokens": 156009, "flagged_rate": 0.0}},
+        },
+        "Claude Opus 5.5": {
+            "max": {"main": {"new_score": 0.473, "correct": 0.518, "cost": 12.82,
+                             "tokens": 201900, "flagged_rate": 0.0}},
+        },
+    },
+}
+
 TERMINAL = flight_html(
     {
         "state": {

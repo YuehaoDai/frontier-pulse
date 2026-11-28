@@ -6,7 +6,14 @@ from pathlib import Path
 
 import httpx
 import pytest
-from benchmark_fixtures import AA_FEATURED, BOARDS, LIVE_FILES, flight_html
+from benchmark_fixtures import (
+    AA_FEATURED,
+    BOARDS,
+    COGNITION_DATA,
+    COGNITION_DATA_PATH,
+    LIVE_FILES,
+    flight_html,
+)
 from pydantic import ValidationError
 
 from frontier_pulse.config import ModuleName, load_config
@@ -23,11 +30,16 @@ def _sources():
     }
 
 
-def _collect(source_ids, handler):
+def _collect(source_ids, handler, *, cognition_data=COGNITION_DATA):
     from frontier_pulse.collectors.benchmarks import collect_sources
 
+    def respond(request):
+        if request.url.host == "cognition.com" and request.url.path == COGNITION_DATA_PATH:
+            return httpx.Response(200, json=cognition_data)
+        return handler(request)
+
     sources = _sources()
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         return collect_sources(
             [sources[source_id] for source_id in source_ids], OBSERVED, client=client
         )
@@ -42,11 +54,11 @@ def _collect(source_ids, handler):
             "cognition_frontiercode",
             "coding_agent",
             "2.0",
-            2,
+            3,
             "Claude Fable 5.2",
             "xhigh",
-            50.2,
-            17.73,
+            50.18,
+            17.734,
         ),
         ("terminal_bench", "coding_agent", "4.1.0", 3, "GPT-6.2 Astra", "max", 71.21, 6.0),
         (
@@ -104,9 +116,11 @@ def test_collects_public_board_shape(source_id, layer, version, count, leader, e
     assert top.score == pytest.approx(score)
     assert top.cost_usd == cost
     assert top.source_url == result.source_url
-    assert top.raw_metadata["data_url"].endswith(
-        "/data/20261106/table.csv" if source_id == "livebench" else path
-    )
+    resource = {
+        "livebench": "/data/20261106/table.csv",
+        "cognition_frontiercode": COGNITION_DATA_PATH,
+    }.get(source_id, path)
+    assert top.raw_metadata["data_url"].endswith(resource)
 
     if source_id == "frontier_harness_eval":
         assert top.pass_rate == 61.1
@@ -115,8 +129,11 @@ def test_collects_public_board_shape(source_id, layer, version, count, leader, e
         assert top.raw_metadata["cost_basis"] == "usd_per_pass"
     if source_id == "cognition_frontiercode":
         assert top.pass_rate == 54.7
-        assert top.output_tokens == 156000
+        assert top.output_tokens == 156009
         assert top.entity_key == "claude-fable-5-2@claude-code"
+        assert [(entry.effort, entry.rank) for entry in result.entries] == [
+            ("xhigh", 1), ("max", 2), ("low", 3),
+        ]
     if source_id == "terminal_bench":
         assert top.cache_hit_rate == 90
         assert top.duration_seconds == 4000
@@ -206,6 +223,25 @@ def test_dashboard_publishes_all_eight_sources_as_complete_versioned_cohorts():
     assert cohorts["frontier_harness_arena"]["evaluation_models"] is None
     assert cohorts["frontier_harness_arena"]["cost_basis"]["unit"] == "usd_per_pass"
     assert cohorts["benchmark_almanac"]["metric_label"] == "Epoch Capabilities Index"
+    cognition = cohorts["cognition_frontiercode"]
+    assert len(cognition["runs"]) == 3
+    assert {run["effort"] for run in cognition["runs"]} == {"xhigh", "max", "low"}
+    assert {run["rank"] for run in cognition["runs"]} == {None}
+    assert all(
+        run["evidence"][0]["source_url"].endswith(COGNITION_DATA_PATH) for run in cognition["runs"]
+    )
+
+
+def test_cognition_does_not_publish_a_missing_main_result_as_a_partial_board():
+    data = {**COGNITION_DATA, "data": {"Claude Fable 5.2": {"xhigh": {}}}}
+    (board,) = _collect(
+        ["cognition_frontiercode"],
+        lambda _: httpx.Response(200, text=BOARDS["cognition_frontiercode"][1]),
+        cognition_data=data,
+    )
+    assert board.status == "failed"
+    assert "main" in board.error
+    assert not board.entries
 
 
 def test_aa_coding_dashboard_keeps_run_settings_and_unpinned_versions_together():

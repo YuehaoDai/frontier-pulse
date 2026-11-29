@@ -378,7 +378,7 @@ def _digest(
     )
     preferences = config.preferences
     rich_preserved = (
-        preserved_same_day is not None and len(preserved_same_day["items"]) >= 2
+        preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
     )
     if not candidates and rich_preserved:
         return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
@@ -398,6 +398,24 @@ def _digest(
             scored = _score_digest_candidates(config, at, [], stores, llm, decision)
         if not scored["items"] and preserved_same_day is not None:
             return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
+    if (
+        scored is not None
+        and 0 < len(scored["items"]) < 3
+        and not rich_preserved
+        and len({row["module"] for row in scored["items"]}) == 1
+    ):
+        seen_candidate_ids = {row.id for row in candidates}
+        extra = [
+            row
+            for row in fallback_snapshot_candidates(contents, sources, at)
+            if row.id not in seen_candidate_ids
+        ]
+        if extra:
+            topup = _score_digest_candidates(
+                config, at, [*candidates, *extra], stores, llm, decision
+            )
+            if len(topup["items"]) > len(scored["items"]):
+                scored = topup
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
     for alert in sorted(

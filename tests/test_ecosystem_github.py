@@ -378,7 +378,7 @@ def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative
         if "items" not in inputs:
             return httpx.Response(503)
         reviews.append(inputs["items"][0]["repository"])
-        assert payload["max_tokens"] == 2200
+        assert "max_tokens" not in payload
         assert "Streams grounded answers" in inputs["items"][0]["readme"]
         reply = {"items": [{
             "repository": SLUG, "keep": True, "summary_zh": "为模型应用构建本地文档检索",
@@ -492,7 +492,7 @@ def test_review_repositories_batches_llm_calls_handles_mixed_case_and_partial_fa
     config = load_config()
     store = EcosystemStore(tmp_path / "intel.sqlite3")
     repos = []
-    for index in range(6):
+    for index in range(5):
         slug = f"acme/agent-tool-{index}"
         signal = Signal(
             url=f"https://github.com/{slug}",
@@ -557,12 +557,12 @@ def test_review_repositories_batches_llm_calls_handles_mixed_case_and_partial_fa
             repos, config.taxonomy.ecosystem_categories, llm, store
         )
 
-    assert sorted(batch_sizes) == [2, 4]
+    assert sorted(batch_sizes) == [2, 3]
     chinese_hits = [
         row for row in reviewed.values() if row["summary_zh"].startswith("中文核实简介")
     ]
-    assert len(chinese_hits) == 4
-    assert len(reviewed) == 6
+    assert len(chinese_hits) == 3
+    assert len(reviewed) == 5
 
 
 def test_collect_ecosystem_backfills_sitemap_when_baseline_has_only_placeholders(tmp_path):

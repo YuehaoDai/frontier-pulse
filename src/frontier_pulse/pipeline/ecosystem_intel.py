@@ -20,10 +20,9 @@ from .llm import LLM
 GAIN_THRESHOLDS = {"day": 80, "week": 250, "snapshot": 80}
 GAIN_LABELS = {"day": "今日", "week": "本周", "snapshot": "跨快照"}
 _LLM_LIMIT = 12
-_BATCH_SIZE = 4
+_BATCH_SIZE = 3
 _BATCH_WORKERS = 3
-_README_CHARS = 1400
-_BATCH_MAX_TOKENS = 2200
+_README_CHARS = 900
 _DOCUMENTATION = re.compile(
     r"quick.?start|installation|getting started|quick setup|快速上手|安装", re.I,
 )
@@ -187,8 +186,8 @@ def _validated(item: object, category_ids: set[str], facts: str) -> dict | None:
     score = item.get("value_score")
     raw = item.get("highlights")
     highlights = (
-        list(dict.fromkeys(clean_text(value, 220) for value in raw if clean_text(value, 220)))
-        if isinstance(raw, list) and 1 <= len(raw) <= 3 else []
+        list(dict.fromkeys(clean_text(value, 220) for value in raw if clean_text(value, 220)))[:3]
+        if isinstance(raw, list) else []
     )
     if (
         not summary or not verdict or not isinstance(category, str) or category not in category_ids
@@ -217,7 +216,6 @@ def _review_batch(llm: LLM, taxonomy: dict[str, str], batch: list[dict]) -> list
             _PROMPT,
             {"categories": taxonomy, "items": batch},
             filter_stage=False,
-            max_tokens=_BATCH_MAX_TOKENS,
         )
         return _parse_reply(raw)
     except (httpx.HTTPError, ValueError, RecursionError):

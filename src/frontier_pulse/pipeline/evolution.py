@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from ..collectors.ecosystem.discovery import repository_slug
 from ..public_data import clean_text
 from ..publication.schema import (
+    AlertKind,
     DigestEvolution,
     DigestFile,
     DigestItem,
@@ -17,7 +18,7 @@ from ..publication.schema import (
 )
 from ..publication.validate import model, read_file, read_json, snapshot_path
 from .archives import archive_paths
-from .digest import Candidate
+from .digest import Candidate, deterministic_delta_note
 from .digest_candidates import benchmark_leader
 from .editorial import is_editorial_noise, is_release_noise, patch_number, release_tag
 
@@ -44,7 +45,11 @@ _STAGE_LABELS = {
     "breakthrough": "榜首突破",
     "milestone": "持续演进",
 }
-_ALERT_TITLES = (" · 新榜首", " · 性价比突破", " · 本周黑马")
+_ALERT_TITLES: dict[str, AlertKind] = {
+    " · 新榜首": "new_leader",
+    " · 性价比突破": "value_breakthrough",
+    " · 本周黑马": "rising_extension",
+}
 
 type _Item = Candidate | DigestItem
 type MetricSignature = tuple[str, ...]
@@ -180,28 +185,49 @@ class DigestHistory:
         return False
 
     def attach(self, candidate: Candidate, content: dict) -> Candidate:
-        if not _primary_urls(candidate):
-            return candidate
-        if (
-            candidate.change == "observation"
-            and metric_signature(candidate, content) in self.metrics
-        ):
-            return candidate
-        key, label = resolve_subject(candidate, content)
+        evolution = self._evolution(candidate, content, candidate.change, candidate.version)
+        return candidate.model_copy(update={"evolution": evolution}) if evolution else candidate
+
+    def attach_item(
+        self, item: DigestItem, content: dict, *, alert: AlertKind | None = None,
+    ) -> DigestItem:
+        """Restore history for a preserved item using its archived module content."""
+        if item.evolution is not None:
+            return item
+        event = _event(item, content) if item.module == "ecosystem" else {}
+        tag = next((tag for url in _primary_urls(item) if (tag := release_tag(url))), None)
+        legacy_alert = next(
+            (kind for suffix, kind in _ALERT_TITLES.items() if item.title.endswith(suffix)), None
+        )
+        change = alert or legacy_alert or event.get("kind") or ("release" if tag else "observation")
+        evolution = self._evolution(item, content, change, event.get("version") or tag)
+        if evolution is None:
+            return item
+        if previous := evolution.previous:
+            evolution = evolution.model_copy(update={
+                "delta_note": deterministic_delta_note(previous, item.summary),
+            })
+        return item.model_copy(update={"evolution": evolution})
+
+    def _evolution(
+        self, item: _Item, content: dict, change: str, version: str | None,
+    ) -> DigestEvolution | None:
+        if not _primary_urls(item):
+            return None
+        if change == "observation" and metric_signature(item, content) in self.metrics:
+            return None
+        key, label = resolve_subject(item, content)
         prior = self.milestones.get(key, [])
         stage = "milestone"
-        if candidate.change in {"new_leader", "value_breakthrough"}:
+        if change in {"new_leader", "value_breakthrough"}:
             stage = "breakthrough"
-        elif (
-            candidate.change == "release"
-            and patch_number(candidate.version or candidate.title) == 0
-        ):
+        elif change == "release" and patch_number(version or item.title) == 0:
             stage = "major_release"
         elif not prior:
             stage = "debut"
-        elif candidate.change in {"capability", "compatibility", "release", "security"}:
+        elif change in {"capability", "compatibility", "release", "security"}:
             stage = "capability_update"
-        evolution = DigestEvolution(
+        return DigestEvolution(
             subject_key=key,
             subject_label=clean_text(label) or key,
             stage=stage,
@@ -210,7 +236,6 @@ class DigestHistory:
             history_count=1 + len(prior),
             recent_milestones=prior[:5],
         )
-        return candidate.model_copy(update={"evolution": evolution})
 
 
 def load_history(root: Path, overlay: dict[str, bytes], domain: str, day: str) -> DigestHistory:
@@ -250,7 +275,7 @@ def load_history(root: Path, overlay: dict[str, bytes], domain: str, day: str) -
                 if event in history.events:
                     continue
                 history.events.add(event)
-            elif item.id not in alerts and not item.title.endswith(_ALERT_TITLES):
+            elif item.id not in alerts and not item.title.endswith(tuple(_ALERT_TITLES)):
                 if signature is None or signature in history.metrics:
                     continue
             if signature:

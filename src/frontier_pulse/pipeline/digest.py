@@ -25,6 +25,7 @@ from ..publication.schema import (
     AnalysisMode,
     ContentModule,
     DigestEvolution,
+    DigestMilestoneRef,
     Dimensions,
     Evidence,
     Id,
@@ -265,6 +266,33 @@ def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bo
     })
 
 
+def _delta_excerpt(value: str, limit: int) -> str:
+    redacted = redact_emails(value)
+    text = clean_text(redacted, len(redacted)).rstrip(" 。！？!?")
+    if len(text) <= limit:
+        return text
+
+    # Leave room for the ellipsis and keep punctuation inside names and versions intact.
+    end = 0
+    for boundary in re.finditer(r"\s|[，。！？、；：]|[,.!?;:](?![A-Za-z0-9])", text):
+        if boundary.start() >= limit:
+            break
+        end = boundary.start()
+    if not end:
+        # Chinese text can have a whole clause with no spaces or punctuation.
+        if han := re.match(r".*[\u3400-\u9fff]", text[:limit - 1]):
+            end = han.end()
+    return f"{text[:end].rstrip()}…"
+
+
+def deterministic_delta_note(previous: DigestMilestoneRef, summary: str) -> str:
+    before = _delta_excerpt(previous.title, 72)
+    prefix = f"{previous.date} 报道「{before}」，本期记录「"
+    suffix = "」。"
+    today = _delta_excerpt(summary, min(100, 180 - len(prefix) - len(suffix)))
+    return f"{prefix}{today}{suffix}"
+
+
 def _item_evolution(candidate: Candidate, analysis: _Rated | None) -> dict:
     evolution = candidate.evolution
     if evolution is None:
@@ -276,9 +304,7 @@ def _item_evolution(candidate: Candidate, analysis: _Rated | None) -> dict:
                 and "://" not in proposed and not re.search(r"[。！？!?].+", proposed)):
             note = proposed
         else:
-            before = clean_text(previous.title, 45).rstrip("。！？!?")
-            today = clean_text(candidate.summary or candidate.title, 100).rstrip("。！？!?")
-            note = f"{previous.date} 报道「{before}」，本期记录「{today}」。"
+            note = deterministic_delta_note(previous, candidate.summary or candidate.title)
     return {"evolution": {**evolution.model_dump(), "delta_note": note}}
 
 

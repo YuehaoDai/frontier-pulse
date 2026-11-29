@@ -266,24 +266,28 @@ def _preserved_same_day_digest(
     if not cited <= known_sources:
         return None
     snapshots = {}
-    kept = set()
-    for row in archived.items:
+    alerts = {alert.digest_item_id: alert.kind for alert in archived.alerts}
+    kept = []
+    for row, original in zip(archived.items, raw["items"], strict=True):
         content = related_content(
             root, archived.domain, row, day, prior.modules[row.module].path, snapshots,
         )
-        if not low_value_ecosystem(row, content) and not history.repeated(row, content):
-            kept.add(row.id)
+        if low_value_ecosystem(row, content) or history.repeated(row, content):
+            continue
+        if row.evolution is None:
+            enriched = history.attach_item(row, content, alert=alerts.get(row.id))
+            if enriched.evolution is not None:
+                original = {**original, "evolution": enriched.evolution.model_dump()}
+        kept.append(original)
     if not kept:
         return None
-    payload = dict(raw)
+    payload = {**raw, "items": kept}
     for key in ("schema_version", "domain", "snapshot_id", "snapshot_date", "generated_at"):
         payload.pop(key, None)
     if len(kept) != len(archived.items):
-        payload["items"] = [
-            {**row, "rank": rank}
-            for rank, row in enumerate((row for row in raw["items"] if row["id"] in kept), 1)
-        ]
-        payload["alerts"] = [row for row in raw["alerts"] if row["digest_item_id"] in kept]
+        kept_ids = {row["id"] for row in kept}
+        payload["items"] = [{**row, "rank": rank} for rank, row in enumerate(kept, 1)]
+        payload["alerts"] = [row for row in raw["alerts"] if row["digest_item_id"] in kept_ids]
         payload.pop("executive_summary", None)
     return payload
 

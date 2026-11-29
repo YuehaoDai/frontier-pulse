@@ -18,13 +18,16 @@ M1 和 M2 提供归一化榜单与扩展记录，M3 组装模块快照、简报�
 | `pipeline.json` | 默认领域对应简报批次的 Jev 与 Stage 2 遥测 |
 | `domains/{domain}/{module}/latest.json` | 非默认领域的模块入口 |
 | `snapshots/{domain}/{snapshot_date}/{snapshot_id}/{module}.json` | 由清单引用的不可变模块快照 |
+| `archives/{domain}/{snapshot_date}/manifest.json` | 该领域当日发布清单，引用不可变模块快照 |
 
 1. M3 从 [GitHub Actions 管理的 data 分支](GIT_WORKFLOW.md) 发布。每批先写完整快照和别名并验证引用，再在同一次提交更新清单。已有不可变路径的字节一经发布即固定。相同内容的重试可复用标识，更新内容使用新标识。
 2. M4.2 打包时从一个固定 `data` 提交读取资料，随站点导出到同源数据目录，例如项目子路径下的 `./data/`。私有仓库凭据仅供构建读取。站点的访问范围由仓库部署设置决定，公开部署时只复制获准公开的快照。
 3. 读端先以重新验证缓存的方式读取 `manifest.json`，再按当前领域各 `modules.*.path` 独立读取并校验。文件的 `domain`、`snapshot_id` 和 `generated_at` 必须与对应描述符匹配。`latest.json` 是给其他静态读取端的别名，其字节与清单引用一致。回退到旧快照时仍指向旧不可变路径。
 4. 同源基址从应用配置解析，所有清单路径必须是受限的相对路径。重试先更新清单再取文件。缓存中已完整验证的旧模块可离线使用，界面标注真实时间和缓存状态。切换领域或收到新清单时取消或忽略旧请求，避免晚到的响应覆盖当前视图。
 
-预留历史目录 `archives/{domain}/{snapshot_date}/manifest.json`，格式与根清单一致，`domains` 仅包含该领域。首版读取方依赖上表的最新路径即可。历史索引上线后可用归档清单定位不可变快照。
+每次发布更新该领域当天的归档清单。同一天重新发布时清单可更新，已发布的模块快照保持原字节。归档沿用 `Manifest` v1，`default_domain` 等于路径中的 `domain`，`domains` 仅含该领域，`generated_at` 按清单时区换算后等于路径中的 `snapshot_date`。模块回退时保留实际快照日期，读取历史以 `modules.*.path` 为准。
+
+发布时从已有不可变快照补齐缺失的往期清单。每个日期依次比较有效精选条目数、研判模式优先级和生成时点，选择有效简报批次。缺失模块可沿用同日更早批次或更早日期的有效快照，并标为 `stale`。无有效精选的历史日期跳过。补齐清单以选中简报的生成时点为准，信源覆盖所引用模块的来源 ID 和证据；无法恢复的信源运行状态标为缺失或不完整。仪表盘打包时校验各归档清单及引用，并生成按领域列出日期的 `archive-index.json`。
 
 ## 通用字段与版本
 
@@ -362,6 +365,25 @@ type DigestItem = {
     cohort_id: Id | null            // 榜单引用必须存在
   } | null
   evidence: Evidence[]
+  evolution?: DigestEvolution | null
+}
+type DigestEvolution = {
+  subject_key: Id                    // 跨批次稳定的产品、项目、基准或扩展 ID
+  subject_label: string
+  stage: "debut" | "major_release" | "capability_update" | "breakthrough" | "milestone"
+  stage_label: string
+  delta_note?: string | null         // 一句可核实的推进说明，无历史锚点时为 null
+  previous?: DigestMilestoneRef | null
+  history_count: number              // 正整数，含当期和所有已识别的往期里程碑日期
+  recent_milestones?: DigestMilestoneRef[] // 省略时视作 []，最多五条
+}
+type DigestMilestoneRef = {
+  date: DateKey
+  snapshot_id: Id                    // 该历史简报的 snapshot_id
+  item_id: Id                        // 历史简报中的 DigestItem.id
+  title: string
+  summary: string                    // 单段纯文本，最多 180 字符
+  evidence_url?: HttpsUrl | null      // 历史条目的一手证据
 }
 type DigestAlert = {
   id: Id
@@ -379,6 +401,10 @@ type DigestAlert = {
 每类异动最多一条并指向精选条目。「新榜首」须在相同 cohort 的前次有效快照有不同单独榜首。「性价比突破」须有可比基线和成本口径；在满足等能力或更高能力时成本严格降低，或等成本及以下能力严格更高。「本周黑马」引用同源七天组及可验证增幅。缺少适当证据时省略异动。原数据模块回退或缺失时，简报仍能通过自己的原始证据独立展示；模块内跳转仅在 `related.snapshot_id` 和目标记录匹配时提供。
 
 Stage 2 完成后，每条精选提供中文标题、技术摘要和实用判断，并提供两到三句当日总评。`pipeline.json` 的 `jev.evaluated` 统计已获得有效决策的条目。`stage_two.candidates` 为候选数，`stage_two.evaluated` 为通过输出校验的条目数。历史快照中缺失的模型名称保留为空。
+
+演进字段为 v1 的可选扩展。`subject_key` 可跨官方文章和仓库发布复用，例如 `repo.openai-codex`、`product.chatgpt`、`bench.terminal_bench` 和 `ext.<id>`。同一实体每个历史日期选一条最高分里程碑，近五条按日期严格降序排列，每条均早于当前简报日期。`previous` 等于数组首条，数组为空时为 `null`，且 `history_count >= 1 + recent_milestones.length`。定位上次重大更新时，可用领域、`date` 和 `snapshot_id` 读取对应不可变 `digest.json`，再按 `item_id` 查找原条目。
+
+预发布、无实质变更的补丁和重复静态观测不计入演进里程碑。最近七天内已展示过的同口径榜首或扩展排名，核心数值一致时从当天候选中排除。整期无可用精选时最多保留两条有一手证据的基线观测。Stage 2 可基于上次里程碑给出 `delta_note`，缺少可用文案时由规则复述有来源的历史与本期事实。
 
 ## 联调验收
 

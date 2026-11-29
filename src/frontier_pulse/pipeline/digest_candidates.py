@@ -7,6 +7,7 @@ from ..public_data import stable_id
 from ..publication.schema import Evidence, Related
 from .digest import AlertProposal, Candidate
 from .ecosystem import merge_evidence
+from .editorial import is_release_noise, release_tag
 
 
 def _primary(evidence: list[dict]) -> bool:
@@ -24,7 +25,7 @@ def _benchmark_name(run: dict) -> str:
     )
 
 
-def _leader(cohort: dict) -> dict | None:
+def benchmark_leader(cohort: dict) -> dict | None:
     sign = 1 if cohort["metric"]["better"] == "higher" else -1
     eligible = [run for run in cohort["runs"] if run["score"] is not None]
     ranked = sorted(eligible, key=lambda run: -sign * run["score"])
@@ -100,7 +101,7 @@ def _benchmark_candidates(current, previous, current_sources) -> tuple[list, lis
         if source not in current_sources:
             continue
         old = previous_cohorts.get(cohort["id"])
-        leader, old_leader = _leader(cohort), _leader(old) if old else None
+        leader, old_leader = benchmark_leader(cohort), benchmark_leader(old) if old else None
         if leader and _primary(leader["evidence"]):
             score = f"{leader['score']:g}"
             label = cohort["benchmark"]["name"]
@@ -224,7 +225,7 @@ def fallback_snapshot_candidates(
         source = cohort["benchmark"]["id"]
         if source in seen_sources or (current_sources and source not in current_sources):
             continue
-        leader = _leader(cohort)
+        leader = benchmark_leader(cohort)
         if not leader or not _primary(leader["evidence"]):
             continue
         seen_sources.add(source)
@@ -243,35 +244,9 @@ def fallback_snapshot_candidates(
             )
         )
 
-    tool_by_id = {row["id"]: row for row in contents["ecosystem"]["tools"]}
-    for event in contents["ecosystem"]["events"]:
-        recent = [
-            proof
-            for proof in event["evidence"]
-            if proof["kind"] == "primary"
-            and (not current_sources or proof["source_id"] in current_sources)
-            and (
-                at - timedelta(days=7)
-                <= datetime.fromisoformat(proof["published_at"] or proof["observed_at"])
-                <= at
-            )
-        ]
-        if not recent:
-            continue
-        tool = tool_by_id[event["tool_id"]]
-        category = event.get("category_id") or tool["category_id"]
-        candidates.append(
-            _candidate(
-                "ecosystem",
-                event["id"],
-                event["title"],
-                event["summary"],
-                _proofs(event["evidence"]),
-                event["kind"],
-                categorized=category != UNCATEGORIZED,
-                category_id=category,
-            )
-        )
+    candidates.extend(_ecosystem_candidates(
+        contents["ecosystem"], set(), current_sources or None, at,
+    ))
 
     items = {row["id"]: row for row in contents["extensions"]["extensions"]}
     seen_ext: set[str] = set()
@@ -286,6 +261,13 @@ def fallback_snapshot_candidates(
             row = items.get(top["extension_id"])
             if not row or row["id"] in seen_ext or row["security"]["status"] == "blocked":
                 continue
+            measurement = [
+                {**proof, "kind": "primary"} for proof in row["evidence"]
+                if proof["source_id"] == group["source_id"]
+                and proof["observed_at"] == group["observed_at"]
+            ]
+            if not measurement:
+                continue
             seen_ext.add(row["id"])
             candidates.append(
                 _candidate(
@@ -293,7 +275,7 @@ def fallback_snapshot_candidates(
                     row["id"],
                     f"{row['name']} · {group['label']}",
                     f"{group['scope']}排名第 {top['rank']}，累计 {top['value']:,} 次{units}。",
-                    _proofs(row["evidence"]),
+                    _proofs(measurement, row["evidence"]),
                     "observation",
                     measured=True,
                     audited=row["security"]["status"] == "reviewed",
@@ -302,39 +284,27 @@ def fallback_snapshot_candidates(
     return candidates
 
 
-def build_candidates(
-    contents: dict[str, dict],
-    previous_benchmarks: dict,
-    previous_event_ids: set[str],
-    current_sources: set[str],
-    at: datetime,
-    *,
-    fallback: bool = True,
-) -> tuple[list[Candidate], list[AlertProposal]]:
-    candidates, alerts = _benchmark_candidates(
-        contents["benchmarks"],
-        previous_benchmarks,
-        current_sources,
-    )
-    new_items, new_alerts = _extension_candidates(contents["extensions"], current_sources)
-    candidates.extend(new_items)
-    alerts.extend(new_alerts)
-    tool_by_id = {row["id"]: row for row in contents["ecosystem"]["tools"]}
-    for event in contents["ecosystem"]["events"]:
+def _ecosystem_candidates(eco, previous_event_ids, current_sources, at) -> list[Candidate]:
+    candidates = []
+    tool_by_id = {row["id"]: row for row in eco["tools"]}
+    for event in eco["events"]:
         if event["id"] in previous_event_ids:
             continue
-        recent = [
-            proof
+        highlights = tuple(event.get("highlights") or ())
+        tag = next((tag for proof in event["evidence"] if proof["kind"] == "primary"
+                    and (tag := release_tag(proof["source_url"]))), None)
+        if is_release_noise(
+            event["title"], event["summary"], event.get("version") or tag, highlights,
+            release=event["kind"] == "release" or tag is not None,
+        ):
+            continue
+        if not any(
+            proof["kind"] == "primary"
+            and (current_sources is None or proof["source_id"] in current_sources)
+            and at - timedelta(days=7)
+            <= datetime.fromisoformat(proof["published_at"] or proof["observed_at"]) <= at
             for proof in event["evidence"]
-            if proof["kind"] == "primary"
-            and proof["source_id"] in current_sources
-            and (
-                at - timedelta(days=7)
-                <= datetime.fromisoformat(proof["published_at"] or proof["observed_at"])
-                <= at
-            )
-        ]
-        if not recent:
+        ):
             continue
         tool = tool_by_id[event["tool_id"]]
         category = event.get("category_id") or tool["category_id"]
@@ -348,8 +318,30 @@ def build_candidates(
                 event["kind"],
                 categorized=category != UNCATEGORIZED,
                 category_id=category,
+                version=event.get("version"),
+                highlights=highlights,
             )
         )
+    return candidates
+
+
+def build_candidates(
+    contents: dict[str, dict],
+    previous_benchmarks: dict,
+    previous_event_ids: set[str],
+    current_sources: set[str],
+    at: datetime,
+    *,
+    fallback: bool = True,
+) -> tuple[list[Candidate], list[AlertProposal]]:
+    candidates, alerts = _benchmark_candidates(
+        contents["benchmarks"], previous_benchmarks, current_sources,
+    )
+    new_items, new_alerts = _extension_candidates(contents["extensions"], current_sources)
+    candidates.extend(new_items)
+    alerts.extend(new_alerts)
+    candidates.extend(_ecosystem_candidates(contents["ecosystem"], previous_event_ids,
+                                            current_sources, at))
     if not candidates and fallback:
         candidates = fallback_snapshot_candidates(contents, current_sources, at)
     return candidates, alerts

@@ -41,6 +41,7 @@ _EMAIL = re.compile(
 _DESCRIPTION_FIELDS = frozenset(
     {
         "category_reasons",
+        "delta_note",
         "description",
         "display_name",
         "error",
@@ -53,6 +54,8 @@ _DESCRIPTION_FIELDS = frozenset(
         "risk_notes",
         "summary",
         "summary_zh",
+        "stage_label",
+        "subject_label",
         "verdict",
         "title",
         "title_zh",

@@ -24,6 +24,7 @@ from ..publication.schema import (
     AlertKind,
     AnalysisMode,
     ContentModule,
+    DigestEvolution,
     Dimensions,
     Evidence,
     Id,
@@ -31,7 +32,7 @@ from ..publication.schema import (
     Related,
 )
 from ..publication.validate import read_json
-from .editorial import is_editorial_noise
+from .editorial import has_patch_signal, is_editorial_noise, is_release_noise, release_tag
 from .llm import LLM
 
 SCORING_VERSION = "weighted-v2"
@@ -60,11 +61,14 @@ _FILTER = """对候选做第一轮降噪，输出 JSON 对象 {"keep_ids":[...] 
 _SCORE = """你是 Frontier Pulse 的中文技术编辑。这批候选是当日精选。
 仅输出 JSON 对象 {"executive_summary":"中文总评","items":[{"id":"给定 ID",
 "title_zh":"中文标题","summary_zh":"中文技术摘要","why_it_matters":"中文实用判断",
+"delta_note":null,
 "scores":{"novelty":0,"utility":0,"authority":0,"value":0,"safety":0}}]}。
 每个给定 ID 恰好返回一条。标题写出主体、版本或具体变化，保留必要的产品名。
 summary_zh 写明发布了什么、已知的关键指标或技术机制，以及一个有条件的实用判断。
 按原文保留指标单位、比较基线和适用范围。材料未给数字时用已知机制，缺乏细节时明确证据边界。
 why_it_matters 补充受影响的人、任务或决策，并指出需要验证的条件。
+有 previous_milestone 时，delta_note 用一句中文写明相较于上次重大更新能核实的实质推进。
+无 previous_milestone 或材料不足以证实差异时，delta_note 为 null。禁止推断或编造差异。
 executive_summary 用中文句号结尾的 2 到 3 句概括当日最重要的变化及其共同影响。
 分数为 0 到 100。按前沿性、实用性、一手证据、性价比、安全与审计证据评分，未知维度保守评分。
 只使用提供的事实。禁止复述 Sitemap 占位语、泛称「已发布」、虚构数据、添加链接或安装指令。
@@ -92,6 +96,9 @@ class Candidate(Record):
     audited: bool = False
     categorized: bool = False
     category_id: Id | None = None
+    version: str | None = None
+    highlights: tuple[str, ...] = ()
+    evolution: DigestEvolution | None = None
 
 
 class AlertProposal(Record):
@@ -123,6 +130,7 @@ class _Rated(Record):
     summary_zh: Annotated[str, Field(min_length=1, max_length=360)]
     why_it_matters: Annotated[str, Field(min_length=1, max_length=240)]
     scores: Dimensions
+    delta_note: str | None = None
 
 
 class _Ratings(Record):
@@ -172,7 +180,14 @@ def candidate_decision_state(candidate: Candidate, domain: str) -> dict:
     }
 
 
-def _payload(candidates, preferences, *, include_weights: bool = True):
+def _payload(candidates, preferences, *, include_weights: bool = True, include_history=False):
+    def history(row: Candidate) -> dict:
+        if include_history and row.evolution and row.evolution.previous:
+            return {"previous_milestone": row.evolution.previous.model_dump(
+                include={"date", "title", "summary"},
+            )}
+        return {}
+
     return {
         "focus": redact_emails(preferences.focus),
         "exclusions": redact_emails(preferences.exclusions),
@@ -189,6 +204,7 @@ def _payload(candidates, preferences, *, include_weights: bool = True):
                 "primary_sources": [
                     item.source_id for item in row.evidence if item.kind == "primary"
                 ],
+                **history(row),
             }
             for row in candidates
         ],
@@ -226,7 +242,8 @@ def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bo
         read_json(
             llm.complete(
                 _SCORE,
-                _payload(candidates, preferences, include_weights=include_weights),
+                _payload(candidates, preferences, include_weights=include_weights,
+                         include_history=True),
                 filter_stage=False,
             ).encode()
         )
@@ -248,6 +265,23 @@ def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bo
     })
 
 
+def _item_evolution(candidate: Candidate, analysis: _Rated | None) -> dict:
+    evolution = candidate.evolution
+    if evolution is None:
+        return {}
+    note = None
+    if previous := evolution.previous:
+        proposed = clean_text(analysis.delta_note, 180) if analysis else ""
+        if (re.search(r"[\u3400-\u9fff]", proposed) and safe_text(proposed)
+                and "://" not in proposed and not re.search(r"[。！？!?].+", proposed)):
+            note = proposed
+        else:
+            before = clean_text(previous.title, 45).rstrip("。！？!?")
+            today = clean_text(candidate.summary or candidate.title, 100).rstrip("。！？!?")
+            note = f"{previous.date} 报道「{before}」，本期记录「{today}」。"
+    return {"evolution": {**evolution.model_dump(), "delta_note": note}}
+
+
 def evaluate_candidates(
     candidates: Sequence[Candidate],
     preferences: Preferences,
@@ -265,12 +299,21 @@ def evaluate_candidates(
                 "summary": redact_emails(row.summary),
             }
         )
+        if row.module == "ecosystem":
+            tag = next((tag for proof in row.evidence if proof.kind == "primary"
+                        and (tag := release_tag(proof.source_url))), None)
+            if is_release_noise(
+                row.title, row.summary, row.version or tag, row.highlights,
+                release=row.change == "release" or tag is not None,
+            ):
+                continue
         if (
             any(evidence.kind == "primary" for evidence in row.evidence)
             and row.title.strip()
             and safe_text(row.title)
             and safe_text(row.summary)
-            and (not _NOISE.search(row.title) or _MATERIAL.search(row.title))
+            and (not _NOISE.search(row.title) or _MATERIAL.search(row.title)
+                 or has_patch_signal(row.title, row.summary, row.highlights))
             and not is_editorial_noise(row.title, row.summary)
         ):
             eligible.setdefault(row.id, row)
@@ -383,6 +426,7 @@ def evaluate_candidates(
                 **({"category_id": category} if category else {}),
                 **(analysis.model_dump(include={"title_zh", "summary_zh", "why_it_matters"})
                    if analysis else {}),
+                **_item_evolution(row, analysis),
             }
         )
     return ScoredDigest(

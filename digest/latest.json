@@ -12,8 +12,7 @@
   },
   "digest_id": "digest-42a6018cbfed1602f1429494",
   "domain": "ai",
-  "executive_summary": "当日的可核验信息以单点榜单分数为主：六个评测版本各自给出独立最高分，覆盖编程代理、终端任务和综合智能指数，但均未附成本、耗时或同版本对比基线，暂时无法据此判断性价比前沿。能力侧出现两条明确的产品化动向，即 ChatGPT 医疗场景的 computer-use 代理与插件，以及两个面向 Claude Code、Cursor 的 Skill/MCP 工具包（FFmpeg 42 工具、85 技能安全测试包），两者均缺少版本审计与权限说明。所有条目均为未审计状态，采用前需先确认版本、运行设置与数据边界。",
-  "generated_at": "2026-11-29T01:48:44.978491Z",
+  "generated_at": "2026-11-29T03:52:29.978429Z",
   "items": [
     {
       "category_id": "mcp_skills",
@@ -178,138 +177,6 @@
     {
       "evidence": [
         {
-          "external_id": "9ab09ca7-525a-4724-8d34-ba3510f13591",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:48:44.978491Z",
-          "published_at": null,
-          "source_id": "terminal_bench",
-          "source_url": "https://www.tbench.ai/"
-        }
-      ],
-      "id": "digest-item-5dcc25cb6aa501295b5c13f8",
-      "module": "benchmarks",
-      "rank": 5,
-      "related": {
-        "cohort_id": "cohort-1d71c2d6306c81f7e578171c",
-        "record_id": "subject-07a63e32c43dfc3bfb220a85",
-        "snapshot_id": "pulse-5c69bdd4491da297a297c069"
-      },
-      "score": 50.7,
-      "scores": {
-        "authority": 50.0,
-        "novelty": 50.0,
-        "safety": 45.0,
-        "utility": 55.0,
-        "value": 52.0
-      },
-      "summary": "Terminal-Bench 4.1.0 版本上，Copilot Fusion 与 GitHub Copilot 在 max 档组合取得独立最高分 71.21。原文未披露任务数量、超时与容器环境、允许的网络访问，也未给出单任务成本、耗时与其他参与者的同版本分数。有条件的判断：该分数反映终端任务执行能力的一个观测点，但缺少设置细节时难以判断可迁移性。",
-      "summary_zh": "Terminal-Bench 4.1.0 版本上，Copilot Fusion 与 GitHub Copilot 在 max 档组合取得独立最高分 71.21。原文未披露任务数量、超时与容器环境、允许的网络访问，也未给出单任务成本、耗时与其他参与者的同版本分数。有条件的判断：该分数反映终端任务执行能力的一个观测点，但缺少设置细节时难以判断可迁移性。",
-      "title": "Copilot Fusion × GitHub Copilot (max) · Terminal-Bench",
-      "title_zh": "Copilot Fusion 搭配 GitHub Copilot（max）在 Terminal-Bench 4.1.0 取得 71.21",
-      "why_it_matters": "影响终端自动化与 CI 代理的选型判断。需验证：任务集是否含网络依赖、max 档的耗时与费用、以及失败模式（破坏性命令、权限越界）的记录情况。"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "f547ba043e9627fd184c2e7e5fb35998",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:48:44.978491Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        }
-      ],
-      "id": "digest-item-88a00bdf6850a344d4e52edf",
-      "module": "benchmarks",
-      "rank": 6,
-      "related": {
-        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
-        "record_id": "subject-6d3b7eb06e6a1665d3a47a25",
-        "snapshot_id": "pulse-5c69bdd4491da297a297c069"
-      },
-      "score": 49.9,
-      "scores": {
-        "authority": 50.0,
-        "novelty": 48.0,
-        "safety": 50.0,
-        "utility": 52.0,
-        "value": 50.0
-      },
-      "summary": "Artificial Analysis Coding Agents 2.1 版本上，Gemini 4 Neon 与 Antigravity CLI 在 xhigh 档组合取得独立最高分 58.6396。原文给出四位小数精度，但未说明任务集范围、是否包含多轮修复、成本与耗时，也未提供同版本对照分数。有条件的判断：分数同时绑定模型、CLI Harness 与推理档位三者，不能单独用于模型选型。",
-      "summary_zh": "Artificial Analysis Coding Agents 2.1 版本上，Gemini 4 Neon 与 Antigravity CLI 在 xhigh 档组合取得独立最高分 58.6396。原文给出四位小数精度，但未说明任务集范围、是否包含多轮修复、成本与耗时，也未提供同版本对照分数。有条件的判断：分数同时绑定模型、CLI Harness 与推理档位三者，不能单独用于模型选型。",
-      "title": "Gemini 4 Neon × Antigravity CLI (xhigh) · Artificial Analysis Coding Agents",
-      "title_zh": "Gemini 4 Neon 搭配 Antigravity CLI（xhigh）在 Artificial Analysis Coding Agents 2.1 取得 58.6396",
-      "why_it_matters": "影响 Coding Agent 的模型与 CLI 组合评估。需验证：xhigh 档的实际预算、Harness 的工具权限差异、以及在该版本的重复运行方差。"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:48:44.978491Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_models",
-          "source_url": "https://artificialanalysis.ai/leaderboards/models"
-        }
-      ],
-      "id": "digest-item-5291370db1c994f96e7a97c6",
-      "module": "benchmarks",
-      "rank": 7,
-      "related": {
-        "cohort_id": "cohort-2a535ad0559f6be6fbd159d9",
-        "record_id": "subject-96ade62956bd9ff7d0191b2f",
-        "snapshot_id": "pulse-5c69bdd4491da297a297c069"
-      },
-      "score": 48.3,
-      "scores": {
-        "authority": 50.0,
-        "novelty": 45.0,
-        "safety": 50.0,
-        "utility": 50.0,
-        "value": 48.0
-      },
-      "summary": "Artificial Analysis Intelligence Index 5.0.2 版本上，Claude Fable 5.2 在 max 档、default-fallback 配置下取得独立最高分 64.7656。原文保留四位小数，但未说明指数由哪些子项加权、default-fallback 在何种条件下触发、采样时间与重复次数，也未给出成本或延迟数据。有条件的判断：可作为综合智能指数的一个版本内记录，因其为聚合指数，不宜直接推导具体任务表现。",
-      "summary_zh": "Artificial Analysis Intelligence Index 5.0.2 版本上，Claude Fable 5.2 在 max 档、default-fallback 配置下取得独立最高分 64.7656。原文保留四位小数，但未说明指数由哪些子项加权、default-fallback 在何种条件下触发、采样时间与重复次数，也未给出成本或延迟数据。有条件的判断：可作为综合智能指数的一个版本内记录，因其为聚合指数，不宜直接推导具体任务表现。",
-      "title": "Claude Fable 5.2 (max, default-fallback) · Artificial Analysis Intelligence Index",
-      "title_zh": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 取得 64.7656",
-      "why_it_matters": "影响以单一综合分做模型筛选的团队。需验证：default-fallback 的触发比例与对分数的影响、指数构成、以及该分数是否伴随显著成本上升。"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "gemini-4-neon",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:48:44.978491Z",
-          "published_at": null,
-          "source_id": "livebench",
-          "source_url": "https://livebench.ai/data/20261106/table.csv"
-        }
-      ],
-      "id": "digest-item-f238313c256b7ac8001de7be",
-      "module": "benchmarks",
-      "rank": 8,
-      "related": {
-        "cohort_id": "cohort-9067bd5d3678952ec515e14c",
-        "record_id": "subject-fa50b99755bbf7a07ec51c02",
-        "snapshot_id": "pulse-5c69bdd4491da297a297c069"
-      },
-      "score": 48.3,
-      "scores": {
-        "authority": 50.0,
-        "novelty": 45.0,
-        "safety": 50.0,
-        "utility": 50.0,
-        "value": 48.0
-      },
-      "summary": "LiveBench 2.0 的 2026-11-06 版本上，Gemini 4 Neon 在 xhigh 档取得独立最高分 87.44。该条目保留了取样时间，但未给出各子任务得分、题目更新机制对该分数的影响、运行次数与成本，也未提供同版本其他模型分数。有条件的判断：LiveBench 定期换题，跨日期分数不可直接比较，引用时必须同时标注版本日期。",
-      "summary_zh": "LiveBench 2.0 的 2026-11-06 版本上，Gemini 4 Neon 在 xhigh 档取得独立最高分 87.44。该条目保留了取样时间，但未给出各子任务得分、题目更新机制对该分数的影响、运行次数与成本，也未提供同版本其他模型分数。有条件的判断：LiveBench 定期换题，跨日期分数不可直接比较，引用时必须同时标注版本日期。",
-      "title": "Gemini 4 Neon (xhigh) · LiveBench",
-      "title_zh": "Gemini 4 Neon（xhigh）在 LiveBench 2.0（2026-11-06）取得 87.44",
-      "why_it_matters": "影响以 LiveBench 追踪能力漂移的团队。需验证：该分数对应的子项分布、xhigh 档的开销，以及换题后分数的历史可比性。"
-    },
-    {
-      "evidence": [
-        {
           "external_id": null,
           "kind": "primary",
           "observed_at": "2026-11-29T01:48:44.978491Z",
@@ -320,7 +187,7 @@
       ],
       "id": "digest-item-1bce7779eb9f116645c4c21f",
       "module": "benchmarks",
-      "rank": 9,
+      "rank": 5,
       "related": {
         "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
         "record_id": "subject-e8ed2addf71a73f4fab2b4d4",
@@ -339,39 +206,6 @@
       "title": "Claude Fable 5.2 × Claude Code (xhigh) · Cognition FrontierCode",
       "title_zh": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18",
       "why_it_matters": "影响工程团队在 Coding Agent 配置上的选择，尤其是推理档位与成本权衡。需验证：xhigh 档位的 token 与时间开销、同版本基线与方差，以及在自有代码库上的复现结果。"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": null,
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:48:44.978491Z",
-          "published_at": null,
-          "source_id": "frontier_harness_eval",
-          "source_url": "https://raw.githubusercontent.com/frontier-harness-eval/eval/HEAD/README.md"
-        }
-      ],
-      "id": "digest-item-10b51ee9c7d3f2ae814c302e",
-      "module": "benchmarks",
-      "rank": 10,
-      "related": {
-        "cohort_id": "cohort-f8ef8f634a8a7cdeaa732aa9",
-        "record_id": "subject-87460bb3750df55a6fc0622a",
-        "snapshot_id": "pulse-5c69bdd4491da297a297c069"
-      },
-      "score": 44.25,
-      "scores": {
-        "authority": 45.0,
-        "novelty": 40.0,
-        "safety": 50.0,
-        "utility": 45.0,
-        "value": 45.0
-      },
-      "summary": "FrontierHarness Eval 1.1 版本上，ZCode 的独立最高得分为 61.9。原文仅给出单一分值，未提供同版本其他参与者的分数分布、任务集规模、运行设置（采样次数、超时、工具权限）或成本与耗时，因此无法判断该分数在版本内的相对位置。有条件的判断：可作为该 Harness 版本下的一个记录点，不构成与其他系统的能力比较。",
-      "summary_zh": "FrontierHarness Eval 1.1 版本上，ZCode 的独立最高得分为 61.9。原文仅给出单一分值，未提供同版本其他参与者的分数分布、任务集规模、运行设置（采样次数、超时、工具权限）或成本与耗时，因此无法判断该分数在版本内的相对位置。有条件的判断：可作为该 Harness 版本下的一个记录点，不构成与其他系统的能力比较。",
-      "title": "ZCode · FrontierHarness Eval",
-      "title_zh": "ZCode 在 FrontierHarness Eval 1.1 取得独立最高分 61.9",
-      "why_it_matters": "影响选型时对 Harness 分数的引用方式。需要验证：该 61.9 对应的具体运行配置、是否为单次运行、是否含重试，以及同版本基线分，否则不应写入横向对比表。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
@@ -379,7 +213,7 @@
   "schema_version": 1,
   "scoring_version": "weighted-v2",
   "snapshot_date": "2026-11-29",
-  "snapshot_id": "pulse-5c69bdd4491da297a297c069",
+  "snapshot_id": "pulse-49b14a49b3f475138b11bd35",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

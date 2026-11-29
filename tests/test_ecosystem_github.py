@@ -378,7 +378,7 @@ def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative
         if "items" not in inputs:
             return httpx.Response(503)
         reviews.append(inputs["items"][0]["repository"])
-        assert payload["max_tokens"] == 4600
+        assert payload["max_tokens"] == 2200
         assert "Streams grounded answers" in inputs["items"][0]["readme"]
         reply = {"items": [{
             "repository": SLUG, "keep": True, "summary_zh": "为模型应用构建本地文档检索",
@@ -479,3 +479,148 @@ def test_watchlist_collapses_stable_patches_into_last_substantive_release():
     assert {proof["source_url"] for proof in event["evidence"]} == {
         f"{root}/releases/tag/v2.1.2", f"{root}/releases/tag/v2.1.1",
     }
+
+
+def test_review_repositories_batches_llm_calls_handles_mixed_case_and_partial_failure(tmp_path):
+    from frontier_pulse.pipeline.ecosystem_intel import (
+        Community,
+        HotRepository,
+        review_repositories,
+    )
+    from frontier_pulse.pipeline.llm import LLM
+
+    config = load_config()
+    store = EcosystemStore(tmp_path / "intel.sqlite3")
+    repos = []
+    for index in range(6):
+        slug = f"acme/agent-tool-{index}"
+        signal = Signal(
+            url=f"https://github.com/{slug}",
+            tool_url=f"https://github.com/{slug}",
+            repository=slug,
+            name=slug,
+            title=slug,
+            summary=f"AI coding agent tool {index}",
+            readme=f"# Agent Tool {index}\nRuns local agent workflows and verifies diffs.",
+            stars=5000 + index * 200,
+            stars_delta=400 + index * 20,
+            delta_window="day",
+            forks=300,
+            language="Python",
+            license="MIT",
+            pushed_at=utc_time(AT),
+            evidence=Evidence(
+                source_id="github_trending",
+                source_url="https://github.com/trending",
+                observed_at=utc_time(AT),
+                published_at=None,
+                external_id=slug,
+                kind="primary",
+            ),
+        )
+        repos.append(
+            HotRepository(signal=signal, community=Community(), category_id="coding_agents")
+        )
+
+    batch_sizes = []
+
+    def fake_complete(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        user = json.loads(body["messages"][1]["content"])
+        items = user["items"]
+        batch_sizes.append(len(items))
+        if len(items) == 2:
+            raise httpx.ReadTimeout("second batch timed out")
+        reply = {
+            "items": [
+                {
+                    "repository": row["repository"].upper(),
+                    "keep": True,
+                    "summary_zh": f"中文核实简介 {row['repository']}",
+                    "verdict": "核实为真实可用的编码 Agent 工具。",
+                    "why_trending": row["why_trending"],
+                    "highlights": ["本地运行工作流并核验代码改动"],
+                    "category_id": "coding_agents",
+                    "value_score": 86,
+                }
+                for row in items
+            ]
+        }
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": f"```json\n{json.dumps(reply)}\n```"}}]},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(fake_complete)) as client:
+        llm = LLM(client, "https://llm.example/v1", "test-key", "deepseek-v4.1-flash-1017")
+        reviewed = review_repositories(
+            repos, config.taxonomy.ecosystem_categories, llm, store
+        )
+
+    assert sorted(batch_sizes) == [2, 4]
+    chinese_hits = [
+        row for row in reviewed.values() if row["summary_zh"].startswith("中文核实简介")
+    ]
+    assert len(chinese_hits) == 4
+    assert len(reviewed) == 6
+
+
+def test_collect_ecosystem_backfills_sitemap_when_baseline_has_only_placeholders(tmp_path):
+    from frontier_pulse.collectors.ecosystem.sitemap import _FIRST_SEEN
+    from frontier_pulse.pipeline.ecosystem import collect_ecosystem
+
+    config = load_config()
+    sitemap = config.watchlist.sitemaps[0]
+    scoped = config.model_copy(
+        update={
+            "sources": config.sources.model_copy(update={"sources": []}),
+            "watchlist": config.watchlist.model_copy(
+                update={"sitemaps": [sitemap], "repositories": []}
+            ),
+        }
+    )
+    store = EcosystemStore(tmp_path / "sitemap-backfill.sqlite3")
+    url = "https://www.anthropic.com/news/real-release"
+    placeholder = Signal(
+        url=url,
+        tool_url="https://www.anthropic.com/",
+        name=sitemap.name,
+        title="real release",
+        summary=_FIRST_SEEN,
+        event_kind="capability",
+        revision="2026-11-28",
+        evidence=Evidence(
+            source_id=sitemap.id,
+            source_url=url,
+            observed_at=utc_time(AT - timedelta(days=1)),
+            published_at=None,
+            external_id=url,
+            kind="primary",
+        ),
+    )
+    store.save(
+        scoped.domain,
+        AT - timedelta(days=1),
+        [SourceResult(source_id=sitemap.id, observed_at=AT - timedelta(days=1),
+                      signals=(placeholder,), sitemap={url: "2026-11-28"})],
+        [],
+    )
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/sitemap.xml":
+            xml = f"<urlset><url><loc>{url}</loc><lastmod>2026-11-28</lastmod></url></urlset>"
+            return httpx.Response(200, text=xml)
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/html"},
+            text=(
+                '<title>Claude Real Release</title>'
+                '<meta name="description" content="Introduces verified agent tooling.">'
+            ),
+        )
+
+    results = collect_ecosystem(scoped, store, AT, transport=httpx.MockTransport(respond))
+    built = build_ecosystem(scoped, results, as_of=AT, store=store)
+    assert len(built["events"]) == 1
+    assert built["events"][0]["title"] == "Claude Real Release"
+    assert built["events"][0]["signal_kind"] == "official_update"

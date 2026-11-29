@@ -523,6 +523,23 @@ def _verify_hot_repositories(
     return tuple(refreshed if row is source else row for row in base), list(observations.values())
 
 
+def _has_recent_official(
+    config: FrontierConfig, store: EcosystemStore, sitemap, at: datetime,
+) -> bool:
+    start = at - _OFFICIAL_WINDOW
+    for result in store.recent_signals(config.domain, [sitemap.id], start, at):
+        for row in result.signals:
+            if (
+                row.evidence.kind == "primary"
+                and row.event_kind
+                and _substantive(row)
+                and is_sitemap_article(sitemap, row.url)
+                and start <= _event_time(row) <= at
+            ):
+                return True
+    return False
+
+
 def collect_ecosystem(
     config: FrontierConfig,
     store: EcosystemStore,
@@ -537,7 +554,11 @@ def collect_ecosystem(
     baselines = {}
     for sitemap in config.watchlist.sitemaps:
         previous = store.source_history(config.domain, sitemap.id, at, successful=True)
-        if previous is not None and previous.sitemap is not None:
+        if (
+            previous is not None
+            and previous.sitemap is not None
+            and (not previous.sitemap or _has_recent_official(config, store, sitemap, at))
+        ):
             baselines[sitemap.id] = previous.sitemap
     excluded = blocked_hosts(config)
     with public_client(excluded, transport) as client:

@@ -4,6 +4,7 @@ import json
 import math
 import re
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from textwrap import shorten
 
@@ -19,6 +20,10 @@ from .llm import LLM
 GAIN_THRESHOLDS = {"day": 80, "week": 250, "snapshot": 80}
 GAIN_LABELS = {"day": "今日", "week": "本周", "snapshot": "跨快照"}
 _LLM_LIMIT = 12
+_BATCH_SIZE = 4
+_BATCH_WORKERS = 3
+_README_CHARS = 1400
+_BATCH_MAX_TOKENS = 2200
 _DOCUMENTATION = re.compile(
     r"quick.?start|installation|getting started|quick setup|快速上手|安装", re.I,
 )
@@ -182,19 +187,41 @@ def _validated(item: object, category_ids: set[str], facts: str) -> dict | None:
     score = item.get("value_score")
     raw = item.get("highlights")
     highlights = (
-        list(dict.fromkeys(clean_text(value, 220) for value in raw))
-        if isinstance(raw, list) and 2 <= len(raw) <= 3 else []
+        list(dict.fromkeys(clean_text(value, 220) for value in raw if clean_text(value, 220)))
+        if isinstance(raw, list) and 1 <= len(raw) <= 3 else []
     )
     if (
         not summary or not verdict or not isinstance(category, str) or category not in category_ids
         or type(score) not in (int, float) or not 0 <= score <= 100
-        or len(highlights) < 2 or not all(highlights)
+        or not highlights
     ):
         return None
     return {
         "keep": True, "summary_zh": summary, "verdict": verdict, "why_trending": facts,
         "highlights": highlights, "category_id": category, "value_score": score,
     }
+
+
+def _parse_reply(raw: str) -> list:
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I)
+    reply = json.loads(text)
+    items = reply.get("items") if isinstance(reply, dict) else None
+    return items if isinstance(items, list) else []
+
+
+def _review_batch(llm: LLM, taxonomy: dict[str, str], batch: list[dict]) -> list:
+    try:
+        raw = llm.complete(
+            _PROMPT,
+            {"categories": taxonomy, "items": batch},
+            filter_stage=False,
+            max_tokens=_BATCH_MAX_TOKENS,
+        )
+        return _parse_reply(raw)
+    except (httpx.HTTPError, ValueError, RecursionError):
+        return []
 
 
 def review_repositories(
@@ -220,7 +247,7 @@ def review_repositories(
         slug = signal.repository
         facts = {
             "repository": slug, "description": signal.summary[:400],
-            "readme": signal.readme[:2000], "language": signal.language,
+            "readme": signal.readme[:_README_CHARS], "language": signal.language,
             "license": signal.license, "topics": signal.topics, "forks": signal.forks,
             "created_at": signal.created_at, "pushed_at": signal.pushed_at, "fork": signal.fork,
             "why_trending": repo.why_trending,
@@ -235,22 +262,23 @@ def review_repositories(
     if not uncached:
         return assessments
 
-    try:
-        reply = json.loads(llm.complete(
-            _PROMPT, {"categories": taxonomy, "items": list(uncached.values())},
-            filter_stage=False, max_tokens=4600,
-        ))
-    except (httpx.HTTPError, ValueError, RecursionError):
-        return assessments
-    items = reply.get("items") if isinstance(reply, dict) else None
-    if not isinstance(items, list):
-        return assessments
-    for item in items[:_LLM_LIMIT]:
-        slug = item.get("repository") if isinstance(item, dict) else None
-        if not isinstance(slug, str) or slug not in uncached:
-            continue
-        result = _validated(item, set(taxonomy), uncached[slug]["why_trending"])
-        if result is not None:
-            assessments[slug] = store.save_evaluation(keys[slug], result) if store else result
-            del uncached[slug]
+    rows = list(uncached.values())
+    batches = [rows[i : i + _BATCH_SIZE] for i in range(0, len(rows), _BATCH_SIZE)]
+    if len(batches) == 1:
+        responses = [_review_batch(llm, taxonomy, batches[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=min(_BATCH_WORKERS, len(batches))) as pool:
+            responses = list(pool.map(lambda batch: _review_batch(llm, taxonomy, batch), batches))
+
+    valid_categories = set(taxonomy)
+    for items in responses:
+        for item in items[:_BATCH_SIZE]:
+            raw_slug = item.get("repository") if isinstance(item, dict) else None
+            slug = raw_slug.strip().casefold() if isinstance(raw_slug, str) else None
+            if not slug or slug not in uncached:
+                continue
+            result = _validated(item, valid_categories, uncached[slug]["why_trending"])
+            if result is not None:
+                assessments[slug] = store.save_evaluation(keys[slug], result) if store else result
+                del uncached[slug]
     return assessments

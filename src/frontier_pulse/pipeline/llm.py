@@ -63,7 +63,7 @@ def configured_llm(enabled: bool) -> Iterator[LLM | None]:
     if not enabled or not key or (not model and base_url == _OPENAI_BASE_URL):
         yield None
         return
-    with httpx.Client(timeout=httpx.Timeout(35, connect=8), follow_redirects=False) as client:
+    with httpx.Client(timeout=httpx.Timeout(75, connect=10), follow_redirects=False) as client:
         yield LLM(
             client,
             base_url,

@@ -22,6 +22,8 @@
 
 ## 创建与交付
 
+Manager 对项目整体方向、架构、产品体验、质量门槛和最终交付负总责。实现与评审严格分离，单行改动也适用。Manager 不亲自编写或修改任何入库文件，也不代 Worker 执行 `git add`、`git commit`、`git push` 或 `gh pr create`。独立 Worker 在分配的 Worktree 内完成所有入库改动并提交 PR，经独立评审后由 Manager 合并。Manager 可直接维护 `wiki/` 笔记、本机治理规则等非入库产物。
+
 1. Manager 执行 `fp-wt audit` 并确认治理状态，随后执行 `fp-wt new feat/m0-scaffold --from main --purpose "M0.2 项目脚手架"`。CLI 先 `git fetch --prune origin`，优先使用 `origin/<base>`，没有对应远端跟踪引用时使用本地 `<base>`。建树始终使用 `git worktree add --no-track -b`，防止任务分支继承基线的 upstream。
 2. Worker 在分配目录运行 `git status`，加载 `using-superpowers` 并验证任务。提交后推送自己的同名任务分支，例如 `git push -u origin feat/m0-scaffold`。使用 `git stash` 解阻时须当天处理完毕，交付前清空。
 3. Worker 发起目标为 `main` 的 PR，填写里程碑、改动摘要、验证命令与结果，以及 Superpowers、QA 和安全自检。CI 运行后由 QA 独立验收。填写位置见 [PR 模板](../.github/PULL_REQUEST_TEMPLATE.md)。

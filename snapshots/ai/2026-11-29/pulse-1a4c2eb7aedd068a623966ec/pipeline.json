@@ -1,0 +1,22 @@
+{
+  "domain": "ai",
+  "generated_at": "2026-11-29T01:41:44.286253Z",
+  "jev": {
+    "evaluated": 11,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 3,
+    "model": "jev-latest",
+    "status": "ready"
+  },
+  "mode": "jev_plus_llm",
+  "schema_version": 1,
+  "snapshot_date": "2026-11-29",
+  "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec",
+  "stage_two": {
+    "candidates": 2,
+    "evaluated": 2,
+    "model": "deepseek-v4.1-flash-1017",
+    "status": "completed"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 11,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 3,
+    "stage2_candidates": 2,
+    "stage2_evaluated": 2
+  },
+  "digest_id": "digest-42a6018cbfed1602f1429494",
+  "domain": "ai",
+  "executive_summary": "当日候选集中在 OpenAI 生态的两项高敏感能力扩展：GPT-6 被指可用推理与代码设计蛋白质，ChatGPT for Healthcare 则加入计算机使用代理、临床回答改进与医疗插件。两项均仅有来源线索、未经审计且未给出量化指标，证据强度有限。共同影响是它们若获独立验证将触及生物医药研发与临床工作流，但在此之前只能作为待复核线索，采用方需补齐实验或临床验证、权限与合规审计。",
+  "generated_at": "2026-11-29T01:41:44.286253Z",
+  "items": [
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
+        }
+      ],
+      "id": "digest-item-2e266a3588ab6b72637c8fe8",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0e5f0d75765d6673206c6305",
+        "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec"
+      },
+      "score": 49.0,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 75.0,
+        "safety": 25.0,
+        "utility": 55.0,
+        "value": 40.0
+      },
+      "summary": "据候选材料，GPT-6 模型通过推理和代码设计蛋白质结构与序列，实验室测试在五个靶点上发现结合证据。材料未给出结合亲和力、成功率、对照模型、实验条件或样本量，且仅有来源线索、未经审计，因此只能视为能力线索。若后续公开可复现的实验方案与同条件基线比较，该能力可能影响蛋白设计候选筛选；当前不宜据此做研发决策。",
+      "summary_zh": "据候选材料，GPT-6 模型通过推理和代码设计蛋白质结构与序列，实验室测试在五个靶点上发现结合证据。材料未给出结合亲和力、成功率、对照模型、实验条件或样本量，且仅有来源线索、未经审计，因此只能视为能力线索。若后续公开可复现的实验方案与同条件基线比较，该能力可能影响蛋白设计候选筛选；当前不宜据此做研发决策。",
+      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "title_zh": "GPT-6 模型展示蛋白质设计能力：用推理与代码生成结构与序列，五靶点出现结合证据",
+      "why_it_matters": "受影响的是计算生物学、蛋白质工程和早期药物发现团队，以及负责模型准入与生物安全审查的决策者。需要验证五个靶点的选择依据、实验重复性、与现有设计方法的同条件比较，并评估蛋白质设计能力的双重用途风险与访问控制。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare"
+        }
+      ],
+      "id": "digest-item-6479c73c1bcddd93cfd6818f",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0ad389b402b46d0a56ec8ed3",
+        "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec"
+      },
+      "score": 46.1,
+      "scores": {
+        "authority": 22.0,
+        "novelty": 55.0,
+        "safety": 20.0,
+        "utility": 68.0,
+        "value": 52.0
+      },
+      "summary": "据候选材料，ChatGPT for Healthcare 增加 computer-use agents、改进临床回答，并提供可跨医疗软件工作的新医疗插件。材料未披露回答准确率、代理可执行的操作范围、插件集成清单、权限模型或敏感数据处理方式，且未经审计。若这些能力在真实临床软件中可复现，可能减少跨系统操作负担；但在验证临床准确性、最小权限和合规边界前，不应进入涉及患者数据的生产流程。",
+      "summary_zh": "据候选材料，ChatGPT for Healthcare 增加 computer-use agents、改进临床回答，并提供可跨医疗软件工作的新医疗插件。材料未披露回答准确率、代理可执行的操作范围、插件集成清单、权限模型或敏感数据处理方式，且未经审计。若这些能力在真实临床软件中可复现，可能减少跨系统操作负担；但在验证临床准确性、最小权限和合规边界前，不应进入涉及患者数据的生产流程。",
+      "title": "More ways to move care forward with ChatGPT for Healthcare",
+      "title_zh": "ChatGPT for Healthcare 新增计算机使用代理、临床回答改进与跨医疗软件插件",
+      "why_it_matters": "受影响的是医疗 IT 团队、临床信息部门和需要跨多个医疗软件完成事务的工作人员。采用前需验证代理的操作权限与人工交接、插件对患者健康信息的访问和日志审计、临床回答的评估基线与责任边界，并完成相应合规审查。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-11-29",
+  "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

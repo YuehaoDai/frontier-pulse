@@ -3,59 +3,85 @@
   "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 18,
+    "evaluated": 11,
     "fallback": 0,
     "injection_blocked": 0,
-    "irrelevant": 1,
-    "stage2_candidates": 1,
-    "stage2_evaluated": 1
+    "irrelevant": 3,
+    "stage2_candidates": 2,
+    "stage2_evaluated": 2
   },
   "digest_id": "digest-42a6018cbfed1602f1429494",
   "domain": "ai",
-  "executive_summary": "当日精选的核心变化是一个把 App Store 与 Google Play 拒审模式、隐私清单与 Data safety 检查，以及跨法域合规截止期汇总为提交前检查的开源仓库登上 GitHub 热点。它对手动上架自查有潜在实用价值，但当前只有热榜线索、缺少审计与测量，采用前应核对规则时效、许可证和 AI 编码代理 skill 的权限边界。",
-  "generated_at": "2026-11-28T17:02:42.392741Z",
+  "executive_summary": "当日候选集中在 OpenAI 生态的两项高敏感能力扩展：GPT-6 被指可用推理与代码设计蛋白质，ChatGPT for Healthcare 则加入计算机使用代理、临床回答改进与医疗插件。两项均仅有来源线索、未经审计且未给出量化指标，证据强度有限。共同影响是它们若获独立验证将触及生物医药研发与临床工作流，但在此之前只能作为待复核线索，采用方需补齐实验或临床验证、权限与合规审计。",
+  "generated_at": "2026-11-29T01:41:44.286253Z",
   "items": [
     {
-      "category_id": "coding_agents",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "mjmirza/app-store-compliance",
+          "external_id": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
           "kind": "primary",
-          "observed_at": "2026-11-28T17:02:42.392741Z",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
           "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/mjmirza/app-store-compliance"
-        },
-        {
-          "external_id": "mjmirza/app-store-compliance",
-          "kind": "discovery",
-          "observed_at": "2026-11-28T17:02:42.392741Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
         }
       ],
-      "id": "digest-item-79ed4262d0c20ad47b939b08",
+      "id": "digest-item-2e266a3588ab6b72637c8fe8",
       "module": "ecosystem",
       "rank": 1,
       "related": {
         "cohort_id": null,
-        "record_id": "event-20ec323df5dd6a35c42d488f",
-        "snapshot_id": "pulse-b31a156f2de5ba6766a677a7"
+        "record_id": "event-0e5f0d75765d6673206c6305",
+        "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec"
       },
-      "score": 46.75,
+      "score": 49.0,
       "scores": {
         "authority": 25.0,
-        "novelty": 45.0,
-        "safety": 35.0,
-        "utility": 70.0,
-        "value": 55.0
+        "novelty": 75.0,
+        "safety": 25.0,
+        "utility": 55.0,
+        "value": 40.0
       },
-      "summary": "该仓库以 GitHub 热点线索出现，而非一手发布公告；其自述提供面向 App Store 和 Google Play 的提交前检查 playbook 与 guard，包含 125 条有记录的拒审模式及修复、隐私清单和 Data safety 检查、117 项被跟踪的合规截止期（覆盖 EU AI Act、DSA、COPPA 和年龄相关法律），以及供 AI 编码代理使用的 skill。若清单近期持续维护、许可证清晰且规则适用法域明确，移动团队可把它当作提交前自查表；但当前没有独立审计或运行测量，125 和 117 等数字及规则有效性仍需逐项复核，不能据此直接判断合规。",
-      "summary_zh": "该仓库以 GitHub 热点线索出现，而非一手发布公告；其自述提供面向 App Store 和 Google Play 的提交前检查 playbook 与 guard，包含 125 条有记录的拒审模式及修复、隐私清单和 Data safety 检查、117 项被跟踪的合规截止期（覆盖 EU AI Act、DSA、COPPA 和年龄相关法律），以及供 AI 编码代理使用的 skill。若清单近期持续维护、许可证清晰且规则适用法域明确，移动团队可把它当作提交前自查表；但当前没有独立审计或运行测量，125 和 117 等数字及规则有效性仍需逐项复核，不能据此直接判断合规。",
-      "title": "mjmirza/app-store-compliance 的 GitHub 热点异动",
-      "title_zh": "mjmirza/app-store-compliance 登上 GitHub 热点：含 125 条拒审模式、117 项合规截止期与 AI 编码代理 skill",
-      "why_it_matters": "这会影响准备 App Store 和 Google Play 上架的移动开发、合规与安全审查人员，帮助他们组织提交前检查；采用前需验证规则版本与适用法域、仓库许可证、skill 所需权限和网络访问，以及 125 条拒审模式与 117 项截止期是否有可复现依据。"
+      "summary": "据候选材料，GPT-6 模型通过推理和代码设计蛋白质结构与序列，实验室测试在五个靶点上发现结合证据。材料未给出结合亲和力、成功率、对照模型、实验条件或样本量，且仅有来源线索、未经审计，因此只能视为能力线索。若后续公开可复现的实验方案与同条件基线比较，该能力可能影响蛋白设计候选筛选；当前不宜据此做研发决策。",
+      "summary_zh": "据候选材料，GPT-6 模型通过推理和代码设计蛋白质结构与序列，实验室测试在五个靶点上发现结合证据。材料未给出结合亲和力、成功率、对照模型、实验条件或样本量，且仅有来源线索、未经审计，因此只能视为能力线索。若后续公开可复现的实验方案与同条件基线比较，该能力可能影响蛋白设计候选筛选；当前不宜据此做研发决策。",
+      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "title_zh": "GPT-6 模型展示蛋白质设计能力：用推理与代码生成结构与序列，五靶点出现结合证据",
+      "why_it_matters": "受影响的是计算生物学、蛋白质工程和早期药物发现团队，以及负责模型准入与生物安全审查的决策者。需要验证五个靶点的选择依据、实验重复性、与现有设计方法的同条件比较，并评估蛋白质设计能力的双重用途风险与访问控制。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare"
+        }
+      ],
+      "id": "digest-item-6479c73c1bcddd93cfd6818f",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0ad389b402b46d0a56ec8ed3",
+        "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec"
+      },
+      "score": 46.1,
+      "scores": {
+        "authority": 22.0,
+        "novelty": 55.0,
+        "safety": 20.0,
+        "utility": 68.0,
+        "value": 52.0
+      },
+      "summary": "据候选材料，ChatGPT for Healthcare 增加 computer-use agents、改进临床回答，并提供可跨医疗软件工作的新医疗插件。材料未披露回答准确率、代理可执行的操作范围、插件集成清单、权限模型或敏感数据处理方式，且未经审计。若这些能力在真实临床软件中可复现，可能减少跨系统操作负担；但在验证临床准确性、最小权限和合规边界前，不应进入涉及患者数据的生产流程。",
+      "summary_zh": "据候选材料，ChatGPT for Healthcare 增加 computer-use agents、改进临床回答，并提供可跨医疗软件工作的新医疗插件。材料未披露回答准确率、代理可执行的操作范围、插件集成清单、权限模型或敏感数据处理方式，且未经审计。若这些能力在真实临床软件中可复现，可能减少跨系统操作负担；但在验证临床准确性、最小权限和合规边界前，不应进入涉及患者数据的生产流程。",
+      "title": "More ways to move care forward with ChatGPT for Healthcare",
+      "title_zh": "ChatGPT for Healthcare 新增计算机使用代理、临床回答改进与跨医疗软件插件",
+      "why_it_matters": "受影响的是医疗 IT 团队、临床信息部门和需要跨多个医疗软件完成事务的工作人员。采用前需验证代理的操作权限与人工交接、插件对患者健康信息的访问和日志审计、临床回答的评估基线与责任边界，并完成相应合规审查。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
@@ -63,7 +89,7 @@
   "schema_version": 1,
   "scoring_version": "weighted-v2",
   "snapshot_date": "2026-11-29",
-  "snapshot_id": "pulse-b31a156f2de5ba6766a677a7",
+  "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

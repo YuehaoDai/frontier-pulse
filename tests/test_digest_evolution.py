@@ -195,6 +195,66 @@ def test_cross_source_evolution_uses_backfilled_legacy_items_and_skips_alpha(tmp
     assert latest["previous"]["evidence_url"].encode() in markdown
 
 
+@pytest.mark.parametrize("explicit_null", [False, True])
+def test_preserved_same_day_digest_links_legacy_items_to_yesterday(tmp_path, explicit_null):
+    from frontier_pulse.pipeline.evolution import load_history
+    from frontier_pulse.pipeline.publish import _preserved_same_day_digest
+    from frontier_pulse.publication.schema import Manifest
+    from frontier_pulse.publication.validate import read_snapshot
+
+    cfg = load_config()
+    root, db = tmp_path / "data", tmp_path / "state.db"
+    seed_batch(db, cfg, NOW, ok=True)
+    _codex_story(db, cfg, NOW, "Codex adds CLI tool support")
+    publish([cfg], db, root)
+    yesterday = _latest(root)
+
+    today = NOW + timedelta(days=1)
+    seed_batch(db, cfg, today, ok=True, challenger=1)
+    _codex_story(db, cfg, today, "Codex v1.3.0", version="v1.3.0")
+    manifest = Manifest.model_validate(publish([cfg], db, root))
+    prior = manifest.domains[0]
+    path = prior.modules["digest"].path
+    archived = _latest(root)
+    expected = {
+        "ecosystem": ("repo.openai-codex", "major_release"),
+        "benchmarks": ("bench.livebench", "breakthrough"),
+    }
+    for row in archived["items"]:
+        if row["module"] in expected:
+            if explicit_null:
+                row["evolution"] = None
+            else:
+                row.pop("evolution")
+    (root / path).write_text(json.dumps(archived), encoding="utf-8")
+
+    day = archived["snapshot_date"]
+    sources = {row.source_id for row in prior.source_health}
+    history = load_history(root, {}, cfg.domain, day)
+    preserved = _preserved_same_day_digest(
+        root, prior, day, today + timedelta(hours=1), sources, history,
+    )
+    snapshot = read_snapshot({**archived, **preserved}, path, prior.timezone, sources)
+    rows = {row.module: row for row in snapshot.items if row.module in expected}
+    assert rows.keys() == expected.keys()
+    previous_by_subject = {row["evolution"]["subject_key"]: row for row in yesterday["items"]}
+    for module, row in rows.items():
+        evolution = row.evolution
+        assert evolution is not None
+        subject, stage = expected[module]
+        assert evolution.stage == stage
+        assert evolution.subject_key == subject
+        previous = previous_by_subject[subject]
+        assert evolution.previous.date == yesterday["snapshot_date"]
+        assert evolution.previous.snapshot_id == yesterday["snapshot_id"]
+        assert evolution.previous.item_id == previous["id"]
+        assert evolution.recent_milestones == [evolution.previous]
+        assert evolution.history_count == 2
+        assert evolution.delta_note.startswith(f"{yesterday['snapshot_date']} 报道「")
+        assert evolution.delta_note.endswith("」。")
+        assert len(evolution.delta_note) <= 180
+
+
 def test_unchanged_benchmark_and_extension_only_return_as_empty_issue_fallback(tmp_path):
     cfg = load_config()
     root, db = tmp_path / "data", tmp_path / "state.db"
@@ -365,3 +425,44 @@ def test_stage_two_receives_previous_and_returns_or_fills_delta(note):
     assert result.mode == "llm_two_stage"
     delta = result.items[0]["evolution"]["delta_note"]
     assert delta == note if note else prior.date in delta
+
+
+def test_deterministic_delta_shortens_both_quotes_at_word_boundaries():
+    from frontier_pulse.publication.schema import DigestEvolution, DigestMilestoneRef
+
+    title = (
+        "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode "
+        "benchmarking established a new record across evaluation tracks"
+    )
+    summary = "Today records updated scores across several independent evaluation tracks " * 3
+    prior = DigestMilestoneRef(
+        date="2026-11-28", snapshot_id="prev", item_id="old", title=title, summary="Old score.",
+    )
+    item = Candidate(
+        id="new",
+        module="benchmarks",
+        title="Updated scores",
+        summary=summary,
+        evidence=(_evidence("https://example.org/benchmark"),),
+        evolution=DigestEvolution(
+            subject_key="bench.example",
+            subject_label="Example",
+            stage="milestone",
+            stage_label="持续演进",
+            previous=prior,
+            recent_milestones=[prior],
+            history_count=2,
+        ),
+    )
+
+    result = score_candidates([item], load_config().preferences)
+    evolution = DigestEvolution.model_validate(result.items[0]["evolution"])
+    note = evolution.delta_note
+    prefix = f"{prior.date} 报道「"
+    assert result.mode == "deterministic_fallback"
+    assert note.startswith(prefix) and note.endswith("」。")
+    assert len(note) <= 180
+    before, after = note.removeprefix(prefix).removesuffix("」。").split("」，本期记录「")
+    assert before == "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode…"
+    assert after.endswith("…")
+    assert summary.startswith(f"{after.removesuffix('…')} ")

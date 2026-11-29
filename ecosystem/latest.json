@@ -22,12 +22,12 @@
       "version": null
     },
     {
-      "category_id": "safety_alignment",
+      "category_id": "mcp_skills",
       "evidence": [
         {
           "external_id": "elementalsouls/claude-bughunter",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/elementalsouls/Claude-BugHunter"
@@ -35,22 +35,22 @@
         {
           "external_id": "elementalsouls/claude-bughunter",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         }
       ],
       "highlights": [
-        "Think — bb-methodology + redteam-mindset: the 5-phase non-linear workflow, critical-thinking framework, and red-team operator discipline.",
-        "Hunt webapps — 58 hunt-* skills curated from 681 disclosed HackerOne reports: per-class detection patterns, payloads, bypass tables, and chain templates.",
-        "— so plugin users can add it without a full clone (see cbh CLI)."
+        "85 个 Claude Code 技能与 16 个斜杠命令",
+        "覆盖 24 类漏洞的 681 条公开报告模式",
+        "Burp MCP 集成与项目目录脚手架"
       ],
       "id": "event-0e41a491af2a2c456d003b12",
       "kind": "capability",
-      "metrics_summary": "★ 27,370 · 今日 +1,367 · Forks 2,847",
+      "metrics_summary": "★ 27,375 · 今日 +1,367 · Forks 2,847",
       "signal_kind": "trending_surge",
-      "summary": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "summary": "为 Claude Code 提供的安全测试技能包，内置 85 个技能、16 个斜杠命令和覆盖 24 类漏洞的 681 条公开报告模式，并集成 Burp MCP，面向授权红队与漏洞赏金流程。",
       "title": "elementalsouls/Claude-BugHunter 的 GitHub 热点异动",
       "tool_id": "tool-b62721caa81f9dc9e6340236",
       "version": null
@@ -76,12 +76,12 @@
       "version": null
     },
     {
-      "category_id": "agent_workspace_orchestration",
+      "category_id": "mcp_skills",
       "evidence": [
         {
           "external_id": "googlechrome/modern-web-guidance-src",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/GoogleChrome/modern-web-guidance-src"
@@ -89,22 +89,22 @@
         {
           "external_id": "googlechrome/modern-web-guidance-src",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "Modern Web Guidance is a set of skills that embed web platform expertise, best practices, and browser compatibility data directly into your coding agents. It helps to steer your coding agents away from legacy patterns,…",
-        "This command runs an interactive wizard to install Modern Web Guidance. See Alternative Installation Methods below. Requires Node.js 22 or later.",
-        "Coding agents often default to older patterns because LLM training data contains vast amounts of legacy code. This often leads them to generate bloated JavaScript for tasks that now have native, high-performance web…"
+        "将 Web 平台最佳实践与浏览器兼容性数据封装为 Coding Agent 技能",
+        "仓库包含内容编写、校准与评测代码，并提供 Eval Dashboard 入口",
+        "由 Chrome、Edge、Firefox 与 MDN 团队共同维护"
       ],
       "id": "event-12697fb6f48510439d7e5f99",
       "kind": "capability",
       "metrics_summary": "★ 11,627 · 本周 +1,866 · Forks 853",
       "signal_kind": "trending_surge",
-      "summary": "Keep your coding agent up to date with the latest web best practices",
+      "summary": "为 Coding Agent 提供现代 Web 最佳实践与浏览器兼容性数据的技能集，并包含内容编写、校准与评测源码。",
       "title": "GoogleChrome/modern-web-guidance-src 的 GitHub 热点异动",
       "tool_id": "tool-7015c7bd2b618979ece5348a",
       "version": null
@@ -115,7 +115,7 @@
         {
           "external_id": "460901960",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T18:06:05Z",
           "source_id": "paseo_repo",
           "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1"
@@ -156,12 +156,12 @@
       "version": null
     },
     {
-      "category_id": "coding_agents",
+      "category_id": "mcp_skills",
       "evidence": [
         {
           "external_id": "obra/superpowers",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/obra/superpowers"
@@ -169,7 +169,7 @@
         {
           "external_id": "obra/superpowers",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -185,7 +185,7 @@
         {
           "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "skills_sh_trending",
           "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
@@ -200,15 +200,15 @@
         }
       ],
       "highlights": [
-        "Superpowers is a complete software development methodology for your coding agents, built on top of a set of composable skills and some initial instructions that make sure your agent uses them.",
-        "It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying…",
-        "After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to…"
+        "以可组合 skills 固化需求澄清、规格分块评审与子代理开发流程",
+        "在编码前先追问真实目标，减少直接生成代码的偏差",
+        "提供 Claude Code、Codex、Cursor、Gemini CLI 等多宿主安装入口"
       ],
       "id": "event-46eed4d586f9e8f491bb8613",
       "kind": "capability",
-      "metrics_summary": "★ 329,177 · 今日 +819 · Forks 29,292",
+      "metrics_summary": "★ 329,180 · 今日 +819 · Forks 29,292",
       "signal_kind": "trending_surge",
-      "summary": "An agentic skills framework & software development methodology that works.",
+      "summary": "为 coding agent 提供可组合技能与开发方法论的框架，先澄清需求并分块确认规格，再进入实现，覆盖多种 Agent CLI 宿主。",
       "title": "obra/superpowers 的 GitHub 热点异动",
       "tool_id": "tool-010b743d3f5b5b789e6c3afd",
       "version": null
@@ -259,7 +259,7 @@
         {
           "external_id": "457391405",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-25T01:32:14Z",
           "source_id": "claude_code_repo",
           "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332"
@@ -305,7 +305,7 @@
         {
           "external_id": "461027777",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T20:16:57Z",
           "source_id": "mcp_registry_repo",
           "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.20"
@@ -313,7 +313,7 @@
         {
           "external_id": "461081700",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T21:30:24Z",
           "source_id": "mcp_registry_repo",
           "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.21"
@@ -334,12 +334,12 @@
       "version": "v1.8.21"
     },
     {
-      "category_id": "mcp_skills",
+      "category_id": "vertical_agents",
       "evidence": [
         {
           "external_id": "n8n-io/nod",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/n8n-io/nod"
@@ -347,22 +347,22 @@
         {
           "external_id": "n8n-io/nod",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "It runs on your machine with the model you choose, and asks before it acts for you.",
-        "On your machine · The hard ones · Memory · Your rules · Measured · Under the hood · Next · Answers · Get Nod · Build with us",
-        "Say something changed, and it uses the new fact from then on."
+        "在用户机器上本地运行，可选择所用模型",
+        "通过浏览器自动化在真实网站追发票、准备通话和取消试用",
+        "接入 Gmail、Calendar、Slack、Notion，并在发送或执行前请求用户确认"
       ],
       "id": "event-7104dc642d2d6a060c06ff02",
       "kind": "capability",
-      "metrics_summary": "★ 4,882 · 本周 +1,695 · Forks 726",
+      "metrics_summary": "★ 4,883 · 本周 +1,695 · Forks 727",
       "signal_kind": "trending_surge",
-      "summary": "Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks before it acts. Runs on your machine with the model you choose. By n8n.",
+      "summary": "n8n 开源的本地个人 Agent，拥有自己的计算机操作环境，可跨 Gmail、Calendar、Slack、Notion 与网页执行任务，并在代用户行动前请求确认。",
       "title": "n8n-io/nod 的 GitHub 热点异动",
       "tool_id": "tool-05f6e1c658de4670fba3ac44",
       "version": null
@@ -373,7 +373,7 @@
         {
           "external_id": "458818306",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-26T00:59:05Z",
           "source_id": "opencode_repo",
           "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.2"
@@ -394,46 +394,12 @@
       "version": "v2.4.2"
     },
     {
-      "category_id": "uncategorized",
-      "evidence": [
-        {
-          "external_id": "meta/astryx",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/meta/astryx"
-        },
-        {
-          "external_id": "meta/astryx",
-          "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "highlights": [
-        "An open source design system that's fully customizable and built for how we build now:",
-        "by people and the agents working alongside them.",
-        "It ships 150+ accessible components, brand-level theming, dark mode, ready-to-ship templates, and a CLI as one cohesive system. You import pre-built CSS and use typed React components — no build plugin, no styling…"
-      ],
-      "id": "event-75d578f134486b99e39df697",
-      "kind": "capability",
-      "metrics_summary": "★ 33,709 · 本周 +2,042 · Forks 2,630",
-      "signal_kind": "trending_surge",
-      "summary": "An open source design system that's fully customizable and agent ready",
-      "title": "meta/astryx 的 GitHub 热点异动",
-      "tool_id": "tool-7d93e5464877966d82f40f94",
-      "version": null
-    },
-    {
-      "category_id": "uncategorized",
+      "category_id": "agent_interaction_surfaces",
       "evidence": [
         {
           "external_id": "hkuds/cli-anything",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/HKUDS/CLI-Anything"
@@ -441,22 +407,22 @@
         {
           "external_id": "hkuds/cli-anything",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         }
       ],
       "highlights": [
-        "CLI-Anything: Making ALL Software Agent-Native",
-        "Today's Software Serves Humans👨‍💻. Tomorrow's Users will be Agents🤖.",
-        "CLI-Anything: Bridging the Gap Between AI Agents and the World's Software"
+        "通过 pip 安装 cli-anything-hub 后浏览、安装和管理社区构建的 CLI",
+        "提供面向 Agent 的 CLI harness 生成与贡献流程",
+        "展示 Agent 使用生成的 CLI 和轨迹循环产出 CAD、3D 场景、图表、游戏、字幕等真实产物"
       ],
       "id": "event-7b499246805e4d78abcaf171",
       "kind": "capability",
-      "metrics_summary": "★ 67,580 · 今日 +561 · Forks 6,243",
+      "metrics_summary": "★ 67,582 · 今日 +561 · Forks 6,244",
       "signal_kind": "trending_surge",
-      "summary": "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/",
+      "summary": "提供 CLI-Hub 和面向 Agent 的 CLI harness，把软件包装成可由 Pi、OpenClaw、nanobot、Cursor 等 Agent 调用的命令行接口。",
       "title": "HKUDS/CLI-Anything 的 GitHub 热点异动",
       "tool_id": "tool-90f1808b63a0c5d4638a58d5",
       "version": null
@@ -482,12 +448,12 @@
       "version": null
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "mcp_skills",
       "evidence": [
         {
           "external_id": "firecrawl/firecrawl",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/firecrawl/firecrawl"
@@ -495,22 +461,22 @@
         {
           "external_id": "firecrawl/firecrawl",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         }
       ],
       "highlights": [
-        "Knowledge infrastructure to make your agents smarter. 🔥 You can use Firecrawl three ways. This repo holds the code for Firecrawl Local and the self-hosted server, along with SDKs that work with all three.",
-        "Firecrawl Local. Run Firecrawl on your own machine as one binary that turns websites into clean markdown, plugs into your AI agent as an MCP server and serves the Firecrawl API on localhost.",
-        "Firecrawl Cloud. Use the hosted service at firecrawl.dev for everything Local does at scale with nothing to run, plus search and the 550+ data providers in Firecrawl Alexandria for far more knowledge than scraping alone."
+        "Firecrawl Local 以单二进制将网站转为 Markdown，并作为 MCP 服务器和 localhost API 使用",
+        "可从 apps/api 自托管带队列、worker 和数据库的完整服务",
+        "提供适配本地、云端与自托管三种方式的 SDK，并支持云端搜索与 550+ 数据源"
       ],
       "id": "event-85b091dc81baef4c099a8ab3",
       "kind": "capability",
-      "metrics_summary": "★ 212,345 · 今日 +717 · Forks 11,229",
+      "metrics_summary": "★ 212,349 · 今日 +717 · Forks 11,229",
       "signal_kind": "trending_surge",
-      "summary": "Knowledge infrastructure to make your agents smarter. Search, scrape and access 550+ data providers through one API.",
+      "summary": "面向 AI Agent 的网页抓取与知识接入基础设施，支持本地单二进制、MCP 服务和可自托管的全量服务。",
       "title": "firecrawl/firecrawl 的 GitHub 热点异动",
       "tool_id": "tool-45b5362992dbeecf2948b1e7",
       "version": null
@@ -521,7 +487,7 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/google-labs-code/stitch-skills"
@@ -529,7 +495,7 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -537,22 +503,22 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "A collection of agent skills and plugins for Google Stitch, following the Agent Skills open standard. Compatible with coding agents such as Codex, Antigravity, Gemini CLI, Claude Code, Cursor, and OpenCode (manual…",
-        "Add the Stitch Skills marketplace, then install the plugins you need.",
-        "Navigate to Settings → Plugin Marketplaces → Add and fill in:"
+        "面向 Stitch MCP 的设计、构建与工具类技能",
+        "支持插件市场与多种编码代理安装",
+        "遵循 Agent Skills 开放标准"
       ],
       "id": "event-8c35e32b1f257286e987a19b",
       "kind": "capability",
-      "metrics_summary": "★ 13,924 · 本周 +2,587 · Forks 1,704",
+      "metrics_summary": "★ 13,925 · 本周 +2,587 · Forks 1,705",
       "signal_kind": "trending_surge",
-      "summary": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "summary": "为 Google Stitch MCP 服务器提供的 Agent Skills 插件集合，按开放技能标准封装设计、构建和工具类工作流，可接入 Codex、Claude Code、Cursor 等编码代理。",
       "title": "google-labs-code/stitch-skills 的 GitHub 热点异动",
       "tool_id": "tool-515cb199176044f85c6d7000",
       "version": null
@@ -563,7 +529,7 @@
         {
           "external_id": "460189348",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T05:06:21Z",
           "source_id": "vercel_skills_repo",
           "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1"
@@ -629,7 +595,7 @@
         {
           "external_id": "456141969",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-24T00:03:55Z",
           "source_id": "codex_repo",
           "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0"
@@ -710,12 +676,12 @@
       "version": null
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "coding_agents",
       "evidence": [
         {
           "external_id": "alibaba/open-code-review",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/alibaba/open-code-review"
@@ -723,22 +689,22 @@
         {
           "external_id": "alibaba/open-code-review",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "It reads Git diffs, sends changed files to a configurable LLM via an agent with tool-use capabilities, and generates structured review comments with line-level precision. The agent can read full file contents, search…",
-        "Compared to general-purpose agents (Claude Code), Open Code Review achieves significantly higher Precision and F1 with the same underlying model, while consuming only ~1/9 of the tokens and completing reviews faster.…",
-        "The Problem with General-Purpose Agents"
+        "确定性流水线加可工具调用的 LLM Agent 的混合架构",
+        "按行输出结构化评审意见，可读取完整文件、搜索代码库并参考其他变更文件",
+        "内置多语言规则覆盖 NPE、线程安全、XSS、SQL 注入等问题"
       ],
       "id": "event-e391bf3c0d2f4fddb23b806c",
       "kind": "capability",
       "metrics_summary": "★ 57,088 · 本周 +2,117 · Forks 4,722",
       "signal_kind": "trending_surge",
-      "summary": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "summary": "开源 AI 代码评审 CLI：读取 Git diff，通过可调用工具的 LLM Agent 结合完整文件、代码库检索和其他变更文件上下文，输出行级评审意见。",
       "title": "alibaba/open-code-review 的 GitHub 热点异动",
       "tool_id": "tool-cf1d1137fe3d672baab972ba",
       "version": null
@@ -749,7 +715,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mvanhorn/last30days-skill"
@@ -757,7 +723,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -765,7 +731,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -773,22 +739,22 @@
         {
           "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "skills_sh_trending",
           "source_url": "https://www.skills.sh/mvanhorn/last30days-skill/last30days"
         }
       ],
       "highlights": [
-        "An AI agent-led search engine scored by upvotes, likes, and real money - not editors.",
-        "This README tracks the current v4 pipeline. The runtime skill spec lives in skills/last30days/SKILL.md, which is the source of truth for the latest command and setup behavior.",
-        "Codex, Cursor, Copilot, Gemini CLI, or any of 50+ Agent Skills hosts:"
+        "以 Agent Skill 形式接入 50+ 兼容宿主，支持 Claude Code、Codex、Cursor 等",
+        "聚合 Reddit、HN、Polymarket、GitHub、专利/招聘页及网页等多源信息",
+        "按投票、点赞和真实资金信号排序，并输出 grounded summary"
       ],
       "id": "event-f4f4067586961d9f25a345f3",
       "kind": "capability",
-      "metrics_summary": "★ 76,883 · 本周 +5,043 · Forks 6,876",
+      "metrics_summary": "★ 76,884 · 本周 +5,043 · Forks 6,877",
       "signal_kind": "trending_surge",
-      "summary": "AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary",
+      "summary": "面向 Claude Code、Codex 等 Agent Skills 宿主的跨源调研技能，聚合 Reddit、X、YouTube、HN、Polymarket、GitHub 与网页信息并生成有依据的摘要。",
       "title": "mvanhorn/last30days-skill 的 GitHub 热点异动",
       "tool_id": "tool-4064b6f1b275476bc5b311d3",
       "version": null
@@ -799,7 +765,7 @@
         {
           "external_id": "kajisho5/ffmpeg-skill",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/kajisho5/ffmpeg-skill"
@@ -807,7 +773,7 @@
         {
           "external_id": "kajisho5/ffmpeg-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -822,33 +788,33 @@
         }
       ],
       "highlights": [
-        "Give your coding agent a video editor.",
-        "Use cases, end to end: a vertical short with captions · a podcast as an audiogram · cleaning a phone clip · a cut-down of a long recording · one master, several platforms · a talk from two cameras",
-        "After an edit, ask your agent for the review page (\"show me the review page\"), or run npx ffmpeg-skill review project.json --result run.json yourself (python3 scripts/_review.py from a checkout). It writes one local…"
+        "42 个 FFmpeg 工具，覆盖剪切、字幕、竖屏重构、响度归一化和多平台导出",
+        "提供 MCP server 与机器可读工具契约，可被 Claude Code、Cursor、Codex 调用",
+        "全本地执行、无需云服务或 API key，并可由 Agent 检查自身输出"
       ],
       "id": "event-fd9cf74bb29d5bcd54afbc1d",
       "kind": "capability",
-      "metrics_summary": "★ 12,308 · 本周 +3,065 · Forks 1,019",
+      "metrics_summary": "★ 12,310 · 本周 +3,065 · Forks 1,019",
       "signal_kind": "trending_surge",
-      "summary": "Local video editor for coding agents: 42 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "summary": "把本地 FFmpeg 封装成 42 个带机器可读契约的 MCP/Skill 工具，让 Claude Code、Cursor、Codex 等直接完成剪辑、字幕、竖屏重构、响度处理和平台导出。",
       "title": "kajisho5/ffmpeg-skill 的 GitHub 热点异动",
       "tool_id": "tool-1b38911feeb43a370286b69f",
       "version": null
     }
   ],
-  "generated_at": "2026-11-29T01:41:44.286253Z",
+  "generated_at": "2026-11-29T01:48:44.978491Z",
   "schema_version": 1,
   "snapshot_date": "2026-11-29",
-  "snapshot_id": "pulse-1a4c2eb7aedd068a623966ec",
+  "snapshot_id": "pulse-5c69bdd4491da297a297c069",
   "tools": [
     {
-      "category_id": "coding_agents",
+      "category_id": "mcp_skills",
       "delta_window": "day",
       "evidence": [
         {
           "external_id": "obra/superpowers",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/obra/superpowers"
@@ -856,7 +822,7 @@
         {
           "external_id": "obra/superpowers",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -872,7 +838,7 @@
         {
           "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "skills_sh_trending",
           "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
@@ -888,21 +854,21 @@
       ],
       "forks": 29292,
       "highlights": [
-        "Superpowers is a complete software development methodology for your coding agents, built on top of a set of composable skills and some initial instructions that make sure your agent uses them.",
-        "It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying…",
-        "After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to…"
+        "以可组合 skills 固化需求澄清、规格分块评审与子代理开发流程",
+        "在编码前先追问真实目标，减少直接生成代码的偏差",
+        "提供 Claude Code、Codex、Cursor、Gemini CLI 等多宿主安装入口"
       ],
       "id": "tool-010b743d3f5b5b789e6c3afd",
       "language": "Shell",
       "license": "MIT",
-      "momentum_score": 74.4,
+      "momentum_score": 73.6,
       "name": "obra/superpowers",
       "pushed_at": "2026-11-28T05:13:56Z",
       "relations": [],
       "repository": "obra/superpowers",
-      "stars": 329177,
+      "stars": 329180,
       "stars_delta": 819,
-      "summary": "An agentic skills framework & software development methodology that works.",
+      "summary": "为 coding agent 提供可组合技能与开发方法论的框架，先澄清需求并分块确认规格，再进入实现，覆盖多种 Agent CLI 宿主。",
       "topics": [
         "ai",
         "brainstorming",
@@ -914,18 +880,18 @@
         "superpowers"
       ],
       "upstream_url": "https://github.com/obra/superpowers",
-      "verdict": "可在实际开发任务中评估其对编码流程的帮助。README 提供上手或安装说明。最近一次推送为 2026-11-28。",
+      "verdict": "它针对 Agent 直接写代码、规格漂移的痛点，把需求澄清、规格评审和子代理开发固化为可组合技能，适合团队统一 coding agent 工作流；但 README 主要陈述方法论和支持宿主，未提供效果对照数据，流程较强意见性，需按团队实践裁剪。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 329,177 · 今日 +819 ★ · 扩展榜收录同一仓库"
+      "why_trending": "总星标 329,180 · 今日 +819 ★ · 扩展榜收录同一仓库"
     },
     {
-      "category_id": "mcp_skills",
+      "category_id": "vertical_agents",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "n8n-io/nod",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/n8n-io/nod"
@@ -933,29 +899,29 @@
         {
           "external_id": "n8n-io/nod",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 726,
+      "forks": 727,
       "highlights": [
-        "It runs on your machine with the model you choose, and asks before it acts for you.",
-        "On your machine · The hard ones · Memory · Your rules · Measured · Under the hood · Next · Answers · Get Nod · Build with us",
-        "Say something changed, and it uses the new fact from then on."
+        "在用户机器上本地运行，可选择所用模型",
+        "通过浏览器自动化在真实网站追发票、准备通话和取消试用",
+        "接入 Gmail、Calendar、Slack、Notion，并在发送或执行前请求用户确认"
       ],
       "id": "tool-05f6e1c658de4670fba3ac44",
       "language": "TypeScript",
       "license": "Apache-2.0",
-      "momentum_score": 63.0,
+      "momentum_score": 64.5,
       "name": "n8n-io/nod",
       "pushed_at": "2026-11-28T15:06:25Z",
       "relations": [],
       "repository": "n8n-io/nod",
-      "stars": 4882,
+      "stars": 4883,
       "stars_delta": 1695,
-      "summary": "Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks before it acts. Runs on your machine with the model you choose. By n8n.",
+      "summary": "n8n 开源的本地个人 Agent，拥有自己的计算机操作环境，可跨 Gmail、Calendar、Slack、Notion 与网页执行任务，并在代用户行动前请求确认。",
       "topics": [
         "agents",
         "ai-agent",
@@ -979,9 +945,9 @@
         "whatsapp-bot"
       ],
       "upstream_url": "https://github.com/n8n-io/nod",
-      "verdict": "可在支持 MCP 或 Agent 技能的客户端中验证集成。最近一次推送为 2026-11-28。",
+      "verdict": "面向个人事务自动化的完整 Agent 应用，强调本地运行、模型自选和操作前审批，适合处理跨网页与办公套件的重复任务。README 标明部分平台为预览，且需要外部模型额度，实际可靠性与安全边界需进一步验证。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 4,882 · 本周 +1,695 ★"
+      "why_trending": "总星标 4,883 · 本周 +1,695 ★"
     },
     {
       "category_id": "engineering_architecture",
@@ -1016,7 +982,7 @@
         {
           "external_id": "kajisho5/ffmpeg-skill",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/kajisho5/ffmpeg-skill"
@@ -1024,7 +990,7 @@
         {
           "external_id": "kajisho5/ffmpeg-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -1040,21 +1006,21 @@
       ],
       "forks": 1019,
       "highlights": [
-        "Give your coding agent a video editor.",
-        "Use cases, end to end: a vertical short with captions · a podcast as an audiogram · cleaning a phone clip · a cut-down of a long recording · one master, several platforms · a talk from two cameras",
-        "After an edit, ask your agent for the review page (\"show me the review page\"), or run npx ffmpeg-skill review project.json --result run.json yourself (python3 scripts/_review.py from a checkout). It writes one local…"
+        "42 个 FFmpeg 工具，覆盖剪切、字幕、竖屏重构、响度归一化和多平台导出",
+        "提供 MCP server 与机器可读工具契约，可被 Claude Code、Cursor、Codex 调用",
+        "全本地执行、无需云服务或 API key，并可由 Agent 检查自身输出"
       ],
       "id": "tool-1b38911feeb43a370286b69f",
       "language": "Python",
       "license": "MIT",
-      "momentum_score": 75.4,
+      "momentum_score": 74.1,
       "name": "kajisho5/ffmpeg-skill",
       "pushed_at": "2026-11-29T01:41:18Z",
       "relations": [],
       "repository": "kajisho5/ffmpeg-skill",
-      "stars": 12308,
+      "stars": 12310,
       "stars_delta": 3065,
-      "summary": "Local video editor for coding agents: 42 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "summary": "把本地 FFmpeg 封装成 42 个带机器可读契约的 MCP/Skill 工具，让 Claude Code、Cursor、Codex 等直接完成剪辑、字幕、竖屏重构、响度处理和平台导出。",
       "topics": [
         "agent-skills",
         "ai-agents",
@@ -1078,9 +1044,9 @@
         "whisper"
       ],
       "upstream_url": "https://github.com/kajisho5/ffmpeg-skill",
-      "verdict": "可在支持 MCP 或 Agent 技能的客户端中验证集成。README 提供上手或安装说明。最近一次推送为 2026-11-29。",
+      "verdict": "它解决 coding agent 缺少可控本地视频处理链路的痛点，适合隐私敏感素材、批量短视频和多平台导出；但 README 主要展示用例与工具面，未给出输出质量、跨平台依赖兼容性或性能评测，落地前需验证本地 FFmpeg 环境。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 12,308 · 本周 +3,065 ★ · 扩展榜收录同一仓库"
+      "why_trending": "总星标 12,310 · 本周 +3,065 ★ · 扩展榜收录同一仓库"
     },
     {
       "category_id": "coding_agents",
@@ -1088,7 +1054,7 @@
         {
           "external_id": "458818306",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-26T00:59:05Z",
           "source_id": "opencode_repo",
           "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.2"
@@ -1109,7 +1075,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mvanhorn/last30days-skill"
@@ -1117,7 +1083,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -1125,7 +1091,7 @@
         {
           "external_id": "mvanhorn/last30days-skill",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -1133,29 +1099,29 @@
         {
           "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "skills_sh_trending",
           "source_url": "https://www.skills.sh/mvanhorn/last30days-skill/last30days"
         }
       ],
-      "forks": 6876,
+      "forks": 6877,
       "highlights": [
-        "An AI agent-led search engine scored by upvotes, likes, and real money - not editors.",
-        "This README tracks the current v4 pipeline. The runtime skill spec lives in skills/last30days/SKILL.md, which is the source of truth for the latest command and setup behavior.",
-        "Codex, Cursor, Copilot, Gemini CLI, or any of 50+ Agent Skills hosts:"
+        "以 Agent Skill 形式接入 50+ 兼容宿主，支持 Claude Code、Codex、Cursor 等",
+        "聚合 Reddit、HN、Polymarket、GitHub、专利/招聘页及网页等多源信息",
+        "按投票、点赞和真实资金信号排序，并输出 grounded summary"
       ],
       "id": "tool-4064b6f1b275476bc5b311d3",
       "language": "Python",
       "license": "MIT",
-      "momentum_score": 75.7,
+      "momentum_score": 74.7,
       "name": "mvanhorn/last30days-skill",
       "pushed_at": "2026-11-28T18:29:07Z",
       "relations": [],
       "repository": "mvanhorn/last30days-skill",
-      "stars": 76883,
+      "stars": 76884,
       "stars_delta": 5043,
-      "summary": "AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary",
+      "summary": "面向 Claude Code、Codex 等 Agent Skills 宿主的跨源调研技能，聚合 Reddit、X、YouTube、HN、Polymarket、GitHub 与网页信息并生成有依据的摘要。",
       "topics": [
         "agent-skills",
         "artificial-intelligence",
@@ -1179,18 +1145,18 @@
         "youtube"
       ],
       "upstream_url": "https://github.com/mvanhorn/last30days-skill",
-      "verdict": "可在支持 MCP 或 Agent 技能的客户端中验证集成。最近一次推送为 2026-11-28。",
+      "verdict": "它把多平台调研流程封装为可复用 Agent Skill，适合选题调研、公司信息速览和跨社区信号扫描；但 README 以安装与用法为主，未提供检索准确性或覆盖度评测，X、YouTube 等来源需额外配置，按互动和资金信号排序也可能放大平台偏差。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 76,883 · 本周 +5,043 ★ · 扩展榜收录同一仓库"
+      "why_trending": "总星标 76,884 · 本周 +5,043 ★ · 扩展榜收录同一仓库"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "mcp_skills",
       "delta_window": "day",
       "evidence": [
         {
           "external_id": "firecrawl/firecrawl",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/firecrawl/firecrawl"
@@ -1198,7 +1164,7 @@
         {
           "external_id": "firecrawl/firecrawl",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -1206,21 +1172,21 @@
       ],
       "forks": 11229,
       "highlights": [
-        "Knowledge infrastructure to make your agents smarter. 🔥 You can use Firecrawl three ways. This repo holds the code for Firecrawl Local and the self-hosted server, along with SDKs that work with all three.",
-        "Firecrawl Local. Run Firecrawl on your own machine as one binary that turns websites into clean markdown, plugs into your AI agent as an MCP server and serves the Firecrawl API on localhost.",
-        "Firecrawl Cloud. Use the hosted service at firecrawl.dev for everything Local does at scale with nothing to run, plus search and the 550+ data providers in Firecrawl Alexandria for far more knowledge than scraping alone."
+        "Firecrawl Local 以单二进制将网站转为 Markdown，并作为 MCP 服务器和 localhost API 使用",
+        "可从 apps/api 自托管带队列、worker 和数据库的完整服务",
+        "提供适配本地、云端与自托管三种方式的 SDK，并支持云端搜索与 550+ 数据源"
       ],
       "id": "tool-45b5362992dbeecf2948b1e7",
       "language": "TypeScript",
       "license": "AGPL-3.0",
-      "momentum_score": 65.8,
+      "momentum_score": 68.3,
       "name": "firecrawl/firecrawl",
       "pushed_at": "2026-11-28T13:04:53Z",
       "relations": [],
       "repository": "firecrawl/firecrawl",
-      "stars": 212345,
+      "stars": 212349,
       "stars_delta": 717,
-      "summary": "Knowledge infrastructure to make your agents smarter. Search, scrape and access 550+ data providers through one API.",
+      "summary": "面向 AI Agent 的网页抓取与知识接入基础设施，支持本地单二进制、MCP 服务和可自托管的全量服务。",
       "topics": [
         "ai",
         "ai-agents",
@@ -1243,9 +1209,9 @@
         "webscraping"
       ],
       "upstream_url": "https://github.com/firecrawl/firecrawl",
-      "verdict": "可结合现有服务与工具链评估接入成本。最近一次推送为 2026-11-28。",
+      "verdict": "具备实质工程价值：覆盖本地抓取、MCP 接入、API 服务、SDK 和带队列/worker/数据库的自托管部署；但 README 未给出抓取质量、速率限制及 550+ 数据源可用性的具体指标，AGPL-3.0 也会影响部分商用集成方式。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 212,345 · 今日 +717 ★"
+      "why_trending": "总星标 212,349 · 今日 +717 ★"
     },
     {
       "category_id": "mcp_skills",
@@ -1253,7 +1219,7 @@
         {
           "external_id": "460189348",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T05:06:21Z",
           "source_id": "vercel_skills_repo",
           "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1"
@@ -1274,7 +1240,7 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/google-labs-code/stitch-skills"
@@ -1282,7 +1248,7 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -1290,34 +1256,34 @@
         {
           "external_id": "google-labs-code/stitch-skills",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 1704,
+      "forks": 1705,
       "highlights": [
-        "A collection of agent skills and plugins for Google Stitch, following the Agent Skills open standard. Compatible with coding agents such as Codex, Antigravity, Gemini CLI, Claude Code, Cursor, and OpenCode (manual…",
-        "Add the Stitch Skills marketplace, then install the plugins you need.",
-        "Navigate to Settings → Plugin Marketplaces → Add and fill in:"
+        "面向 Stitch MCP 的设计、构建与工具类技能",
+        "支持插件市场与多种编码代理安装",
+        "遵循 Agent Skills 开放标准"
       ],
       "id": "tool-515cb199176044f85c6d7000",
       "language": "TypeScript",
       "license": "Apache-2.0",
-      "momentum_score": 68.4,
+      "momentum_score": 65.2,
       "name": "google-labs-code/stitch-skills",
       "pushed_at": "2026-11-28T19:39:59Z",
       "relations": [],
       "repository": "google-labs-code/stitch-skills",
-      "stars": 13924,
+      "stars": 13925,
       "stars_delta": 2587,
-      "summary": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "summary": "为 Google Stitch MCP 服务器提供的 Agent Skills 插件集合，按开放技能标准封装设计、构建和工具类工作流，可接入 Codex、Claude Code、Cursor 等编码代理。",
       "topics": [],
       "upstream_url": "https://github.com/google-labs-code/stitch-skills",
-      "verdict": "可在支持 MCP 或 Agent 技能的客户端中验证集成。README 提供上手或安装说明。最近一次推送为 2026-11-28。",
+      "verdict": "以插件市场方式降低跨代理接入 Stitch 设计流程的成本，工程整合点明确；但 README 主要展示安装步骤，技能对实际设计生成质量的提升和兼容性尚无可验证评测。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 13,924 · 本周 +2,587 ★"
+      "why_trending": "总星标 13,925 · 本周 +2,587 ★"
     },
     {
       "category_id": "safety_alignment",
@@ -1370,13 +1336,13 @@
       "upstream_url": "https://openai.com/"
     },
     {
-      "category_id": "agent_workspace_orchestration",
+      "category_id": "mcp_skills",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "googlechrome/modern-web-guidance-src",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/GoogleChrome/modern-web-guidance-src"
@@ -1384,7 +1350,7 @@
         {
           "external_id": "googlechrome/modern-web-guidance-src",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -1392,79 +1358,35 @@
       ],
       "forks": 853,
       "highlights": [
-        "Modern Web Guidance is a set of skills that embed web platform expertise, best practices, and browser compatibility data directly into your coding agents. It helps to steer your coding agents away from legacy patterns,…",
-        "This command runs an interactive wizard to install Modern Web Guidance. See Alternative Installation Methods below. Requires Node.js 22 or later.",
-        "Coding agents often default to older patterns because LLM training data contains vast amounts of legacy code. This often leads them to generate bloated JavaScript for tasks that now have native, high-performance web…"
+        "将 Web 平台最佳实践与浏览器兼容性数据封装为 Coding Agent 技能",
+        "仓库包含内容编写、校准与评测代码，并提供 Eval Dashboard 入口",
+        "由 Chrome、Edge、Firefox 与 MDN 团队共同维护"
       ],
       "id": "tool-7015c7bd2b618979ece5348a",
       "language": "TypeScript",
       "license": "Apache-2.0",
-      "momentum_score": 66.4,
+      "momentum_score": 65.6,
       "name": "GoogleChrome/modern-web-guidance-src",
       "pushed_at": "2026-11-28T18:05:24Z",
       "relations": [],
       "repository": "googlechrome/modern-web-guidance-src",
       "stars": 11627,
       "stars_delta": 1866,
-      "summary": "Keep your coding agent up to date with the latest web best practices",
+      "summary": "为 Coding Agent 提供现代 Web 最佳实践与浏览器兼容性数据的技能集，并包含内容编写、校准与评测源码。",
       "topics": [],
       "upstream_url": "https://github.com/googlechrome/modern-web-guidance-src",
-      "verdict": "可在多 Agent 任务或工作区管理中试用。README 提供上手或安装说明。最近一次推送为 2026-11-28。",
+      "verdict": "工程价值明确：它把 Web 平台知识和兼容性数据封装成 Agent 技能，且仓库覆盖内容生产与评测链路；但 README 未展示覆盖范围、评测结果和不同 Agent 的兼容性细节，当前更偏源仓库而非直接可用的成品包。",
       "verification_status": "verified_hot",
       "why_trending": "总星标 11,627 · 本周 +1,866 ★"
     },
     {
-      "category_id": "uncategorized",
-      "delta_window": "week",
-      "evidence": [
-        {
-          "external_id": "meta/astryx",
-          "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/meta/astryx"
-        },
-        {
-          "external_id": "meta/astryx",
-          "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "forks": 2630,
-      "highlights": [
-        "An open source design system that's fully customizable and built for how we build now:",
-        "by people and the agents working alongside them.",
-        "It ships 150+ accessible components, brand-level theming, dark mode, ready-to-ship templates, and a CLI as one cohesive system. You import pre-built CSS and use typed React components — no build plugin, no styling…"
-      ],
-      "id": "tool-7d93e5464877966d82f40f94",
-      "language": "TypeScript",
-      "license": "MIT",
-      "momentum_score": 67.0,
-      "name": "meta/astryx",
-      "pushed_at": "2026-11-29T01:37:39Z",
-      "relations": [],
-      "repository": "meta/astryx",
-      "stars": 33709,
-      "stars_delta": 2042,
-      "summary": "An open source design system that's fully customizable and agent ready",
-      "topics": [],
-      "upstream_url": "https://github.com/meta/astryx",
-      "verdict": "可结合工程任务评估 README 所列功能。README 提供上手或安装说明。最近一次推送为 2026-11-29。",
-      "verification_status": "verified_hot",
-      "why_trending": "总星标 33,709 · 本周 +2,042 ★"
-    },
-    {
-      "category_id": "uncategorized",
+      "category_id": "agent_interaction_surfaces",
       "delta_window": "day",
       "evidence": [
         {
           "external_id": "hkuds/cli-anything",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/HKUDS/CLI-Anything"
@@ -1472,34 +1394,34 @@
         {
           "external_id": "hkuds/cli-anything",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         }
       ],
-      "forks": 6243,
+      "forks": 6244,
       "highlights": [
-        "CLI-Anything: Making ALL Software Agent-Native",
-        "Today's Software Serves Humans👨‍💻. Tomorrow's Users will be Agents🤖.",
-        "CLI-Anything: Bridging the Gap Between AI Agents and the World's Software"
+        "通过 pip 安装 cli-anything-hub 后浏览、安装和管理社区构建的 CLI",
+        "提供面向 Agent 的 CLI harness 生成与贡献流程",
+        "展示 Agent 使用生成的 CLI 和轨迹循环产出 CAD、3D 场景、图表、游戏、字幕等真实产物"
       ],
       "id": "tool-90f1808b63a0c5d4638a58d5",
       "language": "Python",
       "license": "Apache-2.0",
-      "momentum_score": 64.2,
+      "momentum_score": 62.7,
       "name": "HKUDS/CLI-Anything",
       "pushed_at": "2026-11-20T10:05:15Z",
       "relations": [],
       "repository": "hkuds/cli-anything",
-      "stars": 67580,
+      "stars": 67582,
       "stars_delta": 561,
-      "summary": "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/",
+      "summary": "提供 CLI-Hub 和面向 Agent 的 CLI harness，把软件包装成可由 Pi、OpenClaw、nanobot、Cursor 等 Agent 调用的命令行接口。",
       "topics": [],
       "upstream_url": "https://github.com/hkuds/cli-anything",
-      "verdict": "可结合工程任务评估 README 所列功能。最近一次推送为 2026-11-20。",
+      "verdict": "对需要让 Agent 接入非 Agent 原生软件的场景有实用价值，社区 CLI 安装与贡献流程也较清晰。但“ALL Software”属于愿景性表述，公开片段未说明生成质量、软件覆盖范围与安全边界，需实际验证。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 67,580 · 今日 +561 ★"
+      "why_trending": "总星标 67,582 · 今日 +561 ★"
     },
     {
       "category_id": "agent_workspace_orchestration",
@@ -1507,7 +1429,7 @@
         {
           "external_id": "460901960",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T18:06:05Z",
           "source_id": "paseo_repo",
           "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1"
@@ -1527,7 +1449,7 @@
         {
           "external_id": "461081700",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-27T21:30:24Z",
           "source_id": "mcp_registry_repo",
           "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.21"
@@ -1584,13 +1506,13 @@
       "upstream_url": "https://www.anthropic.com/"
     },
     {
-      "category_id": "safety_alignment",
+      "category_id": "mcp_skills",
       "delta_window": "day",
       "evidence": [
         {
           "external_id": "elementalsouls/claude-bughunter",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/elementalsouls/Claude-BugHunter"
@@ -1598,7 +1520,7 @@
         {
           "external_id": "elementalsouls/claude-bughunter",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -1606,21 +1528,21 @@
       ],
       "forks": 2847,
       "highlights": [
-        "Think — bb-methodology + redteam-mindset: the 5-phase non-linear workflow, critical-thinking framework, and red-team operator discipline.",
-        "Hunt webapps — 58 hunt-* skills curated from 681 disclosed HackerOne reports: per-class detection patterns, payloads, bypass tables, and chain templates.",
-        "— so plugin users can add it without a full clone (see cbh CLI)."
+        "85 个 Claude Code 技能与 16 个斜杠命令",
+        "覆盖 24 类漏洞的 681 条公开报告模式",
+        "Burp MCP 集成与项目目录脚手架"
       ],
       "id": "tool-b62721caa81f9dc9e6340236",
       "language": "Python",
       "license": "MIT",
-      "momentum_score": 70.8,
+      "momentum_score": 69.1,
       "name": "elementalsouls/Claude-BugHunter",
       "pushed_at": "2026-11-28T22:47:16Z",
       "relations": [],
       "repository": "elementalsouls/claude-bughunter",
-      "stars": 27370,
+      "stars": 27375,
       "stars_delta": 1367,
-      "summary": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "summary": "为 Claude Code 提供的安全测试技能包，内置 85 个技能、16 个斜杠命令和覆盖 24 类漏洞的 681 条公开报告模式，并集成 Burp MCP，面向授权红队与漏洞赏金流程。",
       "topics": [
         "ai-security",
         "anthropic",
@@ -1640,18 +1562,18 @@
         "web-security"
       ],
       "upstream_url": "https://github.com/elementalsouls/claude-bughunter",
-      "verdict": "可在独立测试环境核对项目说明的能力范围。README 提供上手或安装说明。最近一次推送为 2026-11-28。",
+      "verdict": "把漏洞狩猎方法、命令和 MCP 工具链封装成可安装技能，能减少重复搭架；但报告模式数量与“实战检验”均为 README 自述，缺少独立评测，技能效果和误报率需实测，且仅限授权场景。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 27,370 · 今日 +1,367 ★"
+      "why_trending": "总星标 27,375 · 今日 +1,367 ★"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "coding_agents",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "alibaba/open-code-review",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/alibaba/open-code-review"
@@ -1659,7 +1581,7 @@
         {
           "external_id": "alibaba/open-code-review",
           "kind": "discovery",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -1667,21 +1589,21 @@
       ],
       "forks": 4722,
       "highlights": [
-        "It reads Git diffs, sends changed files to a configurable LLM via an agent with tool-use capabilities, and generates structured review comments with line-level precision. The agent can read full file contents, search…",
-        "Compared to general-purpose agents (Claude Code), Open Code Review achieves significantly higher Precision and F1 with the same underlying model, while consuming only ~1/9 of the tokens and completing reviews faster.…",
-        "The Problem with General-Purpose Agents"
+        "确定性流水线加可工具调用的 LLM Agent 的混合架构",
+        "按行输出结构化评审意见，可读取完整文件、搜索代码库并参考其他变更文件",
+        "内置多语言规则覆盖 NPE、线程安全、XSS、SQL 注入等问题"
       ],
       "id": "tool-cf1d1137fe3d672baab972ba",
       "language": "Go",
       "license": "Apache-2.0",
-      "momentum_score": 65.5,
+      "momentum_score": 68.5,
       "name": "alibaba/open-code-review",
       "pushed_at": "2026-11-26T02:19:51Z",
       "relations": [],
       "repository": "alibaba/open-code-review",
       "stars": 57088,
       "stars_delta": 2117,
-      "summary": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+      "summary": "开源 AI 代码评审 CLI：读取 Git diff，通过可调用工具的 LLM Agent 结合完整文件、代码库检索和其他变更文件上下文，输出行级评审意见。",
       "topics": [
         "agent",
         "agent-skills",
@@ -1691,7 +1613,7 @@
         "repository-level-context"
       ],
       "upstream_url": "https://github.com/alibaba/open-code-review",
-      "verdict": "可结合现有服务与工具链评估接入成本。最近一次推送为 2026-11-26。",
+      "verdict": "适合需要把代码评审接入本地或 CI 流程的团队。混合架构和仓库级上下文有明确工程价值，但公开证据未给出误报率、规则覆盖细节或独立评测，效果仍取决于所配模型与规则集。",
       "verification_status": "verified_hot",
       "why_trending": "总星标 57,088 · 本周 +2,117 ★"
     },
@@ -1701,7 +1623,7 @@
         {
           "external_id": "456141969",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-24T00:03:55Z",
           "source_id": "codex_repo",
           "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0"
@@ -1721,7 +1643,7 @@
         {
           "external_id": "457391405",
           "kind": "primary",
-          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
           "published_at": "2026-11-25T01:32:14Z",
           "source_id": "claude_code_repo",
           "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332"

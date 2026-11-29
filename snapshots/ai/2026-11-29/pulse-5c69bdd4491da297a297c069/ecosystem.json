@@ -1,0 +1,1679 @@
+{
+  "domain": "ai",
+  "events": [
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare"
+        }
+      ],
+      "id": "event-0ad389b402b46d0a56ec8ed3",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "Introducing computer-use agents, improved clinical answers, and new healthcare plugins that work across healthcare software to get real work done.",
+      "title": "More ways to move care forward with ChatGPT for Healthcare",
+      "tool_id": "tool-61b90a287914a387a75276fb",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "elementalsouls/claude-bughunter",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/elementalsouls/Claude-BugHunter"
+        },
+        {
+          "external_id": "elementalsouls/claude-bughunter",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "highlights": [
+        "85 个 Claude Code 技能与 16 个斜杠命令",
+        "覆盖 24 类漏洞的 681 条公开报告模式",
+        "Burp MCP 集成与项目目录脚手架"
+      ],
+      "id": "event-0e41a491af2a2c456d003b12",
+      "kind": "capability",
+      "metrics_summary": "★ 27,375 · 今日 +1,367 · Forks 2,847",
+      "signal_kind": "trending_surge",
+      "summary": "为 Claude Code 提供的安全测试技能包，内置 85 个技能、16 个斜杠命令和覆盖 24 类漏洞的 681 条公开报告模式，并集成 Burp MCP，面向授权红队与漏洞赏金流程。",
+      "title": "elementalsouls/Claude-BugHunter 的 GitHub 热点异动",
+      "tool_id": "tool-b62721caa81f9dc9e6340236",
+      "version": null
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
+        }
+      ],
+      "id": "event-0e5f0d75765d6673206c6305",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "GPT-6 models design protein structures and sequences using reasoning and code. Lab tests found evidence of binding across five targets.",
+      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "tool_id": "tool-61b90a287914a387a75276fb",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "googlechrome/modern-web-guidance-src",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/GoogleChrome/modern-web-guidance-src"
+        },
+        {
+          "external_id": "googlechrome/modern-web-guidance-src",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "highlights": [
+        "将 Web 平台最佳实践与浏览器兼容性数据封装为 Coding Agent 技能",
+        "仓库包含内容编写、校准与评测代码，并提供 Eval Dashboard 入口",
+        "由 Chrome、Edge、Firefox 与 MDN 团队共同维护"
+      ],
+      "id": "event-12697fb6f48510439d7e5f99",
+      "kind": "capability",
+      "metrics_summary": "★ 11,627 · 本周 +1,866 · Forks 853",
+      "signal_kind": "trending_surge",
+      "summary": "为 Coding Agent 提供现代 Web 最佳实践与浏览器兼容性数据的技能集，并包含内容编写、校准与评测源码。",
+      "title": "GoogleChrome/modern-web-guidance-src 的 GitHub 热点异动",
+      "tool_id": "tool-7015c7bd2b618979ece5348a",
+      "version": null
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "460901960",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T18:06:05Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1"
+        }
+      ],
+      "highlights": [
+        "Host metadata instructions: Set host-wide instructions once to guide language, tone, and formatting for generated workspace titles, branch names, commit messages, and pull requests.",
+        "Enterprise spending usage: Usage now shows Claude extra-usage spending and Codex individual spending limits with reset times.",
+        "Fixed Android agent push notifications arriving minutes late during Doze"
+      ],
+      "id": "event-19ace3ab6079500571d2c5b9",
+      "kind": "release",
+      "metrics_summary": null,
+      "signal_kind": "release_highlight",
+      "summary": "Host metadata instructions: Set host-wide instructions once to guide language, tone, and formatting for generated workspace titles, branch names, commit messages, and pull requests.",
+      "title": "Paseo v0.18.1",
+      "tool_id": "tool-95365c73a19a24d6d3894072",
+      "version": "v0.18.1"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/combatting-adversarial-distillation",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/combatting-adversarial-distillation"
+        }
+      ],
+      "id": "event-2456f43da395821822b9fc7d",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "OpenAI’s layered approach to adversarial distillation combines model training, safeguards, detection, and enforcement to protect against capability extraction.",
+      "title": "Combatting adversarial distillation",
+      "tool_id": "tool-61b90a287914a387a75276fb",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "obra/superpowers",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/obra/superpowers"
+        },
+        {
+          "external_id": "obra/superpowers",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "smithery_skills",
+          "source_url": "https://registry.smithery.ai/skills/obra/brainstorming"
+        }
+      ],
+      "highlights": [
+        "以可组合 skills 固化需求澄清、规格分块评审与子代理开发流程",
+        "在编码前先追问真实目标，减少直接生成代码的偏差",
+        "提供 Claude Code、Codex、Cursor、Gemini CLI 等多宿主安装入口"
+      ],
+      "id": "event-46eed4d586f9e8f491bb8613",
+      "kind": "capability",
+      "metrics_summary": "★ 329,180 · 今日 +819 · Forks 29,292",
+      "signal_kind": "trending_surge",
+      "summary": "为 coding agent 提供可组合技能与开发方法论的框架，先澄清需求并分块确认规格，再进入实现，覆盖多种 Agent CLI 宿主。",
+      "title": "obra/superpowers 的 GitHub 热点异动",
+      "tool_id": "tool-010b743d3f5b5b789e6c3afd",
+      "version": null
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/working-with-ai",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-23T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/working-with-ai"
+        }
+      ],
+      "id": "event-47a82d034fde4da1863e1d70",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "We interviewed people at 58 companies that use Claude about how AI is changing their work. They described few layoffs but reduced hiring, and said the most valuable uses of AI often involved reorganizing roles and workplaces around it.",
+      "title": "Working with AI",
+      "tool_id": "tool-a8af333fedc3b13b438cd721",
+      "version": null
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/news/ipo-close",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-20T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/ipo-close"
+        }
+      ],
+      "id": "event-49786716da36cfa80ecbaf82",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "Today Anthropic, PBC announced the closing of its initial public offering of an aggregate of 1,127,000,000 shares of its Class A common stock at a public offering price of $83.00 per share, including the full exercise by the underwriters of their option to purchase an additional 147,000,000 shares of Class A common stock from Anthropic at the initial public offering price.",
+      "title": "Anthropic announces closing of initial public offering, including full exercise of underwriters’ option to purchase additional shares, and closing of concurrent private placement",
+      "tool_id": "tool-a8af333fedc3b13b438cd721",
+      "version": null
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "457391405",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-25T01:32:14Z",
+          "source_id": "claude_code_repo",
+          "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332"
+        }
+      ],
+      "highlights": [
+        "Added skills from MCP servers (beta). They show as server:skill in the / menu; other skills keep their names",
+        "Added a PreSkillShellCommand hook event that can refuse a skill or command's inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start",
+        "Added \"Always deliver\" to the prompt for held messages from other sessions"
+      ],
+      "id": "event-5376c183ae51ccf7fa85d088",
+      "kind": "release",
+      "metrics_summary": "合并同周 4 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "Added skills from MCP servers (beta). They show as server:skill in the / menu; other skills keep their names",
+      "title": "v2.1.332",
+      "tool_id": "tool-e661fcfbce4939d37b371311",
+      "version": "v2.1.332"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://cognition.com/blog/swe-2-1",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-24T16:00:00Z",
+          "source_id": "cognition_sitemap",
+          "source_url": "https://cognition.com/blog/swe-2-1"
+        }
+      ],
+      "id": "event-59b69266d51347cc62535048",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "We’re releasing SWE-2.1, a major upgrade over SWE-2. Like its predecessor, it is trained with pure reinforcement learning on Kimi K3.",
+      "title": "Introducing SWE-2.1",
+      "tool_id": "tool-edd2bc81c27a9a0b670f891b",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "461027777",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T20:16:57Z",
+          "source_id": "mcp_registry_repo",
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.20"
+        },
+        {
+          "external_id": "461081700",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T21:30:24Z",
+          "source_id": "mcp_registry_repo",
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.21"
+        }
+      ],
+      "highlights": [
+        "Bound server record and nested string sizes on publish and edit",
+        "Apply publish size limits to /validate on both API versions",
+        "Validate generic OIDC extra claim types before matching"
+      ],
+      "id": "event-64a6cb36a21312c92294142c",
+      "kind": "release",
+      "metrics_summary": "合并同周 10 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "Bound server record and nested string sizes on publish and edit",
+      "title": "v1.8.21",
+      "tool_id": "tool-98f81a098dfb3c701c6eadc1",
+      "version": "v1.8.21"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "n8n-io/nod",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/n8n-io/nod"
+        },
+        {
+          "external_id": "n8n-io/nod",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "highlights": [
+        "在用户机器上本地运行，可选择所用模型",
+        "通过浏览器自动化在真实网站追发票、准备通话和取消试用",
+        "接入 Gmail、Calendar、Slack、Notion，并在发送或执行前请求用户确认"
+      ],
+      "id": "event-7104dc642d2d6a060c06ff02",
+      "kind": "capability",
+      "metrics_summary": "★ 4,883 · 本周 +1,695 · Forks 727",
+      "signal_kind": "trending_surge",
+      "summary": "n8n 开源的本地个人 Agent，拥有自己的计算机操作环境，可跨 Gmail、Calendar、Slack、Notion 与网页执行任务，并在代用户行动前请求确认。",
+      "title": "n8n-io/nod 的 GitHub 热点异动",
+      "tool_id": "tool-05f6e1c658de4670fba3ac44",
+      "version": null
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "458818306",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-26T00:59:05Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.2"
+        }
+      ],
+      "highlights": [
+        "GPT-6.2 System Prompt: GPT-6.2 Sol and Astra, and the gpt-latest aliases, use a system prompt written for GPT-6.2.",
+        "OpenCode Go Onboarding Fix: After you connect OpenCode, the model picker lists OpenCode Go first.",
+        "Esc Takes Back Your Last Message: If the composer is empty, stopping a response with Esc before the model has written anything or called a tool removes your message and puts it back in the composer, images included, so you can edit it and send again."
+      ],
+      "id": "event-7431d44afc7ae1b213989e57",
+      "kind": "release",
+      "metrics_summary": "合并同周 1 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "GPT-6.2 System Prompt: GPT-6.2 Sol and Astra, and the gpt-latest aliases, use a system prompt written for GPT-6.2.",
+      "title": "v2.4.2",
+      "tool_id": "tool-32b767b9e2358a58ab2e2a19",
+      "version": "v2.4.2"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "evidence": [
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/HKUDS/CLI-Anything"
+        },
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "highlights": [
+        "通过 pip 安装 cli-anything-hub 后浏览、安装和管理社区构建的 CLI",
+        "提供面向 Agent 的 CLI harness 生成与贡献流程",
+        "展示 Agent 使用生成的 CLI 和轨迹循环产出 CAD、3D 场景、图表、游戏、字幕等真实产物"
+      ],
+      "id": "event-7b499246805e4d78abcaf171",
+      "kind": "capability",
+      "metrics_summary": "★ 67,582 · 今日 +561 · Forks 6,244",
+      "signal_kind": "trending_surge",
+      "summary": "提供 CLI-Hub 和面向 Agent 的 CLI harness，把软件包装成可由 Pi、OpenClaw、nanobot、Cursor 等 Agent 调用的命令行接口。",
+      "title": "HKUDS/CLI-Anything 的 GitHub 热点异动",
+      "tool_id": "tool-90f1808b63a0c5d4638a58d5",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-25T17:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity"
+        }
+      ],
+      "id": "event-7e52d851d4fbb281b3900323",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "Mass Spec Skills for Google Antigravity pairs Gemini’s chemical reasoning with established mass spectrometry tools to interpret tandem mass spectra at scale.",
+      "title": "Identifying Molecules with Mass Spec Skills for Antigravity",
+      "tool_id": "tool-0c05b6fe350af6b9f615c656",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/firecrawl/firecrawl"
+        },
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "highlights": [
+        "Firecrawl Local 以单二进制将网站转为 Markdown，并作为 MCP 服务器和 localhost API 使用",
+        "可从 apps/api 自托管带队列、worker 和数据库的完整服务",
+        "提供适配本地、云端与自托管三种方式的 SDK，并支持云端搜索与 550+ 数据源"
+      ],
+      "id": "event-85b091dc81baef4c099a8ab3",
+      "kind": "capability",
+      "metrics_summary": "★ 212,349 · 今日 +717 · Forks 11,229",
+      "signal_kind": "trending_surge",
+      "summary": "面向 AI Agent 的网页抓取与知识接入基础设施，支持本地单二进制、MCP 服务和可自托管的全量服务。",
+      "title": "firecrawl/firecrawl 的 GitHub 热点异动",
+      "tool_id": "tool-45b5362992dbeecf2948b1e7",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/google-labs-code/stitch-skills"
+        },
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "highlights": [
+        "面向 Stitch MCP 的设计、构建与工具类技能",
+        "支持插件市场与多种编码代理安装",
+        "遵循 Agent Skills 开放标准"
+      ],
+      "id": "event-8c35e32b1f257286e987a19b",
+      "kind": "capability",
+      "metrics_summary": "★ 13,925 · 本周 +2,587 · Forks 1,705",
+      "signal_kind": "trending_surge",
+      "summary": "为 Google Stitch MCP 服务器提供的 Agent Skills 插件集合，按开放技能标准封装设计、构建和工具类工作流，可接入 Codex、Claude Code、Cursor 等编码代理。",
+      "title": "google-labs-code/stitch-skills 的 GitHub 热点异动",
+      "tool_id": "tool-515cb199176044f85c6d7000",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "460189348",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T05:06:21Z",
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1"
+        }
+      ],
+      "highlights": [
+        "fix(installer): skip missing project agent dirs in copy mode",
+        "fix(detect-agent): recognize a versioned Claude Code AI_AGENT",
+        "fix(well-known): time out skill file downloads that never answer"
+      ],
+      "id": "event-93d13a1fc95c0ceefd103141",
+      "kind": "release",
+      "metrics_summary": null,
+      "signal_kind": "release_highlight",
+      "summary": "fix(installer): skip missing project agent dirs in copy mode",
+      "title": "vercel-labs/skills v1.9.1",
+      "tool_id": "tool-49d4a58f29d3bc660ba793c1",
+      "version": "v1.9.1"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/migrating-api-to-rust",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-25T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/migrating-api-to-rust"
+        }
+      ],
+      "id": "event-a1ad538985671a6e5df42d3a",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.",
+      "title": "Migrating our Messages API to Rust",
+      "tool_id": "tool-a8af333fedc3b13b438cd721",
+      "version": null
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/devday-2026-recap",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/devday-2026-recap"
+        }
+      ],
+      "id": "event-a20ba9482bf61508cb6b4c47",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "Explore more than 20 announcements from OpenAI DevDay 2026, including GPT-6 Astra, ChatGPT, Codex, APIs, security, and new tools for builders.",
+      "title": "DevDay 2026 Recap",
+      "tool_id": "tool-61b90a287914a387a75276fb",
+      "version": null
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "456141969",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-24T00:03:55Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0"
+        }
+      ],
+      "highlights": [
+        "Follow thread links from search results and transcripts to open saved conversations and nested agents in the terminal.",
+        "Press Tab to complete arguments for supported slash commands. For example, /mcp lo completes to /mcp login.",
+        "Jump between task groups in the agent command center with Shift+Up and Shift+Down."
+      ],
+      "id": "event-c23f376f97503e827f8105f8",
+      "kind": "release",
+      "metrics_summary": null,
+      "signal_kind": "release_highlight",
+      "summary": "Follow thread links from search results and transcripts to open saved conversations and nested agents in the terminal.",
+      "title": "0.172.0",
+      "tool_id": "tool-e486befc4755d9ed7c633368",
+      "version": "rust-v0.172.0"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/perplexity-and-intelligence",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/perplexity-and-intelligence"
+        }
+      ],
+      "id": "event-c981e0218b7fd2b0de11fc86",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "How perplexity measures progress in AI models, and why it could help developers establish a shared approach to evaluating emerging capabilities.",
+      "title": "Perplexity and Intelligence",
+      "tool_id": "tool-61b90a287914a387a75276fb",
+      "version": null
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-18T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering"
+        }
+      ],
+      "id": "event-d6ec8c73a14029e470ae294b",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "Today Anthropic, PBC priced its initial public offering of its Class A common stock.",
+      "title": "Anthropic prices initial public offering",
+      "tool_id": "tool-a8af333fedc3b13b438cd721",
+      "version": null
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-23T17:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification"
+        }
+      ],
+      "id": "event-d87833f77deecb4936475b0d",
+      "kind": "capability",
+      "signal_kind": "official_update",
+      "summary": "How using agent teams and formal verification can improve quantum algorithms for modelling fusion energy, chemistry and enzymes.",
+      "title": "Finding faster quantum algorithms with agents and formal verification",
+      "tool_id": "tool-0c05b6fe350af6b9f615c656",
+      "version": null
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "alibaba/open-code-review",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/alibaba/open-code-review"
+        },
+        {
+          "external_id": "alibaba/open-code-review",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "highlights": [
+        "确定性流水线加可工具调用的 LLM Agent 的混合架构",
+        "按行输出结构化评审意见，可读取完整文件、搜索代码库并参考其他变更文件",
+        "内置多语言规则覆盖 NPE、线程安全、XSS、SQL 注入等问题"
+      ],
+      "id": "event-e391bf3c0d2f4fddb23b806c",
+      "kind": "capability",
+      "metrics_summary": "★ 57,088 · 本周 +2,117 · Forks 4,722",
+      "signal_kind": "trending_surge",
+      "summary": "开源 AI 代码评审 CLI：读取 Git diff，通过可调用工具的 LLM Agent 结合完整文件、代码库检索和其他变更文件上下文，输出行级评审意见。",
+      "title": "alibaba/open-code-review 的 GitHub 热点异动",
+      "tool_id": "tool-cf1d1137fe3d672baab972ba",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/mvanhorn/last30days-skill"
+        },
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/mvanhorn/last30days-skill/last30days"
+        }
+      ],
+      "highlights": [
+        "以 Agent Skill 形式接入 50+ 兼容宿主，支持 Claude Code、Codex、Cursor 等",
+        "聚合 Reddit、HN、Polymarket、GitHub、专利/招聘页及网页等多源信息",
+        "按投票、点赞和真实资金信号排序，并输出 grounded summary"
+      ],
+      "id": "event-f4f4067586961d9f25a345f3",
+      "kind": "capability",
+      "metrics_summary": "★ 76,884 · 本周 +5,043 · Forks 6,877",
+      "signal_kind": "trending_surge",
+      "summary": "面向 Claude Code、Codex 等 Agent Skills 宿主的跨源调研技能，聚合 Reddit、X、YouTube、HN、Polymarket、GitHub 与网页信息并生成有依据的摘要。",
+      "title": "mvanhorn/last30days-skill 的 GitHub 热点异动",
+      "tool_id": "tool-4064b6f1b275476bc5b311d3",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "kajisho5/ffmpeg-skill",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/kajisho5/ffmpeg-skill"
+        },
+        {
+          "external_id": "kajisho5/ffmpeg-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "mcp_toplist",
+          "source_url": "https://mcptoplist.com/server/io.github.kajisho5%2Fffmpeg-skill"
+        }
+      ],
+      "highlights": [
+        "42 个 FFmpeg 工具，覆盖剪切、字幕、竖屏重构、响度归一化和多平台导出",
+        "提供 MCP server 与机器可读工具契约，可被 Claude Code、Cursor、Codex 调用",
+        "全本地执行、无需云服务或 API key，并可由 Agent 检查自身输出"
+      ],
+      "id": "event-fd9cf74bb29d5bcd54afbc1d",
+      "kind": "capability",
+      "metrics_summary": "★ 12,310 · 本周 +3,065 · Forks 1,019",
+      "signal_kind": "trending_surge",
+      "summary": "把本地 FFmpeg 封装成 42 个带机器可读契约的 MCP/Skill 工具，让 Claude Code、Cursor、Codex 等直接完成剪辑、字幕、竖屏重构、响度处理和平台导出。",
+      "title": "kajisho5/ffmpeg-skill 的 GitHub 热点异动",
+      "tool_id": "tool-1b38911feeb43a370286b69f",
+      "version": null
+    }
+  ],
+  "generated_at": "2026-11-29T01:48:44.978491Z",
+  "schema_version": 1,
+  "snapshot_date": "2026-11-29",
+  "snapshot_id": "pulse-5c69bdd4491da297a297c069",
+  "tools": [
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "day",
+      "evidence": [
+        {
+          "external_id": "obra/superpowers",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/obra/superpowers"
+        },
+        {
+          "external_id": "obra/superpowers",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "smithery_skills",
+          "source_url": "https://registry.smithery.ai/skills/obra/brainstorming"
+        }
+      ],
+      "forks": 29292,
+      "highlights": [
+        "以可组合 skills 固化需求澄清、规格分块评审与子代理开发流程",
+        "在编码前先追问真实目标，减少直接生成代码的偏差",
+        "提供 Claude Code、Codex、Cursor、Gemini CLI 等多宿主安装入口"
+      ],
+      "id": "tool-010b743d3f5b5b789e6c3afd",
+      "language": "Shell",
+      "license": "MIT",
+      "momentum_score": 73.6,
+      "name": "obra/superpowers",
+      "pushed_at": "2026-11-28T05:13:56Z",
+      "relations": [],
+      "repository": "obra/superpowers",
+      "stars": 329180,
+      "stars_delta": 819,
+      "summary": "为 coding agent 提供可组合技能与开发方法论的框架，先澄清需求并分块确认规格，再进入实现，覆盖多种 Agent CLI 宿主。",
+      "topics": [
+        "ai",
+        "brainstorming",
+        "coding",
+        "obra",
+        "sdlc",
+        "skills",
+        "subagent-driven-development",
+        "superpowers"
+      ],
+      "upstream_url": "https://github.com/obra/superpowers",
+      "verdict": "它针对 Agent 直接写代码、规格漂移的痛点，把需求澄清、规格评审和子代理开发固化为可组合技能，适合团队统一 coding agent 工作流；但 README 主要陈述方法论和支持宿主，未提供效果对照数据，流程较强意见性，需按团队实践裁剪。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 329,180 · 今日 +819 ★ · 扩展榜收录同一仓库"
+    },
+    {
+      "category_id": "vertical_agents",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "n8n-io/nod",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/n8n-io/nod"
+        },
+        {
+          "external_id": "n8n-io/nod",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "forks": 727,
+      "highlights": [
+        "在用户机器上本地运行，可选择所用模型",
+        "通过浏览器自动化在真实网站追发票、准备通话和取消试用",
+        "接入 Gmail、Calendar、Slack、Notion，并在发送或执行前请求用户确认"
+      ],
+      "id": "tool-05f6e1c658de4670fba3ac44",
+      "language": "TypeScript",
+      "license": "Apache-2.0",
+      "momentum_score": 64.5,
+      "name": "n8n-io/nod",
+      "pushed_at": "2026-11-28T15:06:25Z",
+      "relations": [],
+      "repository": "n8n-io/nod",
+      "stars": 4883,
+      "stars_delta": 1695,
+      "summary": "n8n 开源的本地个人 Agent，拥有自己的计算机操作环境，可跨 Gmail、Calendar、Slack、Notion 与网页执行任务，并在代用户行动前请求确认。",
+      "topics": [
+        "agents",
+        "ai-agent",
+        "ai-assistant",
+        "anthropic",
+        "automation",
+        "browser-automation",
+        "computer-use",
+        "electron",
+        "llm",
+        "local-first",
+        "mcp",
+        "n8n",
+        "openai",
+        "personal-agent",
+        "personal-assistant",
+        "privacy",
+        "self-hosted",
+        "telegram-bot",
+        "typescript",
+        "whatsapp-bot"
+      ],
+      "upstream_url": "https://github.com/n8n-io/nod",
+      "verdict": "面向个人事务自动化的完整 Agent 应用，强调本地运行、模型自选和操作前审批，适合处理跨网页与办公套件的重复任务。README 标明部分平台为预览，且需要外部模型额度，实际可靠性与安全边界需进一步验证。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 4,883 · 本周 +1,695 ★"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-23T17:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification"
+        },
+        {
+          "external_id": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-25T17:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity"
+        }
+      ],
+      "id": "tool-0c05b6fe350af6b9f615c656",
+      "name": "Google DeepMind Blog",
+      "relations": [],
+      "summary": "How using agent teams and formal verification can improve quantum algorithms for modelling fusion energy, chemistry and enzymes.",
+      "upstream_url": "https://deepmind.google/"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "kajisho5/ffmpeg-skill",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/kajisho5/ffmpeg-skill"
+        },
+        {
+          "external_id": "kajisho5/ffmpeg-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-28T11:08:53.008885Z",
+          "published_at": null,
+          "source_id": "mcp_toplist",
+          "source_url": "https://mcptoplist.com/server/io.github.kajisho5%2Fffmpeg-skill"
+        }
+      ],
+      "forks": 1019,
+      "highlights": [
+        "42 个 FFmpeg 工具，覆盖剪切、字幕、竖屏重构、响度归一化和多平台导出",
+        "提供 MCP server 与机器可读工具契约，可被 Claude Code、Cursor、Codex 调用",
+        "全本地执行、无需云服务或 API key，并可由 Agent 检查自身输出"
+      ],
+      "id": "tool-1b38911feeb43a370286b69f",
+      "language": "Python",
+      "license": "MIT",
+      "momentum_score": 74.1,
+      "name": "kajisho5/ffmpeg-skill",
+      "pushed_at": "2026-11-29T01:41:18Z",
+      "relations": [],
+      "repository": "kajisho5/ffmpeg-skill",
+      "stars": 12310,
+      "stars_delta": 3065,
+      "summary": "把本地 FFmpeg 封装成 42 个带机器可读契约的 MCP/Skill 工具，让 Claude Code、Cursor、Codex 等直接完成剪辑、字幕、竖屏重构、响度处理和平台导出。",
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "audio-processing",
+        "captions",
+        "claude-code",
+        "codex",
+        "coding-agent",
+        "cursor",
+        "ffmpeg",
+        "gemini-cli-extension",
+        "loudness-normalization",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "python",
+        "subtitles",
+        "transcoding",
+        "video",
+        "video-editing",
+        "whisper"
+      ],
+      "upstream_url": "https://github.com/kajisho5/ffmpeg-skill",
+      "verdict": "它解决 coding agent 缺少可控本地视频处理链路的痛点，适合隐私敏感素材、批量短视频和多平台导出；但 README 主要展示用例与工具面，未给出输出质量、跨平台依赖兼容性或性能评测，落地前需验证本地 FFmpeg 环境。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 12,310 · 本周 +3,065 ★ · 扩展榜收录同一仓库"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "458818306",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-26T00:59:05Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.2"
+        }
+      ],
+      "id": "tool-32b767b9e2358a58ab2e2a19",
+      "name": "anomalyco/opencode",
+      "relations": [],
+      "repository": "anomalyco/opencode",
+      "summary": "GPT-6.2 System Prompt: GPT-6.2 Sol and Astra, and the gpt-latest aliases, use a system prompt written for GPT-6.2.",
+      "upstream_url": "https://github.com/anomalyco/opencode",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/mvanhorn/last30days-skill"
+        },
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "mvanhorn/last30days-skill",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/mvanhorn/last30days-skill/last30days"
+        }
+      ],
+      "forks": 6877,
+      "highlights": [
+        "以 Agent Skill 形式接入 50+ 兼容宿主，支持 Claude Code、Codex、Cursor 等",
+        "聚合 Reddit、HN、Polymarket、GitHub、专利/招聘页及网页等多源信息",
+        "按投票、点赞和真实资金信号排序，并输出 grounded summary"
+      ],
+      "id": "tool-4064b6f1b275476bc5b311d3",
+      "language": "Python",
+      "license": "MIT",
+      "momentum_score": 74.7,
+      "name": "mvanhorn/last30days-skill",
+      "pushed_at": "2026-11-28T18:29:07Z",
+      "relations": [],
+      "repository": "mvanhorn/last30days-skill",
+      "stars": 76884,
+      "stars_delta": 5043,
+      "summary": "面向 Claude Code、Codex 等 Agent Skills 宿主的跨源调研技能，聚合 Reddit、X、YouTube、HN、Polymarket、GitHub 与网页信息并生成有依据的摘要。",
+      "topics": [
+        "agent-skills",
+        "artificial-intelligence",
+        "automation",
+        "bot",
+        "command-line",
+        "data-science",
+        "dsh",
+        "dsh-plugin",
+        "golang",
+        "instagram",
+        "llms",
+        "nlp",
+        "osint",
+        "polymarket",
+        "python3",
+        "reddit",
+        "terminal",
+        "tiktok",
+        "twitter",
+        "youtube"
+      ],
+      "upstream_url": "https://github.com/mvanhorn/last30days-skill",
+      "verdict": "它把多平台调研流程封装为可复用 Agent Skill，适合选题调研、公司信息速览和跨社区信号扫描；但 README 以安装与用法为主，未提供检索准确性或覆盖度评测，X、YouTube 等来源需额外配置，按互动和资金信号排序也可能放大平台偏差。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 76,884 · 本周 +5,043 ★ · 扩展榜收录同一仓库"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "day",
+      "evidence": [
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/firecrawl/firecrawl"
+        },
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "forks": 11229,
+      "highlights": [
+        "Firecrawl Local 以单二进制将网站转为 Markdown，并作为 MCP 服务器和 localhost API 使用",
+        "可从 apps/api 自托管带队列、worker 和数据库的完整服务",
+        "提供适配本地、云端与自托管三种方式的 SDK，并支持云端搜索与 550+ 数据源"
+      ],
+      "id": "tool-45b5362992dbeecf2948b1e7",
+      "language": "TypeScript",
+      "license": "AGPL-3.0",
+      "momentum_score": 68.3,
+      "name": "firecrawl/firecrawl",
+      "pushed_at": "2026-11-28T13:04:53Z",
+      "relations": [],
+      "repository": "firecrawl/firecrawl",
+      "stars": 212349,
+      "stars_delta": 717,
+      "summary": "面向 AI Agent 的网页抓取与知识接入基础设施，支持本地单二进制、MCP 服务和可自托管的全量服务。",
+      "topics": [
+        "ai",
+        "ai-agents",
+        "ai-crawler",
+        "ai-scraping",
+        "ai-search",
+        "crawler",
+        "data-extraction",
+        "html-to-markdown",
+        "llm",
+        "markdown",
+        "scraper",
+        "scraping",
+        "web-crawler",
+        "web-data",
+        "web-data-extraction",
+        "web-scraper",
+        "web-scraping",
+        "web-search",
+        "webscraping"
+      ],
+      "upstream_url": "https://github.com/firecrawl/firecrawl",
+      "verdict": "具备实质工程价值：覆盖本地抓取、MCP 接入、API 服务、SDK 和带队列/worker/数据库的自托管部署；但 README 未给出抓取质量、速率限制及 550+ 数据源可用性的具体指标，AGPL-3.0 也会影响部分商用集成方式。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 212,349 · 今日 +717 ★"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "460189348",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T05:06:21Z",
+          "source_id": "vercel_skills_repo",
+          "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.9.1"
+        }
+      ],
+      "id": "tool-49d4a58f29d3bc660ba793c1",
+      "name": "vercel-labs/skills",
+      "relations": [],
+      "repository": "vercel-labs/skills",
+      "summary": "fix(installer): skip missing project agent dirs in copy mode",
+      "upstream_url": "https://github.com/vercel-labs/skills",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/google-labs-code/stitch-skills"
+        },
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "forks": 1705,
+      "highlights": [
+        "面向 Stitch MCP 的设计、构建与工具类技能",
+        "支持插件市场与多种编码代理安装",
+        "遵循 Agent Skills 开放标准"
+      ],
+      "id": "tool-515cb199176044f85c6d7000",
+      "language": "TypeScript",
+      "license": "Apache-2.0",
+      "momentum_score": 65.2,
+      "name": "google-labs-code/stitch-skills",
+      "pushed_at": "2026-11-28T19:39:59Z",
+      "relations": [],
+      "repository": "google-labs-code/stitch-skills",
+      "stars": 13925,
+      "stars_delta": 2587,
+      "summary": "为 Google Stitch MCP 服务器提供的 Agent Skills 插件集合，按开放技能标准封装设计、构建和工具类工作流，可接入 Codex、Claude Code、Cursor 等编码代理。",
+      "topics": [],
+      "upstream_url": "https://github.com/google-labs-code/stitch-skills",
+      "verdict": "以插件市场方式降低跨代理接入 Stitch 设计流程的成本，工程整合点明确；但 README 主要展示安装步骤，技能对实际设计生成质量的提升和兼容性尚无可验证评测。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 13,925 · 本周 +2,587 ★"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/combatting-adversarial-distillation",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/combatting-adversarial-distillation"
+        },
+        {
+          "external_id": "https://openai.com/index/devday-2026-recap",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/devday-2026-recap"
+        },
+        {
+          "external_id": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
+        },
+        {
+          "external_id": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare"
+        },
+        {
+          "external_id": "https://openai.com/index/perplexity-and-intelligence",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/perplexity-and-intelligence"
+        }
+      ],
+      "id": "tool-61b90a287914a387a75276fb",
+      "name": "OpenAI Updates and Research",
+      "relations": [],
+      "summary": "OpenAI’s layered approach to adversarial distillation combines model training, safeguards, detection, and enforcement to protect against capability extraction.",
+      "upstream_url": "https://openai.com/"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "googlechrome/modern-web-guidance-src",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/GoogleChrome/modern-web-guidance-src"
+        },
+        {
+          "external_id": "googlechrome/modern-web-guidance-src",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "forks": 853,
+      "highlights": [
+        "将 Web 平台最佳实践与浏览器兼容性数据封装为 Coding Agent 技能",
+        "仓库包含内容编写、校准与评测代码，并提供 Eval Dashboard 入口",
+        "由 Chrome、Edge、Firefox 与 MDN 团队共同维护"
+      ],
+      "id": "tool-7015c7bd2b618979ece5348a",
+      "language": "TypeScript",
+      "license": "Apache-2.0",
+      "momentum_score": 65.6,
+      "name": "GoogleChrome/modern-web-guidance-src",
+      "pushed_at": "2026-11-28T18:05:24Z",
+      "relations": [],
+      "repository": "googlechrome/modern-web-guidance-src",
+      "stars": 11627,
+      "stars_delta": 1866,
+      "summary": "为 Coding Agent 提供现代 Web 最佳实践与浏览器兼容性数据的技能集，并包含内容编写、校准与评测源码。",
+      "topics": [],
+      "upstream_url": "https://github.com/googlechrome/modern-web-guidance-src",
+      "verdict": "工程价值明确：它把 Web 平台知识和兼容性数据封装成 Agent 技能，且仓库覆盖内容生产与评测链路；但 README 未展示覆盖范围、评测结果和不同 Agent 的兼容性细节，当前更偏源仓库而非直接可用的成品包。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 11,627 · 本周 +1,866 ★"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "delta_window": "day",
+      "evidence": [
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/HKUDS/CLI-Anything"
+        },
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "forks": 6244,
+      "highlights": [
+        "通过 pip 安装 cli-anything-hub 后浏览、安装和管理社区构建的 CLI",
+        "提供面向 Agent 的 CLI harness 生成与贡献流程",
+        "展示 Agent 使用生成的 CLI 和轨迹循环产出 CAD、3D 场景、图表、游戏、字幕等真实产物"
+      ],
+      "id": "tool-90f1808b63a0c5d4638a58d5",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "momentum_score": 62.7,
+      "name": "HKUDS/CLI-Anything",
+      "pushed_at": "2026-11-20T10:05:15Z",
+      "relations": [],
+      "repository": "hkuds/cli-anything",
+      "stars": 67582,
+      "stars_delta": 561,
+      "summary": "提供 CLI-Hub 和面向 Agent 的 CLI harness，把软件包装成可由 Pi、OpenClaw、nanobot、Cursor 等 Agent 调用的命令行接口。",
+      "topics": [],
+      "upstream_url": "https://github.com/hkuds/cli-anything",
+      "verdict": "对需要让 Agent 接入非 Agent 原生软件的场景有实用价值，社区 CLI 安装与贡献流程也较清晰。但“ALL Software”属于愿景性表述，公开片段未说明生成质量、软件覆盖范围与安全边界，需实际验证。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 67,582 · 今日 +561 ★"
+    },
+    {
+      "category_id": "agent_workspace_orchestration",
+      "evidence": [
+        {
+          "external_id": "460901960",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T18:06:05Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.18.1"
+        }
+      ],
+      "id": "tool-95365c73a19a24d6d3894072",
+      "name": "getpaseo/paseo",
+      "relations": [],
+      "repository": "getpaseo/paseo",
+      "summary": "Host metadata instructions: Set host-wide instructions once to guide language, tone, and formatting for generated workspace titles, branch names, commit messages, and pull requests.",
+      "upstream_url": "https://github.com/getpaseo/paseo",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "461081700",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-27T21:30:24Z",
+          "source_id": "mcp_registry_repo",
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.21"
+        }
+      ],
+      "id": "tool-98f81a098dfb3c701c6eadc1",
+      "name": "modelcontextprotocol/registry",
+      "relations": [],
+      "repository": "modelcontextprotocol/registry",
+      "summary": "Bound server record and nested string sizes on publish and edit",
+      "upstream_url": "https://github.com/modelcontextprotocol/registry",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "uncategorized",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-18T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering"
+        },
+        {
+          "external_id": "https://www.anthropic.com/news/ipo-close",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-20T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/ipo-close"
+        },
+        {
+          "external_id": "https://www.anthropic.com/research/migrating-api-to-rust",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-25T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/migrating-api-to-rust"
+        },
+        {
+          "external_id": "https://www.anthropic.com/research/working-with-ai",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-23T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/working-with-ai"
+        }
+      ],
+      "id": "tool-a8af333fedc3b13b438cd721",
+      "name": "Anthropic News and Research",
+      "relations": [],
+      "summary": "Today Anthropic, PBC priced its initial public offering of its Class A common stock.",
+      "upstream_url": "https://www.anthropic.com/"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "day",
+      "evidence": [
+        {
+          "external_id": "elementalsouls/claude-bughunter",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/elementalsouls/Claude-BugHunter"
+        },
+        {
+          "external_id": "elementalsouls/claude-bughunter",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "forks": 2847,
+      "highlights": [
+        "85 个 Claude Code 技能与 16 个斜杠命令",
+        "覆盖 24 类漏洞的 681 条公开报告模式",
+        "Burp MCP 集成与项目目录脚手架"
+      ],
+      "id": "tool-b62721caa81f9dc9e6340236",
+      "language": "Python",
+      "license": "MIT",
+      "momentum_score": 69.1,
+      "name": "elementalsouls/Claude-BugHunter",
+      "pushed_at": "2026-11-28T22:47:16Z",
+      "relations": [],
+      "repository": "elementalsouls/claude-bughunter",
+      "stars": 27375,
+      "stars_delta": 1367,
+      "summary": "为 Claude Code 提供的安全测试技能包，内置 85 个技能、16 个斜杠命令和覆盖 24 类漏洞的 681 条公开报告模式，并集成 Burp MCP，面向授权红队与漏洞赏金流程。",
+      "topics": [
+        "ai-security",
+        "anthropic",
+        "application-security",
+        "bug-bounty",
+        "bugbounty",
+        "bugcrowd",
+        "claude",
+        "claude-code",
+        "claude-skills",
+        "ethical-hacking",
+        "hackerone",
+        "offensive-security",
+        "pentesting",
+        "red-team",
+        "security-tools",
+        "web-security"
+      ],
+      "upstream_url": "https://github.com/elementalsouls/claude-bughunter",
+      "verdict": "把漏洞狩猎方法、命令和 MCP 工具链封装成可安装技能，能减少重复搭架；但报告模式数量与“实战检验”均为 README 自述，缺少独立评测，技能效果和误报率需实测，且仅限授权场景。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 27,375 · 今日 +1,367 ★"
+    },
+    {
+      "category_id": "coding_agents",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "alibaba/open-code-review",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/alibaba/open-code-review"
+        },
+        {
+          "external_id": "alibaba/open-code-review",
+          "kind": "discovery",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "forks": 4722,
+      "highlights": [
+        "确定性流水线加可工具调用的 LLM Agent 的混合架构",
+        "按行输出结构化评审意见，可读取完整文件、搜索代码库并参考其他变更文件",
+        "内置多语言规则覆盖 NPE、线程安全、XSS、SQL 注入等问题"
+      ],
+      "id": "tool-cf1d1137fe3d672baab972ba",
+      "language": "Go",
+      "license": "Apache-2.0",
+      "momentum_score": 68.5,
+      "name": "alibaba/open-code-review",
+      "pushed_at": "2026-11-26T02:19:51Z",
+      "relations": [],
+      "repository": "alibaba/open-code-review",
+      "stars": 57088,
+      "stars_delta": 2117,
+      "summary": "开源 AI 代码评审 CLI：读取 Git diff，通过可调用工具的 LLM Agent 结合完整文件、代码库检索和其他变更文件上下文，输出行级评审意见。",
+      "topics": [
+        "agent",
+        "agent-skills",
+        "code-review",
+        "code-review-assistant",
+        "harness",
+        "repository-level-context"
+      ],
+      "upstream_url": "https://github.com/alibaba/open-code-review",
+      "verdict": "适合需要把代码评审接入本地或 CI 流程的团队。混合架构和仓库级上下文有明确工程价值，但公开证据未给出误报率、规则覆盖细节或独立评测，效果仍取决于所配模型与规则集。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 57,088 · 本周 +2,117 ★"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "456141969",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-24T00:03:55Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.172.0"
+        }
+      ],
+      "id": "tool-e486befc4755d9ed7c633368",
+      "name": "openai/codex",
+      "relations": [],
+      "repository": "openai/codex",
+      "summary": "Follow thread links from search results and transcripts to open saved conversations and nested agents in the terminal.",
+      "upstream_url": "https://github.com/openai/codex",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "457391405",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:48:44.978491Z",
+          "published_at": "2026-11-25T01:32:14Z",
+          "source_id": "claude_code_repo",
+          "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332"
+        }
+      ],
+      "id": "tool-e661fcfbce4939d37b371311",
+      "name": "anthropics/claude-code",
+      "relations": [],
+      "repository": "anthropics/claude-code",
+      "summary": "Added skills from MCP servers (beta). They show as server:skill in the / menu; other skills keep their names",
+      "upstream_url": "https://github.com/anthropics/claude-code",
+      "verification_status": "official_release"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://cognition.com/blog/swe-2-1",
+          "kind": "primary",
+          "observed_at": "2026-11-29T01:41:44.286253Z",
+          "published_at": "2026-11-24T16:00:00Z",
+          "source_id": "cognition_sitemap",
+          "source_url": "https://cognition.com/blog/swe-2-1"
+        }
+      ],
+      "id": "tool-edd2bc81c27a9a0b670f891b",
+      "name": "Cognition Blog",
+      "relations": [],
+      "summary": "We’re releasing SWE-2.1, a major upgrade over SWE-2. Like its predecessor, it is trained with pure reinforcement learning on Kimi K3.",
+      "upstream_url": "https://cognition.com/"
+    }
+  ]
+}

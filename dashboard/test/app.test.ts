@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDashboard } from "../src/app.ts";
 import { readRoute } from "../src/navigation.ts";
-import { board, records, run } from "./records.ts";
+import { archiveEditions, board, records, run } from "./records.ts";
 import { deadline, evidence, extension, fixture, generated, modules } from "./fixtures.ts";
 
 let dispose: (() => void) | undefined;
@@ -19,21 +19,28 @@ let manifestCalls = 0;
 type DashboardFixture = Omit<ReturnType<typeof fixture>, "files"> & { files: Record<typeof modules[number], unknown> };
 
 async function start(path = "?domain=ai#briefing", empty = false, now = () => Date.parse(generated),
-  sample: DashboardFixture = empty ? fixture() : records()) {
+  sample: DashboardFixture = empty ? fixture() : records(), archives: DashboardFixture[] = []) {
   window.history.replaceState(null, "", "/" + path);
   const other = fixture("infra", "infra-one");
   sample.manifest.domains.push(other.entry);
   dispose = mountDashboard({ root: document.body, base: new URL("/project/data/", location.href),
     now, fetcher: async (request) => {
       const path = new URL(request).pathname;
-      if (path.endsWith("/manifest.json")) {
+      if (path === "/project/data/manifest.json") {
         manifestCalls += 1;
         return Response.json(sample.manifest);
       }
-      if (path.endsWith("/archive-index.json")) return Response.json({ schema_version: 1, domains: {} });
-      for (const key of modules) {
-        if (path.endsWith(sample.entry.modules[key].path)) return Response.json(sample.files[key]);
-        if (path.endsWith(other.entry.modules[key].path)) return Response.json(other.files[key]);
+      const archiveDate = (edition: DashboardFixture) => edition.manifest.generated_at.slice(0, 10);
+      if (path.endsWith("/archive-index.json")) {
+        return Response.json({ schema_version: 1, domains: { ai: archives.map(archiveDate) } });
+      }
+      for (const edition of archives) {
+        if (path.endsWith("/archives/ai/" + archiveDate(edition) + "/manifest.json")) return Response.json(edition.manifest);
+      }
+      for (const edition of [sample, other, ...archives]) {
+        for (const key of modules) {
+          if (path.endsWith(edition.entry.modules[key].path)) return Response.json(edition.files[key]);
+        }
       }
       return new Response(null, { status: 404 });
     },
@@ -43,6 +50,86 @@ async function start(path = "?domain=ai#briefing", empty = false, now = () => Da
 
 beforeEach(() => { manifestCalls = 0; window.localStorage.clear(); });
 afterEach(() => { dispose?.(); dispose = undefined; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe("edition navigation", () => {
+  const open = (path?: string) => {
+    const { latest, older, earlier } = archiveEditions();
+    return start(path, false, () => Date.parse("2026-11-29T04:00:00Z"), latest, [older, earlier]);
+  };
+  const settled = () => vi.waitFor(() => expect(element("#main-content").getAttribute("aria-busy")).toBe("false"));
+
+  it("switches issues with the select and arrows and returns from the archive banner", async () => {
+    await open("?domain=ai&date=2026-11-29#briefing");
+    const select = () => element<HTMLSelectElement>("#edition-switch");
+    expect(select().value).toBe("2026-11-29");
+    expect(location.search).toBe("?domain=ai");
+    expect(element<HTMLButtonElement>('[aria-label="下一期"]').disabled).toBe(true);
+    click('[aria-label="上一期"]');
+    await settled();
+    expect(select().value).toBe("2026-11-28");
+    expect(element(".archive-banner").textContent).toContain("2026-11-28");
+    change("#edition-switch", "2026-11-27");
+    await settled();
+    expect(element<HTMLButtonElement>('[aria-label="上一期"]').disabled).toBe(true);
+    click('[aria-label="下一期"]');
+    await settled();
+    expect(select().value).toBe("2026-11-28");
+    click(".archive-banner button");
+    await settled();
+    expect(element(".archive-banner").hidden).toBe(true);
+    expect(select().value).toBe("2026-11-29");
+  });
+
+  it("follows a real milestone link and focuses the archived report", async () => {
+    await open();
+    expect(element(".story-delta").textContent).toContain("本次支持批量导出");
+    expect(element(".story-meta").textContent).toContain("Fixture · 重大版本");
+    click(".evolution-trail summary");
+    expect(element<HTMLDetailsElement>(".evolution-trail").open).toBe(true);
+    expect([...visible().querySelectorAll(".evolution-trail time")].map((time) => time.textContent))
+      .toEqual(["2026-11-28", "2026-11-27"]);
+    const link = element<HTMLAnchorElement>(".story-evolution a[data-edition-link]");
+    expect(readRoute(new URL(link.href))).toMatchObject({ date: "2026-11-28", item: "previous", view: "briefing" });
+    const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    link.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(location.search).toBe("?domain=ai");
+    link.click();
+    await settled();
+    const target = element("#brief-previous");
+    expect(target.classList.contains("is-targeted")).toBe(true);
+    expect(document.activeElement).toBe(target);
+    expect(element(".archive-banner").textContent).toContain("来自最新期时间线跳转");
+    expect(visible().textContent).toContain("本期研判");
+    expect(visible().querySelector("[data-stale-after]")).toBeNull();
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(location.search).toContain("date=2026-11-28");
+    click("#brief-previous [data-return-latest]");
+    await settled();
+    expect(location.search).toBe("?domain=ai");
+    expect(visible().querySelector("#brief-new")).not.toBeNull();
+  });
+
+  it("opens direct links and clears the item when changing tabs", async () => {
+    await open("?domain=ai&date=2026-11-28&item=previous#briefing");
+    expect(document.activeElement?.id).toBe("brief-previous");
+    click("#tab-extensions");
+    expect(location.search).toBe("?domain=ai&date=2026-11-28");
+  });
+
+  it("announces a missing report and stays in its edition", async () => {
+    await open("?date=2026-11-28&item=missing#briefing");
+    expect(location.search).toContain("date=2026-11-28");
+    expect(element("#action-status").textContent).toMatch(/未找到.*报道/);
+    expect(document.activeElement).toBe(element("#main-content"));
+  });
+
+  it("shows the latest with a notice for an unknown edition", async () => {
+    await open("?date=2026-11-24&item=previous#briefing");
+    expect(location.search).toBe("?domain=ai");
+    expect(element(".site-meta").textContent).toContain("未找到 2026-11-24 归档，已显示最新一期");
+  });
+});
 
 describe("dashboard views", () => {
   it("opens on light newsprint for new readers and restores a chosen dark theme", async () => {
@@ -57,7 +144,9 @@ describe("dashboard views", () => {
   });
 
   it("parses a deep link and falls back from unknown domains without changing the tab", async () => {
-    expect(readRoute(new URL("https://example.com/app/?domain=ai#briefing"))).toEqual({ domain: "ai", view: "briefing" });
+    expect(readRoute(new URL("https://example.com/app/?domain=ai#briefing"))).toEqual({
+      domain: "ai", view: "briefing", date: null, item: null,
+    });
     await start("?domain=unknown#extensions");
     expect(visible().id).toBe("view-extensions");
     expect(element<HTMLSelectElement>("#domain-switch").value).toBe("ai");

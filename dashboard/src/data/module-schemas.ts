@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { count, distinct, evidence, id, near, number, percent, positiveInteger, primaryEvidence,
+import { count, dateKey, distinct, evidence, id, near, number, percent, positiveInteger, primaryEvidence,
   publicLink, requiredEvidence, snapshot, text, utcTime } from "./primitives.ts";
 import { installCommand } from "./security.ts";
 
@@ -181,11 +181,23 @@ export const ecosystemSchema = snapshot.extend({
 });
 
 const dimensions = z.object({ novelty: percent, utility: percent, authority: percent, value: percent, safety: percent });
+const digestMilestoneRef = z.object({
+  date: dateKey, snapshot_id: id, item_id: id, title: text,
+  summary: text.refine((value) => !/[\r\n]/.test(value) && [...value].length <= 180),
+  evidence_url: publicLink.nullish().transform((value) => value ?? null),
+});
+const digestEvolution = z.object({
+  subject_key: id, subject_label: text,
+  stage: z.enum(["debut", "major_release", "capability_update", "breakthrough", "milestone"]),
+  stage_label: text, delta_note: text.nullish(), previous: digestMilestoneRef.nullable().default(null),
+  history_count: positiveInteger, recent_milestones: z.array(digestMilestoneRef).max(5).default([]),
+});
 const digestItem = z.object({
   id, rank: positiveInteger, module: z.enum(["benchmarks", "extensions", "ecosystem"]), title: text, summary: text,
   scores: dimensions, score: percent, evidence: primaryEvidence,
   title_zh: text.nullish(), summary_zh: text.nullish(), why_it_matters: text.nullish(), category_id: id.nullish(),
   related: z.object({ snapshot_id: id, record_id: id, cohort_id: id.nullable() }).nullable(),
+  evolution: digestEvolution.nullish(),
 }).refine((item) => !item.related || item.module !== "benchmarks" || item.related.cohort_id !== null);
 const digestAlert = z.object({
   id, kind: z.enum(["new_leader", "value_breakthrough", "rising_extension"]), digest_item_id: id,
@@ -203,7 +215,7 @@ export const digestSchema = snapshot.extend({
     evaluated: count.default(0), injection_blocked: count.default(0), irrelevant: count.default(0),
     fallback: count.default(0), stage2_candidates: count.default(0), stage2_evaluated: count.nullish(),
   }).nullish(),
-}).superRefine(({ daily_limit, weights_pct, items, alerts }, ctx) => {
+}).superRefine(({ snapshot_date, daily_limit, weights_pct, items, alerts }, ctx) => {
   const keys = Object.keys(weights_pct) as (keyof typeof weights_pct)[];
   const ids = new Set(items.map((item) => item.id));
   const validItems = items.length <= daily_limit && ids.size === items.length && items.every((item, index) => {
@@ -215,6 +227,16 @@ export const digestSchema = snapshot.extend({
   if (!near(keys.reduce((sum, key) => sum + weights_pct[key], 0), 100) || !validItems) {
     ctx.addIssue({ code: "custom", path: ["items"], message: "精选顺位、数量或评分不一致" });
   }
+  items.forEach(({ evolution }, index) => {
+    if (!evolution) return;
+    const { history_count, previous, recent_milestones: recent } = evolution;
+    const inOrder = recent.every(({ date }, index) => date < (recent[index - 1]?.date ?? snapshot_date));
+    // Both references have been parsed into the same field order with normalized optional evidence.
+    if (history_count < 1 + recent.length || !inOrder ||
+        JSON.stringify(previous) !== JSON.stringify(recent[0] ?? null)) {
+      ctx.addIssue({ code: "custom", path: ["items", index, "evolution"], message: "演进里程碑数量、日期或上次更新不一致" });
+    }
+  });
   if (!distinct(alerts, (item) => item.id) || !distinct(alerts, (item) => item.kind) ||
       alerts.some((item) => !ids.has(item.digest_item_id))) {
     ctx.addIssue({ code: "custom", path: ["alerts"], message: "异动类型或精选引用不一致" });

@@ -3,7 +3,6 @@ import { isExpired, modules } from "./data/contract.ts";
 import { DashboardLoader, initialState } from "./data/loader.ts";
 import type { DashboardState, Fetch } from "./data/loader.ts";
 import type { Digest } from "./data/module-schemas.ts";
-import { dateInZone } from "./data/primitives.ts";
 import { browserStorage, readStored, writeStored } from "./data/storage.ts";
 import { readRoute, views, writeRoute } from "./navigation.ts";
 import type { View } from "./navigation.ts";
@@ -38,6 +37,10 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const initialUrl = new URL(location.href);
   const initial = readRoute(initialUrl);
   let requestedDomain = initial.domain;
+  let requestedDate = initial.date;
+  let requestedItem = initial.item;
+  let targetPending = requestedItem !== null;
+  let fromLatest = window.history.state?.fromLatest === true;
   let requestedBoard = initial.view === "benchmarks" ? initialUrl.searchParams.get("board") : null;
   let active = initial.view;
   let selectedDomain: string | null = null;
@@ -57,6 +60,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     "aria-label": "领域切换 / Domain Switcher" });
   domainSwitch.addEventListener("change", () => {
     requestedDomain = domainSwitch.value;
+    requestedDate = requestedItem = null;
+    fromLatest = targetPending = false;
     requestedBoard = null;
     fallbackLabel = null;
     updateRoute("push");
@@ -78,7 +83,27 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const refreshButton = action("", refresh, { id: "refresh-dashboard", class: "control icon-button",
     title: "刷新快照", "aria-label": "刷新快照" });
   refreshButton.append(icon("refresh"));
-  const metadata = html("div", { class: "publication", "aria-label": "刊期与同步状态" });
+  const editionSwitch = html("select", { id: "edition-switch", class: "edition-date mono", "aria-label": "切换刊期" });
+  editionSwitch.addEventListener("change", () => chooseEdition(editionSwitch.value));
+  const editionStep = (offset: number, direction: "back" | "arrow", label: string) => {
+    const button = action("", () => {
+      const index = state.archiveDates.indexOf(editionSwitch.value) + offset;
+      const date = state.archiveDates[index];
+      if (date) chooseEdition(date);
+    }, { class: "edition-step", title: label, "aria-label": label });
+    button.append(icon(direction));
+    return button;
+  };
+  const previousEdition = editionStep(-1, "back", "上一期");
+  const nextEdition = editionStep(1, "arrow", "下一期");
+  const editionControl = html("div", { class: "edition-control", role: "group", "aria-label": "刊期导航", hidden: true },
+    previousEdition, editionSwitch, nextEdition);
+  const editionDate = html("time", { class: "edition-date mono", hidden: true });
+  const editionName = html("span", { class: "edition-name" });
+  const editionSync = html("span", { class: "edition-sync", hidden: true });
+  const editionPlaceholder = html("span", { class: "muted" });
+  const metadata = html("div", { class: "publication", "aria-label": "刊期与同步状态" },
+    editionControl, editionDate, editionName, editionSync, editionPlaceholder);
   const header = html("header", { class: "shell masthead" },
     html("div", { class: "masthead-grid" }, metadata,
       html("div", { class: "brand" }, html("span", { class: "nameplate", lang: "en" }, "Frontier Pulse"),
@@ -116,10 +141,22 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const status = html("div", { class: "shell site-meta" });
   const domainNotice = html("p", { id: "domain-notice", class: "notice", role: "status", hidden: true });
   const networkNotice = html("div", { class: "notice", role: "status", hidden: true });
-  status.append(domainNotice, networkNotice);
+  const archiveIssue = html("p", { class: "archive-message", role: "status", hidden: true });
+  const archiveCaption = html("span", { class: "archive-caption", role: "status" });
+  const archiveBanner = html("div", { class: "archive-banner", hidden: true }, archiveCaption,
+    action("回到最新一期", () => chooseEdition(null), { class: "text-action" }));
+  status.append(domainNotice, networkNotice, archiveIssue, archiveBanner);
   const footer = html("footer", { class: "shell footer" });
   const live = html("div", { id: "action-status", class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   root.replaceChildren(skip, header, navigation, status, main, footer, live);
+  main.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-edition-link]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const { date, item } = readRoute(new URL(link.href));
+    chooseEdition(date, item, !state.isHistorical);
+  }, { signal });
 
   function announce(message: string) {
     live.textContent = message;
@@ -127,12 +164,50 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
 
   function updateRoute(mode: "push" | "replace") {
     const url = new URL(location.href);
-    writeRoute(url, requestedDomain, active);
+    writeRoute(url, requestedDomain, active, requestedDate, requestedItem);
     if (active === "benchmarks" && requestedBoard) url.searchParams.set("board", requestedBoard);
     else url.searchParams.delete("board");
     if (url.href === location.href) return;
-    if (mode === "push") window.history.pushState(null, "", url);
-    else window.history.replaceState(null, "", url);
+    if (mode === "push") window.history.pushState({ fromLatest }, "", url);
+    else window.history.replaceState({ fromLatest }, "", url);
+  }
+
+  function chooseEdition(date: string | null, item: string | null = null, linkedFromLatest = false) {
+    const next = date === state.latestDate ? null : date;
+    const changed = next !== requestedDate;
+    requestedDate = next;
+    requestedItem = item;
+    targetPending = item !== null;
+    fromLatest = linkedFromLatest;
+    updateRoute("push");
+    if (!item) scrollToTop();
+    if (changed) void loader.load(requestedDomain, receive, requestedDate);
+    else {
+      renderStatus();
+      renderView();
+      focusReport();
+    }
+  }
+
+  function scrollToTop() {
+    document.scrollingElement?.scrollTo?.({ top: 0, behavior: "instant" });
+  }
+
+  function focusReport() {
+    if (state.busy || !targetPending || !requestedItem || active !== "briefing") return;
+    targetPending = false;
+    const target = document.getElementById("brief-" + requestedItem);
+    if (!target || !sections.get("briefing")!.contains(target)) {
+      announce("本期未找到指定报道，已停留在刊期顶部");
+      main.focus({ preventScroll: true });
+      scrollToTop();
+      return;
+    }
+    target.classList.add("is-targeted");
+    target.focus({ preventScroll: true });
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const fits = target.offsetHeight < window.innerHeight - status.offsetHeight;
+    target.scrollIntoView?.({ block: fits ? "center" : "start", behavior: reduced ? "instant" : "smooth" });
   }
 
   function resetFilters() {
@@ -145,7 +220,13 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     const switched = active !== view;
     active = view;
     root.dataset.activeView = view;
-    if (write) updateRoute("push");
+    if (write) {
+      if (view !== "briefing") {
+        requestedItem = null;
+        targetPending = false;
+      }
+      updateRoute("push");
+    }
     for (const [name, tab] of tabs) {
       const selected = name === active;
       tab.setAttribute("aria-selected", String(selected));
@@ -153,7 +234,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       sections.get(name)!.hidden = !selected;
     }
     renderView();
-    if (switched) document.scrollingElement?.scrollTo({ top: 0, behavior: "instant" });
+    if (switched) scrollToTop();
     if (focus) tabs.get(active)?.focus({ preventScroll: true });
   }
 
@@ -198,7 +279,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     const checkedAt = now();
     const deadlines = () => modules.map((module) => {
       const { descriptor } = state.modules[module];
-      return descriptor ? isExpired(descriptor, checkedAt) : false;
+      return descriptor && !state.isHistorical ? isExpired(descriptor, checkedAt) : false;
     });
     let dependencies: unknown[];
     if (active === "pipeline") {
@@ -214,7 +295,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     } else {
       dependencies = [active, domain, state.modules[active === "briefing" ? "digest" : active]];
       if (active === "briefing") dependencies.push(state.manifest, state.modules.benchmarks,
-        state.modules.extensions, state.modules.ecosystem, ...deadlines());
+        state.modules.extensions, state.modules.ecosystem, state.latestDate, state.selectedDate, requestedItem, ...deadlines());
     }
     if (dependencies.length === viewDependencies.length && dependencies.every((item, i) => item === viewDependencies[i])) return;
     viewDependencies = dependencies;
@@ -247,7 +328,9 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       disposeView = rendered.dispose;
     } else {
       const content = active === "briefing" ? briefing(context, openRelated, openBoard,
-        pipelinePulse(derivePipeline(state, checkedAt), () => followPipelineLink("pipeline"))) :
+        pipelinePulse(derivePipeline(state, checkedAt), () => followPipelineLink("pipeline")), {
+          targetItem: requestedDate === state.selectedDate ? requestedItem : null, returnLatest: () => chooseEdition(null),
+        }) :
         active === "extensions" ? extensions(context, extension) : ecosystem(context, tools, arsenal);
       section.replaceChildren(...content.filter((node): node is HTMLElement => !!node));
       if (healthOpen) {
@@ -266,21 +349,42 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       const success = item.last_success_at;
       return success && (!last || Date.parse(success) > Date.parse(last)) ? success : last;
     }, null);
-    metadata.replaceChildren();
+    const edition = state.selectedDate ?? state.latestDate;
+    const hasChoices = state.archiveDates.length >= 2 && edition !== null;
+    editionControl.hidden = !hasChoices;
+    editionDate.hidden = hasChoices || edition === null;
+    editionSync.hidden = !manifest;
+    editionPlaceholder.hidden = !!manifest;
+    if (hasChoices) {
+      const labels: [string, string][] = state.archiveDates.map((date) =>
+        [date, date.replaceAll("-", ".") + (date === state.latestDate ? " · 最新" : "")]);
+      if (labels.length !== editionSwitch.options.length ||
+          labels.some(([date, label], index) => editionSwitch.options[index].value !== date ||
+            editionSwitch.options[index].text !== label)) {
+        options(editionSwitch, labels, edition);
+      } else editionSwitch.value = edition;
+      const index = state.archiveDates.indexOf(edition);
+      previousEdition.disabled = index <= 0;
+      nextEdition.disabled = edition === state.latestDate || index >= state.archiveDates.length - 1;
+    }
     if (manifest) {
-      const date = dateInZone(Date.parse(manifest.generated_at), zone);
       const weekday = new Intl.DateTimeFormat("zh-CN", { timeZone: zone, weekday: "long" })
         .format(new Date(manifest.generated_at));
       const publishTime = new Intl.DateTimeFormat("zh-CN", { timeZone: zone, hour: "2-digit", minute: "2-digit",
         hourCycle: "h23" }).format(new Date(manifest.generated_at));
       const sync = busy ? "同步中" : manifestCached ? "缓存快照" : bootstrap ? "内置初始快照" : "快照同步";
-      metadata.append(html("time", { class: "edition-date mono", datetime: date }, date.replaceAll("-", ".")),
-        html("span", { class: "edition-name" }, weekday + " · 日刊"),
-        html("span", { class: "edition-sync" }, html("span", { class: "sync-dot", "aria-hidden": "true" }),
-          sync, html("time", { class: "mono", datetime: manifest.generated_at, title: manifest.generated_at }, publishTime)));
-    } else metadata.append(html("span", { class: "muted" }, busy ? "正在读取刊期…" : "刊期暂不可用"));
+      editionDate.dateTime = edition ?? "";
+      editionDate.textContent = edition?.replaceAll("-", ".") ?? "";
+      editionName.textContent = weekday + " · 日刊";
+      editionSync.replaceChildren(html("span", { class: "sync-dot", "aria-hidden": "true" }),
+        state.isHistorical ? (busy ? "读取归档" : "归档发布") : sync,
+        html("time", { class: "mono", datetime: manifest.generated_at, title: manifest.generated_at }, publishTime));
+    } else {
+      editionName.textContent = "";
+      editionPlaceholder.textContent = busy ? "正在读取刊期…" : "刊期暂不可用";
+    }
 
-    options(domainSwitch, manifest?.domains.map((item) => [item.domain, item.label]) ?? [["", "—"]],
+    options(domainSwitch, state.availableDomains.map((item) => [item.domain, item.label]),
       domain?.domain ?? requestedDomain);
     domainSwitch.disabled = !manifest;
     main.setAttribute("aria-busy", String(busy));
@@ -291,6 +395,12 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (manifestIssue) networkNotice.replaceChildren(
       html("span", {}, manifestIssue + (manifestCached ? " · 正在使用已校验的浏览器缓存" : "")),
       action("重试清单", refresh, { class: "control" }));
+    archiveIssue.hidden = !state.archiveIssue;
+    archiveIssue.textContent = state.archiveIssue ?? "";
+    archiveBanner.hidden = !state.isHistorical;
+    archiveCaption.replaceChildren("正在回溯往期归档 · ",
+      html("time", { class: "mono", datetime: state.selectedDate }, state.selectedDate), " 期",
+      ...(fromLatest ? [html("span", { class: "archive-origin" }, "来自最新期时间线跳转")] : []));
     footer.replaceChildren(html("span", { class: "footer-name" }, "Frontier Pulse"),
       ...(latestSuccess ? [html("span", { class: "muted" }, "信源上次成功 ", timestamp(latestSuccess, zone))] : []),
       html("span", { class: "mono" }, domain
@@ -309,37 +419,56 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       requestedDomain = update.domain.domain;
       updateRoute("replace");
     }
+    if (!update.busy && update.manifest) {
+      requestedDate = update.selectedDate;
+      if (update.archiveIssue) {
+        requestedItem = null;
+        targetPending = fromLatest = false;
+        scrollToTop();
+      }
+      updateRoute("replace");
+    }
     if (active === "benchmarks" && requestedBoard && requestedBoard !== board.board) applyBoard(requestedBoard);
     renderStatus();
     renderView();
     if (!update.busy && fatalRetry) {
       fatalRetry = false;
-      announce(update.manifestIssue ?? "快照已重验证");
+      announce(update.archiveIssue ?? update.manifestIssue ?? "快照已重验证");
     }
+    focusReport();
   }
 
   function refresh() {
     fatalRetry = true;
-    void loader.load(requestedDomain, receive);
+    void loader.load(requestedDomain, receive, requestedDate);
   }
 
   function restoreRoute() {
     const url = new URL(location.href);
     const route = readRoute(url);
+    const shouldLoad = requestedDomain !== route.domain || requestedDate !== route.date;
+    if (shouldLoad || requestedItem !== route.item) targetPending = route.item !== null;
+    requestedDate = route.date;
+    requestedItem = route.item;
+    fromLatest = window.history.state?.fromLatest === true;
     requestedBoard = route.view === "benchmarks" ? url.searchParams.get("board") : null;
     if (requestedBoard && requestedBoard !== board.board && requestedDomain === route.domain) applyBoard(requestedBoard);
     selectView(route.view, false, false);
-    if (requestedDomain !== route.domain) {
+    if (shouldLoad) {
       requestedDomain = route.domain;
       fallbackLabel = null;
-      refresh();
+      if (!requestedItem) scrollToTop();
+      void loader.load(requestedDomain, receive, requestedDate);
+    } else {
+      renderStatus();
+      focusReport();
     }
   }
 
   window.addEventListener("hashchange", restoreRoute, { signal });
   window.addEventListener("popstate", restoreRoute, { signal });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refresh();
+    if (document.visibilityState === "visible" && requestedDate === null) refresh();
   }, { signal });
   const clock = window.setInterval(() => {
     if (active === "pipeline" || active === "briefing") renderView();
@@ -351,7 +480,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     }
   }, 30_000);
   selectView(active, false, false);
-  void loader.load(requestedDomain, receive);
+  void loader.load(requestedDomain, receive, requestedDate);
 
   return () => { lifetime.abort(); window.clearInterval(clock); disposeView?.(); };
 }

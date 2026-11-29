@@ -1,6 +1,7 @@
 import { rankRuns, representativeBoards } from "../analytics.ts";
 import { dateInZone } from "../data/primitives.ts";
 import type { Cohort, Digest } from "../data/module-schemas.ts";
+import { writeRoute } from "../navigation.ts";
 import type { ViewContext } from "./context.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
 import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, summarize, svg, timestamp } from "./dom.ts";
@@ -10,6 +11,11 @@ import { formatScore, scoreRuler } from "./chart.ts";
 import { extensionHighlights } from "./extensions.ts";
 
 type DigestItem = Digest["items"][number];
+type Milestone = NonNullable<NonNullable<DigestItem["evolution"]>["previous"]>;
+type BriefingNavigation = {
+  targetItem: string | null;
+  returnLatest: () => void;
+};
 const kinds = {
   new_leader: ["bench", "新榜首", "accent"],
   value_breakthrough: ["radar", "性价比突破", "info"],
@@ -84,15 +90,53 @@ function matchingTarget(context: ViewContext, item: DigestItem) {
   return data?.snapshot_id === snapshot_id && data.events.some((entry) => entry.id === record_id);
 }
 
-function story(item: DigestItem, context: ViewContext, openRelated: (item: DigestItem) => void, cover = false) {
-  const sources = context.domain?.source_health ?? [];
+function milestoneLink(milestone: Milestone, domain: string, label: string) {
+  const url = new URL(location.pathname, location.href);
+  writeRoute(url, domain, "briefing", milestone.date, milestone.item_id);
+  return html("a", { class: "text-action", href: url.search + url.hash, "data-edition-link": true },
+    label, icon("arrow"));
+}
+
+function storyHistory(evolution: NonNullable<DigestItem["evolution"]>, domain: string) {
+  const { previous, recent_milestones, history_count } = evolution;
+  if (!previous) return null;
+  const date = (milestone: Milestone) => html("time", { class: "mono", datetime: milestone.date }, milestone.date);
+  return html("div", { class: "story-evolution" },
+    html("p", { class: "evolution-reference" }, html("strong", {}, "上次重大更新"), date(previous),
+      html("span", {}, "「" + previous.title + "」")),
+    html("div", { class: "evolution-links" }, milestoneLink(previous, domain, "查看该期报道"),
+      externalLink(previous.evidence_url, "一手原文")),
+    recent_milestones.length >= 2 ? html("details", { class: "evolution-trail" },
+      summarize("查看全部 " + (history_count - 1) + " 条历史里程碑"),
+      history_count - 1 > recent_milestones.length ? html("p", { class: "small muted" },
+        "此处列出最近 " + recent_milestones.length + " 条") : null,
+      html("ol", {}, ...recent_milestones.map((milestone) => html("li", {},
+        html("p", { class: "evolution-reference" }, date(milestone), html("strong", {}, milestone.title)),
+        html("p", { class: "muted" }, milestone.summary), milestoneLink(milestone, domain, "直达该期"))))) : null);
+}
+
+function story(item: DigestItem, context: ViewContext, openRelated: (item: DigestItem) => void,
+  navigation: BriefingNavigation, cover = false) {
+  const { state, domain } = context;
+  const sources = domain?.source_health ?? [];
+  const evolution = item.evolution;
+  const located = state.isHistorical && navigation.targetItem === item.id;
   return html("article", { id: "brief-" + item.id, class: cover ? "cover-story" : "brief-story", tabindex: -1 },
+    located ? html("div", { class: "archive-return" },
+      html("span", {}, "已定位至 ", html("time", { class: "mono", datetime: state.selectedDate }, state.selectedDate), " 期报道"),
+      action("返回最新一期（" + state.latestDate + "）", navigation.returnLatest,
+        { class: "text-action", "data-return-latest": true })) : null,
     html(cover ? "h2" : "h3", { class: "story-title" }, item.title_zh ?? item.title),
     html("div", { class: "story-meta" },
       html("span", { class: "story-section" }, cover ? "头版 · " + labels[item.module] : labels[item.module]),
-      html("span", { class: "muted" }, "精选分 ", html("span", { class: "mono" }, item.score.toFixed(1)))),
+      html("span", { class: "muted" }, "精选分 ", html("span", { class: "mono" }, item.score.toFixed(1))),
+      evolution ? html("span", { class: "story-stage" }, evolution.subject_label, " · ",
+        html("strong", {}, evolution.stage_label)) : null),
     html("p", { class: "story-summary" }, item.summary_zh ?? item.summary),
+    evolution?.delta_note ? html("p", { class: "story-delta" },
+      html("strong", {}, "时间线变化"), evolution.delta_note) : null,
     item.why_it_matters ? html("p", { class: "story-why" }, html("strong", {}, "选型判断"), item.why_it_matters) : null,
+    evolution && domain ? storyHistory(evolution, domain.domain) : null,
     html("div", { class: "byline story-links" }, ...evidenceLinks(item.evidence, sources, true),
       matchingTarget(context, item) ? action("查看对应记录", () => openRelated(item),
         { class: "text-action", "data-related": true }) : null));
@@ -118,7 +162,7 @@ function leaders(context: ViewContext, openBoard: (id: string) => void) {
       const league = benchmarkBrand(board.benchmark.id);
       const brand = run ? runBrand(run) : league;
       const url = new URL(location.href);
-      url.hash = "benchmarks";
+      writeRoute(url, context.domain?.domain ?? null, "benchmarks", context.state.selectedDate);
       url.searchParams.set("board", board.id);
       const link = html("a", { class: "leader-link", href: url.href, "data-open-board": board.id, style: brandStyle(brand) },
         html("span", { class: "leader-label" }, html("span", {}, league.id === board.benchmark.id
@@ -143,7 +187,7 @@ function hotExtensions(context: ViewContext) {
   const top = snapshot ? extensionHighlights(snapshot, context.domain?.source_health ?? []) : [];
   if (!top.length) return null;
   const url = new URL(location.href);
-  url.hash = "extensions";
+  writeRoute(url, context.domain?.domain ?? null, "extensions", context.state.selectedDate);
   url.searchParams.delete("board");
   return html("section", { class: "skills-brief", "aria-labelledby": "skills-brief-title" },
     html("header", { class: "rule-head" }, html("h2", { id: "skills-brief-title" }, "热门 Skills / MCP"),
@@ -172,12 +216,12 @@ function briefAlerts(snapshot: Digest, context: ViewContext) {
 }
 
 export function briefing(context: ViewContext, openRelated: (item: DigestItem) => void, openBoard: (id: string) => void,
-  pipelinePulse: HTMLElement) {
+  pipelinePulse: HTMLElement, navigation: BriefingNavigation) {
   const entry = context.state.modules.digest;
   const snapshot = entry.snapshot;
   if (!snapshot) return [hero("头版简报", "digest", context), unavailable(entry, context), pipelinePulse];
   const zone = context.domain?.timezone ?? "UTC";
-  const isToday = snapshot.snapshot_date === dateInZone(context.now(), zone);
+  const isToday = !context.state.isHistorical && snapshot.snapshot_date === dateInZone(context.now(), zone);
   const [cover, ...more] = snapshot.items.slice(0, snapshot.daily_limit);
   const editorial = snapshot.executive_summary ? html("section", { class: "editorial", "aria-labelledby": "editorial-title" },
     html("header", { class: "editorial-header" },
@@ -188,7 +232,7 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
     html("div", { class: "rule-head" }, html("h2", { id: "brief-feed-title" }, "本期精选")),
     html("ol", { class: "brief-list", start: 2 }, ...more.map((item) =>
       html("li", {}, html("span", { class: "mono brief-rank" }, String(item.rank).padStart(2, "0")),
-        story(item, context, openRelated))))) : null;
+        story(item, context, openRelated, navigation))))) : null;
   const weights = html("details", { class: "brief-weights" }, summarize(html("span", {}, "简报评分权重 ",
       html("span", { class: "small mono muted" }, snapshot.scoring_version))),
     html("dl", {}, ...(Object.keys(dimensions) as (keyof typeof dimensions)[]).map((key) => html("div", {},
@@ -197,7 +241,7 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
     html("h1", { class: "sr-only" }, "头版简报"),
     moduleNotice(entry, context),
     html("div", { class: "front-page" }, html("div", { class: "editorial-column" }, editorial,
-      cover ? story(cover, context, openRelated, true) : empty()),
+      cover ? story(cover, context, openRelated, navigation, true) : empty()),
     html("aside", { class: "editorial-aside", "aria-label": "榜单与扩展速览" },
       leaders(context, openBoard), hotExtensions(context))),
     html("div", { class: "front-continuation" }, feed, briefAlerts(snapshot, context)),

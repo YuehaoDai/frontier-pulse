@@ -34,13 +34,13 @@ export function moduleNotice<K extends Module>(entry: ModuleState<K>, context: V
   if (entry.status === "partial") conditions.push("部分信源未更新");
   if (entry.status === "stale") conditions.push("沿用上次快照");
   if (entry.cached) conditions.push("浏览器缓存");
-  const deadline = html("span", { "data-stale-after": entry.descriptor?.stale_after,
+  const deadline = context.state.isHistorical ? null : html("span", { "data-stale-after": entry.descriptor?.stale_after,
     hidden: !entry.descriptor || !isExpired(entry.descriptor, context.now()) }, "快照已过期");
   const state = html("div", { class: "notice", "data-module-notice": true,
     "data-degraded": conditions.length > 0 ? "true" : null },
     icon("alert"), conditions.length ? html("strong", {}, conditions.join(" · ")) : null, deadline,
     entry.issue ? html("span", {}, entry.issue) : null,
     entry.status !== "fresh" ? action("重试", context.retry, { class: "control" }) : null);
-  state.hidden = !conditions.length && deadline.hidden;
+  state.hidden = !conditions.length && (deadline?.hidden ?? true);
   return state;
 }

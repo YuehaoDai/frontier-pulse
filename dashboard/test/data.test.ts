@@ -4,6 +4,8 @@ import { DashboardLoader } from "../src/data/loader.ts";
 import { installCommand, publicHttps } from "../src/data/security.ts";
 import { deadline, evidence, extension, fixture, generated, modules, upstream } from "./fixtures.ts";
 import type { DashboardState, Fetch } from "../src/data/loader.ts";
+import { digestSchema } from "../src/data/module-schemas.ts";
+import { archiveEditions } from "./records.ts";
 
 const base = new URL("https://owner.github.io/project/data/");
 
@@ -52,7 +54,7 @@ describe("manifest and module validation", () => {
     expect(state.modules.benchmarks.status).toBe("unavailable");
     expect(state.modules.extensions.status).toBe("fresh");
     expect(requests.map((request) => request.path)).not.toContain(path);
-    expect(requests).toHaveLength(4);
+    expect(requests).toHaveLength(5);
   });
 
   it.each([
@@ -73,7 +75,7 @@ describe("manifest and module validation", () => {
     const { fetch, requests } = server(sample, { ...sample.manifest, schema_version: 2 });
     const state = await read(fetch);
     expect(state.manifestIssue).toMatch(/清单.*版本.*2/);
-    expect(requests).toHaveLength(1);
+    expect(requests.map(({ path }) => path).sort()).toEqual(["archive-index.json", "manifest.json"]);
     expect(requests[0].cache).toBe("no-cache");
   });
 
@@ -182,8 +184,108 @@ describe("manifest and module validation", () => {
       optionsLog.push(options);
       return responses.fetch(url, options);
     });
-    expect(optionsLog).toHaveLength(5);
+    expect(optionsLog).toHaveLength(6);
     expect(optionsLog.every((options) => options?.redirect === "error")).toBe(true);
+  });
+});
+
+describe("digest evolution", () => {
+  const { latest, article, evolution } = archiveEditions();
+  const { snapshot_date } = latest.files.digest;
+  const parse = (fields: unknown) => digestSchema.safeParse({
+    ...latest.files.digest, items: [{ ...article, evolution: fields }],
+  });
+
+  it("preserves a valid evolution and accepts pre-evolution digests", () => {
+    expect(parse(evolution).data?.items[0].evolution).toEqual(evolution);
+    expect(parse(undefined).success).toBe(true);
+    expect(parse(null).success).toBe(true);
+    expect(parse({ ...evolution, previous: undefined, recent_milestones: undefined }).data?.items[0].evolution)
+      .toMatchObject({ previous: null, recent_milestones: [] });
+  });
+
+  it.each([
+    { history_count: 2 },
+    { previous: null },
+    { previous: { ...evolution.previous, summary: "不一致" } },
+    { recent_milestones: [evolution.previous, { ...evolution.previous }] },
+    { recent_milestones: [evolution.previous, { ...evolution.previous, date: snapshot_date }] },
+    { previous: { ...evolution.previous, date: snapshot_date },
+      recent_milestones: [{ ...evolution.previous, date: snapshot_date }] },
+  ])("rejects inconsistent evolution %j", (fields) => {
+    expect(parse({ ...evolution, ...fields }).success).toBe(false);
+  });
+});
+
+describe("archive loading", () => {
+  const { latest, older } = archiveEditions();
+  const olderDate = older.files.digest.snapshot_date;
+  const latestDate = latest.files.digest.snapshot_date;
+  const archivePath = "archives/ai/" + olderDate + "/manifest.json";
+  const index = { schema_version: 1, domains: { ai: [olderDate, olderDate] } };
+  const archiveServer = (overrides = {}) => server(latest, latest.manifest, {
+    "archive-index.json": index, [archivePath]: older.manifest,
+    ...Object.fromEntries(modules.map((key) => [older.entry.modules[key].path, older.files[key]])),
+    ...overrides,
+  });
+
+  it("loads the selected archive while preserving the latest cache", async () => {
+    const storage = memoryStorage();
+    const { fetch, requests } = archiveServer();
+    const loader = new DashboardLoader(base, fetch, storage);
+    await loader.load("ai", () => {});
+    const entries = () => Array.from({ length: storage.length }, (_, index) => storage.getItem(storage.key(index)!));
+    const before = entries();
+    expect(before.length).toBeGreaterThan(0);
+    let state!: DashboardState;
+    await loader.load("ai", (update) => { state = update; }, olderDate);
+    expect(state).toMatchObject({ archiveDates: [olderDate, latestDate], selectedDate: olderDate, latestDate,
+      isHistorical: true, modules: { digest: { snapshot: { snapshot_date: olderDate }, cached: false } } });
+    expect(requests.some(({ path }) => path === archivePath)).toBe(true);
+    expect(entries()).toEqual(before);
+  });
+
+  it("never substitutes the latest cache for an invalid archived module", async () => {
+    const storage = memoryStorage();
+    await read(archiveServer().fetch, null, storage);
+    const { fetch } = archiveServer({ [older.entry.modules.digest.path]: { schema_version: 99 } });
+    const loader = new DashboardLoader(base, fetch, storage);
+    let state!: DashboardState;
+    await loader.load("ai", (update) => { state = update; }, olderDate);
+    expect(state.modules.digest).toMatchObject({ status: "unavailable", snapshot: null, cached: false });
+    expect(state.modules.extensions.snapshot?.snapshot_date).toBe(olderDate);
+  });
+
+  it.each([["2026-11-24", true], ["2026-11-29", false]])("normalizes %s to latest", async (date, missing) => {
+    const { fetch, requests } = archiveServer();
+    const loader = new DashboardLoader(base, fetch, memoryStorage());
+    let state!: DashboardState;
+    await loader.load("ai", (update) => { state = update; }, date);
+    expect(state).toMatchObject({ selectedDate: null, isHistorical: false, latestDate });
+    expect(state.archiveIssue).toBe(missing ? "未找到 " + date + " 归档，已显示最新一期" : null);
+    expect(requests.some(({ path }) => path.startsWith("archives/"))).toBe(false);
+  });
+
+  it("degrades to the only known date when the archive index is unavailable", async () => {
+    const state = await read(server(latest).fetch);
+    expect(state.archiveDates).toEqual([latestDate]);
+  });
+
+  it("loads the latest modules even when the index is still pending", async () => {
+    const { fetch } = archiveServer();
+    let releaseIndex!: (response: Response) => void;
+    const pendingIndex = new Promise<Response>((resolve) => { releaseIndex = resolve; });
+    const loader = new DashboardLoader(base, (url, options) => String(url).endsWith("archive-index.json")
+      ? pendingIndex : fetch(url, options), memoryStorage());
+    let ready!: (state: DashboardState) => void;
+    const editionReady = new Promise<DashboardState>((resolve) => { ready = resolve; });
+    const loaded = loader.load("ai", (state) => { if (!state.busy) ready(state); });
+    try {
+      expect((await editionReady).modules.digest.snapshot?.snapshot_date).toBe(latestDate);
+    } finally {
+      releaseIndex(Response.json(index));
+      await loaded;
+    }
   });
 });
 

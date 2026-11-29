@@ -13,7 +13,10 @@ export const evidence = [{
 export const modules = ["benchmarks", "extensions", "ecosystem", "digest"] as const;
 export const weights = { novelty: 30, utility: 25, authority: 20, value: 10, safety: 15 };
 
-export function fixture(domain = "ai", id = "batch-one") {
+export function fixture(domain = "ai", id = "batch-one", date = day) {
+  const day = date;
+  const generated = date + "T00:30:00Z";
+  const deadline = new Date(Date.parse(generated) + 86_400_000).toISOString().replace(".000Z", "Z");
   const header = { schema_version: 1, domain, snapshot_id: id, snapshot_date: day, generated_at: generated };
   const files = {
     benchmarks: { ...header, cohorts: [], composites: [] },

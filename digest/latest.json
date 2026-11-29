@@ -12,7 +12,7 @@
   },
   "digest_id": "digest-42a6018cbfed1602f1429494",
   "domain": "ai",
-  "generated_at": "2026-11-29T03:52:29.978429Z",
+  "generated_at": "2026-11-29T04:06:51.804400Z",
   "items": [
     {
       "category_id": "mcp_skills",
@@ -42,6 +42,16 @@
           "source_url": "https://mcptoplist.com/server/io.github.kajisho5%2Fffmpeg-skill"
         }
       ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.kajisho5-ffmpeg-skill",
+        "subject_label": "kajisho5/ffmpeg-skill"
+      },
       "id": "digest-item-f67a73606ac57b3199827e3e",
       "module": "ecosystem",
       "rank": 1,
@@ -76,6 +86,16 @@
           "source_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare"
         }
       ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "product.chatgpt",
+        "subject_label": "ChatGPT"
+      },
       "id": "digest-item-6479c73c1bcddd93cfd6818f",
       "module": "ecosystem",
       "rank": 2,
@@ -118,6 +138,16 @@
           "source_url": "https://github.com/trending?since=daily"
         }
       ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.elementalsouls-claude-bughunter",
+        "subject_label": "elementalsouls/Claude-BugHunter"
+      },
       "id": "digest-item-28359ffb04e3219a3cf10d32",
       "module": "ecosystem",
       "rank": 3,
@@ -152,6 +182,16 @@
           "source_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
         }
       ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
       "id": "digest-item-2e266a3588ab6b72637c8fe8",
       "module": "ecosystem",
       "rank": 4,
@@ -185,6 +225,32 @@
           "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
         }
       ],
+      "evolution": {
+        "delta_note": "2026-11-28 报道「Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分…」，本期记录「Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-28",
+          "evidence_url": "https://cognition.com/frontiercode",
+          "item_id": "digest-item-1bce7779eb9f116645c4c21f",
+          "snapshot_id": "pulse-94b046de3bac968881c07a72",
+          "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
+          "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://cognition.com/frontiercode",
+            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
+            "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
+          }
+        ],
+        "stage": "milestone",
+        "stage_label": "持续演进",
+        "subject_key": "bench.cognition_frontiercode",
+        "subject_label": "Cognition FrontierCode"
+      },
       "id": "digest-item-1bce7779eb9f116645c4c21f",
       "module": "benchmarks",
       "rank": 5,
@@ -213,7 +279,7 @@
   "schema_version": 1,
   "scoring_version": "weighted-v2",
   "snapshot_date": "2026-11-29",
-  "snapshot_id": "pulse-49b14a49b3f475138b11bd35",
+  "snapshot_id": "pulse-ae1cdeada7bce036ada3f746",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

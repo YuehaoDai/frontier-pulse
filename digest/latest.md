@@ -1,6 +1,6 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-11-29 · 2026-11-29T03:52:29.978429Z
+ai · 2026-11-29 · 2026-11-29T04:06:51.804400Z
 
 研判模式 jev_plus_llm
 
@@ -43,5 +43,7 @@ ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床�
 Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不能单独归因于模型能力。（47.50 分）
 
 影响工程团队在 Coding Agent 配置上的选择，尤其是推理档位与成本权衡。需验证：xhigh 档位的 token 与时间开销、同版本基线与方差，以及在自有代码库上的复现结果。
+
+演进脉络 · 2026-11-28 [Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2](<https://cognition.com/frontiercode>) · 2026-11-28 报道「Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分…」，本期记录「Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分…」。
 
 [cognition\_frontiercode](<https://cognition.com/data/frontier-code-2.0/data.json>)

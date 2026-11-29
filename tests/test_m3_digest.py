@@ -368,3 +368,45 @@ def test_new_day_falls_back_to_snapshot_candidates_when_delta_is_filtered_out(
     assert calls[1] >= 1
     assert len(second["items"]) >= 1
     check_archive(lambda path: read_file(root, path))
+
+
+def test_same_day_rerun_merges_small_delta_without_shrinking_digest(
+    tmp_path,
+    monkeypatch,
+):
+    from frontier_pulse.pipeline import publish as publish_module
+    from frontier_pulse.pipeline.digest_candidates import fallback_snapshot_candidates
+    from frontier_pulse.pipeline.publish import publish
+    from frontier_pulse.publication.validate import check_archive, read_file
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    seed_batch(db, config, NOW, ok=True)
+    publish([config], db, root)
+    first = json.loads((root / "digest/latest.json").read_bytes())
+    assert len(first["items"]) >= 2
+
+    later = NOW + timedelta(hours=2)
+    seed_batch(db, config, later, ok=True)
+
+    def one_new_delta(
+        contents, previous_benchmarks, previous_event_ids, sources, at, *, fallback=True
+    ):
+        cand = fallback_snapshot_candidates(contents, sources, at)[0]
+        return [
+            cand.model_copy(
+                update={
+                    "id": "digest-new-trending-surge",
+                    "title": "New Verified Trending Repo",
+                    "summary": "High momentum verified repository.",
+                }
+            )
+        ], []
+
+    monkeypatch.setattr(publish_module, "build_candidates", one_new_delta)
+    publish([config], db, root)
+    second = json.loads((root / "digest/latest.json").read_bytes())
+    assert len(second["items"]) >= len(first["items"])
+    assert "digest-new-trending-surge" in {row["id"] for row in second["items"]}
+    assert [row["rank"] for row in second["items"]] == list(range(1, len(second["items"]) + 1))
+    check_archive(lambda path: read_file(root, path))

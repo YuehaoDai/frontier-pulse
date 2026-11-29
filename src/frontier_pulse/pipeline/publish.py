@@ -241,8 +241,13 @@ def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> d
     return redact_description_fields(scored)
 
 
-def _preserved_same_day_digest(root: Path, prior, day: str, known_sources: set[str]) -> dict | None:
+def _preserved_same_day_digest(
+    root: Path, prior, day: str, at: datetime, known_sources: set[str],
+) -> dict | None:
     if prior is None or prior.modules["digest"].path is None:
+        return None
+    prior_time = prior.modules["digest"].generated_at
+    if prior_time is not None and datetime.fromisoformat(prior_time) >= at:
         return None
     raw = read_json(read_file(root, prior.modules["digest"].path))
     archived = model(DigestFile, raw)
@@ -261,6 +266,77 @@ def _preserved_same_day_digest(root: Path, prior, day: str, known_sources: set[s
     return payload
 
 
+_MODE_PRIORITY = {
+    "jev_plus_llm": 4,
+    "llm_two_stage": 3,
+    "jev_stage1": 2,
+    "rules_only": 1,
+    "deterministic_fallback": 0,
+}
+
+
+def _merge_same_day_digest(
+    fresh: dict,
+    preserved: dict,
+    limit: int,
+) -> tuple[dict, set[str]]:
+    if (
+        preserved.get("weights_pct") != fresh.get("weights_pct")
+        or preserved.get("scoring_version") != fresh.get("scoring_version")
+    ):
+        return fresh, set()
+
+    fresh_ids = {row["id"] for row in fresh["items"]}
+    combined = {row["id"]: dict(row) for row in preserved["items"]}
+    for row in fresh["items"]:
+        combined[row["id"]] = dict(row)
+    ranked = sorted(combined.values(), key=lambda row: (-row["score"], row["id"]))[:limit]
+    merged_items = [{**row, "rank": index} for index, row in enumerate(ranked, start=1)]
+    kept_ids = {row["id"] for row in merged_items}
+    preserved_ids = kept_ids - fresh_ids
+
+    alerts_by_kind = {}
+    for alert in (*fresh.get("alerts", ()), *preserved.get("alerts", ())):
+        if alert["digest_item_id"] in kept_ids and alert["kind"] not in alerts_by_kind:
+            alerts_by_kind[alert["kind"]] = dict(alert)
+    merged_alerts = list(alerts_by_kind.values())[:3]
+
+    fresh_mode = fresh.get("analysis_mode") or "rules_only"
+    prev_mode = preserved.get("analysis_mode") or "rules_only"
+    mode = (
+        fresh_mode
+        if _MODE_PRIORITY.get(fresh_mode, 0) >= _MODE_PRIORITY.get(prev_mode, 0)
+        else prev_mode
+    )
+
+    merged = {
+        **fresh,
+        "analysis_mode": mode,
+        "items": merged_items,
+        "alerts": merged_alerts,
+    }
+    if not merged.get("llm_model") and preserved.get("llm_model"):
+        merged["llm_model"] = preserved["llm_model"]
+    if not merged.get("model") and preserved.get("model"):
+        merged["model"] = preserved["model"]
+    if preserved.get("executive_summary") and (
+        not merged.get("executive_summary")
+        or len(fresh["items"]) < len(preserved["items"])
+    ):
+        merged["executive_summary"] = preserved["executive_summary"]
+    prev_stats = preserved.get("decision_stats")
+    fresh_stats = fresh.get("decision_stats")
+    if isinstance(prev_stats, dict) and isinstance(fresh_stats, dict):
+        merged["decision_stats"] = (
+            dict(prev_stats)
+            if (prev_stats.get("evaluated") or 0) > (fresh_stats.get("evaluated") or 0)
+            else dict(fresh_stats)
+        )
+    elif isinstance(prev_stats, dict) and not fresh_stats:
+        merged["decision_stats"] = dict(prev_stats)
+    return merged, preserved_ids
+
+
 def _digest(
     config,
     at,
@@ -273,7 +349,7 @@ def _digest(
     distance,
     *,
     preserved_same_day: dict | None = None,
-) -> tuple[dict, bool]:
+) -> tuple[dict, set[str]]:
     prev = {
         row.source_id: previous
         for row in selections["benchmarks"].current
@@ -301,22 +377,27 @@ def _digest(
         fallback=False,
     )
     preferences = config.preferences
-    if not candidates and preserved_same_day is not None:
-        return preserved_same_day, True
+    rich_preserved = (
+        preserved_same_day is not None and len(preserved_same_day["items"]) >= 2
+    )
+    if not candidates and rich_preserved:
+        return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
     scored = (
         _score_digest_candidates(config, at, candidates, stores, llm, decision)
         if candidates
         else None
     )
     if scored is None or not scored["items"]:
-        if preserved_same_day is not None:
-            return preserved_same_day, True
+        if rich_preserved:
+            return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
         fallback = fallback_snapshot_candidates(contents, sources, at)
         if fallback:
             scored = _score_digest_candidates(config, at, fallback, stores, llm, decision)
             alerts = []
         elif scored is None:
             scored = _score_digest_candidates(config, at, [], stores, llm, decision)
+        if not scored["items"] and preserved_same_day is not None:
+            return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
     for alert in sorted(
@@ -341,23 +422,28 @@ def _digest(
                 "evidence": [ev.model_dump() for ev in alert.evidence],
             },
         )
-    return (
-        {
-            "digest_id": stable_id("digest", config.domain, day),
-            "scoring_version": SCORING_VERSION,
-            "analysis_mode": scored["mode"],
-            "daily_limit": preferences.daily_limit,
-            "weights_pct": weights_for(preferences),
-            "items": scored["items"],
-            "alerts": list(chosen.values()),
-            **{
-                field: scored[field]
-                for field in ("decision_stats", "model", "llm_model", "executive_summary")
-                if scored.get(field) is not None
-            },
+    fresh = {
+        "digest_id": stable_id("digest", config.domain, day),
+        "scoring_version": SCORING_VERSION,
+        "analysis_mode": scored["mode"],
+        "daily_limit": preferences.daily_limit,
+        "weights_pct": weights_for(preferences),
+        "items": scored["items"],
+        "alerts": list(chosen.values()),
+        **{
+            field: scored[field]
+            for field in ("decision_stats", "model", "llm_model", "executive_summary")
+            if scored.get(field) is not None
         },
-        False,
-    )
+    }
+    if (
+        preserved_same_day is not None
+        and len(fresh["items"]) < len(preserved_same_day["items"])
+        and _MODE_PRIORITY.get(preserved_same_day.get("analysis_mode") or "rules_only", 0)
+        >= _MODE_PRIORITY.get(fresh.get("analysis_mode") or "rules_only", 0)
+    ):
+        return _merge_same_day_digest(fresh, preserved_same_day, preferences.daily_limit)
+    return fresh, set()
 
 
 def _plain(value: str) -> str:
@@ -590,10 +676,10 @@ def _domain(
         list(health.values()),
         any(selection.incomplete for selection in selected.values()),
     )
-    preserved_digest = False
+    preserved_item_ids: set[str] = set()
     if digest.current:
-        preserved_same_day = _preserved_same_day_digest(root, prior, day, set(health))
-        content["digest"], preserved_digest = _digest(
+        preserved_same_day = _preserved_same_day_digest(root, prior, day, at, set(health))
+        content["digest"], preserved_item_ids = _digest(
             config,
             at,
             day,
@@ -637,10 +723,9 @@ def _domain(
             **content[name],
         }
         if name == "digest":
-            if not preserved_digest:
-                for item in payload["items"]:
-                    if item["related"]:
-                        item["related"]["snapshot_id"] = batch_id
+            for item in payload["items"]:
+                if item["related"] and item["id"] not in preserved_item_ids:
+                    item["related"]["snapshot_id"] = batch_id
             markdown = render_digest(model(DigestFile, payload))
             for path in _digest_paths(domain, default, day):
                 overlay[path] = markdown

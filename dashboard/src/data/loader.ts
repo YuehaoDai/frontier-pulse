@@ -1,4 +1,5 @@
 import { archiveDates, ContractError, modules, parseDescriptor, parseManifest, parseSnapshot } from "./contract.ts";
+import { dateInZone } from "./primitives.ts";
 import type { DomainEntry, Manifest, Module, ModuleFile, SnapshotMap } from "./contract.ts";
 import { readStored, writeStored } from "./storage.ts";
 
@@ -15,10 +16,16 @@ type ModuleStates = { [K in Module]: ModuleState<K> };
 export type DashboardState = {
   manifest: Manifest | null;
   domain: DomainEntry | null;
+  availableDomains: DomainEntry[];
   unknownDomain: boolean;
   busy: boolean;
   manifestCached: boolean;
   manifestIssue: string | null;
+  archiveIssue: string | null;
+  archiveDates: string[];
+  selectedDate: string | null;
+  latestDate: string | null;
+  isHistorical: boolean;
   modules: ModuleStates;
 };
 
@@ -34,7 +41,8 @@ function moduleStates(status: "loading" | "unavailable") {
 }
 
 export const initialState: DashboardState = {
-  manifest: null, domain: null, unknownDomain: false, busy: true, manifestCached: false, manifestIssue: null,
+  manifest: null, domain: null, availableDomains: [], unknownDomain: false, busy: true, manifestCached: false, manifestIssue: null,
+  archiveIssue: null, archiveDates: [], selectedDate: null, latestDate: null, isHistorical: false,
   modules: moduleStates("loading"),
 };
 
@@ -50,15 +58,15 @@ export class DashboardLoader {
 
   constructor(private readonly base: URL, private readonly fetcher: Fetch, private readonly storage: Storage | null) {}
 
-  async load(requestedDomain: string | null, publish: (state: DashboardState) => void) {
+  async load(requestedDomain: string | null, publish: (state: DashboardState) => void, requestedDate: string | null = null) {
     this.request?.abort();
     const controller = new AbortController();
     this.request = controller;
     const { signal } = controller;
-    let state: DashboardState = { ...this.current, busy: true, manifestIssue: null };
+    let state: DashboardState = { ...this.current, busy: true, manifestIssue: null, archiveIssue: null };
     if (requestedDomain && requestedDomain !== state.domain?.domain) {
-      const selected = state.manifest?.domains.find((entry) => entry.domain === requestedDomain) ?? null;
-      state = { ...state, domain: selected, modules: moduleStates("loading") };
+      const selected = state.availableDomains.find((entry) => entry.domain === requestedDomain) ?? null;
+      state = { ...initialState, manifest: state.manifest, availableDomains: state.availableDomains, domain: selected };
     }
 
     const emit = () => {
@@ -68,13 +76,12 @@ export class DashboardLoader {
     };
     emit();
 
+    const index = this.json("archive-index.json", signal).catch(() => null);
     let manifest: Manifest | null = null;
     let manifestIssue: string | null = null;
     let manifestCached = false;
     try {
       manifest = parseManifest(await this.json("manifest.json", signal));
-      if (signal.aborted) return;
-      writeStored(this.storage, manifestKey, manifest);
     } catch (error) {
       if (signal.aborted) return;
       manifestIssue = error instanceof ContractError ? error.message : "清单暂不可用";
@@ -87,29 +94,67 @@ export class DashboardLoader {
       }
     }
 
+    if (signal.aborted) return;
     if (!manifest) {
       state = { ...initialState, busy: false, manifestIssue, modules: moduleStates("unavailable") };
       emit();
       return;
     }
-    const { domain, unknownDomain } = selectDomain(manifest, requestedDomain);
-    state = { manifest, domain, unknownDomain, busy: true, manifestCached, manifestIssue, modules: moduleStates("loading") };
+    const availableDomains = manifest.domains;
+    const { domain: latestDomain, unknownDomain } = selectDomain(manifest, requestedDomain);
+    const latestDate = dateInZone(manifest.generated_at, latestDomain.timezone);
+    const dates = index.then((value) => [...new Set([...archiveDates(value, latestDomain.domain), latestDate])].sort());
+    let domain = latestDomain;
+    let selectedDate: string | null = null;
+    let archiveIssue: string | null = null;
+    const archiveRequested = requestedDate !== null && requestedDate !== latestDate;
+    const previousDates = latestDate === state.latestDate ? state.archiveDates : [latestDate];
+    const editions = archiveRequested ? await dates : previousDates;
+    if (signal.aborted) return;
+    if (archiveRequested) {
+      if (!editions.includes(requestedDate)) {
+        archiveIssue = "未找到 " + requestedDate + " 归档，已显示最新一期";
+      } else {
+        try {
+          const { manifest: archived, domain: entry } = await this.archivedEdition(latestDomain, requestedDate, signal);
+          manifest = archived;
+          domain = entry;
+          selectedDate = requestedDate;
+        } catch {
+          archiveIssue = "暂时无法读取 " + requestedDate + " 归档，已显示最新一期";
+        }
+      }
+    }
+    if (signal.aborted) return;
+    const isHistorical = selectedDate !== null;
+    if (!isHistorical && !manifestCached) writeStored(this.storage, manifestKey, manifest);
+    state = { manifest, domain, availableDomains, unknownDomain, busy: true,
+      manifestCached: manifestCached && !isHistorical, manifestIssue,
+      archiveDates: editions, archiveIssue, selectedDate, latestDate, isHistorical, modules: moduleStates("loading") };
     emit();
 
     const loadModule = async <K extends Module>(module: K) => {
-      const result = await this.loadModule(module, domain, signal, manifestCached);
+      const result = await this.loadModule(module, domain, signal, manifestCached && !isHistorical, isHistorical);
       if (signal.aborted) return;
       state = { ...state, modules: { ...state.modules, [module]: result } };
       emit();
     };
 
-    await Promise.all(modules.map(loadModule));
-    state = { ...state, busy: false };
-    emit();
+    await Promise.all([
+      Promise.all(modules.map(loadModule)).then(() => {
+        state = { ...state, busy: false };
+        emit();
+      }),
+      dates.then((archiveDates) => {
+        if (archiveRequested) return;
+        state = { ...state, archiveDates };
+        emit();
+      }),
+    ]);
   }
 
   private async loadModule<K extends Module>(
-    module: K, domain: DomainEntry, signal: AbortSignal, offline: boolean,
+    module: K, domain: DomainEntry, signal: AbortSignal, offline: boolean, historical: boolean,
   ): Promise<ModuleState<K>> {
     const descriptor = domain.modules[module];
     if (descriptor?.status === "unavailable" && !offline) {
@@ -120,13 +165,13 @@ export class DashboardLoader {
     if (!offline && descriptor?.path) {
       try {
         const snapshot = parseSnapshot(module, await this.json(descriptor.path, signal), domain);
-        if (!signal.aborted) writeStored(this.storage, key, { snapshot, descriptor });
+        if (!signal.aborted && !historical) writeStored(this.storage, key, { snapshot, descriptor });
         return { snapshot, descriptor, status: descriptor.status, cached: false, issue: descriptor.issue?.message ?? null };
       } catch (error) {
         issue = error instanceof ContractError ? error.message : "快照暂时无法读取";
       }
     }
-    if (!signal.aborted) {
+    if (!signal.aborted && !historical) {
       const stored = readStored(this.storage, key);
       if (stored && typeof stored === "object" && "descriptor" in stored && "snapshot" in stored) {
         try {
@@ -140,18 +185,25 @@ export class DashboardLoader {
     return moduleEmpty("unavailable", issue);
   }
 
+  private async archivedEdition(domain: DomainEntry, date: string, signal: AbortSignal) {
+    const manifest = parseManifest(await this.json("archives/" + domain.domain + "/" + date + "/manifest.json", signal));
+    const [entry] = manifest.domains;
+    if (manifest.domains.length !== 1 || entry.domain !== domain.domain || entry.timezone !== domain.timezone ||
+        dateInZone(manifest.generated_at, entry.timezone) !== date) {
+      throw new ContractError("归档领域或日期与清单不匹配");
+    }
+    return { manifest, domain: entry };
+  }
+
   async history(domain: DomainEntry, signal: AbortSignal) {
     try {
       const index = await this.json("archive-index.json", signal);
       const dates = archiveDates(index, domain.domain).slice(-30);
       const snapshots = await Promise.all(dates.map(async (date) => {
         try {
-          const manifest = parseManifest(await this.json(
-            "archives/" + domain.domain + "/" + date + "/manifest.json", signal,
-          ));
-          const entry = manifest.domains.find((item) => item.domain === domain.domain);
-          const descriptor = entry?.modules.benchmarks;
-          if (!entry || !descriptor?.path || entry.timezone !== domain.timezone) return { date, snapshot: null };
+          const { domain: entry } = await this.archivedEdition(domain, date, signal);
+          const descriptor = entry.modules.benchmarks;
+          if (!descriptor?.path) return { date, snapshot: null };
           const snapshot = parseSnapshot("benchmarks", await this.json(descriptor.path, signal), entry);
           return { date, snapshot: snapshot.snapshot_date === date ? snapshot : null };
         } catch { return { date, snapshot: null }; }

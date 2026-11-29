@@ -86,3 +86,27 @@ export function records() {
   });
   return { ...sample, files };
 }
+
+export function archiveEditions() {
+  const latest = fixture("ai", "current", "2026-11-29");
+  const older = fixture("ai", "archive", "2026-11-28");
+  const earlier = fixture("ai", "earlier", "2026-11-27");
+  const { digest } = records().files;
+  const article = { ...digest.items[0], related: null };
+  const previous = {
+    date: older.files.digest.snapshot_date, snapshot_id: older.files.digest.snapshot_id, item_id: "previous",
+    title: "上期发布", summary: "上期主要变化", evidence_url: evidence[0].source_url,
+  };
+  const evolution = {
+    subject_key: "repo.fixture", subject_label: "Fixture", stage: "major_release", stage_label: "重大版本",
+    delta_note: "本次支持批量导出", previous, history_count: 3, recent_milestones: [previous, {
+      ...previous, date: earlier.files.digest.snapshot_date, snapshot_id: earlier.files.digest.snapshot_id,
+      item_id: "earlier", title: "首次发布",
+    }],
+  };
+  Object.assign(latest.files.digest, { items: [{ ...article, evolution }] });
+  Object.assign(older.files.digest, {
+    executive_summary: "往期研判正文", items: [{ ...article, id: previous.item_id, title: previous.title }],
+  });
+  return { latest, older, earlier, article, evolution };
+}

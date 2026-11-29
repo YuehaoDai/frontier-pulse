@@ -135,7 +135,8 @@ export function derivePipeline(state: DashboardState, now: number) {
   };
   const snapshots = modules.map((module) => {
     const { snapshot, status, cached, issue, descriptor } = entries[module];
-    const freshness: ModuleFile["status"] = !snapshot ? "unavailable" : status === "stale" || (descriptor && isExpired(descriptor, now))
+    const freshness: ModuleFile["status"] = !snapshot ? "unavailable" : status === "stale" ||
+      (descriptor && !state.isHistorical && isExpired(descriptor, now))
       ? "stale" : status === "partial" ? "partial" : "fresh";
     return {
       module, count: snapshot ? module === "ecosystem" ? ecosystem.snapshot!.tools.length : records[module].length : null,

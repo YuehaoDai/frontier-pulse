@@ -402,6 +402,29 @@ class Related(Record):
     cohort_id: Id | None
 
 
+class DigestMilestoneRef(Record):
+    date: DateKey
+    snapshot_id: Id
+    item_id: Id
+    title: Nonempty
+    summary: Annotated[Nonempty, StringConstraints(max_length=180, pattern=r"^[^\r\n]+$")]
+    evidence_url: HttpsUrl | None = None
+
+
+EvolutionStage = Literal["debut", "major_release", "capability_update", "breakthrough", "milestone"]
+
+
+class DigestEvolution(Record):
+    subject_key: Id
+    subject_label: Nonempty
+    stage: EvolutionStage
+    stage_label: Nonempty
+    delta_note: Nonempty | None = None
+    previous: DigestMilestoneRef | None = None
+    history_count: Positive
+    recent_milestones: list[DigestMilestoneRef] = Field(default_factory=list)
+
+
 class DigestItem(Record):
     id: Id
     rank: Positive
@@ -416,6 +439,7 @@ class DigestItem(Record):
     title_zh: Nonempty | None = None
     summary_zh: Nonempty | None = None
     why_it_matters: Nonempty | None = None
+    evolution: DigestEvolution | None = None
 
 
 class DigestAlert(Record):

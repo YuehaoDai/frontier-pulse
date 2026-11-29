@@ -119,7 +119,7 @@ jobs:
           if [[ -f pipeline.json ]]; then
             git add -- pipeline.json
           fi
-          for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
+          for path in benchmarks extensions ecosystem digest snapshots domains briefings archives; do
             if [[ -d "$path" ]]; then
               git add -- "$path"
             fi
@@ -234,7 +234,7 @@ jobs:
           if [[ -f pipeline.json ]]; then
             git add -- pipeline.json
           fi
-          for path in benchmarks extensions ecosystem digest snapshots domains briefings; do
+          for path in benchmarks extensions ecosystem digest snapshots domains briefings archives; do
             if [[ -d "$path" ]]; then
               git add -- "$path"
             fi

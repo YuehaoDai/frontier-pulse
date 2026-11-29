@@ -26,7 +26,9 @@ from ..public_data import (
 from ..publication.schema import MODULES, DigestFile, Issue, IssueCode, Manifest
 from ..publication.validate import (
     alias_path,
+    archive_path,
     check_archive,
+    check_daily_archive,
     check_markdown,
     day_key,
     model,
@@ -41,12 +43,14 @@ from ..storage.ecosystem_store import EcosystemStore
 from ..storage.extensions_store import ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from ..storage.state_archive import validate_state
+from .archives import MODE_PRIORITY, _backfill_missing_archives, archive_paths, daily_manifest
 from .benchmark_analytics import same_run_coverage
 from .dashboard_benchmarks import build_benchmarks
 from .dashboard_extensions import build_extensions
 from .dashboard_pipeline import STAGE2_COMPLETED, build_pipeline
 from .digest import (
     SCORING_VERSION,
+    Candidate,
     ScoredDigest,
     evaluate_candidates,
     rank_candidates,
@@ -55,6 +59,7 @@ from .digest import (
 )
 from .digest_candidates import build_candidates, fallback_snapshot_candidates
 from .ecosystem import DEFAULT_DISTANCE, build_ecosystem
+from .evolution import DigestHistory, load_history, low_value_ecosystem, related_content
 from .llm import configured_llm
 
 _MESSAGES = {
@@ -242,7 +247,7 @@ def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> d
 
 
 def _preserved_same_day_digest(
-    root: Path, prior, day: str, at: datetime, known_sources: set[str],
+    root: Path, prior, day: str, at: datetime, known_sources: set[str], history: DigestHistory,
 ) -> dict | None:
     if prior is None or prior.modules["digest"].path is None:
         return None
@@ -260,19 +265,27 @@ def _preserved_same_day_digest(
     }
     if not cited <= known_sources:
         return None
+    snapshots = {}
+    kept = set()
+    for row in archived.items:
+        content = related_content(
+            root, archived.domain, row, day, prior.modules[row.module].path, snapshots,
+        )
+        if not low_value_ecosystem(row, content) and not history.repeated(row, content):
+            kept.add(row.id)
+    if not kept:
+        return None
     payload = dict(raw)
     for key in ("schema_version", "domain", "snapshot_id", "snapshot_date", "generated_at"):
         payload.pop(key, None)
+    if len(kept) != len(archived.items):
+        payload["items"] = [
+            {**row, "rank": rank}
+            for rank, row in enumerate((row for row in raw["items"] if row["id"] in kept), 1)
+        ]
+        payload["alerts"] = [row for row in raw["alerts"] if row["digest_item_id"] in kept]
+        payload.pop("executive_summary", None)
     return payload
-
-
-_MODE_PRIORITY = {
-    "jev_plus_llm": 4,
-    "llm_two_stage": 3,
-    "jev_stage1": 2,
-    "rules_only": 1,
-    "deterministic_fallback": 0,
-}
 
 
 def _merge_same_day_digest(
@@ -305,7 +318,7 @@ def _merge_same_day_digest(
     prev_mode = preserved.get("analysis_mode") or "rules_only"
     mode = (
         fresh_mode
-        if _MODE_PRIORITY.get(fresh_mode, 0) >= _MODE_PRIORITY.get(prev_mode, 0)
+        if MODE_PRIORITY.get(fresh_mode, 0) >= MODE_PRIORITY.get(prev_mode, 0)
         else prev_mode
     )
 
@@ -348,6 +361,7 @@ def _digest(
     decision,
     distance,
     *,
+    editorial_history: DigestHistory,
     preserved_same_day: dict | None = None,
 ) -> tuple[dict, set[str]]:
     prev = {
@@ -363,20 +377,30 @@ def _digest(
             )
         )
     }
-    history, _ = build_benchmarks(config, list(prev.values()))
+    previous_benchmarks, _ = build_benchmarks(config, list(prev.values()))
     sources = {row.source_id for selection in selections.values() for row in selection.current}
     for row in selections["benchmarks"].current:
         if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
             sources.discard(row.source_id)
     candidates, alerts = build_candidates(
         contents,
-        history,
+        previous_benchmarks,
         _previous_events(config, stores, at, selections["ecosystem"], distance),
         sources,
         at,
         fallback=False,
     )
     preferences = config.preferences
+
+    def editorial(rows: list[Candidate]) -> list[Candidate]:
+        return [
+            editorial_history.attach(row, contents[row.module]) for row in rows
+            if not editorial_history.repeated(row, contents[row.module])
+        ]
+
+    candidates = editorial(candidates)
+    fallback = fallback_snapshot_candidates(contents, sources, at)
+    new_baselines = editorial(fallback)
     rich_preserved = (
         preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
     )
@@ -390,14 +414,20 @@ def _digest(
     if scored is None or not scored["items"]:
         if rich_preserved:
             return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
-        fallback = fallback_snapshot_candidates(contents, sources, at)
-        if fallback:
-            scored = _score_digest_candidates(config, at, fallback, stores, llm, decision)
+        if new_baselines:
+            scored = _score_digest_candidates(config, at, new_baselines, stores, llm, decision)
             alerts = []
         elif scored is None:
             scored = _score_digest_candidates(config, at, [], stores, llm, decision)
         if not scored["items"] and preserved_same_day is not None:
             return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
+        if not scored["items"]:
+            baseline = score_candidates(
+                [row for row in fallback if row.change == "observation"], preferences,
+            )
+            if baseline.items:
+                scored = {**asdict(baseline), "mode": "rules_only", "items": baseline.items[:2]}
+                alerts = []
     if (
         scored is not None
         and 0 < len(scored["items"]) < 3
@@ -407,7 +437,7 @@ def _digest(
         seen_candidate_ids = {row.id for row in candidates}
         extra = [
             row
-            for row in fallback_snapshot_candidates(contents, sources, at)
+            for row in new_baselines
             if row.id not in seen_candidate_ids
         ]
         if extra:
@@ -457,8 +487,8 @@ def _digest(
     if (
         preserved_same_day is not None
         and len(fresh["items"]) < len(preserved_same_day["items"])
-        and _MODE_PRIORITY.get(preserved_same_day.get("analysis_mode") or "rules_only", 0)
-        >= _MODE_PRIORITY.get(fresh.get("analysis_mode") or "rules_only", 0)
+        and MODE_PRIORITY.get(preserved_same_day.get("analysis_mode") or "rules_only", 0)
+        >= MODE_PRIORITY.get(fresh.get("analysis_mode") or "rules_only", 0)
     ):
         return _merge_same_day_digest(fresh, preserved_same_day, preferences.daily_limit)
     return fresh, set()
@@ -499,6 +529,7 @@ def render_digest(payload: DigestFile) -> bytes:
                 f"{_plain(item.summary_zh or item.summary)}（{item.score:.2f} 分）",
                 "",
                 *((_plain(item.why_it_matters), "") if item.why_it_matters else ()),
+                *_evolution_lines(item.evolution),
                 " · ".join(f"[{_plain(ev.source_id)}](<{ev.source_url}>)" for ev in item.evidence),
                 "",
             )
@@ -511,6 +542,16 @@ def render_digest(payload: DigestFile) -> bytes:
         )
         lines.append("")
     return "\n".join(lines).encode("utf-8")
+
+
+def _evolution_lines(evolution) -> tuple[str, ...]:
+    if not evolution or not evolution.previous:
+        return ()
+    previous = evolution.previous
+    title = _plain(previous.title)
+    link = f"[{title}](<{previous.evidence_url}>)" if previous.evidence_url else title
+    note = f" · {_plain(evolution.delta_note)}" if evolution.delta_note else ""
+    return f"演进脉络 · {previous.date} {link}{note}", ""
 
 
 def _digest_paths(domain: str, default: str, day: str) -> tuple[str, str]:
@@ -541,7 +582,7 @@ def _stage_file(root: Path, path: str, content: bytes) -> None:
             temporary.unlink(missing_ok=True)
 
 
-def _validate(root: Path, overlay: dict[str, bytes]) -> Manifest:
+def _validate(root: Path, overlay: dict[str, bytes]) -> tuple[Manifest, dict[str, Manifest]]:
     def read(path: str) -> bytes:
         return overlay[path] if path in overlay else read_file(root, path)
 
@@ -564,15 +605,45 @@ def _validate(root: Path, overlay: dict[str, bytes]) -> Manifest:
             alias = _pipeline_alias(domain.domain, manifest.default_domain)
             require(read(expected_path) == expected and read(alias) == expected,
                     "pipeline telemetry differs from its digest")
-    return manifest
+    domains = {entry.domain for entry in manifest.domains}
+    paths = {path for path in overlay if path.startswith("archives/")}
+    base = target(root, "archives")
+    if base.is_dir():
+        for child in base.iterdir():
+            if child.is_dir() or child.is_symlink():
+                require(child.name in domains, "unknown archive domain")
+                paths.update(archive_paths(root, child.name))
+    archives = {}
+    for path in sorted(paths):
+        require(path.split("/")[1] in domains, "unknown archive domain")
+        archived = check_daily_archive(read, path)
+        entry = archived.domains[0]
+        if entry.pipeline_path is not None:
+            digest_ref = entry.modules["digest"]
+            require(digest_ref.path is not None, "pipeline telemetry requires a digest")
+            digest = model(DigestFile, read_json(read(digest_ref.path)))
+            expected_path = snapshot_path(
+                entry.domain, digest.snapshot_date, digest.snapshot_id, "pipeline",
+            )
+            require(entry.pipeline_path == expected_path, "invalid pipeline snapshot path")
+            require(read(expected_path) == json_bytes(build_pipeline(digest)),
+                    "pipeline telemetry differs from its digest")
+        archives[path] = archived
+    return manifest, archives
 
 
 def validate_publish(root: Path) -> Manifest:
-    return _validate(root, {})
+    manifest, _ = _validate(root, {})
+    return manifest
 
 
-def _referenced_files(manifest: Manifest) -> set[str]:
-    names = {"manifest.json"}
+def _referenced_files(manifest: Manifest, archives: dict[str, Manifest]) -> set[str]:
+    names = {"manifest.json", *archives}
+    for archived in archives.values():
+        entry = archived.domains[0]
+        names.update(ref.path for ref in entry.modules.values() if ref.path is not None)
+        if entry.pipeline_path is not None:
+            names.add(entry.pipeline_path)
     for domain in manifest.domains:
         if domain.pipeline_path is not None:
             names.update((
@@ -612,8 +683,11 @@ def apply_staged_publication(staged: Path, root: Path) -> None:
             overlay[name] = read_file(staged, name)
 
     require(bool(overlay) or staged_state is not None, "staged publication is empty")
-    manifest = _validate(root, overlay)
-    require(overlay.keys() <= _referenced_files(manifest), "unexpected staged publication file")
+    manifest, archives = _validate(root, overlay)
+    require(
+        overlay.keys() <= _referenced_files(manifest, archives),
+        "unexpected staged publication file",
+    )
     if staged_state is not None:
         validate_state(staged_state)
     else:
@@ -649,6 +723,7 @@ def _domain(
     config,
     times,
     at,
+    published_at,
     stores,
     previous,
     llm,
@@ -663,7 +738,12 @@ def _domain(
         next((row for row in previous.domains if row.domain == domain), None) if previous else None
     )
     timezone = prior.timezone if prior else "Asia/Shanghai" if domain == "ai" else "UTC"
-    stamp, day = utc_time(at), day_key(utc_time(at), timezone)
+    stamp = utc_time(at)
+    day = day_key(stamp, timezone)
+    archive_day = day_key(published_at, timezone)
+    overlay.update(_backfill_missing_archives(
+        root, domain, archive_day, timezone, config.taxonomy.schema_version, prior,
+    ))
     groups = {
         name: [row for row in config.sources.sources if row.module == name]
         for name in (ModuleName.BENCHMARKS, ModuleName.EXTENSIONS)
@@ -696,7 +776,10 @@ def _domain(
     )
     preserved_item_ids: set[str] = set()
     if digest.current:
-        preserved_same_day = _preserved_same_day_digest(root, prior, day, at, set(health))
+        editorial_history = load_history(root, overlay, domain, day)
+        preserved_same_day = _preserved_same_day_digest(
+            root, prior, day, at, set(health), editorial_history,
+        )
         content["digest"], preserved_item_ids = _digest(
             config,
             at,
@@ -707,6 +790,7 @@ def _domain(
             llm,
             decision,
             distance,
+            editorial_history=editorial_history,
             preserved_same_day=preserved_same_day,
         )
     selected["digest"] = digest
@@ -773,7 +857,7 @@ def _domain(
         overlay[pipeline_path] = overlay[_pipeline_alias(domain, default)] = json_bytes(
             build_pipeline(digest_file)
         )
-    return {
+    entry = {
         "domain": domain,
         "label": "AI" if domain == "ai" else domain.replace("_", " ").title(),
         "timezone": timezone,
@@ -782,6 +866,8 @@ def _domain(
         "modules": modules,
         **({"pipeline_path": pipeline_path} if pipeline_path else {}),
     }
+    overlay[archive_path(domain, archive_day)] = daily_manifest(domain, published_at, entry)
+    return entry
 
 
 def plan_publication(
@@ -819,6 +905,7 @@ def plan_publication(
         )
         require(previous.default_domain == default, "keep the existing default domain first")
     overlay = {}
+    published_at = utc_time(stamp)
     with configured_llm(use_llm) as llm, configured_jev() as backend:
         decision = DecisionService(backend, DecisionCache(database)) if backend else None
         domains = [
@@ -826,6 +913,7 @@ def plan_publication(
                 cfg,
                 times[cfg.domain],
                 max((at for at in times[cfg.domain].values() if at is not None), default=stamp),
+                published_at,
                 stores,
                 previous,
                 llm,
@@ -842,7 +930,7 @@ def plan_publication(
     overlay["manifest.json"] = json_bytes(
         {
             "schema_version": 1,
-            "generated_at": utc_time(stamp),
+            "generated_at": published_at,
             "default_domain": default,
             "domains": domains,
         }
@@ -859,7 +947,10 @@ def _check_destinations(root: Path, overlay: dict[str, bytes]) -> None:
 
 def _write_publication(root: Path, overlay: dict[str, bytes]) -> None:
     # A manifest only advances after every immutable file and its alias is written.
-    for name in sorted(overlay, key=lambda name: (name == "manifest.json", name)):
+    def order(name: str) -> tuple[bool, bool, str]:
+        return name == "manifest.json", name.startswith("archives/"), name
+
+    for name in sorted(overlay, key=order):
         _stage_file(root, name, overlay[name])
 
 
@@ -881,7 +972,7 @@ def publish(
         simhash_distance=simhash_distance,
         on_decision_stats=on_decision_stats,
     )
-    manifest = _validate(root, overlay)
+    manifest, _ = _validate(root, overlay)
     _check_destinations(root, overlay)
     require(
         all(target(root, name).resolve() != database.resolve() for name in overlay),

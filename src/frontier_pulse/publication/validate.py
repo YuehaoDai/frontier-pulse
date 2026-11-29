@@ -124,6 +124,10 @@ def snapshot_path(domain: str, date: str, identifier: str, module: str) -> str:
     return f"snapshots/{domain}/{date}/{identifier}/{module}.json"
 
 
+def archive_path(domain: str, date: str) -> str:
+    return f"archives/{domain}/{date}/manifest.json"
+
+
 def alias_path(domain: str, default: str, module: str) -> str:
     return (
         f"{module}/latest.json" if default == domain else f"domains/{domain}/{module}/latest.json"
@@ -308,6 +312,16 @@ def _digest(file: DigestFile, sources: set[str]) -> None:
                 (item.related.cohort_id is not None) == (item.module == "benchmarks"),
                 "invalid digest cohort reference",
             )
+        if item.evolution:
+            evolution = item.evolution
+            recent = evolution.recent_milestones
+            require(len(recent) <= 5, "too many recent milestones")
+            require(evolution.history_count >= 1 + len(recent), "invalid milestone count")
+            require(evolution.previous == (recent[0] if recent else None),
+                    "previous milestone must match the most recent milestone")
+            dates = [file.snapshot_date, *(row.date for row in recent)]
+            require(all(a > b for a, b in zip(dates, dates[1:], strict=False)),
+                    "milestone dates must be strictly decreasing")
     unique((row.id for row in file.alerts), "alerts")
     unique((row.kind for row in file.alerts), "alert kinds")
     for alert in file.alerts:
@@ -334,13 +348,11 @@ def _referenced_snapshot(
     original = read(path)
     if verify_alias:
         require(original == read(alias_path(entry.domain, default, name)), "latest alias differs")
-    snapshot = model(_TYPES[name], read_json(original))
+    snapshot = read_snapshot(read_json(original), path, entry.timezone, sources)
     require(
-        (snapshot.domain, snapshot.snapshot_id, snapshot.snapshot_date, snapshot.generated_at)
-        == (entry.domain, reference.snapshot_id, day, reference.generated_at),
+        snapshot.generated_at == reference.generated_at,
         "module identity does not match manifest",
     )
-    _CHECKS[name](snapshot, sources)
     return snapshot
 
 
@@ -369,8 +381,13 @@ def _related(snapshots: dict[str, Snapshot]) -> None:
         require(item.related.record_id in candidates, "invalid digest record reference")
 
 
-def check_archive(read: Callable[[str], bytes], *, verify_aliases: bool = True) -> Manifest:
-    manifest = model(Manifest, read_json(read("manifest.json")))
+def check_archive(
+    read: Callable[[str], bytes],
+    *,
+    verify_aliases: bool = True,
+    manifest_path: str = "manifest.json",
+) -> Manifest:
+    manifest = model(Manifest, read_json(read(manifest_path)))
     unique((entry.domain for entry in manifest.domains), "domains")
     require(
         manifest.default_domain in {entry.domain for entry in manifest.domains},
@@ -408,6 +425,31 @@ def check_archive(read: Callable[[str], bytes], *, verify_aliases: bool = True) 
             "current modules must share one batch identity",
         )
     return manifest
+
+
+def check_daily_archive(read: Callable[[str], bytes], path: str) -> Manifest:
+    manifest = check_archive(read, verify_aliases=False, manifest_path=path)
+    entry = manifest.domains[0]
+    require(
+        len(manifest.domains) == 1 and manifest.default_domain == entry.domain
+        and archive_path(entry.domain, day_key(manifest.generated_at, entry.timezone)) == path,
+        "archive domain or date does not match its path",
+    )
+    return manifest
+
+
+def read_snapshot(data: dict, path: str, timezone: str, sources: set[str]) -> Snapshot:
+    """Check an immutable module when its original manifest is unavailable."""
+    name = PurePosixPath(path).stem
+    snapshot = model(_TYPES[name], data)
+    day = day_key(snapshot.generated_at, timezone)
+    require(
+        path == snapshot_path(snapshot.domain, day, snapshot.snapshot_id, name)
+        and snapshot.snapshot_date == day,
+        "module identity does not match archive path",
+    )
+    _CHECKS[name](snapshot, sources)
+    return snapshot
 
 
 def check_markdown(data: bytes) -> None:

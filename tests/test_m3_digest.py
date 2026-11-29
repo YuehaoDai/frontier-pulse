@@ -346,7 +346,7 @@ def test_new_day_falls_back_to_snapshot_candidates_when_delta_is_filtered_out(
     publish([config], db, root)
 
     next_day = NOW + timedelta(days=1)
-    seed_batch(db, config, next_day, ok=True)
+    seed_batch(db, config, next_day, ok=True, challenger=1)
     real_score = publish_module._score_digest_candidates
     calls = []
 

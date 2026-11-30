@@ -2,7 +2,7 @@ name: Dashboard Pages
 
 "on":
   workflow_dispatch:
-  # The orphan data branch has no workflow files. M3 sends this event after publishing.
+  # Optional compatibility event sent by M3 after publishing.
   repository_dispatch:
     types: [frontier-pulse-data-published]
   push:
@@ -10,6 +10,10 @@ name: Dashboard Pages
     paths:
       - 'dashboard/**'
       - '.github/workflows/pages.yml'
+  workflow_run:
+    workflows: ["Daily Pulse", "Weekly Pulse"]
+    types: [completed]
+    branches: [main]
 
 concurrency:
   group: frontier-pulse-pages
@@ -19,7 +23,11 @@ permissions: {}
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     permissions:
       contents: read

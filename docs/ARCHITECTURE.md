@@ -97,7 +97,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 
 `data` 是独立根提交的自动化归档分支，由 GitHub Actions 独占写入。Daily Pulse 与 Weekly Pulse 共享并发组和作业定义。`collect_and_stage` 使用 `contents: read` 检出 `main` 的触发版本和 `data` 的基线，收集、校验并暂存有改动的快照及 SQLite。`publish_data` 使用 `contents: write` 下载产物，核对 `data` 基线及契约，再将快照和 `state/frontier-pulse.sqlite3` 原子提交。状态文件保留近十天观测及每源最近尝试和有效基线。手动 `dry_run` 仅运行只读作业。 [Git 与 Worktree 工作流](GIT_WORKFLOW.md)
 
-推送新提交后，发布作业使用可选 Secret `PAGES_DISPATCH_TOKEN` 调用 GitHub REST API，发送 `frontier-pulse-data-published` 事件。请求元数据包括采集频率、数据提交 SHA 和默认领域简报的快照 ID。待发布内容无变化时，流程在只读作业结束。未配置 Token 时，Pages 仍可通过手动 `workflow_dispatch` 刷新。看板及其他读端从固定数据提交读取公开快照。 [GitHub Dispatch API](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
+推送新提交后，若配置了可选 Secret `PAGES_DISPATCH_TOKEN`，发布作业会调用 GitHub REST API 发送 `frontier-pulse-data-published` 事件。请求元数据包括采集频率、数据提交 SHA 和默认领域简报的快照 ID。待发布内容无变化时，流程在只读作业结束。看板及其他读端从固定数据提交读取公开快照。 [GitHub Dispatch API](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
 ## M0–M6 模块接口
 
@@ -124,7 +124,7 @@ M3 初筛只读取有一手证据的生态候选。每条合并询问相关性�
 
 历史发现索引 `data/archive-index.json` 由站点构建生成，形如 `{"schema_version":1,"domains":{"ai":["2026-11-28"]}}`。归档源仍按契约使用 `archives/{domain}/{snapshot_date}/manifest.json`。面板按需加载最近 30 个归档日期，以同一对象及口径连线，缺测或口径变化保留间隔。
 
-Pages workflow 可在 `main` 手动触发。推送到 `main` 的看板或 Pages workflow 改动会触发构建。`data` 是只存放归档的孤儿分支。配置 `PAGES_DISPATCH_TOKEN` 后，M3 成功推送快照会发送 `frontier-pulse-data-published` 事件，由默认分支的 Pages workflow 读取数据快照。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch)
+`Daily Pulse` 或 `Weekly Pulse` 在 `main` 成功完成后，`Dashboard Pages` 通过 `workflow_run` 自动读取当前 `data` 快照并重新部署，无需配置 `PAGES_DISPATCH_TOKEN`。手动触发、推送到 `main` 的看板或 Pages 工作流改动，以及可选的 `repository_dispatch` 事件 `frontier-pulse-data-published` 均可触发刷新。Pages 部署权限只授予部署 Job。初次部署前由仓库管理员启用 GitHub Actions 发布来源，并按仓库访问策略确认静态快照允许发布。 [GitHub Actions 触发规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)
 
 ## M5 推送与个人实测卡
 

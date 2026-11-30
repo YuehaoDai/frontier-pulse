@@ -255,7 +255,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${GH_TOKEN:-}" ]]; then
-            echo "::notice::PAGES_DISPATCH_TOKEN is missing. Run Dashboard Pages manually."
+            echo "::notice::Skipping optional repository_dispatch because PAGES_DISPATCH_TOKEN is unset."
             exit 0
           fi
           python - <<'PY' | gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input - --silent

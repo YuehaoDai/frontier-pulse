@@ -40,6 +40,37 @@ def test_collect_and_publish_have_separate_workflow_permissions():
     assert "PAGES_DISPATCH_TOKEN" in weekly["jobs"]["archive"]["secrets"]
 
 
+def test_pages_subscribes_to_completed_pulse_runs_on_main():
+    triggers = _workflow("pages.yml")["on"]
+    assert triggers["workflow_run"] == {
+        "workflows": ["Daily Pulse", "Weekly Pulse"],
+        "types": ["completed"],
+        "branches": ["main"],
+    }
+    assert "workflow_dispatch" in triggers
+    assert triggers["repository_dispatch"]["types"] == ["frontier-pulse-data-published"]
+    assert triggers["push"]["branches"] == ["main"]
+
+
+def test_pages_build_requires_main_and_successful_upstream_runs():
+    condition = _workflow("pages.yml")["jobs"]["build"]["if"]
+    assert " ".join(condition.split()) == (
+        "github.ref == 'refs/heads/main' && "
+        "(github.event_name != 'workflow_run' || "
+        "(github.event.workflow_run.conclusion == 'success' && "
+        "github.event.workflow_run.head_branch == 'main'))"
+    )
+
+
+def test_pages_deploy_uses_separate_permissions_and_requires_build():
+    pages = _workflow("pages.yml")
+    assert pages["permissions"] == {}
+    assert pages["jobs"]["build"]["permissions"] == {"contents": "read", "pages": "read"}
+    deploy = pages["jobs"]["deploy"]
+    assert deploy["needs"] == "build"
+    assert deploy["permissions"] == {"pages": "write", "id-token": "write"}
+
+
 def test_jev_credentials_reach_only_the_read_only_collection_step():
     daily = _workflow("daily-pulse.yml")
     weekly = _workflow("weekly-pulse.yml")

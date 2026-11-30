@@ -88,7 +88,7 @@ uv run frontier-pulse validate-publish
 
 Daily Pulse 每日 00:15 UTC 运行。Weekly Pulse 每周一 00:30 UTC 补采周更源。两者共用只读采集、可写发布和可选通知作业。发布作业复核暂存产物，以单个提交更新 `data` 的快照与 `state/` 下的 SQLite。手动 `dry_run` 仅执行采集、生成和校验。把 `LLM_API_KEY`、`TYPESAFE_API_KEY`、`OPENROUTER_API_KEY` 配为仓库 Secrets，接口基址和模型标识配为 Variables。决策模型参数只在只读采集作业的暂存步骤注入。 [Git 工作流](docs/GIT_WORKFLOW.md)
 
-配置仓库 Secret `PAGES_DISPATCH_TOKEN` 后，成功推送的新数据提交会触发 Dashboard Pages 自动刷新。请使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。未配置时，可在 Actions 中手动运行 `Dashboard Pages`。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
+`Daily Pulse` 或 `Weekly Pulse` 在 `main` 成功完成后，`Dashboard Pages` 会自动刷新，无需配置 `PAGES_DISPATCH_TOKEN`。也可以在 Actions 中手动运行 `Dashboard Pages`。如需保留 `repository_dispatch` 通知，可配置 `PAGES_DISPATCH_TOKEN`，使用仅授权本仓库、具备 `Contents: Read and write` 权限的细粒度 PAT。 [GitHub Dispatch 权限](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event)
 
 ## 决策对比评估
 

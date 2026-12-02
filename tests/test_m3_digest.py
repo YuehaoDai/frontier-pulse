@@ -343,6 +343,129 @@ def test_same_day_rerun_preserves_existing_digest_when_delta_is_filtered_out(
     check_archive(lambda path: read_file(root, path))
 
 
+@pytest.mark.parametrize(
+    "retained_count,replacement_count,rerun_llm",
+    [(4, 3, True), (4, 6, True), (4, 3, False), (0, 3, True)],
+)
+def test_same_day_rerun_refills_clipped_digest_with_current_news(
+    tmp_path, monkeypatch, retained_count, replacement_count, rerun_llm
+):
+    from contextlib import contextmanager, nullcontext
+
+    from frontier_pulse.collectors.ecosystem.models import Signal, SourceResult
+    from frontier_pulse.pipeline import publish as publisher
+    from frontier_pulse.pipeline.llm import LLM
+    from frontier_pulse.public_data import utc_time
+    from frontier_pulse.publication.schema import Evidence
+    from frontier_pulse.storage.ecosystem_store import EcosystemStore
+
+    config = load_config()
+    config = config.model_copy(
+        update={"preferences": config.preferences.model_copy(update={"daily_limit": 10})}
+    )
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    store = EcosystemStore(db)
+    source = "hacker_news_algolia"
+    retired = {f"Inference runtime legacy release {i}" for i in range(10 - retained_count)}
+    retained = {f"Streaming SDK release {i}" for i in range(retained_count)}
+    replacements = {f"Parallel tool-calling API release {i}" for i in range(replacement_count)}
+
+    def seed(at, titles):
+        seed_batch(db, config, at, ok=True)
+        signals = []
+        for title in sorted(titles):
+            url = f"https://research.example.org/news/{title.lower().replace(' ', '-')}"
+            signals.append(
+                Signal(
+                    url=url,
+                    tool_url="https://research.example.org/",
+                    name="Inference research",
+                    title=title,
+                    summary="Adds parallel inference and structured tool responses.",
+                    event_kind="capability",
+                    evidence=Evidence(
+                        source_id=source,
+                        source_url=url,
+                        observed_at=utc_time(at),
+                        published_at=utc_time(NOW),
+                        external_id=url,
+                        kind="primary",
+                    ),
+                )
+            )
+        store.save(
+            config.domain,
+            at,
+            [SourceResult(source_id=source, observed_at=at, signals=tuple(signals))],
+        )
+
+    wanted = retained | retired
+    lead = "旧版简报收录了推理引擎更新。开发者可以查看各项发布记录。"
+    calls = []
+
+    def respond(request):
+        payload = json.loads(request.content)
+        rows = json.loads(payload["messages"][-1]["content"])["candidates"]
+        assert all(row["change"] != "observation" for row in rows)
+        calls.append(payload["model"])
+        if payload["model"] == "filter":
+            result = {"keep_ids": [row["id"] for row in rows if row["title"] in wanted]}
+        else:
+            result = {
+                "executive_summary": lead,
+                "items": [
+                    {
+                        "id": row["id"],
+                        "title_zh": "推理接口更新",
+                        "summary_zh": "接口支持并行推理和结构化输出。",
+                        "why_it_matters": "开发者可以并行运行工具。",
+                        "scores": dict.fromkeys(
+                            ("novelty", "utility", "authority", "value", "safety"), 80
+                        ),
+                    }
+                    for row in rows
+                ],
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(result)}}]})
+
+    @contextmanager
+    def llm(enabled):
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            yield (
+                LLM(client, "https://llm.example.org/v1", "fixture", "editor", "filter")
+                if enabled
+                else None
+            )
+
+    monkeypatch.setattr(publisher, "configured_llm", llm)
+    monkeypatch.setattr(publisher, "configured_jev", nullcontext)
+    seed(NOW, wanted | replacements)
+    publisher.publish([config], db, root, use_llm=True)
+    before = json.loads((root / "digest/latest.json").read_bytes())
+    assert {row["title"] for row in before["items"]} == wanted
+    assert before["executive_summary"] == lead
+
+    wanted = retained | replacements
+    lead = "本期收录了工具调用接口更新。开发者可以测试并行推理。"
+    seed(NOW + timedelta(hours=1), wanted)
+    publisher.publish([config], db, root, use_llm=rerun_llm)
+    after = json.loads((root / "digest/latest.json").read_bytes())
+    expected = wanted if rerun_llm else wanted | {"Public simulation engine"}
+    assert {row["title"] for row in after["items"]} == expected
+    if rerun_llm:
+        assert after["executive_summary"] == lead
+    else:
+        assert after["items"][0]["title"] in after["executive_summary"]
+    assert [row["rank"] for row in after["items"]] == list(range(1, len(expected) + 1))
+
+    seed(NOW + timedelta(hours=2), wanted)
+    publisher.publish([config], db, root, use_llm=rerun_llm)
+    unchanged = json.loads((root / "digest/latest.json").read_bytes())
+    assert unchanged["items"] == after["items"]
+    assert unchanged["executive_summary"] == after["executive_summary"]
+    assert calls == ["filter", "editor"] * (2 if rerun_llm else 1)
+
+
 def test_new_day_falls_back_to_snapshot_candidates_when_delta_is_filtered_out(
     tmp_path,
     monkeypatch,

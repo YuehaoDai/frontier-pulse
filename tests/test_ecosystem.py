@@ -80,7 +80,7 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
             return httpx.Response(200, text=f"<urlset>{urls}</urlset>")
         requested.append(str(request.url))
         assert all(t <= 5 for t in request.extensions["timeout"].values())
-        assert request.headers["range"] == "bytes=0-49151"
+        assert request.headers["range"] == "bytes=0-98303"
         assert "authorization" not in request.headers
         if request.url.path.endswith("17"):
             return httpx.Response(
@@ -99,7 +99,7 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
             return httpx.Response(
                 200,
                 headers={"Content-Type": "text/html"},
-                text=(" " * 49152 + "<title>Too far into the document</title>"),
+                text=(" " * (96 * 1024) + "<title>Too far into the document</title>"),
             )
         if request.url.path.endswith("15"):
             raise httpx.ReadTimeout("unavailable")
@@ -187,6 +187,93 @@ def test_json_ld_publication_time_keeps_old_sitemap_articles_out_of_digest(json_
     }
     candidates, _ = build_candidates(contents, {"cohorts": []}, set(), {source.id}, NOW)
     assert not candidates
+
+
+@pytest.mark.parametrize(
+    "url,head,body,expected",
+    [
+        (
+            "https://mistral.ai/news/timestral",
+            '<script type="application/ld+json">{"datePublished":"2026-07-15"}</script>',
+            "",
+            "2026-07-15T00:00:00Z",
+        ),
+        (
+            "https://cursor.com/blog/versioned-prompts",
+            "",
+            " " * (64 * 1024) + '<main><time datetime="2026-11-30T00:00"></time></main>'
+            '<script type="application/ld+json">'
+            '{"@graph":[{"@type":"Organization"},'
+            '{"datePublished":"2026-04-29T12:00:00.000Z"}]}</script>',
+            "2026-04-29T12:00:00Z",
+        ),
+        (
+            "https://openai.com/index/runtime",
+            "",
+            '<aside><time datetime="2024-01-02"></time></aside>'
+            '<main><article><time datetime="2026-11-30T00:00"></time>'
+            '<time datetime="2026-12-01T12:00:23Z"></time></article></main>',
+            "2026-11-30T00:00:00Z",
+        ),
+        (
+            "https://huggingface.co/blog/runtime",
+            "",
+            '<time datetime="2026-10-01T00:00:00"></time>',
+            "2026-10-01T00:00:00Z",
+        ),
+        ("https://www.deepseek.com/news/news260821", "", "", "2026-08-21T00:00:00Z"),
+        ("https://example.org/2025/05/01/post", "", "", "2025-05-01T00:00:00Z"),
+        ("https://example.org/2025/02/29/post/news261301?date=2026/11/30", "", "", None),
+        ("https://example.org/news/news2608210/v2025/05/01", "", "", None),
+        (
+            "https://example.org/2025/05/01/post",
+            '<meta itemprop="datePublished" content="2026-11-30T02:00:00+02:00">',
+            '<script type="application/ld+json">[{"datePublished":"2025-05-02"}]</script>',
+            "2026-11-30T00:00:00Z",
+        ),
+    ],
+    ids=[
+        "date-only",
+        "body-graph-past-48-kib",
+        "first-main-time",
+        "body-time",
+        "news-slug",
+        "path-date",
+        "invalid-calendar-date",
+        "version-or-id",
+        "head-meta-wins",
+    ],
+)
+def test_sitemap_enriches_publication_dates_across_page_and_url(url, head, body, expected):
+    from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap, enrich_sitemap_pages
+    from frontier_pulse.config.models import Sitemap
+
+    source = Sitemap(
+        id="fixture_sitemap",
+        name="Official blog",
+        url=f"https://{httpx.URL(url).host}/sitemap.xml",
+        domain="ai",
+    )
+    xml = f"<urlset><url><loc>{url}</loc></url></urlset>".encode()
+    result = collect_sitemap(source, NOW, lambda _: xml, None)
+    page = (
+        '<head><title>Official article</title><meta name="description" content="SDK release">'
+        f"{head}</head><body>"
+        '<meta property="og:title" content="Related article">'
+        '<meta name="publication_date" content="2026-11-27">'
+        f"{body}</body>"
+    )
+    (enriched,) = enrich_sitemap_pages(
+        (result,),
+        [source],
+        frozenset(),
+        httpx.MockTransport(
+            lambda _: httpx.Response(200, text=page, headers={"Content-Type": "text/html"})
+        ),
+    )
+    (signal,) = enriched.signals
+    assert signal.evidence.published_at == expected
+    assert (signal.title, signal.summary) == ("Official article", "SDK release")
 
 
 def test_ecosystem_topics_and_digest_drop_noise_even_with_primary_evidence():
@@ -330,7 +417,7 @@ def test_sitemap_omits_new_urls_with_old_lastmod_from_incremental_signals(lastmo
     assert f"{root}/restored" in result.sitemap
 
 
-def _sitemap_run(source, at, pages, articles=()):
+def _sitemap_run(source, at, pages, articles=(), *, publication_dates=None):
     from frontier_pulse.collectors.ecosystem.models import Signal, SourceResult
     from frontier_pulse.public_data import utc_time
     from frontier_pulse.publication.schema import Evidence
@@ -350,7 +437,7 @@ def _sitemap_run(source, at, pages, articles=()):
                     source_id=source.id,
                     source_url=url,
                     observed_at=utc_time(at),
-                    published_at=None,
+                    published_at=(publication_dates or {}).get(url),
                     external_id=url,
                     kind="primary",
                 ),
@@ -358,6 +445,67 @@ def _sitemap_run(source, at, pages, articles=()):
             for url, summary in articles
         ),
     )
+
+
+def test_sitemap_first_baseline_requires_recent_publication_in_archived_results(tmp_path):
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+    from frontier_pulse.storage.ecosystem_store import EcosystemStore
+
+    config = load_config()
+    source = config.watchlist.sitemaps[0]
+    root = "https://www.anthropic.com/news"
+    undated = f"{root}/agent-runtime"
+    stale = f"{root}/legacy-inference"
+    recent = f"{root}/structured-tools"
+    retried = f"{root}/async-tool-calls"
+    added = f"{root}/batch-api"
+    first = NOW - timedelta(days=2)
+    baseline = _sitemap_run(
+        source,
+        first,
+        dict.fromkeys([undated, stale, recent, retried], "2026-11-26"),
+        (
+            (undated, "Introduces a sandboxed runtime for agent workflows."),
+            (stale, "Adds streaming inference and a tokenizer API."),
+            (recent, "Supports structured responses with typed tool calls."),
+        ),
+        publication_dates={stale: "2026-11-13T23:59:59Z", recent: "2026-11-14T00:00:00Z"},
+    )
+    incremental = _sitemap_run(
+        source,
+        NOW,
+        {**baseline.sitemap, added: None},
+        (
+            (retried, "Enables asynchronous calls in the SDK."),
+            (added, "Introduces a batch API for parallel inference."),
+        ),
+    )
+    retry, new_page = incremental.signals
+    retry = retry.model_copy(
+        update={
+            "evidence": retry.evidence.model_copy(update={"observed_at": "2026-11-26T00:00:00Z"})
+        }
+    )
+    incremental = incremental.model_copy(update={"signals": (retry, new_page)})
+    store = EcosystemStore(tmp_path / "state.db")
+    store.save(config.domain, first, [baseline])
+    store.save(config.domain, NOW, [incremental])
+
+    events = build_ecosystem(config, [incremental], as_of=NOW, store=store)["events"]
+    assert {event["evidence"][0]["source_url"] for event in events} == {recent, added}
+
+
+def test_sitemap_partial_cold_start_does_not_publish_undated_pages():
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+
+    config = load_config()
+    source = config.watchlist.sitemaps[0]
+    url = "https://www.anthropic.com/news/legacy-runtime"
+    partial = _sitemap_run(
+        source, NOW, None, [(url, "Supports native streaming inference in the runtime.")]
+    ).model_copy(update={"status": "degraded", "issue_code": "incomplete"})
+
+    assert build_ecosystem(config, [partial])["events"] == []
 
 
 def test_official_history_filters_sitemap_churn_using_earlier_baselines(tmp_path):

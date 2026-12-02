@@ -2,13 +2,11 @@
 
 import asyncio
 import gzip
-import json
 import re
 from collections import deque
 from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
-from html.parser import HTMLParser
 from io import BytesIO
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
@@ -20,87 +18,17 @@ from ...public_data import clean_text, excluded_url, public_url, upstream_time, 
 from ...publication.schema import Evidence
 from .http import MAX_BODY, CollectionError
 from .models import Signal, SourceResult
+from .page_metadata import PAGE_BYTES, PageMetadata
 
 SITEMAP_WINDOW = timedelta(days=14)
 _COLD_LIMIT = 5
 _MAX_SITEMAPS = 128
 _PAGE_LIMIT = 25
 _PAGE_TIMEOUT = 5.0
-_PAGE_BYTES = 48 * 1024
 _FIRST_SEEN = "官方站点首次观察到该页面（Sitemap）。"
 _NEW_PAGE = "官方站点新增该页面（Sitemap）。"
 _UPDATED_PAGE = "官方站点更新该页面的修改时间（Sitemap）。"
 _UNENRICHED = frozenset({_FIRST_SEEN, _NEW_PAGE, _UPDATED_PAGE})
-_PUBLISHED_FIELDS = ("article:published_time", "datepublished", "publication_date")
-
-
-class _PageHead(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.head_done = False
-        self.title_parts: list[str] | None = None
-        self.json_ld_parts: list[str] | None = None
-        self.json_ld_published_at: str | None = None
-        self.fields: dict[str, str] = {}
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "body":
-            self.head_done = True
-        if self.head_done:
-            return
-        if tag == "title":
-            self.title_parts = []
-        if tag == "script" and self.json_ld_published_at is None:
-            media_type = dict(attrs).get("type") or ""
-            if media_type.strip().casefold() == "application/ld+json":
-                self.json_ld_parts = []
-        if tag == "meta":
-            values = dict(attrs)
-            key = (
-                (values.get("property") or values.get("name") or values.get("itemprop") or "")
-                .strip()
-                .casefold()
-            )
-            if key in {"description", "og:title", "og:description", *_PUBLISHED_FIELDS}:
-                value = clean_text(values.get("content"), 180 if key == "og:title" else 500)
-                if value:
-                    self.fields.setdefault(key, value)
-
-    def handle_data(self, data):
-        if self.head_done:
-            return
-        if self.title_parts is not None:
-            self.title_parts.append(data)
-        if self.json_ld_parts is not None:
-            self.json_ld_parts.append(data)
-
-    def handle_endtag(self, tag):
-        if tag == "title" and self.title_parts is not None and not self.head_done:
-            title = clean_text("".join(self.title_parts), 180)
-            if title:
-                self.fields.setdefault("title", title)
-            self.title_parts = None
-        if tag == "script" and self.json_ld_parts is not None:
-            self.json_ld_published_at = _json_ld_published_at("".join(self.json_ld_parts))
-            self.json_ld_parts = None
-        if tag == "head":
-            self.head_done = True
-
-
-def _json_ld_published_at(raw: str) -> str | None:
-    try:
-        nodes = deque([json.loads(raw)])
-    except (ValueError, RecursionError):
-        return None
-    while nodes:
-        node = nodes.popleft()
-        if isinstance(node, dict):
-            if published := upstream_time(node.get("datePublished")):
-                return published
-            nodes.append(node.get("@graph"))
-        elif isinstance(node, list):
-            nodes.extend(node)
-    return None
 
 
 async def _page_metadata(
@@ -126,27 +54,26 @@ async def _page_metadata(
                         return {}
                     body = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=4096):
-                        body.extend(chunk[: _PAGE_BYTES - len(body)])
-                        if len(body) >= _PAGE_BYTES:
+                        body.extend(chunk[: PAGE_BYTES - len(body)])
+                        if len(body) >= PAGE_BYTES:
                             break
-                    parser = _PageHead()
-                    parser.feed(body.decode(response.encoding or "utf-8", errors="replace"))
-                    parser.close()
-                    fields = parser.fields
-                    published = next(
-                        (
-                            value
-                            for key in _PUBLISHED_FIELDS
-                            if (value := upstream_time(fields.get(key)))
-                        ),
-                        parser.json_ld_published_at,
-                    )
+                    page = PageMetadata(body.decode(response.encoding or "utf-8", errors="replace"))
+                    fields = page.fields
+                    dates = page.publication_dates(url)
                     return {
                         key: value
                         for key, value in (
-                            ("title", fields.get("og:title") or fields.get("title")),
-                            ("summary", fields.get("og:description") or fields.get("description")),
-                            ("published_at", published),
+                            (
+                                "title",
+                                clean_text(fields.get("og:title"), 180)
+                                or clean_text(fields.get("title"), 180),
+                            ),
+                            (
+                                "summary",
+                                clean_text(fields.get("og:description"), 500)
+                                or clean_text(fields.get("description"), 500),
+                            ),
+                            ("published_at", utc_time(dates[0]) if dates else None),
                         )
                         if value
                     }
@@ -165,7 +92,7 @@ async def _read_pages(urls, excluded, transport) -> dict[str, dict[str, str]]:
             "User-Agent": "FrontierPulse/0.1 (public ecosystem tracker)",
             "Accept": "text/html, application/xhtml+xml",
             "Accept-Encoding": "identity",
-            "Range": f"bytes=0-{_PAGE_BYTES - 1}",
+            "Range": f"bytes=0-{PAGE_BYTES - 1}",
         },
     ) as client:
 

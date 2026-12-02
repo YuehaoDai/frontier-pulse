@@ -261,7 +261,8 @@ def test_preserved_same_day_digest_links_legacy_items_to_yesterday(tmp_path, exp
         history,
         ecosystem_event_ids={event["id"] for event in ecosystem["events"]},
     )
-    snapshot = read_snapshot({**archived, **preserved}, path, prior.timezone, sources)
+    assert preserved is not None and not preserved.clipped
+    snapshot = read_snapshot({**archived, **preserved.payload}, path, prior.timezone, sources)
     rows = {row.module: row for row in snapshot.items if row.module in expected}
     assert rows.keys() == expected.keys()
     previous_by_subject = {row["evolution"]["subject_key"]: row for row in yesterday["items"]}

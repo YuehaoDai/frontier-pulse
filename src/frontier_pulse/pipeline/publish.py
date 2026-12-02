@@ -96,6 +96,12 @@ class _Selected:
     incomplete: bool
 
 
+@dataclass(frozen=True)
+class _SameDayDigest:
+    payload: dict
+    clipped: bool
+
+
 def _descriptor(source: Source | Sitemap | Repository) -> tuple[str, str, Cadence]:
     if isinstance(source, Repository):
         return source.repo, f"https://github.com/{source.repo}", Cadence.DAILY
@@ -265,7 +271,7 @@ def _preserved_same_day_digest(
     history: DigestHistory,
     *,
     ecosystem_event_ids: set[str],
-) -> dict | None:
+) -> _SameDayDigest | None:
     if prior is None or prior.modules["digest"].path is None:
         return None
     prior_time = prior.modules["digest"].generated_at
@@ -301,17 +307,17 @@ def _preserved_same_day_digest(
             if enriched.evolution is not None:
                 original = {**original, "evolution": enriched.evolution.model_dump()}
         kept.append(original)
-    if not kept:
-        return None
     payload = {**raw, "items": kept}
     for key in ("schema_version", "domain", "snapshot_id", "snapshot_date", "generated_at"):
         payload.pop(key, None)
-    if len(kept) != len(archived.items):
+    clipped = len(kept) < len(archived.items)
+    if clipped:
         kept_ids = {row["id"] for row in kept}
         payload["items"] = [{**row, "rank": rank} for rank, row in enumerate(kept, 1)]
         payload["alerts"] = [row for row in raw["alerts"] if row["digest_item_id"] in kept_ids]
-        payload.pop("executive_summary", None)
-    return payload
+        for key in ("executive_summary", "analysis_mode", "decision_stats", "model", "llm_model"):
+            payload.pop(key, None)
+    return _SameDayDigest(payload, clipped)
 
 
 def _merge_same_day_digest(
@@ -386,7 +392,7 @@ def _digest(
     distance,
     *,
     editorial_history: DigestHistory,
-    preserved_same_day: dict | None = None,
+    preserved_same_day: _SameDayDigest | None = None,
 ) -> tuple[dict, set[str]]:
     prev = {
         row.source_id: previous
@@ -425,21 +431,29 @@ def _digest(
 
     current = editorial(candidates)
     candidates = [row for row in current if row.change != "observation"]
-    rich_preserved = preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
+    seen_candidate_ids = {row.id for row in candidates}
+    preserved = preserved_same_day.payload if preserved_same_day else None
+    clipped = preserved_same_day is not None and preserved_same_day.clipped
+    rich_preserved = not clipped and preserved is not None and len(preserved["items"]) >= 3
     if not candidates and rich_preserved:
-        return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
-    scored = _score_digest_candidates(config, at, candidates, stores, llm, decision)
-    minimum_items = min(3, preferences.daily_limit)
-    if not rich_preserved and len(scored["items"]) < minimum_items:
-        fallback = fallback_snapshot_candidates(contents, sources, at)
-        seen_candidate_ids = {row.id for row in candidates}
-        extra_news = editorial(
+        return preserved, {row["id"] for row in preserved["items"]}
+
+    def snapshot_news(fallback: list[Candidate]) -> list[Candidate]:
+        return editorial(
             [
                 row
                 for row in fallback
                 if row.change != "observation" and row.id not in seen_candidate_ids
             ]
         )
+
+    if clipped:
+        candidates.extend(snapshot_news(fallback_snapshot_candidates(contents, sources, at)))
+    scored = _score_digest_candidates(config, at, candidates, stores, llm, decision)
+    minimum_items = min(3, preferences.daily_limit)
+    if not clipped and not rich_preserved and len(scored["items"]) < minimum_items:
+        fallback = fallback_snapshot_candidates(contents, sources, at)
+        extra_news = snapshot_news(fallback)
         if extra_news:
             topup = _score_digest_candidates(
                 config, at, [*candidates, *extra_news], stores, llm, decision
@@ -472,7 +486,7 @@ def _digest(
                         config, at, list(new_baselines.values()), stores, llm, decision
                     )
                     alerts = []
-                if not scored["items"] and preserved_same_day is None:
+                if not scored["items"] and preserved is None:
                     baseline = score_candidates(observations, preferences)
                     if baseline.items:
                         scored = {
@@ -481,8 +495,8 @@ def _digest(
                             "items": baseline.items[:2],
                         }
                         alerts = []
-    if not scored["items"] and preserved_same_day is not None:
-        return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
+    if not scored["items"] and preserved is not None and not clipped:
+        return preserved, {row["id"] for row in preserved["items"]}
 
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
@@ -522,13 +536,24 @@ def _digest(
             if scored.get(field) is not None
         },
     }
+    if clipped and preserved is not None:
+        merged, preserved_ids = _merge_same_day_digest(fresh, preserved, preferences.daily_limit)
+        items = merged["items"]
+        if items and (
+            not merged.get("executive_summary") or {row["id"] for row in items} != selected.keys()
+        ):
+            headlines = "、".join(
+                f"「{clean_text(row.get('title_zh') or row['title'], 80)}」" for row in items[:3]
+            )
+            merged["executive_summary"] = f"本期收录 {len(items)} 条更新。头条包括{headlines}。"
+        return merged, preserved_ids
     if (
-        preserved_same_day is not None
-        and len(fresh["items"]) < len(preserved_same_day["items"])
-        and MODE_PRIORITY.get(preserved_same_day.get("analysis_mode") or "rules_only", 0)
+        preserved is not None
+        and len(fresh["items"]) < len(preserved["items"])
+        and MODE_PRIORITY.get(preserved.get("analysis_mode") or "rules_only", 0)
         >= MODE_PRIORITY.get(fresh.get("analysis_mode") or "rules_only", 0)
     ):
-        return _merge_same_day_digest(fresh, preserved_same_day, preferences.daily_limit)
+        return _merge_same_day_digest(fresh, preserved, preferences.daily_limit)
     return fresh, set()
 
 

@@ -12,11 +12,12 @@ from urllib.parse import urlsplit
 import httpx
 
 from ..collectors.ecosystem import collect_sources
-from ..collectors.ecosystem.discovery import DISCOVERY_LINK_SOURCES, repository_slug
+from ..collectors.ecosystem.discovery import DISCOVERY_LINK_SOURCES, _upstream_url, repository_slug
 from ..collectors.ecosystem.github import prerelease, verify_repository
 from ..collectors.ecosystem.http import CollectionError, blocked_hosts, public_client
 from ..collectors.ecosystem.models import Observation, Signal, SourceResult
 from ..collectors.ecosystem.sitemap import (
+    _FIRST_SEEN,
     _UNENRICHED,
     _UPDATED_PAGE,
     SITEMAP_WINDOW,
@@ -303,33 +304,37 @@ def _extensions_by_repo(
     return {slug: tuple(proofs.values()) for slug, proofs in sources.items()}
 
 
-def _sitemap_first_seen(
+def _sitemap_baselines(
     results: Sequence[SourceResult],
     at: datetime,
-) -> dict[str, dict[str, datetime]]:
+) -> tuple[dict[str, dict[str, datetime]], dict[str, datetime]]:
     known_urls: dict[str, dict[str, datetime]] = {}
+    earliest_baseline: dict[str, datetime] = {}
     for result in sorted(results, key=lambda row: row.observed_at):
         if result.observed_at > at or result.status != "ok" or result.sitemap is None:
             continue
+        earliest_baseline.setdefault(result.source_id, result.observed_at)
         known = known_urls.setdefault(result.source_id, {})
         for url in result.sitemap:
             if url not in known and (key := public_url(url)):
                 known.setdefault(key, result.observed_at)
-    return known_urls
+    return known_urls, earliest_baseline
 
 
 def _new_sitemap_signals(
     sources: dict[str, Sitemap],
     results: Iterable[SourceResult],
     known_urls: dict[str, dict[str, datetime]],
+    earliest_baseline: dict[str, datetime],
     at: datetime,
-) -> Iterator[tuple[str, Signal]]:
+) -> Iterator[tuple[str, Signal, bool]]:
     start = at - SITEMAP_WINDOW
     for result in results:
         source = sources.get(result.source_id)
         if source is None or not start <= result.observed_at <= at:
             continue
         known = known_urls.get(result.source_id, {})
+        baseline = earliest_baseline.get(result.source_id)
         for row in result.signals:
             if (
                 row.evidence.kind != "primary"
@@ -345,7 +350,13 @@ def _new_sitemap_signals(
             if start <= observed <= result.observed_at and (
                 first_seen is None or first_seen >= observed
             ):
-                yield url, row
+                # Enrichment can replace the first-seen summary, even on a partial first crawl.
+                cold_start = row.summary == _FIRST_SEEN or (
+                    (first_seen == baseline or observed <= baseline)
+                    if baseline is not None
+                    else result.status == "degraded"
+                )
+                yield url, row, cold_start
 
 
 def _official_signals(config, results, store, at) -> list[Signal]:
@@ -357,9 +368,13 @@ def _official_signals(config, results, store, at) -> list[Signal]:
         else ()
     )
     attempts = (*results, *history)
-    known_urls = _sitemap_first_seen(attempts, at)
+    known_urls, earliest_baseline = _sitemap_baselines(attempts, at)
     articles = {}
-    for url, row in _new_sitemap_signals(sources, attempts, known_urls, at):
+    for url, row, cold_start in _new_sitemap_signals(
+        sources, attempts, known_urls, earliest_baseline, at
+    ):
+        if cold_start and row.evidence.published_at is None:
+            continue
         if not _substantive(row) or not start <= _event_time(row) <= at:
             continue
         previous = articles.get(url)
@@ -446,13 +461,17 @@ def build_ecosystem(
     extension_proof = _extensions_by_repo(extensions, at)
     official_signals = _official_signals(config, results, store, at)
     official_urls = {public_url(row.url) for row in official_signals}
+    excluded = blocked_hosts(config)
     signals = [
         signal
         for row in results
         if row.observed_at <= at
         for signal in row.signals
         if row.source_id not in publishers
-        and not (_verified_discovery(signal) and public_url(signal.url) in official_urls)
+        and not (
+            _verified_discovery(signal)
+            and ((url := _upstream_url(signal.url, excluded)) is None or url in official_urls)
+        )
     ]
     signals.extend(official_signals)
     groups = _groups(signals, simhash_distance)
@@ -707,11 +726,14 @@ def _sitemap_retries(
     sources: dict[str, Sitemap],
     history: Sequence[SourceResult],
     known_urls: dict[str, dict[str, datetime]],
+    earliest_baseline: dict[str, datetime],
     at: datetime,
 ) -> dict[str, list[Signal]]:
     pending: dict[tuple[str, str], Signal] = {}
     enriched: set[tuple[str, str]] = set()
-    for url, row in _new_sitemap_signals(sources, reversed(history), known_urls, at):
+    for url, row, _ in _new_sitemap_signals(
+        sources, reversed(history), known_urls, earliest_baseline, at
+    ):
         key = row.evidence.source_id, url
         if row.summary in _UNENRICHED:
             pending.setdefault(key, row)
@@ -743,10 +765,10 @@ def collect_ecosystem(
         at,
         include_sitemaps=True,
     )
-    known_urls = _sitemap_first_seen(history, at)
+    known_urls, earliest_baseline = _sitemap_baselines(history, at)
     # A quiet window still has a baseline, including URLs absent from the latest sitemap.
     baselines = {source_id: set(urls) for source_id, urls in known_urls.items()}
-    retries = _sitemap_retries(sitemaps, history, known_urls, at)
+    retries = _sitemap_retries(sitemaps, history, known_urls, earliest_baseline, at)
     excluded = blocked_hosts(config)
     with public_client(excluded, transport) as client:
         base = collect_sources(

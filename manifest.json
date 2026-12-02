@@ -6,10 +6,10 @@
       "label": "AI",
       "modules": {
         "benchmarks": {
-          "generated_at": "2026-12-02T08:38:33.592115Z",
+          "generated_at": "2026-12-02T09:58:16.943526Z",
           "issue": null,
-          "path": "snapshots/ai/2026-12-02/pulse-81f90b11b6b15719adc71554/benchmarks.json",
-          "snapshot_id": "pulse-81f90b11b6b15719adc71554",
+          "path": "snapshots/ai/2026-12-02/pulse-0914c1a71b11529f2d627c86/benchmarks.json",
+          "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
           "source_ids": [
             "artificial_analysis_coding_agents",
             "artificial_analysis_models",
@@ -20,17 +20,17 @@
             "livebench",
             "terminal_bench"
           ],
-          "stale_after": "2026-12-03T10:38:33.592115Z",
+          "stale_after": "2026-12-03T11:58:16.943526Z",
           "status": "fresh"
         },
         "digest": {
-          "generated_at": "2026-12-02T08:38:33.592115Z",
+          "generated_at": "2026-12-02T09:58:16.943526Z",
           "issue": {
             "code": "incomplete",
             "message": "部分信源或数据口径暂未完整覆盖。"
           },
-          "path": "snapshots/ai/2026-12-02/pulse-81f90b11b6b15719adc71554/digest.json",
-          "snapshot_id": "pulse-81f90b11b6b15719adc71554",
+          "path": "snapshots/ai/2026-12-02/pulse-0914c1a71b11529f2d627c86/digest.json",
+          "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
           "source_ids": [
             "anthropic_sitemap",
             "artificial_analysis_coding_agents",
@@ -74,14 +74,14 @@
             "vercel_skills_repo",
             "vllm_repo"
           ],
-          "stale_after": "2026-12-03T10:38:33.592115Z",
+          "stale_after": "2026-12-03T11:58:16.943526Z",
           "status": "partial"
         },
         "ecosystem": {
-          "generated_at": "2026-12-02T08:38:33.592115Z",
+          "generated_at": "2026-12-02T09:58:16.943526Z",
           "issue": null,
-          "path": "snapshots/ai/2026-12-02/pulse-81f90b11b6b15719adc71554/ecosystem.json",
-          "snapshot_id": "pulse-81f90b11b6b15719adc71554",
+          "path": "snapshots/ai/2026-12-02/pulse-0914c1a71b11529f2d627c86/ecosystem.json",
+          "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
           "source_ids": [
             "anthropic_sitemap",
             "claude_code_repo",
@@ -111,17 +111,17 @@
             "vercel_skills_repo",
             "vllm_repo"
           ],
-          "stale_after": "2026-12-03T10:38:33.592115Z",
+          "stale_after": "2026-12-03T11:58:16.943526Z",
           "status": "fresh"
         },
         "extensions": {
-          "generated_at": "2026-12-02T08:38:33.592115Z",
+          "generated_at": "2026-12-02T09:58:16.943526Z",
           "issue": {
             "code": "incomplete",
             "message": "部分信源或数据口径暂未完整覆盖。"
           },
-          "path": "snapshots/ai/2026-12-02/pulse-81f90b11b6b15719adc71554/extensions.json",
-          "snapshot_id": "pulse-81f90b11b6b15719adc71554",
+          "path": "snapshots/ai/2026-12-02/pulse-0914c1a71b11529f2d627c86/extensions.json",
+          "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
           "source_ids": [
             "mcp_toplist",
             "official_mcp_registry",
@@ -130,40 +130,40 @@
             "smithery_servers",
             "smithery_skills"
           ],
-          "stale_after": "2026-12-03T10:38:33.592115Z",
+          "stale_after": "2026-12-03T11:58:16.943526Z",
           "status": "partial"
         }
       },
-      "pipeline_path": "snapshots/ai/2026-12-02/pulse-81f90b11b6b15719adc71554/pipeline.json",
+      "pipeline_path": "snapshots/ai/2026-12-02/pulse-0914c1a71b11529f2d627c86/pipeline.json",
       "source_health": [
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Anthropic News and Research",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "anthropic_sitemap",
           "source_url": "https://www.anthropic.com/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Artificial Analysis Coding Agents",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "artificial_analysis_coding_agents",
           "source_url": "https://artificialanalysis.ai/agents/coding-agents",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Artificial Analysis Models",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "artificial_analysis_models",
           "source_url": "https://artificialanalysis.ai/leaderboards/models",
@@ -181,209 +181,209 @@
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "anthropics/claude-code",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "claude_code_repo",
           "source_url": "https://github.com/anthropics/claude-code",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "cline/cline",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "cline_repo",
           "source_url": "https://github.com/cline/cline",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "openai/codex",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "codex_repo",
           "source_url": "https://github.com/openai/codex",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Cognition FrontierCode 2.0",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "cognition_frontiercode",
           "source_url": "https://cognition.com/frontiercode",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Cognition Blog",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "cognition_sitemap",
           "source_url": "https://cognition.com/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Cursor Blog and Changelog",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "cursor_sitemap",
           "source_url": "https://cursor.com/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "DeepSeek API News",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "deepseek_news_sitemap",
           "source_url": "https://api-docs.deepseek.com/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "langgenius/dify",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "dify_repo",
           "source_url": "https://github.com/langgenius/dify",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "FrontierHarness Arena",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "frontier_harness_arena",
           "source_url": "https://github.com/frontier-harness-eval/arena",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "FrontierHarness Eval",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "frontier_harness_eval",
           "source_url": "https://github.com/frontier-harness-eval/eval",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "frontier-harness-eval/eval",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "frontier_harness_eval_repo",
           "source_url": "https://github.com/frontier-harness-eval/eval",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "google-gemini/gemini-cli",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "gemini_cli_repo",
           "source_url": "https://github.com/google-gemini/gemini-cli",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "GitHub Trending",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "github_trending",
           "source_url": "https://github.com/trending",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Google DeepMind Blog",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "google_deepmind_sitemap",
           "source_url": "https://deepmind.google/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Hacker News Algolia AI and Show HN",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "hacker_news_algolia",
           "source_url": "https://hn.algolia.com/api/v1/search_by_date",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Hugging Face Blog",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "huggingface_blog_sitemap",
           "source_url": "https://huggingface.co/sitemap-blog.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "LiveBench 2.0",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "livebench",
           "source_url": "https://livebench.ai/",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Model Context Protocol Blog",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "mcp_blog_sitemap",
           "source_url": "https://blog.modelcontextprotocol.io/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "modelcontextprotocol/registry",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "mcp_registry_repo",
           "source_url": "https://github.com/modelcontextprotocol/registry",
@@ -404,18 +404,18 @@
           "status": "failed"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Mistral AI News",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "mistral_sitemap",
           "source_url": "https://mistral.ai/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": {
             "code": "incomplete",
@@ -429,77 +429,77 @@
           "status": "degraded"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "ollama/ollama",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "ollama_repo",
           "source_url": "https://github.com/ollama/ollama",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "open-webui/open-webui",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "open_webui_repo",
           "source_url": "https://github.com/open-webui/open-webui",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "OpenAI Updates and Research",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "openai_sitemap",
           "source_url": "https://openai.com/sitemap.xml",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "anomalyco/opencode",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "opencode_repo",
           "source_url": "https://github.com/anomalyco/opencode",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "getpaseo/paseo",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "paseo_repo",
           "source_url": "https://github.com/getpaseo/paseo",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "pydantic/pydantic-ai",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "pydantic_ai_repo",
           "source_url": "https://github.com/pydantic/pydantic-ai",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "sgl-project/sglang",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "sglang_repo",
           "source_url": "https://github.com/sgl-project/sglang",
@@ -520,7 +520,7 @@
           "status": "degraded"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": {
             "code": "incomplete",
@@ -562,44 +562,44 @@
           "status": "degraded"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "AINews by smol.ai",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "smol_ai_news",
           "source_url": "https://news.smol.ai/",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "Terminal-Bench 4.1",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "terminal_bench",
           "source_url": "https://www.tbench.ai/",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "vercel-labs/skills",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "vercel_skills_repo",
           "source_url": "https://github.com/vercel-labs/skills",
           "status": "ok"
         },
         {
-          "attempted_at": "2026-12-02T08:38:33.592115Z",
+          "attempted_at": "2026-12-02T09:58:16.943526Z",
           "cadence": "daily",
           "issue": null,
           "label": "vllm-project/vllm",
-          "last_success_at": "2026-12-02T08:38:33.592115Z",
+          "last_success_at": "2026-12-02T09:58:16.943526Z",
           "next_due_at": "2026-12-03T00:15:00Z",
           "source_id": "vllm_repo",
           "source_url": "https://github.com/vllm-project/vllm",
@@ -610,6 +610,6 @@
       "timezone": "Asia/Shanghai"
     }
   ],
-  "generated_at": "2026-12-02T08:38:33.592115Z",
+  "generated_at": "2026-12-02T09:58:16.943526Z",
   "schema_version": 1
 }

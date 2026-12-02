@@ -1,0 +1,528 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 28,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 7,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
+  },
+  "digest_id": "digest-389f7581dbb56681deed2168",
+  "domain": "ai",
+  "executive_summary": "当日最值得关注的是固件安全与 Agent 工具链两条线：Anthropic 借助内部研究模型协助修补 EDK II 中一个存在 18 年的漏洞，并把「修复抵达部署机器需数月」的滞后性摆上台面；Mistral 与 AWS 则分别推进多模态嵌入（Clipstral）与自研推理芯片、开放权重编码模型。Agent 侧的变化集中在可审计性：Firecrawl 的 MCP 接入、CLI-Anything 的 CLI harness 与图表 Skill 都扩展了 Agent 能产出的真实文件类型，但来源多为社区热榜，权限与网络访问仍需复核。",
+  "generated_at": "2026-12-02T09:58:16.943526Z",
+  "items": [
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/server-firmware-vulnerability",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": "2026-11-30T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/server-firmware-vulnerability"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-1ddc54b0f82239aac391b3a6",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-60091cf5f04b237daeb733a9",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 74.95,
+      "scores": {
+        "authority": 75.0,
+        "novelty": 80.0,
+        "safety": 75.0,
+        "utility": 70.0,
+        "value": 72.0
+      },
+      "summary": "Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。",
+      "summary_zh": "Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。",
+      "title": "Finding and fixing an 18-year-old vulnerability in server firmware",
+      "title_zh": "Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞",
+      "why_it_matters": "服务器固件位于启动链最底层，一旦被利用难以从操作系统侧检测和清除，影响的是数据中心运维、硬件厂商与固件供应链安全团队。实际处置前需核对上游补丁状态、自家机型所用固件版本，以及「数月到达」这一滞后期内的临时缓解手段。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive",
+          "kind": "primary",
+          "observed_at": "2026-12-02T08:38:33.592115Z",
+          "published_at": "2026-12-01T12:00:23Z",
+          "source_id": "mistral_sitemap",
+          "source_url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "publisher.mistral_sitemap",
+        "subject_label": "mistral.ai"
+      },
+      "id": "digest-item-c6a1e98674f037d166348b47",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d2500daececcc3118ace7740",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 66.5,
+      "scores": {
+        "authority": 65.0,
+        "novelty": 60.0,
+        "safety": 60.0,
+        "utility": 78.0,
+        "value": 70.0
+      },
+      "summary": "Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方复测确认。",
+      "summary_zh": "Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方复测确认。",
+      "title": "Voxtral Transcribe 3: Under the hood. | Mistral",
+      "title_zh": "Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离",
+      "why_it_matters": "多语言转录加说话人分离是会议记录、客服质检与字幕流水线的核心环节，直接决定下游检索与摘要的可用性。选型时应针对目标语种与真实音质（噪声、口音、重叠说话）做小样本复测，并核对实时场景下的延迟与计费口径。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://mistral.ai/news/mistral-multimodal-embed",
+          "kind": "primary",
+          "observed_at": "2026-12-02T08:38:33.592115Z",
+          "published_at": "2026-11-30T12:00:18Z",
+          "source_id": "mistral_sitemap",
+          "source_url": "https://mistral.ai/news/mistral-multimodal-embed"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "publisher.mistral_sitemap",
+        "subject_label": "mistral.ai"
+      },
+      "id": "digest-item-cbeed5ab22c624eb9f2e492b",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-b1d092d28c97b47cdce86128",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 66.5,
+      "scores": {
+        "authority": 65.0,
+        "novelty": 65.0,
+        "safety": 60.0,
+        "utility": 72.0,
+        "value": 70.0
+      },
+      "summary": "Mistral 发布开放权重的多模态嵌入模型 Clipstral，参数量 1.2B，将图像、视频与多语言文本映射到统一嵌入空间，官方强调部署快速灵活。材料未给出检索基准（如 Recall@k、MTEB 或视频检索指标）的具体分数、支持的语言清单与最大输入长度，因此跨模态检索质量需在自有数据上复核。",
+      "summary_zh": "Mistral 发布开放权重的多模态嵌入模型 Clipstral，参数量 1.2B，将图像、视频与多语言文本映射到统一嵌入空间，官方强调部署快速灵活。材料未给出检索基准（如 Recall@k、MTEB 或视频检索指标）的具体分数、支持的语言清单与最大输入长度，因此跨模态检索质量需在自有数据上复核。",
+      "title": "Mistral Multimodal Embed, aka Clipstral | Mistral",
+      "title_zh": "Mistral 发布 Clipstral：1.2B 开放权重多模态嵌入模型，统一图像、视频与多语言文本",
+      "why_it_matters": "统一嵌入空间让图片、视频与多语言文本可以共用一套向量索引，简化多模态检索与去重的架构。1.2B 的规模也使其可自托管，适合对数据驻留有要求的内容平台；采纳前要验证的是目标模态组合下的检索质量与索引成本。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "461156279",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": "2026-11-27T23:32:31Z",
+          "source_id": "pydantic_ai_repo",
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.pydantic-pydantic-ai",
+        "subject_label": "pydantic/pydantic-ai"
+      },
+      "id": "digest-item-d52bf4434817b3e6255aa53c",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-98dd17c9cc83b68234246d96",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 63.3,
+      "scores": {
+        "authority": 80.0,
+        "novelty": 45.0,
+        "safety": 60.0,
+        "utility": 72.0,
+        "value": 68.0
+      },
+      "summary": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容性数据，生产切换前应核对现有会话数据的迁移路径与并发写入行为。",
+      "summary_zh": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容性数据，生产切换前应核对现有会话数据的迁移路径与并发写入行为。",
+      "title": "v2.77.0 (2026-11-27)",
+      "title_zh": "Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端",
+      "why_it_matters": "会话持久化直接决定 Agent 能否跨进程恢复上下文、做审计回放；支持 Postgres 与 MongoDB 意味着可以复用既有数据库运维体系，而不必为 SQLite 单机文件另立备份方案。升级方需要重点验证的是改名带来的破坏性改动，以及多实例并发下的会话一致性。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "jingyaogong/minimind",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/jingyaogong/minimind"
+        },
+        {
+          "external_id": "jingyaogong/minimind",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.jingyaogong-minimind",
+        "subject_label": "jingyaogong/minimind"
+      },
+      "id": "digest-item-3ffd8c4ca22b6596dcbd639f",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-3f3e1d85b49b92ad78088757",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 61.45,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 60.0,
+        "safety": 60.0,
+        "utility": 65.0,
+        "value": 72.0
+      },
+      "summary": "MiniMind 提供一条从零训练约 64M 参数小模型的开源链路，覆盖预训练、SFT、LoRA、DPO/PPO/GRPO 等对齐方法、Tool Use、Agentic RL、蒸馏以及多模态变体，全部以 PyTorch 原生实现。项目未给出上述各阶段在统一评测集上的分数与训练成本对比，因此更适合作为教学与方法复现材料，而非能力基线；引用其效果时需注明所用数据与算力配置。",
+      "summary_zh": "MiniMind 提供一条从零训练约 64M 参数小模型的开源链路，覆盖预训练、SFT、LoRA、DPO/PPO/GRPO 等对齐方法、Tool Use、Agentic RL、蒸馏以及多模态变体，全部以 PyTorch 原生实现。项目未给出上述各阶段在统一评测集上的分数与训练成本对比，因此更适合作为教学与方法复现材料，而非能力基线；引用其效果时需注明所用数据与算力配置。",
+      "title": "jingyaogong/minimind 的 GitHub 热点异动",
+      "title_zh": "MiniMind：以 PyTorch 原生从零训练约 64M 参数小模型的完整开源链路",
+      "why_it_matters": "对想在小算力预算下理解完整后训练流程的团队，这类端到端仓库能显著缩短搭环境的时间，也便于对比 PPO 与 GRPO 等策略在同一模型规模下的行为差异。判断是否可用，要看其数据配方是否公开、训练日志是否可复现，以及 64M 规模的结论能否外推到目标模型尺寸。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": "2026-12-01T17:45:06.665000Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+        },
+        {
+          "external_id": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": "2026-12-02T00:02:51Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-amazon-ergo-1-1t-a55b-new-us-open-weights-leader-beating-thinky"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-8aa2621be5e92be18b775828",
+        "subject_label": "www.aboutamazon.com"
+      },
+      "id": "digest-item-259665ac6c7f2387c01f7adb",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0049f093b490013d550f148a",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 60.25,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 65.0,
+        "safety": 55.0,
+        "utility": 60.0,
+        "value": 55.0
+      },
+      "summary": "AWS 公布了 Trainium3SR 推理芯片，并同期更新 Trainium、Graviton 与 Nitro 系列，官方表述称这些创新建立在十余年的芯片设计积累之上，覆盖从训练 AI 模型到日常云工作负载的场景。可核实的材料仅止于产品命名与定位，未见推理吞吐、每瓦性能、内存带宽或与上一代的对比数据，因此性能提升幅度暂不可判断，需等待官方基准与第三方实测。",
+      "summary_zh": "AWS 公布了 Trainium3SR 推理芯片，并同期更新 Trainium、Graviton 与 Nitro 系列，官方表述称这些创新建立在十余年的芯片设计积累之上，覆盖从训练 AI 模型到日常云工作负载的场景。可核实的材料仅止于产品命名与定位，未见推理吞吐、每瓦性能、内存带宽或与上一代的对比数据，因此性能提升幅度暂不可判断，需等待官方基准与第三方实测。",
+      "title": "Amazon unveils Trainium3SR, a faster AI inference chip, plus new Trainium, Graviton, and Nitro advancements",
+      "title_zh": "AWS 推出 Trainium3SR 推理芯片，并更新 Trainium、Graviton 与 Nitro 产品线",
+      "why_it_matters": "自研推理芯片直接影响在 AWS 上部署模型的单位成本与可用区域，对做推理成本优化的平台团队具有选型意义。决策前需要拿到具体代际对比基线、支持的实例规格与框架兼容性，而不是仅凭「更快」的表述。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/HKUDS/CLI-Anything"
+        },
+        {
+          "external_id": "hkuds/cli-anything",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.hkuds-cli-anything",
+        "subject_label": "HKUDS/CLI-Anything"
+      },
+      "id": "digest-item-1c8567ae3ec05a0ad0a5aae1",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-7b499246805e4d78abcaf171",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 59.5,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 65.0,
+        "safety": 45.0,
+        "utility": 65.0,
+        "value": 60.0
+      },
+      "summary": "CLI-Anything 提出把软件封装成 Agent 可调用的 CLI harness：提供 CLI-Hub 用于浏览和安装社区贡献的 CLI，并通过预览与轨迹循环让 Agent 经命令行产出 CAD、3D 场景、图表等真实文件。材料未说明沙箱隔离方式、命令白名单机制或产物校验流程，社区 CLI 的权限范围也未见审计，因此该路径更适合在受控环境中先行验证。",
+      "summary_zh": "CLI-Anything 提出把软件封装成 Agent 可调用的 CLI harness：提供 CLI-Hub 用于浏览和安装社区贡献的 CLI，并通过预览与轨迹循环让 Agent 经命令行产出 CAD、3D 场景、图表等真实文件。材料未说明沙箱隔离方式、命令白名单机制或产物校验流程，社区 CLI 的权限范围也未见审计，因此该路径更适合在受控环境中先行验证。",
+      "title": "HKUDS/CLI-Anything 的 GitHub 热点异动",
+      "title_zh": "CLI-Anything：把软件封装为 Agent 可调用的 CLI harness，并配 CLI-Hub 浏览安装",
+      "why_it_matters": "相比让模型直接生成二进制产物，走成熟 CLI 能把输出交给经过验证的工具链，降低格式错误率，也让轨迹可回放。采纳前需要确认的是每个社区 CLI 的安装来源可信度、文件系统与网络权限边界，以及失败时 Agent 能否从错误码恢复。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/firecrawl/firecrawl"
+        },
+        {
+          "external_id": "firecrawl/firecrawl",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.firecrawl-firecrawl",
+        "subject_label": "firecrawl/firecrawl"
+      },
+      "id": "digest-item-b503b3b75165701cec218690",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-85b091dc81baef4c099a8ab3",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 59.0,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 45.0,
+        "safety": 50.0,
+        "utility": 80.0,
+        "value": 70.0
+      },
+      "summary": "Firecrawl 定位为 Agent 的网页知识接入基础设施：抓取任意网页并清洗为 Markdown，提供搜索与结构化数据提取，内置可供 Agent 调用的 MCP server，同时支持本地单二进制、云端和自托管三种部署形态。材料未给出抓取成功率、并发上限或单页成本等指标，也未见安全审计记录，接入前需自行确认目标站点的 robots 与速率限制、凭据存放方式，以及自托管时的出网策略。",
+      "summary_zh": "Firecrawl 定位为 Agent 的网页知识接入基础设施：抓取任意网页并清洗为 Markdown，提供搜索与结构化数据提取，内置可供 Agent 调用的 MCP server，同时支持本地单二进制、云端和自托管三种部署形态。材料未给出抓取成功率、并发上限或单页成本等指标，也未见安全审计记录，接入前需自行确认目标站点的 robots 与速率限制、凭据存放方式，以及自托管时的出网策略。",
+      "title": "firecrawl/firecrawl 的 GitHub 热点异动",
+      "title_zh": "Firecrawl：把任意网页清洗为 Markdown，并提供搜索、结构化提取与内置 MCP server",
+      "why_it_matters": "对需要把外部网页转为可检索上下文的 Agent 项目，这类组件决定了上下文质量与运维复杂度；MCP 内置意味着可以较少胶水代码接入既有 Agent 框架。选型时要验证的是清洗后的结构保留程度、失败重试语义，以及把抓取权限交给第三方云服务时的数据边界。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://aws.amazon.com/products/ergo",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": "2026-12-02T00:02:51Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://aws.amazon.com/products/ergo"
+        },
+        {
+          "external_id": "https://aws.amazon.com/products/ergo",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": "2026-12-02T00:02:51Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-amazon-ergo-1-1t-a55b-new-us-open-weights-leader-beating-thinky"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-e9a6eae8c47a58f3055fe933",
+        "subject_label": "aws.amazon.com"
+      },
+      "id": "digest-item-c7f78e897a9fa4c18b3e0615",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0f7503a282bb9a85cc88aa6b",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 56.25,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 60.0,
+        "safety": 50.0,
+        "utility": 65.0,
+        "value": 55.0
+      },
+      "summary": "AWS 推出开放权重 LLM Amazon Ergo，定位为面向编码与 AI Agent 的模型，支持自行定制与任意环境部署，也可在 Amazon Bedrock 上使用。官方以「最快、最强」形容该模型，但材料未给出参数量、许可证条款、上下文长度，以及在 SWE-bench 等公开编码基准上的分数与取样时间，能力宣称目前缺乏可比证据。",
+      "summary_zh": "AWS 推出开放权重 LLM Amazon Ergo，定位为面向编码与 AI Agent 的模型，支持自行定制与任意环境部署，也可在 Amazon Bedrock 上使用。官方以「最快、最强」形容该模型，但材料未给出参数量、许可证条款、上下文长度，以及在 SWE-bench 等公开编码基准上的分数与取样时间，能力宣称目前缺乏可比证据。",
+      "title": "Meet Amazon Ergo, the Open Weight LLM for Coding and Agents | Amazon Web Services",
+      "title_zh": "AWS 发布面向编码与 Agent 的开放权重模型 Amazon Ergo",
+      "why_it_matters": "开放权重意味着团队可以自托管并做领域微调，这对数据不能出内网的编码场景很关键；而 Bedrock 路径则降低运维门槛。评估时需先确认许可证是否允许商用与再分发，再在自有任务集上复核编码表现，而非直接采纳营销口径。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "cathrynlavery/diagram-design",
+          "kind": "primary",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/cathrynlavery/diagram-design"
+        },
+        {
+          "external_id": "cathrynlavery/diagram-design",
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-02T09:58:16.943526Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/cathrynlavery/diagram-design/diagram-design"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.cathrynlavery-diagram-design",
+        "subject_label": "cathrynlavery/diagram-design"
+      },
+      "id": "digest-item-2e772cee68d7aff9d9c3f28d",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f2de35e538cadd3996a35c3a",
+        "snapshot_id": "pulse-0914c1a71b11529f2d627c86"
+      },
+      "score": 52.75,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 62.0,
+        "value": 60.0
+      },
+      "summary": "这是一个 Agent Skill，把自然语言需求转成单文件自包含的 HTML+SVG 图表，内置 54 种图表类型，并可导入站点配色与字体以统一品牌风格。单文件自包含意味着产物便于分发和内嵌，但也意味着样式与脚本全部内联；材料未说明是否引入外部字体或 CDN、是否做过产物安全审计，也没有渲染正确率的统计。",
+      "summary_zh": "这是一个 Agent Skill，把自然语言需求转成单文件自包含的 HTML+SVG 图表，内置 54 种图表类型，并可导入站点配色与字体以统一品牌风格。单文件自包含意味着产物便于分发和内嵌，但也意味着样式与脚本全部内联；材料未说明是否引入外部字体或 CDN、是否做过产物安全审计，也没有渲染正确率的统计。",
+      "title": "cathrynlavery/diagram-design 的 GitHub 热点异动",
+      "title_zh": "diagram-design：内置 54 种图表类型的 Agent Skill，输出单文件 HTML+SVG",
+      "why_it_matters": "对需要把分析结论快速变成可交付图表的场景，这类 Skill 减少了在图表库与设计规范之间来回的手工工作。落地前要验证的是复杂数据下的布局稳定性、图表类型与实际需求的覆盖度，以及内联产物在企业环境中的合规性。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-02",
+  "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

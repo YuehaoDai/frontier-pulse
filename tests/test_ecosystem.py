@@ -10,6 +10,23 @@ from frontier_pulse.config import load_config
 NOW = datetime(2026, 11, 28, 0, tzinfo=UTC)
 
 
+@pytest.mark.parametrize("path", ["/blog/topic/product", "/blog/page/2"])
+def test_sitemap_rejects_topic_indexes_and_pagination(path):
+    from frontier_pulse.collectors.ecosystem.sitemap import is_sitemap_article
+    from frontier_pulse.config.models import Sitemap
+
+    sitemap = Sitemap(
+        id="cursor_sitemap",
+        name="Cursor Blog and Changelog",
+        url="https://cursor.com/sitemap.xml",
+        domain="ai",
+        path_prefixes=["/blog/", "/changelog/"],
+    )
+
+    assert not is_sitemap_article(sitemap, f"https://cursor.com{path}")
+    assert is_sitemap_article(sitemap, "https://cursor.com/blog/topic-model-updates")
+
+
 def test_sitemap_omits_indexes_and_team_pages_from_cold_start_article_budget():
     from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap
 
@@ -460,6 +477,7 @@ def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, mon
 
     monkeypatch.setenv("GITHUB_TOKEN", "test-header")
     config = load_config()
+    sitemap_urls = {str(row.url) for row in config.watchlist.sitemaps}
     seen = []
 
     def public(request):
@@ -521,13 +539,18 @@ def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, mon
                     }
                 ],
             )
-        assert path == "/sitemap.xml"
+        assert str(request.url) in sitemap_urls
         return httpx.Response(200, text="<urlset/>")
 
     store = EcosystemStore(tmp_path / "radar.db")
     results = collect_ecosystem(config, store, NOW, transport=httpx.MockTransport(public))
-    assert len(results) == 14
     by_id = {result.source_id: result for result in results}
+    watchlist_ids = {row.id for row in (*config.watchlist.sitemaps, *config.watchlist.repositories)}
+    assert by_id.keys() == watchlist_ids | {
+        "github_trending",
+        "hacker_news_algolia",
+        "smol_ai_news",
+    }
     assert by_id["hacker_news_algolia"].issue_code == "rate_limited"
     assert by_id["github_trending"].signals[0].repository == "getpaseo/paseo"
     assert by_id["smol_ai_news"].signals[0].evidence.kind == "discovery"

@@ -206,8 +206,9 @@ def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> d
     llm_config = (llm.base_url, llm.model, llm.filter_model) if llm else None
     if decision is not None:
         categories = config.taxonomy.ecosystem_categories
+        # The revised shortlist invalidates batch results while Jev answers remain reusable.
         evaluation = stable_id(
-            "jev-evaluation",
+            "jev-evaluation-v2",
             SCORING_VERSION,
             DIGEST_RUBRIC,
             config.domain,
@@ -422,49 +423,67 @@ def _digest(
             if not editorial_history.repeated(row, contents[row.module])
         ]
 
-    candidates = editorial(candidates)
-    fallback = fallback_snapshot_candidates(contents, sources, at)
-    new_baselines = editorial(fallback)
+    current = editorial(candidates)
+    candidates = [row for row in current if row.change != "observation"]
     rich_preserved = preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
     if not candidates and rich_preserved:
         return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
-    scored = (
-        _score_digest_candidates(config, at, candidates, stores, llm, decision)
-        if candidates
-        else None
-    )
-    if scored is None or not scored["items"]:
-        if rich_preserved:
-            return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
-        if new_baselines:
-            scored = _score_digest_candidates(config, at, new_baselines, stores, llm, decision)
-            alerts = []
-        elif scored is None:
-            scored = _score_digest_candidates(config, at, [], stores, llm, decision)
-        if not scored["items"] and preserved_same_day is not None:
-            return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
-        if not scored["items"]:
-            baseline = score_candidates(
-                [row for row in fallback if row.change == "observation"],
-                preferences,
-            )
-            if baseline.items:
-                scored = {**asdict(baseline), "mode": "rules_only", "items": baseline.items[:2]}
-                alerts = []
-    if (
-        scored is not None
-        and 0 < len(scored["items"]) < 3
-        and not rich_preserved
-        and len({row["module"] for row in scored["items"]}) == 1
-    ):
+    scored = _score_digest_candidates(config, at, candidates, stores, llm, decision)
+    minimum_items = min(3, preferences.daily_limit)
+    if not rich_preserved and len(scored["items"]) < minimum_items:
+        fallback = fallback_snapshot_candidates(contents, sources, at)
         seen_candidate_ids = {row.id for row in candidates}
-        extra = [row for row in new_baselines if row.id not in seen_candidate_ids]
-        if extra:
+        extra_news = editorial(
+            [
+                row
+                for row in fallback
+                if row.change != "observation" and row.id not in seen_candidate_ids
+            ]
+        )
+        if extra_news:
             topup = _score_digest_candidates(
-                config, at, [*candidates, *extra], stores, llm, decision
+                config, at, [*candidates, *extra_news], stores, llm, decision
             )
             if len(topup["items"]) > len(scored["items"]):
                 scored = topup
+
+        shortfall = minimum_items - len(scored["items"])
+        if shortfall > 0:
+            observations = [row for row in fallback if row.change == "observation"]
+            current_observations = [row for row in current if row.change == "observation"]
+            modules = {row["module"] for row in scored["items"]}
+            modules.update(row.module for row in current_observations)
+            # Snapshot observations broaden a sparse single-module digest.
+            snapshot_observations = editorial(observations) if len(modules) <= 1 else []
+            new_baselines = {row.id: row for row in [*snapshot_observations, *current_observations]}
+            if scored["items"]:
+                baseline = score_candidates(
+                    [row for row in new_baselines.values() if row.id not in seen_candidate_ids],
+                    preferences,
+                )
+                # Preserve the selected news and use rule scores for the remaining slots.
+                combined = [*scored["items"], *baseline.items[:shortfall]]
+                scored["items"] = rank_candidates(
+                    ScoredDigest(scored["mode"], combined), preferences
+                ).items
+            else:
+                if new_baselines:
+                    scored = _score_digest_candidates(
+                        config, at, list(new_baselines.values()), stores, llm, decision
+                    )
+                    alerts = []
+                if not scored["items"] and preserved_same_day is None:
+                    baseline = score_candidates(observations, preferences)
+                    if baseline.items:
+                        scored = {
+                            **asdict(baseline),
+                            "mode": "rules_only",
+                            "items": baseline.items[:2],
+                        }
+                        alerts = []
+    if not scored["items"] and preserved_same_day is not None:
+        return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
+
     selected = {row["id"]: row for row in scored["items"]}
     chosen = {}
     for alert in sorted(

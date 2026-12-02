@@ -66,7 +66,7 @@ def test_two_stage_filters_before_scoring_and_checks_dynamic_weights():
                             "safety": 0,
                         },
                     }
-                ]
+                ],
             }
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(result)}}]})
 
@@ -120,18 +120,27 @@ def test_stage_two_placeholder_fallback_can_retry_the_same_batch(tmp_path, monke
         else:
             payload = {
                 "executive_summary": "更新涵盖一个具体发布。采用前可以复核兼容性。",
-                "items": [{
-                    "id": identifier, "title_zh": "一手发布更新",
-                    "summary_zh": "采用前请核对版本。"
-                    if accepted else "官方站点首次观察到该页面。",
-                    "why_it_matters": "维护者需要核对兼容性。",
-                    "scores": {
-                        "novelty": 90, "utility": 88, "authority": 95, "value": 60, "safety": 75,
-                    },
-                }],
+                "items": [
+                    {
+                        "id": identifier,
+                        "title_zh": "一手发布更新",
+                        "summary_zh": "采用前请核对版本。"
+                        if accepted
+                        else "官方站点首次观察到该页面。",
+                        "why_it_matters": "维护者需要核对兼容性。",
+                        "scores": {
+                            "novelty": 90,
+                            "utility": 88,
+                            "authority": 95,
+                            "value": 60,
+                            "safety": 75,
+                        },
+                    }
+                ],
             }
         return httpx.Response(
-            200, json={"choices": [{"message": {"content": json.dumps(payload)}}]},
+            200,
+            json={"choices": [{"message": {"content": json.dumps(payload)}}]},
         )
 
     @contextmanager
@@ -143,7 +152,10 @@ def test_stage_two_placeholder_fallback_can_retry_the_same_batch(tmp_path, monke
     publisher.publish([config], database, root, use_llm=True)
     failed = json.loads((root / "pipeline.json").read_bytes())
     assert failed["stage_two"] == {
-        "candidates": 1, "evaluated": 0, "model": "deepseek-v4.1-flash-1017", "status": "fallback",
+        "candidates": 1,
+        "evaluated": 0,
+        "model": "deepseek-v4.1-flash-1017",
+        "status": "fallback",
     }
     accepted = True
     publisher.publish([config], database, root, use_llm=True)
@@ -351,7 +363,8 @@ def test_new_day_falls_back_to_snapshot_candidates_when_delta_is_filtered_out(
     calls = []
 
     def one_delta(contents, previous_benchmarks, previous_event_ids, sources, at, *, fallback=True):
-        return fallback_snapshot_candidates(contents, sources, at)[:1], []
+        observation = fallback_snapshot_candidates(contents, sources, at)[0]
+        return [observation.model_copy(update={"change": "new_leader"})], []
 
     def score_once_empty(cfg, at, candidates, stores, llm, decision):
         calls.append(len(candidates))
@@ -396,9 +409,10 @@ def test_same_day_rerun_merges_small_delta_without_shrinking_digest(
         return [
             cand.model_copy(
                 update={
-                    "id": "digest-new-trending-surge",
-                    "title": "New Verified Trending Repo",
-                    "summary": "High momentum verified repository.",
+                    "id": "digest-new-benchmark-leader",
+                    "title": "New benchmark leader",
+                    "summary": "The leader changed on the same benchmark.",
+                    "change": "new_leader",
                 }
             )
         ], []
@@ -407,6 +421,6 @@ def test_same_day_rerun_merges_small_delta_without_shrinking_digest(
     publish([config], db, root)
     second = json.loads((root / "digest/latest.json").read_bytes())
     assert len(second["items"]) >= len(first["items"])
-    assert "digest-new-trending-surge" in {row["id"] for row in second["items"]}
+    assert "digest-new-benchmark-leader" in {row["id"] for row in second["items"]}
     assert [row["rank"] for row in second["items"]] == list(range(1, len(second["items"]) + 1))
     check_archive(lambda path: read_file(root, path))

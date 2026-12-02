@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from ..collectors.ecosystem import collect_sources
-from ..collectors.ecosystem.discovery import repository_slug
+from ..collectors.ecosystem.discovery import DISCOVERY_LINK_SOURCES, repository_slug
 from ..collectors.ecosystem.github import prerelease, verify_repository
 from ..collectors.ecosystem.http import CollectionError, blocked_hosts, public_client
 from ..collectors.ecosystem.models import Observation, Signal, SourceResult
@@ -241,6 +241,14 @@ def _substantive(signal: Signal) -> bool:
     )
 
 
+def _verified_discovery(row: Signal) -> bool:
+    return (
+        row.evidence.source_id in DISCOVERY_LINK_SOURCES
+        and row.evidence.kind == "primary"
+        and row.event_kind == "capability"
+    )
+
+
 def _event_time(row: Signal) -> datetime:
     return datetime.fromisoformat(row.evidence.published_at or row.evidence.observed_at)
 
@@ -389,7 +397,7 @@ def _release_bundle(rows: list[Signal]) -> tuple[Signal, list[str], str | None, 
     return newest, notes, metrics, [sources[line] for line in notes]
 
 
-def _official_event(
+def _primary_event(
     config,
     row,
     group,
@@ -436,14 +444,17 @@ def build_ecosystem(
     publishers = {row.id for row in config.watchlist.sitemaps}
     watchlist = {row.id: row.repo.casefold() for row in config.watchlist.repositories}
     extension_proof = _extensions_by_repo(extensions, at)
+    official_signals = _official_signals(config, results, store, at)
+    official_urls = {public_url(row.url) for row in official_signals}
     signals = [
         signal
         for row in results
         if row.observed_at <= at
         for signal in row.signals
         if row.source_id not in publishers
+        and not (_verified_discovery(signal) and public_url(signal.url) in official_urls)
     ]
-    signals.extend(_official_signals(config, results, store, at))
+    signals.extend(official_signals)
     groups = _groups(signals, simhash_distance)
     hot_by_group = {}
     for i, group in enumerate(groups):
@@ -474,6 +485,10 @@ def build_ecosystem(
     tools, events = [], []
     for i, group in enumerate(groups):
         official = [row for row in group if row.evidence.source_id in publishers]
+        verified = {}
+        for row in group:
+            if _verified_discovery(row) and _substantive(row):
+                verified.setdefault(public_url(row.url), row)
         repo = hot_by_group.get(i)
         report = assessments.get(repo.signal.repository) if repo else None
         release_rows = [
@@ -489,7 +504,9 @@ def build_ecosystem(
         bundle = _release_bundle(release_rows) if release_rows else None
         if report and not report["keep"]:
             repo, report = None, None
-        canonical = repo.signal if repo else bundle[0] if bundle else next(iter(official), None)
+        canonical = (
+            repo.signal if repo else bundle[0] if bundle else next(iter(official), None)
+        ) or next(iter(verified.values()), None)
         if canonical is None:
             continue
         identity = _identity(canonical)
@@ -504,8 +521,8 @@ def build_ecosystem(
                 if _repository(row) == canonical.repository
                 and row.evidence.source_id == "github_trending"
             )
-        if official:
-            urls = {public_url(row.url) for row in official}
+        if official or verified:
+            urls = {public_url(row.url) for row in official} | verified.keys()
             proof.extend(row.evidence for row in group if public_url(row.url) in urls)
         tool = {
             "id": tool_id,
@@ -520,7 +537,7 @@ def build_ecosystem(
             newest, notes, metrics, folded_proof = bundle
             tool.update(repository=_repository(newest), verification_status="official_release")
             events.append(
-                _official_event(
+                _primary_event(
                     config,
                     newest,
                     group,
@@ -572,8 +589,12 @@ def build_ecosystem(
                 }
             )
         events.extend(
-            _official_event(config, row, group, tool_id, category, "official_update")
+            _primary_event(config, row, group, tool_id, category, "official_update")
             for row in official
+        )
+        events.extend(
+            _primary_event(config, row, group, tool_id, category, "community_buzz")
+            for row in verified.values()
         )
         tools.append(tool)
     return {

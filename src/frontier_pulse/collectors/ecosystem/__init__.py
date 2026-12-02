@@ -7,7 +7,7 @@ import httpx
 
 from ...config import Cadence, FrontierConfig, ModuleName
 from ...config.models import Repository, Sitemap, Source
-from .discovery import collect_discovery
+from .discovery import collect_discovery, verify_discovery_links
 from .github import collect_repository
 from .http import CollectionError, fetch
 from .models import Signal, SourceResult
@@ -66,7 +66,7 @@ def collect_sources(
         results = tuple(pool.map(collect, scheduled))
         # Keep a caller's synchronous-only test transport isolated from the network.
         if transport is None or isinstance(transport, httpx.AsyncBaseTransport):
-            return pool.submit(
+            results = pool.submit(
                 enrich_sitemap_pages,
                 results,
                 config.watchlist.sitemaps,
@@ -74,4 +74,5 @@ def collect_sources(
                 transport,
                 retries=sitemap_retries,
             ).result()
+            results = pool.submit(verify_discovery_links, results, excluded, at, transport).result()
         return results

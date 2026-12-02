@@ -191,7 +191,11 @@ def _previous_events(config, stores, at, selected, distance) -> set[str]:
         and earlier - result.observed_at <= timedelta(days=7)
     ]
     content = build_ecosystem(
-        config, rows, simhash_distance=distance, as_of=earlier, store=stores.ecosystem,
+        config,
+        rows,
+        simhash_distance=distance,
+        as_of=earlier,
+        store=stores.ecosystem,
     )
     return {row["id"] for row in content["events"]}
 
@@ -212,13 +216,18 @@ def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> d
             [category.model_dump(mode="json") for category in categories],
             decision.backend.model,
             (llm_config, preferences.focus, preferences.exclusions, preferences.daily_limit)
-            if llm else None,
+            if llm
+            else None,
         )
         analyzed = stores.ecosystem.read_evaluation(evaluation)
         if analyzed is None:
             result = evaluate_candidates(
-                candidates, preferences, llm, decision=decision,
-                domain=config.domain, categories=categories,
+                candidates,
+                preferences,
+                llm,
+                decision=decision,
+                domain=config.domain,
+                categories=categories,
             )
             analyzed = asdict(result)
             if not result.llm_model or result.mode in STAGE2_COMPLETED:
@@ -247,7 +256,14 @@ def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> d
 
 
 def _preserved_same_day_digest(
-    root: Path, prior, day: str, at: datetime, known_sources: set[str], history: DigestHistory,
+    root: Path,
+    prior,
+    day: str,
+    at: datetime,
+    known_sources: set[str],
+    history: DigestHistory,
+    *,
+    ecosystem_event_ids: set[str],
 ) -> dict | None:
     if prior is None or prior.modules["digest"].path is None:
         return None
@@ -258,19 +274,24 @@ def _preserved_same_day_digest(
     archived = model(DigestFile, raw)
     if archived.snapshot_date != day or not archived.items:
         return None
-    cited = {
-        ev.source_id
-        for row in (*archived.items, *archived.alerts)
-        for ev in row.evidence
-    }
+    cited = {ev.source_id for row in (*archived.items, *archived.alerts) for ev in row.evidence}
     if not cited <= known_sources:
         return None
     snapshots = {}
     alerts = {alert.digest_item_id: alert.kind for alert in archived.alerts}
     kept = []
     for row, original in zip(archived.items, raw["items"], strict=True):
+        if row.module == "ecosystem" and (
+            row.related is None or row.related.record_id not in ecosystem_event_ids
+        ):
+            continue
         content = related_content(
-            root, archived.domain, row, day, prior.modules[row.module].path, snapshots,
+            root,
+            archived.domain,
+            row,
+            day,
+            prior.modules[row.module].path,
+            snapshots,
         )
         if low_value_ecosystem(row, content) or history.repeated(row, content):
             continue
@@ -297,10 +318,9 @@ def _merge_same_day_digest(
     preserved: dict,
     limit: int,
 ) -> tuple[dict, set[str]]:
-    if (
-        preserved.get("weights_pct") != fresh.get("weights_pct")
-        or preserved.get("scoring_version") != fresh.get("scoring_version")
-    ):
+    if preserved.get("weights_pct") != fresh.get("weights_pct") or preserved.get(
+        "scoring_version"
+    ) != fresh.get("scoring_version"):
         return fresh, set()
 
     fresh_ids = {row["id"] for row in fresh["items"]}
@@ -337,8 +357,7 @@ def _merge_same_day_digest(
     if not merged.get("model") and preserved.get("model"):
         merged["model"] = preserved["model"]
     if preserved.get("executive_summary") and (
-        not merged.get("executive_summary")
-        or len(fresh["items"]) < len(preserved["items"])
+        not merged.get("executive_summary") or len(fresh["items"]) < len(preserved["items"])
     ):
         merged["executive_summary"] = preserved["executive_summary"]
     prev_stats = preserved.get("decision_stats")
@@ -398,16 +417,15 @@ def _digest(
 
     def editorial(rows: list[Candidate]) -> list[Candidate]:
         return [
-            editorial_history.attach(row, contents[row.module]) for row in rows
+            editorial_history.attach(row, contents[row.module])
+            for row in rows
             if not editorial_history.repeated(row, contents[row.module])
         ]
 
     candidates = editorial(candidates)
     fallback = fallback_snapshot_candidates(contents, sources, at)
     new_baselines = editorial(fallback)
-    rich_preserved = (
-        preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
-    )
+    rich_preserved = preserved_same_day is not None and len(preserved_same_day["items"]) >= 3
     if not candidates and rich_preserved:
         return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
     scored = (
@@ -427,7 +445,8 @@ def _digest(
             return preserved_same_day, {row["id"] for row in preserved_same_day["items"]}
         if not scored["items"]:
             baseline = score_candidates(
-                [row for row in fallback if row.change == "observation"], preferences,
+                [row for row in fallback if row.change == "observation"],
+                preferences,
             )
             if baseline.items:
                 scored = {**asdict(baseline), "mode": "rules_only", "items": baseline.items[:2]}
@@ -439,11 +458,7 @@ def _digest(
         and len({row["module"] for row in scored["items"]}) == 1
     ):
         seen_candidate_ids = {row.id for row in candidates}
-        extra = [
-            row
-            for row in new_baselines
-            if row.id not in seen_candidate_ids
-        ]
+        extra = [row for row in new_baselines if row.id not in seen_candidate_ids]
         if extra:
             topup = _score_digest_candidates(
                 config, at, [*candidates, *extra], stores, llm, decision
@@ -607,8 +622,10 @@ def _validate(root: Path, overlay: dict[str, bytes]) -> tuple[Manifest, dict[str
             require(domain.pipeline_path == expected_path, "invalid pipeline snapshot path")
             expected = json_bytes(build_pipeline(digest))
             alias = _pipeline_alias(domain.domain, manifest.default_domain)
-            require(read(expected_path) == expected and read(alias) == expected,
-                    "pipeline telemetry differs from its digest")
+            require(
+                read(expected_path) == expected and read(alias) == expected,
+                "pipeline telemetry differs from its digest",
+            )
     domains = {entry.domain for entry in manifest.domains}
     paths = {path for path in overlay if path.startswith("archives/")}
     base = target(root, "archives")
@@ -627,11 +644,16 @@ def _validate(root: Path, overlay: dict[str, bytes]) -> tuple[Manifest, dict[str
             require(digest_ref.path is not None, "pipeline telemetry requires a digest")
             digest = model(DigestFile, read_json(read(digest_ref.path)))
             expected_path = snapshot_path(
-                entry.domain, digest.snapshot_date, digest.snapshot_id, "pipeline",
+                entry.domain,
+                digest.snapshot_date,
+                digest.snapshot_id,
+                "pipeline",
             )
             require(entry.pipeline_path == expected_path, "invalid pipeline snapshot path")
-            require(read(expected_path) == json_bytes(build_pipeline(digest)),
-                    "pipeline telemetry differs from its digest")
+            require(
+                read(expected_path) == json_bytes(build_pipeline(digest)),
+                "pipeline telemetry differs from its digest",
+            )
         archives[path] = archived
     return manifest, archives
 
@@ -650,9 +672,12 @@ def _referenced_files(manifest: Manifest, archives: dict[str, Manifest]) -> set[
             names.add(entry.pipeline_path)
     for domain in manifest.domains:
         if domain.pipeline_path is not None:
-            names.update((
-                domain.pipeline_path, _pipeline_alias(domain.domain, manifest.default_domain),
-            ))
+            names.update(
+                (
+                    domain.pipeline_path,
+                    _pipeline_alias(domain.domain, manifest.default_domain),
+                )
+            )
         for module, file in domain.modules.items():
             if file.path is None:
                 continue
@@ -745,9 +770,16 @@ def _domain(
     stamp = utc_time(at)
     day = day_key(stamp, timezone)
     archive_day = day_key(published_at, timezone)
-    overlay.update(_backfill_missing_archives(
-        root, domain, archive_day, timezone, config.taxonomy.schema_version, prior,
-    ))
+    overlay.update(
+        _backfill_missing_archives(
+            root,
+            domain,
+            archive_day,
+            timezone,
+            config.taxonomy.schema_version,
+            prior,
+        )
+    )
     groups = {
         name: [row for row in config.sources.sources if row.module == name]
         for name in (ModuleName.BENCHMARKS, ModuleName.EXTENSIONS)
@@ -767,8 +799,13 @@ def _domain(
     }
     ext = build_extensions(config, selected["extensions"].results, baselines)
     eco = build_ecosystem(
-        config, selected["ecosystem"].results, simhash_distance=distance,
-        as_of=at, store=stores.ecosystem, llm=llm, extensions=selected["extensions"].results,
+        config,
+        selected["ecosystem"].results,
+        simhash_distance=distance,
+        as_of=at,
+        store=stores.ecosystem,
+        llm=llm,
+        extensions=selected["extensions"].results,
     )
     content = {"benchmarks": bench, "extensions": ext, "ecosystem": eco}
     digest = _Selected(
@@ -782,7 +819,13 @@ def _domain(
     if digest.current:
         editorial_history = load_history(root, overlay, domain, day)
         preserved_same_day = _preserved_same_day_digest(
-            root, prior, day, at, set(health), editorial_history,
+            root,
+            prior,
+            day,
+            at,
+            set(health),
+            editorial_history,
+            ecosystem_event_ids={row["id"] for row in eco["events"]},
         )
         content["digest"], preserved_item_ids = _digest(
             config,
@@ -856,7 +899,10 @@ def _domain(
     if modules["digest"]["path"] is not None:
         digest_file = model(DigestFile, read_json(overlay[alias_path(domain, default, "digest")]))
         pipeline_path = snapshot_path(
-            domain, digest_file.snapshot_date, digest_file.snapshot_id, "pipeline",
+            domain,
+            digest_file.snapshot_date,
+            digest_file.snapshot_id,
+            "pipeline",
         )
         overlay[pipeline_path] = overlay[_pipeline_alias(domain, default)] = json_bytes(
             build_pipeline(digest_file)

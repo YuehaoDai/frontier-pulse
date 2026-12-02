@@ -10,7 +10,7 @@ from ...config.models import Repository, Sitemap, Source
 from .discovery import collect_discovery
 from .github import collect_repository
 from .http import CollectionError, fetch
-from .models import SourceResult
+from .models import Signal, SourceResult
 from .sitemap import collect_sitemap, enrich_sitemap_pages
 
 
@@ -26,11 +26,12 @@ def collect_sources(
     config: FrontierConfig,
     at: datetime,
     client: httpx.Client,
-    baselines: dict[str, dict[str, str | None]],
+    baselines: dict[str, set[str]],
     excluded: frozenset[str],
     cadence: Cadence,
     *,
     transport: httpx.BaseTransport | None = None,
+    sitemap_retries: dict[str, list[Signal]] | None = None,
 ) -> tuple[SourceResult, ...]:
     keywords = [word for cat in config.taxonomy.ecosystem_categories for word in cat.keywords]
 
@@ -66,6 +67,11 @@ def collect_sources(
         # Keep a caller's synchronous-only test transport isolated from the network.
         if transport is None or isinstance(transport, httpx.AsyncBaseTransport):
             return pool.submit(
-                enrich_sitemap_pages, results, config.watchlist.sitemaps, excluded, transport,
+                enrich_sitemap_pages,
+                results,
+                config.watchlist.sitemaps,
+                excluded,
+                transport,
+                retries=sitemap_retries,
             ).result()
         return results

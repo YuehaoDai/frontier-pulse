@@ -117,7 +117,7 @@ _NON_UPSTREAM_HOSTS = frozenset(
 _NEWS_LINK_LIMIT = 8
 _VERIFICATION_LIMIT = 12
 _PAGE_TIMEOUT = 5.0
-_PAGE_BYTES = 48 * 1024
+_PAGE_BYTES = 96 * 1024
 _REDIRECT_LIMIT = 3
 _FRESH_WINDOW = timedelta(days=7)
 _PUBLISHED_FIELDS = {"article:published_time", "datepublished", "publication_date"}
@@ -656,13 +656,15 @@ class _PublicPageTransport(httpx.AsyncHTTPTransport):
         ips = [address[4][0] for address in addresses]
         if not ips or not all(public_host(ip) for ip in ips):
             raise httpx.ConnectError("Upstream DNS did not return exclusively public addresses")
+        # Prefer IPv4 for runners without IPv6 egress.
+        ip = next((address[4][0] for address in addresses if address[0] == socket.AF_INET), ips[0])
 
         # Connect to the checked address and keep certificate validation on the original hostname.
         headers = request.headers.copy()
         headers["Connection"] = "close"
         pinned = httpx.Request(
             request.method,
-            request.url.copy_with(host=ips[0]),
+            request.url.copy_with(host=ip),
             headers=headers,
             stream=request.stream,
             extensions={**request.extensions, "sni_hostname": host},

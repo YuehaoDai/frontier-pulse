@@ -1,0 +1,464 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 28,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 1,
+    "stage2_candidates": 8,
+    "stage2_evaluated": 8
+  },
+  "digest_id": "digest-389f7581dbb56681deed2168",
+  "domain": "ai",
+  "executive_summary": "当日候选集中在 OpenAI 的企业化与代理化：GPT-5.2、GPT-5 API、workspace agents、Data agent、AWS 上架和欧洲数据驻留，共同指向把模型能力接入企业工作流与本地化治理。所有条目均缺少审计、基准、价格和权限细节，只能作为选型线索；实际采用前需用统一评测和合规审查验证。",
+  "generated_at": "2026-12-02T05:50:34.102507Z",
+  "items": [
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-gpt-5-2",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-gpt-5-2"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-29 报道「GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据」，本期记录「GPT-5.2 is our most advanced frontier model for everyday professional work, with state-of-the-art…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+          "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-476d6bc6bb51d3db025ce518",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-de861d3af70c1f8baad9e62e",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 61.0,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 75.0,
+        "safety": 30.0,
+        "utility": 80.0,
+        "value": 60.0
+      },
+      "summary": "发布内容称 GPT-5.2 是面向日常专业工作的高级前沿模型，在推理、长上下文理解、编码和视觉上达到 SOTA，可在 ChatGPT 与 OpenAI API 中支持更快、更可靠的代理工作流。材料未给出上下文长度、基准分数、价格、延迟和安全性评测；有条件的判断是适合在统一评测下比较代理任务可靠性与成本，当前证据仅支持能力方向。",
+      "summary_zh": "发布内容称 GPT-5.2 是面向日常专业工作的高级前沿模型，在推理、长上下文理解、编码和视觉上达到 SOTA，可在 ChatGPT 与 OpenAI API 中支持更快、更可靠的代理工作流。材料未给出上下文长度、基准分数、价格、延迟和安全性评测；有条件的判断是适合在统一评测下比较代理任务可靠性与成本，当前证据仅支持能力方向。",
+      "title": "Introducing GPT-5.2",
+      "title_zh": "OpenAI 发布 GPT-5.2 前沿模型",
+      "why_it_matters": "影响企业日常专业工作与代理工作流的模型选型，需要验证实际长上下文窗口、工具调用稳定性、成本和多步骤任务成功率。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-gpt-5-for-developers",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-gpt-5-for-developers"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-29 报道「GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据」，本期记录「Introducing GPT-5 in our API platform—offering high reasoning performance, new controls for devs,…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+          "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-d9b3ad7004438ed6d025724b",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5fed41fc506b5bd0dc2763b4",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 58.0,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 65.0,
+        "safety": 30.0,
+        "utility": 80.0,
+        "value": 60.0
+      },
+      "summary": "发布内容称 GPT-5 进入 OpenAI API 平台，提供高推理性能、面向开发者的新控制项，并在真实编码任务上取得同类最佳结果。材料未给出 API 定价、速率限制、上下文窗口、评测任务集和对比数据；有条件的判断是适合评估将高推理模型接入编码代理，但需先验证成本、延迟、限流和结果可复现性。",
+      "summary_zh": "发布内容称 GPT-5 进入 OpenAI API 平台，提供高推理性能、面向开发者的新控制项，并在真实编码任务上取得同类最佳结果。材料未给出 API 定价、速率限制、上下文窗口、评测任务集和对比数据；有条件的判断是适合评估将高推理模型接入编码代理，但需先验证成本、延迟、限流和结果可复现性。",
+      "title": "Introducing GPT-5 for developers",
+      "title_zh": "OpenAI 在 API 平台推出 GPT-5",
+      "why_it_matters": "影响开发者和平台团队重测 Harness、成本与延迟，需要在真实编码任务和权限边界下验证后再用于生产代理。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-gpt-5",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-gpt-5"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-29 报道「GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据」，本期记录「We are introducing GPT‑5, our best AI system yet. GPT‑5 is a significant leap in intelligence over…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+          "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-9af3eebcca8750f64f6cb79e",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-592eb7b5d1e4ccb4fd59451d",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 57.75,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 70.0,
+        "safety": 30.0,
+        "utility": 75.0,
+        "value": 55.0
+      },
+      "summary": "发布内容称 GPT-5 是当时最佳 AI 系统，在编码、数学、写作、健康、视觉感知等任务上达到 SOTA，能力较此前模型有显著跃升。材料未披露评测集、对比基线、版本细节、成本与延迟，也没有安全审计数据；有条件的判断是若这些改进能在统一评测下复现，可用于高难推理与多模态任务评估，当前只能视为能力宣称。",
+      "summary_zh": "发布内容称 GPT-5 是当时最佳 AI 系统，在编码、数学、写作、健康、视觉感知等任务上达到 SOTA，能力较此前模型有显著跃升。材料未披露评测集、对比基线、版本细节、成本与延迟，也没有安全审计数据；有条件的判断是若这些改进能在统一评测下复现，可用于高难推理与多模态任务评估，当前只能视为能力宣称。",
+      "title": "Introducing GPT-5",
+      "title_zh": "OpenAI 发布 GPT-5",
+      "why_it_matters": "影响模型选型、评测与迁移决策，团队需要验证第三方复现结果、API 可用性、限流策略和安全策略后再替换现有模型。"
+    },
+    {
+      "category_id": "agent_workspace_orchestration",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-workspace-agents-in-chatgpt",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-workspace-agents-in-chatgpt"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-29 报道「ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件」，本期记录「Workspace agents in ChatGPT are Codex-powered agents that automate complex workflows, run in the…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
+          "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+            "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
+            "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.chatgpt",
+        "subject_label": "ChatGPT"
+      },
+      "id": "digest-item-a704c4bed6883e6f5b4ac8d0",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5071d97e3c010492856d9969",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 57.75,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 70.0,
+        "safety": 30.0,
+        "utility": 75.0,
+        "value": 55.0
+      },
+      "summary": "发布内容称 ChatGPT 的 workspace agents 是由 Codex 驱动的代理，可在云端运行、自动化复杂工作流，并帮助团队跨工具安全扩展工作。材料未说明支持的工具清单、权限粒度、人工确认机制、日志审计、数据保留和计费方式；有条件的判断是可用于试点跨系统流程自动化，但上线前必须核对权限与审计能力。",
+      "summary_zh": "发布内容称 ChatGPT 的 workspace agents 是由 Codex 驱动的代理，可在云端运行、自动化复杂工作流，并帮助团队跨工具安全扩展工作。材料未说明支持的工具清单、权限粒度、人工确认机制、日志审计、数据保留和计费方式；有条件的判断是可用于试点跨系统流程自动化，但上线前必须核对权限与审计能力。",
+      "title": "Introducing workspace agents in ChatGPT",
+      "title_zh": "ChatGPT 推出 Codex 驱动的 workspace agents",
+      "why_it_matters": "影响团队自动化、IT 安全审批和运维可观测性，需要验证连接器清单、最小权限、人工接管和跨工具操作的审计记录。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/put-data-to-work",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/put-data-to-work"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-0371b9f178c06aa20de2bc0e",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d4940763eab77ec2c5a51e66",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 53.5,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 60.0,
+        "safety": 30.0,
+        "utility": 70.0,
+        "value": 55.0
+      },
+      "summary": "发布内容称 ChatGPT Work 中的 Data agent 可连接公司数据、用自然语言发现洞察并构建交互式仪表板。材料未披露支持的数据源、查询权限、数据隔离、结果校验、审计日志和计费方式；有条件的判断是可用于探索性分析，但在生产决策前需验证数据权限与指标口径。",
+      "summary_zh": "发布内容称 ChatGPT Work 中的 Data agent 可连接公司数据、用自然语言发现洞察并构建交互式仪表板。材料未披露支持的数据源、查询权限、数据隔离、结果校验、审计日志和计费方式；有条件的判断是可用于探索性分析，但在生产决策前需验证数据权限与指标口径。",
+      "title": "Now everyone can put data to work",
+      "title_zh": "ChatGPT Work 推出 Data agent",
+      "why_it_matters": "影响业务分析、数据治理和 IT 审批，需要验证连接器范围、行级权限、结果可复现性以及仪表板中的数据暴露边界。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/openai-on-aws",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/openai-on-aws"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.openai-codex",
+        "subject_label": "OpenAI Codex"
+      },
+      "id": "digest-item-f8e6c04fa84e2fa55c7a2cad",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-14a3aac457d31b95062d775c",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 51.25,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 50.0,
+        "safety": 35.0,
+        "utility": 70.0,
+        "value": 55.0
+      },
+      "summary": "发布内容称 OpenAI 的 GPT 模型、Codex 与 Managed Agents 已可在 AWS 上使用，面向企业在自有 AWS 环境中构建安全 AI。材料未给出可用区域、计费方式、权限模型、数据驻留与审计细节，也没有性能基准；有条件的判断是可用于评估在 AWS 内统一采购与治理的路径，但需先核对具体服务清单和合规边界。",
+      "summary_zh": "发布内容称 OpenAI 的 GPT 模型、Codex 与 Managed Agents 已可在 AWS 上使用，面向企业在自有 AWS 环境中构建安全 AI。材料未给出可用区域、计费方式、权限模型、数据驻留与审计细节，也没有性能基准；有条件的判断是可用于评估在 AWS 内统一采购与治理的路径，但需先核对具体服务清单和合规边界。",
+      "title": "OpenAI models, Codex, and Managed Agents come to AWS",
+      "title_zh": "OpenAI 模型、Codex 与 Managed Agents 登陆 AWS",
+      "why_it_matters": "影响企业平台、安全与采购团队的选型决策，需要验证 IAM 集成、日志审计、数据留存、SLA 和可用区域后再决定是否接入生产。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-data-residency-in-europe",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-data-residency-in-europe"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-73eb800f18131b2e6b6dd145",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-348c176ed2a9058e62d912cc",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 50.0,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 50.0,
+        "safety": 35.0,
+        "utility": 65.0,
+        "value": 55.0
+      },
+      "summary": "发布内容称数据驻留能力建立在 OpenAI 的企业级数据隐私、安全与合规项目之上，面向全球客户提供支持。材料未给出具体国家或区域、适用产品、数据子处理者、驻留承诺范围和审计报告；有条件的判断是可满足部分欧洲数据本地化诉求，但需逐项核对合同与合规文档。",
+      "summary_zh": "发布内容称数据驻留能力建立在 OpenAI 的企业级数据隐私、安全与合规项目之上，面向全球客户提供支持。材料未给出具体国家或区域、适用产品、数据子处理者、驻留承诺范围和审计报告；有条件的判断是可满足部分欧洲数据本地化诉求，但需逐项核对合同与合规文档。",
+      "title": "Introducing data residency in Europe",
+      "title_zh": "OpenAI 在欧洲推出数据驻留",
+      "why_it_matters": "影响欧洲企业的采购、法务和安全审查，需要验证适用服务、备份与支持访问是否同样驻留，以及跨境访问的例外条款。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/chatgpt",
+          "kind": "primary",
+          "observed_at": "2026-12-02T05:50:34.102507Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/chatgpt"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-29 报道「ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件」，本期记录「We’ve trained a model called ChatGPT which interacts in a conversational way. The dialogue format…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+          "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
+          "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+            "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
+            "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.chatgpt",
+        "subject_label": "ChatGPT"
+      },
+      "id": "digest-item-7770dcb683b08d96a7de291d",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-a2c5a5fdaf4be4f4865711b6",
+        "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7"
+      },
+      "score": 35.5,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 25.0,
+        "safety": 25.0,
+        "utility": 55.0,
+        "value": 45.0
+      },
+      "summary": "发布内容称 OpenAI 训练了名为 ChatGPT 的模型，以对话方式交互，可回答追问、承认错误、质疑错误前提并拒绝不当请求。材料未给出模型版本、评测指标、知识截止时间、API 可用性和安全审计；有条件的判断是该材料只描述对话交互能力，不足以评估当前生产可用性。",
+      "summary_zh": "发布内容称 OpenAI 训练了名为 ChatGPT 的模型，以对话方式交互，可回答追问、承认错误、质疑错误前提并拒绝不当请求。材料未给出模型版本、评测指标、知识截止时间、API 可用性和安全审计；有条件的判断是该材料只描述对话交互能力，不足以评估当前生产可用性。",
+      "title": "Introducing ChatGPT",
+      "title_zh": "OpenAI 发布 ChatGPT 对话模型",
+      "why_it_matters": "影响对话式 AI 的采用与风险预期，需要验证拒答边界、事实性、数据政策以及是否满足具体业务场景的合规要求。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-02",
+  "snapshot_id": "pulse-8ce8c4ceab114ff92fe5e8e7",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

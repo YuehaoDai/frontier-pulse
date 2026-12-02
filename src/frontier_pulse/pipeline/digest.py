@@ -41,6 +41,8 @@ _MAX_LLM_CANDIDATES = 36
 _MIN_RELEVANCE = 0.55
 _STAGE2_MIN_RELEVANCE = 0.7
 _STAGE2_MIN_SCORE = 65
+_STAGE2_TOPUP_MIN_RELEVANCE = 0.65
+_STAGE2_TOPUP_MIN_SCORE = 50
 _LLM_ERRORS = (
     httpx.HTTPError,
     httpx.InvalidURL,
@@ -184,9 +186,11 @@ def candidate_decision_state(candidate: Candidate, domain: str) -> dict:
 def _payload(candidates, preferences, *, include_weights: bool = True, include_history=False):
     def history(row: Candidate) -> dict:
         if include_history and row.evolution and row.evolution.previous:
-            return {"previous_milestone": row.evolution.previous.model_dump(
-                include={"date", "title", "summary"},
-            )}
+            return {
+                "previous_milestone": row.evolution.previous.model_dump(
+                    include={"date", "title", "summary"},
+                )
+            }
         return {}
 
     return {
@@ -227,13 +231,16 @@ def _legacy_filter(candidates, preferences: Preferences, llm: LLM) -> list[Candi
     if len(filtered) != len(set(filtered)) or not set(filtered) <= want:
         raise ValueError("invalid stage-one selection")
     passing_ids = set(filtered)
-    return [row for row in candidates if row.id in passing_ids][:preferences.daily_limit]
+    return [row for row in candidates if row.id in passing_ids][: preferences.daily_limit]
 
 
 def _editorial_text(value: str) -> str:
     value = clean_text(value)
-    if (not re.search(r"[\u3400-\u9fff]", value) or "://" in value
-            or re.search(r"官方站点(?:首次观察到|新增|更新)该页面", value)):
+    if (
+        not re.search(r"[\u3400-\u9fff]", value)
+        or "://" in value
+        or re.search(r"官方站点(?:首次观察到|新增|更新)该页面", value)
+    ):
         raise ValueError("invalid stage-two editorial text")
     return value
 
@@ -243,8 +250,9 @@ def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bo
         read_json(
             llm.complete(
                 _SCORE,
-                _payload(candidates, preferences, include_weights=include_weights,
-                         include_history=True),
+                _payload(
+                    candidates, preferences, include_weights=include_weights, include_history=True
+                ),
                 filter_stage=False,
             ).encode()
         )
@@ -257,13 +265,20 @@ def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bo
     sentences = [part for part in re.split(r"[。！？!?]+", executive) if part.strip()]
     if len(sentences) not in {2, 3} or not executive.endswith(("。", "！", "？")):
         raise ValueError("invalid stage-two executive summary")
-    return rated.model_copy(update={
-        "executive_summary": executive,
-        "items": [row.model_copy(update={
-            field: _editorial_text(getattr(row, field))
-            for field in ("title_zh", "summary_zh", "why_it_matters")
-        }) for row in rated.items],
-    })
+    return rated.model_copy(
+        update={
+            "executive_summary": executive,
+            "items": [
+                row.model_copy(
+                    update={
+                        field: _editorial_text(getattr(row, field))
+                        for field in ("title_zh", "summary_zh", "why_it_matters")
+                    }
+                )
+                for row in rated.items
+            ],
+        }
+    )
 
 
 def _delta_excerpt(value: str, limit: int) -> str:
@@ -280,7 +295,7 @@ def _delta_excerpt(value: str, limit: int) -> str:
         end = boundary.start()
     if not end:
         # Chinese text can have a whole clause with no spaces or punctuation.
-        if han := re.match(r".*[\u3400-\u9fff]", text[:limit - 1]):
+        if han := re.match(r".*[\u3400-\u9fff]", text[: limit - 1]):
             end = han.end()
     return f"{text[:end].rstrip()}…"
 
@@ -300,8 +315,12 @@ def _item_evolution(candidate: Candidate, analysis: _Rated | None) -> dict:
     note = None
     if previous := evolution.previous:
         proposed = clean_text(analysis.delta_note, 180) if analysis else ""
-        if (re.search(r"[\u3400-\u9fff]", proposed) and safe_text(proposed)
-                and "://" not in proposed and not re.search(r"[。！？!?].+", proposed)):
+        if (
+            re.search(r"[\u3400-\u9fff]", proposed)
+            and safe_text(proposed)
+            and "://" not in proposed
+            and not re.search(r"[。！？!?].+", proposed)
+        ):
             note = proposed
         else:
             note = deterministic_delta_note(previous, candidate.summary or candidate.title)
@@ -326,10 +345,19 @@ def evaluate_candidates(
             }
         )
         if row.module == "ecosystem":
-            tag = next((tag for proof in row.evidence if proof.kind == "primary"
-                        and (tag := release_tag(proof.source_url))), None)
+            tag = next(
+                (
+                    tag
+                    for proof in row.evidence
+                    if proof.kind == "primary" and (tag := release_tag(proof.source_url))
+                ),
+                None,
+            )
             if is_release_noise(
-                row.title, row.summary, row.version or tag, row.highlights,
+                row.title,
+                row.summary,
+                row.version or tag,
+                row.highlights,
                 release=row.change == "release" or tag is not None,
             ):
                 continue
@@ -338,18 +366,28 @@ def evaluate_candidates(
             and row.title.strip()
             and safe_text(row.title)
             and safe_text(row.summary)
-            and (not _NOISE.search(row.title) or _MATERIAL.search(row.title)
-                 or has_patch_signal(row.title, row.summary, row.highlights))
+            and (
+                not _NOISE.search(row.title)
+                or _MATERIAL.search(row.title)
+                or has_patch_signal(row.title, row.summary, row.highlights)
+            )
             and not is_editorial_noise(row.title, row.summary)
         ):
             eligible.setdefault(row.id, row)
     mode = "deterministic_fallback"
     rated, tags = {}, {}
-    stats = dict.fromkeys((
-        "evaluated", "injection_blocked", "irrelevant", "fallback", "stage2_candidates",
-        "stage2_evaluated",
-    ), 0)
-    stage2, evaluated_pool, measured = [], [], []
+    stats = dict.fromkeys(
+        (
+            "evaluated",
+            "injection_blocked",
+            "irrelevant",
+            "fallback",
+            "stage2_candidates",
+            "stage2_evaluated",
+        ),
+        0,
+    )
+    stage2, evaluated_pool, topups, measured = [], [], [], []
     refined, llm_model = None, None
     jev_model = (clean_text(decision.backend.model, 120) or None) if decision else None
     questions = digest_questions(categories) if decision is not None else {}
@@ -388,23 +426,38 @@ def evaluate_candidates(
                 scores["novelty"] = round(25 * novelty.score)
                 scores["utility"] = round(25 * importance.score)
                 score = (scores["novelty"] + scores["utility"]) / 2
-                evaluated_pool.append((-score, -relevance.noul, identifier))
+                rank = (-score, -relevance.noul, identifier)
+                evaluated_pool.append(rank)
                 if relevance.noul >= _STAGE2_MIN_RELEVANCE and score >= _STAGE2_MIN_SCORE:
-                    stage2.append((-score, -relevance.noul, identifier))
+                    stage2.append(rank)
+                elif (
+                    relevance.noul >= _STAGE2_TOPUP_MIN_RELEVANCE
+                    and score >= _STAGE2_TOPUP_MIN_SCORE
+                ):
+                    topups.append(rank)
         elif row.module != "ecosystem" and row.measured:
             measured.append((-(scores["novelty"] + scores["utility"]) / 2, -1.0, identifier))
         rated[identifier] = scores, summary
 
     if decision is not None and stats["evaluated"]:
         mode = "jev_stage1"
-        shortlist = sorted([*(stage2 or evaluated_pool), *measured])[:preferences.daily_limit]
+        shortlist = [(0, *rank) for rank in [*(stage2 or evaluated_pool), *measured]]
+        if stage2:
+            shortlist.extend((1, *rank) for rank in topups)
+        # Static observations use the remaining slots after both tiers of real changes.
+        shortlist.sort(
+            key=lambda rank: (2, *rank[1:]) if eligible[rank[3]].change == "observation" else rank
+        )
+        shortlist = shortlist[: preferences.daily_limit]
         stats["stage2_candidates"] = len(shortlist)
         if llm and shortlist:
             llm_model = clean_text(llm.model, 120) or None
             try:
                 refined = _rate(
-                    [eligible[identifier] for _, _, identifier in shortlist],
-                    preferences, llm, include_weights=False,
+                    [eligible[identifier] for _, _, _, identifier in shortlist],
+                    preferences,
+                    llm,
+                    include_weights=False,
                 )
                 mode = "jev_plus_llm"
             except _LLM_ERRORS:
@@ -450,14 +503,20 @@ def evaluate_candidates(
                 "related": row.related.model_dump() if row.related else None,
                 "evidence": [ev.model_dump() for ev in row.evidence],
                 **({"category_id": category} if category else {}),
-                **(analysis.model_dump(include={"title_zh", "summary_zh", "why_it_matters"})
-                   if analysis else {}),
+                **(
+                    analysis.model_dump(include={"title_zh", "summary_zh", "why_it_matters"})
+                    if analysis
+                    else {}
+                ),
                 **_item_evolution(row, analysis),
             }
         )
     return ScoredDigest(
-        mode, items, stats if decision is not None or any(stats.values()) else None,
-        model=jev_model, llm_model=llm_model,
+        mode,
+        items,
+        stats if decision is not None or any(stats.values()) else None,
+        model=jev_model,
+        llm_model=llm_model,
         executive_summary=refined.executive_summary if refined else None,
     )
 
@@ -466,9 +525,12 @@ def rank_candidates(evaluation: ScoredDigest, preferences: Preferences) -> Score
     weights = weights_for(preferences)
     items = [{**row, "score": _weighted(row["scores"], weights)} for row in evaluation.items]
     items.sort(key=lambda row: (-row["score"], row["id"]))
-    return replace(evaluation, items=[
-        {**row, "rank": rank} for rank, row in enumerate(items[:preferences.daily_limit], 1)
-    ])
+    return replace(
+        evaluation,
+        items=[
+            {**row, "rank": rank} for rank, row in enumerate(items[: preferences.daily_limit], 1)
+        ],
+    )
 
 
 def score_candidates(

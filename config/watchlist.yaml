@@ -1,4 +1,4 @@
-# Official sitemaps and public GitHub repositories verified on 2026-11-28.
+# Official sitemaps and public GitHub repositories verified on 2026-11-28 and 2026-12-02.
 schema_version: 1
 sitemaps:
   - id: anthropic_sitemap
@@ -21,6 +21,31 @@ sitemaps:
     url: https://cognition.com/sitemap.xml
     domain: ai
     path_prefixes: [/blog/]
+  - id: huggingface_blog_sitemap
+    name: Hugging Face Blog
+    url: https://huggingface.co/sitemap-blog.xml
+    domain: ai
+    path_prefixes: [/blog/]
+  - id: cursor_sitemap
+    name: Cursor Blog and Changelog
+    url: https://cursor.com/sitemap.xml
+    domain: ai
+    path_prefixes: [/blog/, /changelog/]
+  - id: mistral_sitemap
+    name: Mistral AI News
+    url: https://mistral.ai/sitemap.xml
+    domain: ai
+    path_prefixes: [/news/]
+  - id: mcp_blog_sitemap
+    name: Model Context Protocol Blog
+    url: https://blog.modelcontextprotocol.io/sitemap.xml
+    domain: ai
+    path_prefixes: [/posts/]
+  - id: deepseek_news_sitemap
+    name: DeepSeek API News
+    url: https://api-docs.deepseek.com/sitemap.xml
+    domain: ai
+    path_prefixes: [/news/]
 
 repositories:
   - id: paseo_repo
@@ -64,5 +89,53 @@ repositories:
     repo: anomalyco/opencode
     module: extensions
     category: coding_engineering
+    domain: ai
+    track_releases: true
+  - id: vllm_repo
+    repo: vllm-project/vllm
+    module: ecosystem
+    category: open_source_frameworks
+    domain: ai
+    track_releases: true
+  - id: sglang_repo
+    repo: sgl-project/sglang
+    module: ecosystem
+    category: open_source_frameworks
+    domain: ai
+    track_releases: true
+  - id: ollama_repo
+    repo: ollama/ollama
+    module: ecosystem
+    category: local_runtime_sandbox
+    domain: ai
+    track_releases: true
+  - id: gemini_cli_repo
+    repo: google-gemini/gemini-cli
+    module: extensions
+    category: coding_engineering
+    domain: ai
+    track_releases: true
+  - id: cline_repo
+    repo: cline/cline
+    module: extensions
+    category: coding_engineering
+    domain: ai
+    track_releases: true
+  - id: pydantic_ai_repo
+    repo: pydantic/pydantic-ai
+    module: ecosystem
+    category: open_source_frameworks
+    domain: ai
+    track_releases: true
+  - id: open_webui_repo
+    repo: open-webui/open-webui
+    module: ecosystem
+    category: agent_interaction_surfaces
+    domain: ai
+    track_releases: true
+  - id: dify_repo
+    repo: langgenius/dify
+    module: ecosystem
+    category: agent_workspace_orchestration
     domain: ai
     track_releases: true

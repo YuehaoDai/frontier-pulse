@@ -282,7 +282,16 @@ def is_sitemap_article(source: Sitemap, url: str) -> bool:
             return False
         if path.startswith(base + "/"):
             section = path.removeprefix(base + "/").split("/", 1)[0]
-            return section not in {"team", "topics", "authors", "category", "tag", "tags"}
+            return section not in {
+                "team",
+                "topic",
+                "topics",
+                "authors",
+                "category",
+                "tag",
+                "tags",
+                "page",
+            }
     return True
 
 

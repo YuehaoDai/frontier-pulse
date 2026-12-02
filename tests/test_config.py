@@ -279,6 +279,13 @@ def test_loads_checked_in_ai_config() -> None:
         "https://news.smol.ai/",
     }
     assert {source.id for source in config.sources.excluded_sources} == {"clawhub"}
+    assert {str(sitemap.url) for sitemap in config.watchlist.sitemaps} >= {
+        "https://huggingface.co/sitemap-blog.xml",
+        "https://cursor.com/sitemap.xml",
+        "https://mistral.ai/sitemap.xml",
+        "https://blog.modelcontextprotocol.io/sitemap.xml",
+        "https://api-docs.deepseek.com/sitemap.xml",
+    }
     assert {repo.repo for repo in config.watchlist.repositories} >= {
         "getpaseo/paseo",
         "frontier-harness-eval/eval",
@@ -287,6 +294,16 @@ def test_loads_checked_in_ai_config() -> None:
         "anthropics/claude-code",
         "openai/codex",
         "anomalyco/opencode",
+    }
+    assert {repo.repo for repo in config.watchlist.repositories if repo.track_releases} >= {
+        "vllm-project/vllm",
+        "sgl-project/sglang",
+        "ollama/ollama",
+        "google-gemini/gemini-cli",
+        "cline/cline",
+        "pydantic/pydantic-ai",
+        "open-webui/open-webui",
+        "langgenius/dify",
     }
     assert all(repo.domain == "ai" for repo in config.watchlist.repositories)
     assert config.preferences.daily_limit == 10

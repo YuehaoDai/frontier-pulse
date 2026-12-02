@@ -4,6 +4,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -190,7 +191,7 @@ def test_publish_gate_rejects_plain_email_in_deliverables(tmp_path, format):
 
 def test_archive_gate_rejects_contact_in_structured_state(tmp_path):
     from frontier_pulse.publication.validate import PublishError
-    from frontier_pulse.storage.state_archive import archive_state
+    from frontier_pulse.storage.state_archive import archive_state, validate_state
 
     config, db, destination = load_config(CONFIG), tmp_path / "state.db", tmp_path / "archive.db"
     seed_batch(db, config, NOW, ok=True)
@@ -199,8 +200,120 @@ def test_archive_gate_rejects_contact_in_structured_state(tmp_path):
     with sqlite3.connect(db) as conn:
         conn.execute("UPDATE extension_items SET canonical_id=?", (CONTACT,))
     with pytest.raises(PublishError, match="email"):
+        validate_state(db)
+    with pytest.raises(PublishError, match="email"):
         archive_state(db, destination)
     assert destination.read_bytes() == previous
+
+
+def test_state_archive_accepts_score_bytes_that_look_like_email(tmp_path):
+    from frontier_pulse.storage.state_archive import archive_state, validate_state
+
+    db, archived = tmp_path / "state.db", tmp_path / "archive.db"
+    seed_batch(db, load_config(CONFIG), NOW, ok=True)
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(
+            "UPDATE benchmark_entries SET model_name=?, score=? WHERE rank=1",
+            ("FrontierModel-4", 36.36213576793671),
+        )
+
+    archive_state(db, archived)
+    assert b"FrontierModel-4@B.Zw" in archived.read_bytes()
+    validate_state(archived)
+
+
+@pytest.mark.parametrize(
+    "ddl",
+    [
+        f"CREATE INDEX model_index ON runs(id /* {CONTACT} */)",
+        f'CREATE INDEX "sqliteLegacy-{CONTACT}" ON runs(id)',
+    ],
+    ids=["index-comment", "index-name"],
+)
+def test_validate_state_rejects_emails_in_schema(tmp_path, ddl):
+    from frontier_pulse.publication.validate import PublishError
+    from frontier_pulse.storage.state_archive import validate_state
+
+    db = tmp_path / "state.db"
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("PRAGMA encoding = 'UTF-16le'")
+        conn.execute("CREATE TABLE runs (id TEXT)")
+        conn.execute(ddl)
+
+    with pytest.raises(PublishError, match="email"):
+        validate_state(db)
+
+
+def test_validate_state_rejects_email_in_sqlite_statistics(tmp_path):
+    from frontier_pulse.publication.validate import PublishError
+    from frontier_pulse.storage.state_archive import validate_state
+
+    db = tmp_path / "state.db"
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("PRAGMA encoding = 'UTF-16le'")
+        conn.execute("CREATE TABLE runs (id TEXT PRIMARY KEY)")
+        conn.execute("INSERT INTO runs VALUES ('example')")
+        conn.execute("ANALYZE")
+        conn.execute("UPDATE sqlite_stat1 SET stat=?", (CONTACT,))
+
+    with pytest.raises(PublishError, match="email"):
+        validate_state(db)
+
+
+@pytest.mark.parametrize(
+    ("value", "error"),
+    [(CONTACT, "email"), (b"fixture-model", "binary")],
+    ids=["email", "blob"],
+)
+def test_validate_state_rejects_unsafe_decision_cache_fields(tmp_path, value, error):
+    from frontier_pulse.decision.models import DecisionResult, Noul, NoulAnswer
+    from frontier_pulse.publication.validate import PublishError
+    from frontier_pulse.storage.decision_cache import DecisionCache
+    from frontier_pulse.storage.state_archive import validate_state
+
+    db = tmp_path / "state.db"
+    DecisionCache(db).save(
+        "a" * 64,
+        "fixture-model",
+        "rubric-v1",
+        {"quality": Noul("Evaluate quality")},
+        DecisionResult({"quality": NoulAnswer(0.5)}, 25),
+        0.0,
+    )
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE decision_cache SET model=?", (value,))
+
+    with pytest.raises(PublishError, match=error):
+        validate_state(db)
+
+
+def test_validate_state_rejects_free_pages(tmp_path):
+    from frontier_pulse.publication.validate import PublishError
+    from frontier_pulse.storage.state_archive import validate_state
+
+    db = tmp_path / "state.db"
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("PRAGMA auto_vacuum = NONE")
+        conn.execute("CREATE TABLE runs (id TEXT)")
+        conn.execute("INSERT INTO runs VALUES (?)", ("x" * 65536,))
+        conn.execute("DELETE FROM runs")
+        assert conn.execute("PRAGMA freelist_count").fetchone()[0] > 0
+
+    with pytest.raises(PublishError, match="free pages"):
+        validate_state(db)
+
+
+def test_validate_state_rejects_wal_mode(tmp_path):
+    from frontier_pulse.publication.validate import PublishError
+    from frontier_pulse.storage.state_archive import validate_state
+
+    db = tmp_path / "state.db"
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("CREATE TABLE runs (id TEXT)")
+        assert conn.execute("PRAGMA journal_mode = WAL").fetchone() == ("wal",)
+
+    with pytest.raises(PublishError, match="journal mode"):
+        validate_state(db)
 
 
 def test_publication_handoff_validates_before_copying_any_artifact_files(tmp_path):

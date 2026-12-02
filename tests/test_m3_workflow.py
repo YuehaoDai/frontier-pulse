@@ -29,6 +29,14 @@ def _bash():
     return None
 
 
+@pytest.mark.parametrize(
+    ("workflow", "cron"),
+    [("daily-pulse.yml", "17 1 * * *"), ("weekly-pulse.yml", "43 1 * * 1")],
+)
+def test_pulse_workflows_are_scheduled_after_midnight_utc(workflow, cron):
+    assert _workflow(workflow)["on"]["schedule"] == [{"cron": cron}]
+
+
 def test_collect_and_publish_have_separate_workflow_permissions():
     daily = _workflow("daily-pulse.yml")
     jobs = daily["jobs"]

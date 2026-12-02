@@ -12,6 +12,7 @@ from ..public_data import contains_email, redact_description_fields
 from ..publication.validate import PublishError, check_public, require
 from .decision_cache import audit_decision_cache
 
+_SQLITE_METADATA_TABLES = {"sqlite_sequence", "sqlite_stat1", "sqlite_stat4"}
 _STATE_TABLES = {
     "runs",
     "source_runs",
@@ -52,20 +53,30 @@ def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set
         not connection.execute("PRAGMA foreign_key_check").fetchone(),
         "invalid SQLite state reference",
     )
+    # VACUUM copies SQLite metadata tables such as sqlite_stat1 into the archive.
     schema = connection.execute(
-        "SELECT name, type FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'",
+        "SELECT name, tbl_name, type, sql FROM sqlite_schema "
+        "WHERE name NOT LIKE 'sqlite!_%' ESCAPE '!' OR type = 'table'",
     ).fetchall()
     require(
-        all(kind in {"table", "index"} for _, kind in schema), "unexpected SQLite schema object"
+        all(kind in {"table", "index"} for _, _, kind, _ in schema),
+        "unexpected SQLite schema object",
     )
-    tables = {name for name, kind in schema if kind == "table"}
+    require(
+        not any(
+            contains_email(value)
+            for name, tbl_name, _, sql in schema
+            for value in (name, tbl_name, sql)
+            if value is not None
+        ),
+        "email address is forbidden in SQLite schema",
+    )
+    stored_tables = {name for name, _, kind, _ in schema if kind == "table"}
+    tables = stored_tables - _SQLITE_METADATA_TABLES
     require(tables <= _STATE_TABLES, "unexpected SQLite state table")
     if clean_legacy:
         _clean_legacy_descriptions(connection, tables)
-    for table in sorted(tables):
-        if table == "decision_cache":
-            audit_decision_cache(connection)
-            continue
+    for table in sorted(stored_tables):
         with closing(connection.execute(f"SELECT * FROM {table}")) as cursor:
             columns = [column[0] for column in cursor.description]
             check_public(dict.fromkeys(columns))
@@ -74,12 +85,20 @@ def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set
                     not any(isinstance(value, str) and contains_email(value) for value in row),
                     "email address is forbidden in SQLite state",
                 )
-                check_public(
-                    {
-                        column: _state_value(column, value)
-                        for column, value in zip(columns, row, strict=True)
-                    }
-                )
+                if table == "decision_cache":
+                    require(
+                        not any(isinstance(value, bytes) for value in row),
+                        "unexpected binary state value",
+                    )
+                else:
+                    check_public(
+                        {
+                            column: _state_value(column, value)
+                            for column, value in zip(columns, row, strict=True)
+                        }
+                    )
+        if table == "decision_cache":
+            audit_decision_cache(connection)
     return tables
 
 
@@ -197,20 +216,14 @@ def archive_state(database: Path, destination: Path) -> None:
             source.backup(prepared)
             prepared.execute("PRAGMA journal_mode = DELETE")
             prepared.execute("PRAGMA foreign_keys = ON")
+            prepared.execute("PRAGMA secure_delete = ON")
             with prepared:
                 tables = _audit(prepared, clean_legacy=True)
                 _prune(prepared, tables)
             # A fresh file keeps its header independent of writes made during preparation.
             prepared.execute("VACUUM INTO ?", (str(archive),))
-        _check_file_for_emails(archive)
+        validate_state(archive)
         os.replace(archive, destination)
-
-
-def _check_file_for_emails(database: Path) -> None:
-    require(
-        not contains_email(database.read_bytes().decode("utf-8", errors="replace")),
-        "email address is forbidden in archived SQLite bytes",
-    )
 
 
 def validate_state(database: Path) -> None:
@@ -218,4 +231,9 @@ def validate_state(database: Path) -> None:
     require(database.is_file(), "SQLite state is missing")
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
         _audit(conn)
-    _check_file_for_emails(database)
+        require(
+            conn.execute("PRAGMA freelist_count").fetchone() == (0,),
+            "SQLite archive contains free pages",
+        )
+        mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+        require(mode.lower() == "delete", "SQLite archive must use DELETE journal mode")

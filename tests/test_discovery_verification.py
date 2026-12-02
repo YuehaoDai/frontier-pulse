@@ -7,10 +7,11 @@ import httpx
 import pytest
 
 from frontier_pulse.collectors.ecosystem.discovery import collect_discovery, verify_discovery_links
-from frontier_pulse.collectors.ecosystem.models import SourceResult
+from frontier_pulse.collectors.ecosystem.models import Signal, SourceResult
 from frontier_pulse.config import load_config
 from frontier_pulse.pipeline.digest_candidates import build_candidates
 from frontier_pulse.pipeline.ecosystem import build_ecosystem, collect_ecosystem
+from frontier_pulse.publication.schema import Evidence
 from frontier_pulse.storage.ecosystem_store import EcosystemStore
 
 NOW = datetime(2026, 12, 2, 12, tzinfo=UTC)
@@ -36,14 +37,16 @@ def story(url, *, points=50, comments=12, story_id=101):
     }
 
 
-def html_page(metadata="", *, title=TITLE, summary=SUMMARY, content_type="text/html"):
+def html_page(
+    metadata="", *, body="Release details", title=TITLE, summary=SUMMARY, content_type="text/html"
+):
     return httpx.Response(
         200,
         headers={"Content-Type": content_type},
         text=(
             f"<html><head><title>{title}</title>"
             f'<meta name="description" content="{summary}">'
-            f"{metadata}</head><body>Release details</body></html>"
+            f"{metadata}</head><body>{body}</body></html>"
         ),
     )
 
@@ -221,6 +224,135 @@ def test_hn_rejects_old_or_future_publication_even_with_500_points(collect, meta
     assert build_ecosystem(config, results)["events"] == []
 
 
+@pytest.mark.parametrize(
+    "url,head,body,expected",
+    [
+        (
+            "https://cursor.com/blog/versioned-prompts",
+            f'<meta name="datePublished" content="{PAGE_TIME}">',
+            '<script type="application/ld+json">'
+            '[{"datePublished":"2026-12-01"},'
+            '{"@graph":[{"datePublished":"2026-04-29T12:00:00.000Z"}]}]</script>',
+            None,
+        ),
+        (
+            RELEASE,
+            "",
+            '<script type="application/ld+json">{"datePublished":"2026-12-04"}</script>',
+            None,
+        ),
+        (
+            "https://huggingface.co/blog/runtime",
+            "",
+            '<main><time datetime="2026-10-01"></time></main>',
+            None,
+        ),
+        ("https://www.deepseek.com/news/news260821", "", "", None),
+        ("https://research.example.org/2026/12/01/release", "", "", "2026-12-01T00:00:00Z"),
+        (
+            RELEASE,
+            "",
+            '<aside><time datetime="2026-04-29"></time></aside>'
+            '<article><time datetime="2026-11-30T00:00"></time></article>',
+            "2026-11-30T00:00:00Z",
+        ),
+        (
+            "https://research.example.org/2025/05/01/release",
+            f'<meta name="publication_date" content="{PAGE_TIME}">',
+            '<article><time datetime="2026-04-29"></time></article>',
+            PAGE_TIME,
+        ),
+    ],
+    ids=[
+        "old-body-json-ld-conflicts-with-recent-meta",
+        "future-body-json-ld",
+        "old-time",
+        "old-url",
+        "recent-url",
+        "recent-article-time-beats-aside",
+        "explicit-date-beats-fallbacks",
+    ],
+)
+def test_discovery_checks_upstream_dates_in_body_and_url(collect, url, head, body, expected):
+    config, results, requests, _ = collect(
+        {url: html_page(head, body=body)},
+        editions={EDITION: (STORY_TIME, links(url))},
+    )
+
+    assert requests == [url]
+    assert [row.evidence.published_at for row in primary_rows(results)] == (
+        [expected] if expected else []
+    )
+    assert len(build_ecosystem(config, results)["events"]) == (1 if expected else 0)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md",
+        "https://huggingface.co/TheBloke/SOLAR-10.7B-Instruct-v1.0-GGUF",
+        "https://huggingface.co/sliderforthewin/Looped-Qwen3.8-27B",
+        "https://huggingface.co/datasets/example/data",
+        "https://huggingface.co/spaces/example/studio",
+        "https://huggingface.co/blog/author/blob/main/notes",
+        "https://research.example.org/releases/LICENSE.md",
+        "https://research.example.org/releases/ReadMe/",
+        *(
+            f"https://research.example.org/project/{segment}/file"
+            for segment in ("BlOb", "tree", "raw", "commit", "commits", "issues", "pull", "pulls")
+        ),
+    ],
+)
+def test_ainews_checks_only_article_links(collect, url):
+    blog = "https://huggingface.co/blog/model-inference"
+    _, results, requests, _ = collect(
+        {url.rstrip("/"): html_page(), blog: html_page()},
+        editions={EDITION: (STORY_TIME, links(url, blog))},
+    )
+
+    assert requests == [blog]
+    assert [row.url for row in primary_rows(results)] == [blog]
+
+
+def test_ecosystem_drops_previously_verified_model_cards_and_file_pages(tmp_path):
+    config = load_config()
+    blog = "https://huggingface.co/blog/model-inference"
+    archived = SourceResult(
+        source_id=NEWS,
+        observed_at=NOW,
+        signals=tuple(
+            Signal(
+                url=url,
+                name="Inference research",
+                title="An open-weight model expands inference capabilities",
+                summary=SUMMARY,
+                event_kind="capability",
+                evidence=Evidence(
+                    source_id=NEWS,
+                    source_url=url,
+                    observed_at="2026-12-02T12:00:00Z",
+                    published_at=STORY_TIME,
+                    external_id=url,
+                    kind="primary",
+                ),
+            )
+            for url in (
+                "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md",
+                "https://huggingface.co/TheBloke/SOLAR-10.7B-Instruct-v1.0-GGUF",
+                "https://huggingface.co/sliderforthewin/Looped-Qwen3.8-27B",
+                "https://research.example.org/project/pull/42",
+                blog,
+            )
+        ),
+    )
+    store = EcosystemStore(tmp_path / "state.db")
+    store.save(config.domain, NOW, [archived])
+    result = store.source_history(config.domain, NEWS, NOW)
+
+    events = build_ecosystem(config, [result], store=store)["events"]
+    assert [row["evidence"][0]["source_url"] for row in events] == [blog]
+
+
 def test_ainews_uses_recent_edition_links_and_keeps_editions_and_repository_mentions(collect):
     second = f"{EDITION_INDEX}p/ainews-model-paper"
     old = f"{EDITION_INDEX}p/ainews-previous-month"
@@ -307,7 +439,9 @@ def test_verification_budget_deduplicates_urls_and_prefers_hn_then_first_news_ar
 def test_sitemap_event_wins_even_when_the_hn_link_is_verified(collect):
     url = "https://www.anthropic.com/news/runtime-engine"
     config, results, _, _ = collect(
-        {url: html_page()}, stories=[story(url + "/?utm_source=hn")], sitemap_url=url
+        {url: html_page(f'<meta name="datePublished" content="{PAGE_TIME}">')},
+        stories=[story(url + "/?utm_source=hn")],
+        sitemap_url=url,
     )
 
     assert {row.evidence.source_id for row in primary_rows(results)} == {HN, "anthropic_sitemap"}

@@ -1,7 +1,6 @@
 """Collect discovery leads and verify public upstream release pages."""
 
 import asyncio
-import json
 import re
 import socket
 from collections import defaultdict
@@ -10,7 +9,7 @@ from contextlib import aclosing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 
@@ -28,6 +27,7 @@ from ...publication.schema import Evidence
 from ..extensions.common import REPO_SLUG, count
 from .http import CollectionError, Response, fetch
 from .models import Signal, SourceResult
+from .page_metadata import PAGE_BYTES, PageMetadata
 
 _ARTICLES = re.compile(r"<article\b([^>]*)>(.*?)</article\s*>", re.S | re.I)
 _STAR_GAIN = re.compile(r"(?<![\d,])(\d[\d,]{0,14})\s+stars?\s+(today|this week)\b", re.I)
@@ -117,10 +117,10 @@ _NON_UPSTREAM_HOSTS = frozenset(
 _NEWS_LINK_LIMIT = 8
 _VERIFICATION_LIMIT = 12
 _PAGE_TIMEOUT = 5.0
-_PAGE_BYTES = 96 * 1024
 _REDIRECT_LIMIT = 3
 _FRESH_WINDOW = timedelta(days=7)
-_PUBLISHED_FIELDS = {"article:published_time", "datepublished", "publication_date"}
+_NON_ARTICLE_SEGMENTS = {"blob", "tree", "raw", "commit", "commits", "issues", "pull", "pulls"}
+_NON_ARTICLE_FILES = {"license", "license.md", "readme", "readme.md"}
 
 
 class Card(HTMLParser):
@@ -387,9 +387,16 @@ def _repo_links(links: Iterable[tuple[str, str]], *, limit: int) -> list[str]:
 
 def _upstream_url(value: str, excluded: frozenset[str]) -> str | None:
     url = public_url(value)
-    if url and not excluded_url(url, excluded) and not excluded_url(url, _NON_UPSTREAM_HOSTS):
-        return url
-    return None
+    if not url or excluded_url(url, excluded) or excluded_url(url, _NON_UPSTREAM_HOSTS):
+        return None
+    parts = urlsplit(url)
+    path = unquote(parts.path)
+    segments = path.casefold().strip("/").split("/")
+    if _NON_ARTICLE_SEGMENTS.intersection(segments) or segments[-1] in _NON_ARTICLE_FILES:
+        return None
+    if parts.hostname in {"huggingface.co", "www.huggingface.co"} and not path.startswith("/blog/"):
+        return None
+    return url
 
 
 def _news(source: Source, at: datetime, client, excluded: frozenset[str]) -> tuple[Signal, ...]:
@@ -532,85 +539,6 @@ def collect_discovery(source: Source, at, client, keywords, excluded) -> tuple[S
     return tuple(row for row in rows if not excluded_url(row.url, excluded))
 
 
-def _json_dates(raw: str) -> Iterator[str]:
-    try:
-        nodes = [json.loads(raw)]
-    except (ValueError, RecursionError):
-        return
-    while nodes:
-        node = nodes.pop()
-        if isinstance(node, dict):
-            if isinstance(value := node.get("datePublished"), str):
-                yield value
-            nodes.append(node.get("@graph"))
-        elif isinstance(node, list):
-            nodes.extend(reversed(node))
-
-
-class _UpstreamHead(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.done = False
-        self.fields: dict[str, str] = {}
-        self.dates: list[str] = []
-        self._capture: str | None = None
-        self._parts: list[str] = []
-
-    def handle_starttag(self, tag, attrs) -> None:
-        if tag == "body":
-            self.done = True
-        if self.done:
-            return
-        attributes = dict(attrs)
-        if tag == "title" or (
-            tag == "script"
-            and (attributes.get("type") or "").strip().casefold() == "application/ld+json"
-        ):
-            self._capture = tag
-            self._parts = []
-        if tag == "meta" and (content := (attributes.get("content") or "").strip()):
-            key = (
-                next(
-                    (
-                        attributes[key]
-                        for key in ("property", "name", "itemprop")
-                        if attributes.get(key)
-                    ),
-                    "",
-                )
-                .casefold()
-                .strip()
-            )
-            if key in _PUBLISHED_FIELDS:
-                self.dates.append(content)
-            elif key in {"og:title", "og:description", "description"}:
-                self.fields.setdefault(key, content)
-
-    def handle_data(self, data: str) -> None:
-        if not self.done and self._capture:
-            self._parts.append(data)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag == "head":
-            self.done = True
-        if self.done or tag != self._capture:
-            return
-        value = "".join(self._parts)
-        if tag == "title":
-            self.fields.setdefault("title", value)
-        else:
-            self.dates.extend(_json_dates(value))
-        self._capture = None
-
-
-def _published_time(value: str) -> datetime | None:
-    try:
-        time = datetime.fromisoformat(value.strip())
-        return time.replace(tzinfo=UTC) if time.tzinfo is None else time.astimezone(UTC)
-    except (ValueError, OverflowError):
-        return None
-
-
 @dataclass(frozen=True)
 class _VerifiedPage:
     url: str
@@ -625,14 +553,12 @@ def _verified_metadata(
     # Editorial rules also use GitHub parsing, which imports this module.
     from ...pipeline.editorial import is_editorial_noise
 
-    head = _UpstreamHead()
-    head.feed(html)
-    head.close()
-    if truncated and not head.done:
+    page = PageMetadata(html)
+    if truncated and not page.head_done:
         return None
-    title = clean_text(head.fields.get("og:title") or head.fields.get("title"), _PAGE_BYTES)
+    title = clean_text(page.fields.get("og:title") or page.fields.get("title"), PAGE_BYTES)
     summary = clean_text(
-        head.fields.get("og:description") or head.fields.get("description"), _PAGE_BYTES
+        page.fields.get("og:description") or page.fields.get("description"), PAGE_BYTES
     )
     if (
         not any(char.isalnum() for char in title)
@@ -641,7 +567,7 @@ def _verified_metadata(
         or rule_injection_risk(title, summary)
     ):
         return None
-    dates = [time for value in head.dates if (time := _published_time(value)) is not None]
+    dates = page.publication_dates(url)
     if any(not at - _FRESH_WINDOW <= time <= at + timedelta(days=1) for time in dates):
         return None
     return _VerifiedPage(
@@ -703,14 +629,14 @@ async def _verify_page(
                         return None
                     body = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=4096):
-                        body.extend(chunk[: _PAGE_BYTES - len(body)])
-                        if len(body) >= _PAGE_BYTES:
+                        body.extend(chunk[: PAGE_BYTES - len(body)])
+                        if len(body) >= PAGE_BYTES:
                             break
                     return _verified_metadata(
                         final_url,
                         body.decode(response.encoding or "utf-8", errors="replace"),
                         at,
-                        truncated=len(body) == _PAGE_BYTES,
+                        truncated=len(body) == PAGE_BYTES,
                     )
     except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, LookupError, OSError):
         pass
@@ -737,7 +663,7 @@ async def _verify_pages(
             "User-Agent": "FrontierPulse/0.1 (public ecosystem tracker)",
             "Accept": "text/html, application/xhtml+xml",
             "Accept-Encoding": "identity",
-            "Range": f"bytes=0-{_PAGE_BYTES - 1}",
+            "Range": f"bytes=0-{PAGE_BYTES - 1}",
         },
     ) as client:
 

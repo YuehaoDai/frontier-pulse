@@ -47,8 +47,10 @@ def test_trending_keeps_real_growth_windows_when_search_or_weekly_is_unavailable
             return httpx.Response(429)
         assert request.url.path == "/trending"
         if request.url.params["since"] == "weekly":
-            return httpx.Response(200, text=listing("4,567 stars this week")) if weekly_ok else (
-                httpx.Response(500)
+            return (
+                httpx.Response(200, text=listing("4,567 stars this week"))
+                if weekly_ok
+                else (httpx.Response(500))
             )
         return httpx.Response(200, text=listing("1,234 stars today"))
 
@@ -66,10 +68,15 @@ def test_trending_keeps_real_growth_windows_when_search_or_weekly_is_unavailable
 
 
 def test_trending_single_page_without_window_metrics_is_not_counted_twice():
-    with httpx.Client(transport=httpx.MockTransport(
-        lambda request: httpx.Response(403) if request.url.host == "api.github.com"
-        else httpx.Response(200, text=listing("")),
-    )) as client:
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: (
+                httpx.Response(403)
+                if request.url.host == "api.github.com"
+                else httpx.Response(200, text=listing(""))
+            ),
+        )
+    ) as client:
         rows = collect_discovery(trending_source(), AT, client, [], frozenset())
 
     assert [(row.repository, row.stars, row.stars_delta) for row in rows] == [(SLUG, 18450, None)]
@@ -84,10 +91,15 @@ def test_trending_keeps_coding_plugins_and_reads_description_with_inline_links()
       <p>A runtime for <a href="/topics/llm">LLM</a> sandbox workloads</p>
       <span>90 stars today</span>
     </article>"""
-    with httpx.Client(transport=httpx.MockTransport(
-        lambda request: httpx.Response(200, text=page)
-        if request.url.params.get("since") == "daily" else httpx.Response(403),
-    )) as client:
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: (
+                httpx.Response(200, text=page)
+                if request.url.params.get("since") == "daily"
+                else httpx.Response(403)
+            ),
+        )
+    ) as client:
         rows = collect_discovery(trending_source(), AT, client, [], frozenset())
 
     assert [(row.repository, row.summary) for row in rows] == [
@@ -103,17 +115,28 @@ def test_recent_search_adds_real_repositories_without_inventing_growth():
         assert request.url.path == "/search/repositories"
         assert "created:>=2026-11-08" in request.url.params["q"]
         assert request.url.params["sort"] == "stars"
-        return httpx.Response(200, json={"items": [
-            {
-                "full_name": "lab/retriever", "html_url": "https://github.com/lab/retriever",
-                "description": "Local LLM retrieval engine", "stargazers_count": 314,
-                "forks_count": 19, "language": "Rust", "topics": ["rag"],
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "full_name": "lab/retriever",
+                        "html_url": "https://github.com/lab/retriever",
+                        "description": "Local LLM retrieval engine",
+                        "stargazers_count": 314,
+                        "forks_count": 19,
+                        "language": "Rust",
+                        "topics": ["rag"],
+                    },
+                    {
+                        "full_name": "lab/interview-ai",
+                        "html_url": "https://github.com/lab/interview-ai",
+                        "description": "AI interview questions and notes",
+                        "stargazers_count": 994,
+                    },
+                ]
             },
-            {
-                "full_name": "lab/interview-ai", "html_url": "https://github.com/lab/interview-ai",
-                "description": "AI interview questions and notes", "stargazers_count": 994,
-            },
-        ]})
+        )
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         rows = collect_discovery(trending_source(), AT, client, [], frozenset())
@@ -125,11 +148,20 @@ def test_recent_search_adds_real_repositories_without_inventing_growth():
 
 def metadata(**updates):
     return {
-        "html_url": REPO_URL, "full_name": SLUG, "private": False, "archived": False,
-        "fork": False, "size": 1700, "default_branch": "main",
-        "description": "Python RAG framework for LLM workflows", "stargazers_count": 18450,
-        "forks_count": 1201, "language": "Python", "topics": ["rag", "ai"],
-        "license": {"spdx_id": "Apache-2.0"}, "pushed_at": "2026-11-28T20:00:00Z",
+        "html_url": REPO_URL,
+        "full_name": SLUG,
+        "private": False,
+        "archived": False,
+        "fork": False,
+        "size": 1700,
+        "default_branch": "main",
+        "description": "Python RAG framework for LLM workflows",
+        "stargazers_count": 18450,
+        "forks_count": 1201,
+        "language": "Python",
+        "topics": ["rag", "ai"],
+        "license": {"spdx_id": "Apache-2.0"},
+        "pushed_at": "2026-11-28T20:00:00Z",
         "created_at": "2026-10-11T20:00:00Z",
         **updates,
     }
@@ -151,11 +183,18 @@ Context Stack runs hybrid search for retrieval-augmented generation across local
 
 def repo_signal():
     return Signal(
-        url=REPO_URL, repository=SLUG, name=SLUG, title=SLUG, summary="RAG for LLM workflows",
+        url=REPO_URL,
+        repository=SLUG,
+        name=SLUG,
+        title=SLUG,
+        summary="RAG for LLM workflows",
         evidence=Evidence(
-            source_id="github_trending", source_url="https://github.com/trending?since=daily",
-            observed_at="2026-11-29T00:00:00Z", published_at=None,
-            external_id=SLUG, kind="discovery",
+            source_id="github_trending",
+            source_url="https://github.com/trending?since=daily",
+            observed_at="2026-11-29T00:00:00Z",
+            published_at=None,
+            external_id=SLUG,
+            kind="discovery",
         ),
     )
 
@@ -172,10 +211,14 @@ def test_repository_verification_reads_sanitized_bounded_readme_and_public_metad
 
     assert checked is not None
     assert (checked.stars, checked.forks, checked.license, checked.topics) == (
-        18450, 1201, "Apache-2.0", ["rag", "ai"],
+        18450,
+        1201,
+        "Apache-2.0",
+        ["rag", "ai"],
     )
     assert (checked.pushed_at, checked.created_at) == (
-        "2026-11-28T20:00:00Z", "2026-10-11T20:00:00Z",
+        "2026-11-28T20:00:00Z",
+        "2026-10-11T20:00:00Z",
     )
     assert checked.evidence.kind == "primary"
     assert len(checked.readme) <= 3000
@@ -190,7 +233,8 @@ def test_repository_verification_excludes_archives_empty_repos_and_markdown_only
         if request.url.host == "api.github.com":
             return httpx.Response(200, json=metadata(**attributes))
         return httpx.Response(
-            200, text="# LLM notes\n\nThese notes document LLM interview questions.",
+            200,
+            text="# LLM notes\n\nThese notes document LLM interview questions.",
         )
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
@@ -209,18 +253,26 @@ def test_release_notes_extract_user_facing_changes_and_skip_prereleases():
 **Full Changelog**: https://github.com/openai/codex/compare/v2...v3
 """
     releases = [
-        {"tag_name": tag, "html_url": f"{root}/releases/tag/{tag}", "body": notes,
-         "prerelease": False, "published_at": "2026-11-28T01:00:00Z"}
+        {
+            "tag_name": tag,
+            "html_url": f"{root}/releases/tag/{tag}",
+            "body": notes,
+            "prerelease": False,
+            "published_at": "2026-11-28T01:00:00Z",
+        }
         for tag, notes in [("v3.1.0-alpha.1", body), ("v3.0.1", "Release v3.0.1"), ("v3.0.0", body)]
     ]
-    with httpx.Client(transport=httpx.MockTransport(
-        lambda _: httpx.Response(200, json=releases),
-    )) as client:
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda _: httpx.Response(200, json=releases),
+        )
+    ) as client:
         rows = collect_repository(tracked, AT, client)
 
     assert [row.version for row in rows] == ["v3.0.0"]
     assert rows[0].highlights == [
-        "Added background task replay", "Fixed workspace settings for shared sessions",
+        "Added background task replay",
+        "Fixed workspace settings for shared sessions",
     ]
     assert "Added background task replay" in rows[0].summary
 
@@ -233,17 +285,21 @@ def test_ainews_mentions_reference_the_exact_repository_and_the_edition():
     def respond(request):
         if str(request.url) == edition:
             return httpx.Response(
-                200, text=f'<main><a href="{REPO_URL}/tree/main">Context Stack</a></main>',
+                200,
+                text=f'<main><a href="{REPO_URL}/tree/main">Context Stack</a></main>',
             )
-        return httpx.Response(200, text=(
-            f'<article class="post-card"><a href="{edition}">AINews on RAG</a>'
-            '<time datetime="2026-11-28T20:00:00Z"></time></article>'
-        ))
+        return httpx.Response(
+            200,
+            text=(
+                f'<article class="post-card"><a href="{edition}">AINews on RAG</a>'
+                '<time datetime="2026-11-28T20:00:00Z"></time></article>'
+            ),
+        )
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         rows = collect_discovery(source, AT, client, [], frozenset())
 
-    mention, = [row for row in rows if row.repository]
+    (mention,) = [row for row in rows if row.repository]
     assert mention.repository == SLUG and mention.url == REPO_URL
     assert mention.evidence.source_url == edition
     assert mention.evidence.published_at == "2026-11-28T20:00:00Z"
@@ -251,20 +307,33 @@ def test_ainews_mentions_reference_the_exact_repository_and_the_edition():
 
 def test_hot_repo_is_promoted_immediately_and_hn_discussion_counts_as_evidence(tmp_path):
     config = load_config()
-    config = config.model_copy(update={
-        "watchlist": config.watchlist.model_copy(update={"sitemaps": [], "repositories": []}),
-        "sources": config.sources.model_copy(update={"sources": [
-            source for source in config.sources.sources
-            if source.id in {"github_trending", "hacker_news_algolia"}
-        ]}),
-    })
+    config = config.model_copy(
+        update={
+            "watchlist": config.watchlist.model_copy(update={"sitemaps": [], "repositories": []}),
+            "sources": config.sources.model_copy(
+                update={
+                    "sources": [
+                        source
+                        for source in config.sources.sources
+                        if source.id in {"github_trending", "hacker_news_algolia"}
+                    ]
+                }
+            ),
+        }
+    )
     hn_story = {
-        "url": REPO_URL, "title": "Show HN: RAG for LLM workflows",
-        "objectID": "123", "points": 150, "num_comments": 56,
+        "url": REPO_URL,
+        "title": "Show HN: RAG for LLM workflows",
+        "objectID": "123",
+        "points": 150,
+        "num_comments": 56,
     }
     unrelated = {
-        "url": "https://example.org/ceo", "title": "Tech CEO resignation and AI",
-        "objectID": "456", "points": 260, "num_comments": 56,
+        "url": "https://example.org/ceo",
+        "title": "Tech CEO resignation and AI",
+        "objectID": "456",
+        "points": 260,
+        "num_comments": 56,
     }
 
     def respond(request):
@@ -285,10 +354,11 @@ def test_hot_repo_is_promoted_immediately_and_hn_discussion_counts_as_evidence(t
     rows = collect_ecosystem(config, store, AT, transport=httpx.MockTransport(respond))
     snapshot = build_ecosystem(config, rows)
     only_github = build_ecosystem(
-        config, [row for row in rows if row.source_id == "github_trending"],
+        config,
+        [row for row in rows if row.source_id == "github_trending"],
     )
-    tool, = snapshot["tools"]
-    event, = snapshot["events"]
+    (tool,) = snapshot["tools"]
+    (event,) = snapshot["events"]
     assert tool["repository"] == SLUG and tool["verification_status"] == "verified_hot"
     assert tool["stars_delta"] == 1234 and tool["delta_window"] == "day"
     assert "HN 共振" in tool["why_trending"] and "56 条评论" in tool["why_trending"]
@@ -296,22 +366,32 @@ def test_hot_repo_is_promoted_immediately_and_hn_discussion_counts_as_evidence(t
     assert len(tool["highlights"]) >= 2 and "readme" not in tool
     assert event["signal_kind"] == "trending_surge" and event["tool_id"] == tool["id"]
     assert {proof["source_url"] for proof in event["evidence"]} >= {
-        REPO_URL, "https://news.ycombinator.com/item?id=123",
-        "https://github.com/trending?since=daily", "https://github.com/trending?since=weekly",
+        REPO_URL,
+        "https://news.ycombinator.com/item?id=123",
+        "https://github.com/trending?since=daily",
+        "https://github.com/trending?since=weekly",
     }
-    public = EcosystemFile.model_validate({
-        "schema_version": 1, "domain": "ai", "snapshot_id": "radar",
-        "snapshot_date": str(AT.date()), "generated_at": utc_time(AT), **snapshot,
-    })
+    public = EcosystemFile.model_validate(
+        {
+            "schema_version": 1,
+            "domain": "ai",
+            "snapshot_id": "radar",
+            "snapshot_date": str(AT.date()),
+            "generated_at": utc_time(AT),
+            **snapshot,
+        }
+    )
     assert public.tools[0].stars == 18450 and public.events[0].highlights == tool["highlights"]
 
 
 def test_verification_quota_failure_preserves_trending_as_degraded_discovery(tmp_path):
     config = load_config()
-    config = config.model_copy(update={
-        "watchlist": config.watchlist.model_copy(update={"sitemaps": [], "repositories": []}),
-        "sources": config.sources.model_copy(update={"sources": [trending_source()]}),
-    })
+    config = config.model_copy(
+        update={
+            "watchlist": config.watchlist.model_copy(update={"sitemaps": [], "repositories": []}),
+            "sources": config.sources.model_copy(update={"sources": [trending_source()]}),
+        }
+    )
 
     def respond(request):
         if request.url.path == "/trending":
@@ -319,7 +399,7 @@ def test_verification_quota_failure_preserves_trending_as_degraded_discovery(tmp
         return httpx.Response(403, headers={"X-RateLimit-Remaining": "0"})
 
     store = EcosystemStore(tmp_path / "state.db")
-    result, = collect_ecosystem(config, store, AT, transport=httpx.MockTransport(respond))
+    (result,) = collect_ecosystem(config, store, AT, transport=httpx.MockTransport(respond))
     assert (result.status, result.issue_code) == ("degraded", "rate_limited")
     assert result.signals[0].stars_delta == 1234
     assert not build_ecosystem(config, [result])["events"]
@@ -328,11 +408,17 @@ def test_verification_quota_failure_preserves_trending_as_degraded_discovery(tmp
 def test_llm_veto_is_cached_across_publications_and_does_not_hide_rules_only(tmp_path):
     from frontier_pulse.pipeline.llm import LLM
 
-    checked = repo_signal().model_copy(update={
-        "stars": 18450, "stars_delta": 300, "delta_window": "day", "readme": README,
-        "tool_url": REPO_URL, "event_kind": "capability",
-        "evidence": repo_signal().evidence.model_copy(update={"kind": "primary"}),
-    })
+    checked = repo_signal().model_copy(
+        update={
+            "stars": 18450,
+            "stars_delta": 300,
+            "delta_window": "day",
+            "readme": README,
+            "tool_url": REPO_URL,
+            "event_kind": "capability",
+            "evidence": repo_signal().evidence.model_copy(update={"kind": "primary"}),
+        }
+    )
     config = load_config()
     rows = (SourceResult(source_id="github_trending", observed_at=AT, signals=(checked,)),)
     store = EcosystemStore(tmp_path / "state.db")
@@ -340,9 +426,20 @@ def test_llm_veto_is_cached_across_publications_and_does_not_hide_rules_only(tmp
 
     def respond(request):
         calls.append(request)
-        return httpx.Response(200, json={"choices": [{"message": {"content": (
-            '{"items":[{"repository":"lab/context-stack","keep":false}]}'
-        )}}]})
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": (
+                                '{"items":[{"repository":"lab/context-stack","keep":false}]}'
+                            )
+                        }
+                    }
+                ]
+            },
+        )
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         llm = LLM(client, "https://llm.example.com/v1", "test-key", "test-model")
@@ -353,7 +450,8 @@ def test_llm_veto_is_cached_across_publications_and_does_not_hide_rules_only(tmp
 
 
 def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative(
-    tmp_path, monkeypatch,
+    tmp_path,
+    monkeypatch,
 ):
     from contextlib import contextmanager
 
@@ -361,15 +459,22 @@ def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative
     from frontier_pulse.pipeline.llm import LLM
 
     source = repo_signal()
-    checked = source.model_copy(update={
-        "stars": 18450, "stars_delta": 640, "delta_window": "week", "readme": README,
-        "tool_url": REPO_URL, "event_kind": "capability",
-        "evidence": source.evidence.model_copy(update={"kind": "primary"}),
-    })
+    checked = source.model_copy(
+        update={
+            "stars": 18450,
+            "stars_delta": 640,
+            "delta_window": "week",
+            "readme": README,
+            "tool_url": REPO_URL,
+            "event_kind": "capability",
+            "evidence": source.evidence.model_copy(update={"kind": "primary"}),
+        }
+    )
     db = tmp_path / "state.db"
     store = EcosystemStore(db)
-    store.save("ai", AT, [SourceResult(source_id="github_trending", observed_at=AT,
-                                       signals=(checked,))])
+    store.save(
+        "ai", AT, [SourceResult(source_id="github_trending", observed_at=AT, signals=(checked,))]
+    )
     reviews = []
 
     def respond(request):
@@ -380,13 +485,20 @@ def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative
         reviews.append(inputs["items"][0]["repository"])
         assert "max_tokens" not in payload
         assert "Streams grounded answers" in inputs["items"][0]["readme"]
-        reply = {"items": [{
-            "repository": SLUG, "keep": True, "summary_zh": "为模型应用构建本地文档检索",
-            "verdict": "适合需要原文定位的知识库",
-            "why_trending": "本周 +100,000 ★",
-            "highlights": ["支持本地增量索引", "答案可链接原文段落"],
-            "category_id": "open_source_frameworks", "value_score": 90,
-        }]}
+        reply = {
+            "items": [
+                {
+                    "repository": SLUG,
+                    "keep": True,
+                    "summary_zh": "为模型应用构建本地文档检索",
+                    "verdict": "适合需要原文定位的知识库",
+                    "why_trending": "本周 +100,000 ★",
+                    "highlights": ["支持本地增量索引", "答案可链接原文段落"],
+                    "category_id": "open_source_frameworks",
+                    "value_score": 90,
+                }
+            ]
+        }
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
 
     @contextmanager
@@ -399,7 +511,7 @@ def test_publication_uses_configured_llm_but_measured_numbers_stay_authoritative
     root = tmp_path / "published"
     publisher.publish([load_config()], db, root, use_llm=True)
     payload = json.loads((root / "ecosystem/latest.json").read_bytes())
-    tool, = payload["tools"]
+    (tool,) = payload["tools"]
     assert reviews == [SLUG]
     assert tool["summary"] == "为模型应用构建本地文档检索"
     assert tool["highlights"] == ["支持本地增量索引", "答案可链接原文段落"]
@@ -413,22 +525,41 @@ def test_recent_official_articles_survive_empty_sitemap_diff_and_age_out(tmp_pat
     source = load_config().watchlist.sitemaps[0]
     url = "https://www.anthropic.com/news/runtime"
     proof = Evidence(
-        source_id=source.id, source_url=url, observed_at=utc_time(AT), published_at=utc_time(AT),
-        external_id=url, kind="primary",
+        source_id=source.id,
+        source_url=url,
+        observed_at=utc_time(AT),
+        published_at=utc_time(AT),
+        external_id=url,
+        kind="primary",
     )
     official = Signal(
-        url=url, tool_url="https://www.anthropic.com/", name=source.name, title="New agent runtime",
-        summary="A new sandboxed runtime for executing agent workflows.", event_kind="capability",
+        url=url,
+        tool_url="https://www.anthropic.com/",
+        name=source.name,
+        title="New agent runtime",
+        summary="A new sandboxed runtime for executing agent workflows.",
+        event_kind="capability",
         evidence=proof,
     )
-    placeholder = official.model_copy(update={
-        "url": url + "-placeholder", "summary": "官方站点新增该页面（Sitemap）。",
-        "evidence": proof.model_copy(update={"source_url": url + "-placeholder"}),
-    })
+    placeholder = official.model_copy(
+        update={
+            "url": url + "-placeholder",
+            "summary": "官方站点新增该页面（Sitemap）。",
+            "evidence": proof.model_copy(update={"source_url": url + "-placeholder"}),
+        }
+    )
     store = EcosystemStore(tmp_path / "state.db")
-    store.save("ai", AT, [SourceResult(
-        source_id=source.id, observed_at=AT, signals=(official, placeholder),
-    )])
+    store.save(
+        "ai",
+        AT,
+        [
+            SourceResult(
+                source_id=source.id,
+                observed_at=AT,
+                signals=(official, placeholder),
+            )
+        ],
+    )
     for elapsed in (11, 12, 13):
         day = AT + timedelta(days=elapsed)
         store.save("ai", day, [SourceResult(source_id=source.id, observed_at=day)])
@@ -451,8 +582,12 @@ def test_watchlist_collapses_stable_patches_into_last_substantive_release():
 
     def release(version, days, body):
         url = f"{root}/releases/tag/{version}"
-        return {"tag_name": version, "html_url": url, "published_at": utc_time(
-            AT - timedelta(days=days)), "body": body}
+        return {
+            "tag_name": version,
+            "html_url": url,
+            "published_at": utc_time(AT - timedelta(days=days)),
+            "body": body,
+        }
 
     records = [
         release("v2.2.0-rc.1", 0, "- Experimental process reuse for worktrees"),
@@ -462,14 +597,21 @@ def test_watchlist_collapses_stable_patches_into_last_substantive_release():
         release("v2.0.8", 2, "- Fixes a bug with resume timeouts"),
         release("v2.1.0", 9, "- Introduces working directory reuse"),
     ]
-    with httpx.Client(transport=httpx.MockTransport(
-        lambda _: httpx.Response(200, json=records)
-    )) as client:
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=records))
+    ) as client:
         rows = collect_repository(tracked, AT, client)
-    built = build_ecosystem(config, [SourceResult(
-        source_id=tracked.id, observed_at=AT, signals=rows,
-    )])
-    event, = built["events"]
+    built = build_ecosystem(
+        config,
+        [
+            SourceResult(
+                source_id=tracked.id,
+                observed_at=AT,
+                signals=rows,
+            )
+        ],
+    )
+    (event,) = built["events"]
     assert event["version"] == "v2.1.2" and event["signal_kind"] == "release_highlight"
     assert event["metrics_summary"] == "合并同周 1 个小补丁"
     assert event["highlights"] == [
@@ -477,7 +619,8 @@ def test_watchlist_collapses_stable_patches_into_last_substantive_release():
         "Adds support for opening the log from the worktree",
     ]
     assert {proof["source_url"] for proof in event["evidence"]} == {
-        f"{root}/releases/tag/v2.1.2", f"{root}/releases/tag/v2.1.1",
+        f"{root}/releases/tag/v2.1.2",
+        f"{root}/releases/tag/v2.1.1",
     }
 
 
@@ -553,9 +696,7 @@ def test_review_repositories_batches_llm_calls_handles_mixed_case_and_partial_fa
 
     with httpx.Client(transport=httpx.MockTransport(fake_complete)) as client:
         llm = LLM(client, "https://llm.example/v1", "test-key", "deepseek-v4.1-flash-1017")
-        reviewed = review_repositories(
-            repos, config.taxonomy.ecosystem_categories, llm, store
-        )
+        reviewed = review_repositories(repos, config.taxonomy.ecosystem_categories, llm, store)
 
     assert sorted(batch_sizes) == [2, 3]
     chinese_hits = [
@@ -601,8 +742,14 @@ def test_collect_ecosystem_backfills_sitemap_when_baseline_has_only_placeholders
     store.save(
         scoped.domain,
         AT - timedelta(days=1),
-        [SourceResult(source_id=sitemap.id, observed_at=AT - timedelta(days=1),
-                      signals=(placeholder,), sitemap={url: "2026-11-28"})],
+        [
+            SourceResult(
+                source_id=sitemap.id,
+                observed_at=AT - timedelta(days=1),
+                signals=(placeholder,),
+                sitemap={url: "2026-11-28"},
+            )
+        ],
         [],
     )
 
@@ -614,8 +761,9 @@ def test_collect_ecosystem_backfills_sitemap_when_baseline_has_only_placeholders
             200,
             headers={"Content-Type": "text/html"},
             text=(
-                '<title>Claude Real Release</title>'
+                "<title>Claude Real Release</title>"
                 '<meta name="description" content="Introduces verified agent tooling.">'
+                '<meta name="publication_date" content="2026-11-27">'
             ),
         )
 
@@ -624,3 +772,4 @@ def test_collect_ecosystem_backfills_sitemap_when_baseline_has_only_placeholders
     assert len(built["events"]) == 1
     assert built["events"][0]["title"] == "Claude Real Release"
     assert built["events"][0]["signal_kind"] == "official_update"
+    assert built["events"][0]["evidence"][0]["published_at"] == "2026-11-27T00:00:00Z"

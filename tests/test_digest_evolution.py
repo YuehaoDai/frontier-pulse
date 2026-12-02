@@ -137,6 +137,26 @@ def _latest(root):
     return json.loads((root / "digest/latest.json").read_bytes())
 
 
+def test_same_day_digest_replaces_an_ecosystem_item_missing_from_the_rebuilt_events(tmp_path):
+    cfg = load_config()
+    root, db = tmp_path / "data", tmp_path / "state.db"
+    _codex_story(db, cfg, NOW, "Codex v1.3.0", version="v1.3.0")
+    _codex_story(db, cfg, NOW, "OpenAI adds agent routing")
+    publish([cfg], db, root)
+    original = {row["title"]: row for row in _latest(root)["items"]}
+    assert original.keys() == {"Codex v1.3.0", "OpenAI adds agent routing"}
+
+    _codex_story(db, cfg, NOW + timedelta(hours=1), "Codex v1.4.0", version="v1.4.0")
+    publish([cfg], db, root)
+
+    current = json.loads((root / "ecosystem/latest.json").read_bytes())
+    events = {event["title"]: event["id"] for event in current["events"]}
+    assert original["Codex v1.3.0"]["related"]["record_id"] not in events.values()
+    items = {row["title"]: row["related"]["record_id"] for row in _latest(root)["items"]}
+    assert "Codex v1.3.0" not in items
+    assert items["Codex v1.4.0"] == events["Codex v1.4.0"]
+
+
 def test_cross_source_evolution_uses_backfilled_legacy_items_and_skips_alpha(tmp_path):
     cfg = load_config()
     root, db = tmp_path / "data", tmp_path / "state.db"
@@ -231,8 +251,15 @@ def test_preserved_same_day_digest_links_legacy_items_to_yesterday(tmp_path, exp
     day = archived["snapshot_date"]
     sources = {row.source_id for row in prior.source_health}
     history = load_history(root, {}, cfg.domain, day)
+    ecosystem = json.loads((root / "ecosystem/latest.json").read_bytes())
     preserved = _preserved_same_day_digest(
-        root, prior, day, today + timedelta(hours=1), sources, history,
+        root,
+        prior,
+        day,
+        today + timedelta(hours=1),
+        sources,
+        history,
+        ecosystem_event_ids={event["id"] for event in ecosystem["events"]},
     )
     snapshot = read_snapshot({**archived, **preserved}, path, prior.timezone, sources)
     rows = {row.module: row for row in snapshot.items if row.module in expected}
@@ -436,7 +463,11 @@ def test_deterministic_delta_shortens_both_quotes_at_word_boundaries():
     )
     summary = "Today records updated scores across several independent evaluation tracks " * 3
     prior = DigestMilestoneRef(
-        date="2026-11-28", snapshot_id="prev", item_id="old", title=title, summary="Old score.",
+        date="2026-11-28",
+        snapshot_id="prev",
+        item_id="old",
+        title=title,
+        summary="Old score.",
     )
     item = Candidate(
         id="new",

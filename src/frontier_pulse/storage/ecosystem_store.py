@@ -139,26 +139,59 @@ class EcosystemStore:
         return SourceResult.model_validate_json(row[0]) if row else None
 
     def recent_signals(
-        self, domain: str, source_ids: Sequence[str], start: datetime, end: datetime,
+        self,
+        domain: str,
+        source_ids: Sequence[str],
+        start: datetime,
+        end: datetime,
+        *,
+        include_sitemaps: bool = False,
     ) -> list[SourceResult]:
+        """Read recent signals and optionally the successful sitemap baseline history."""
         if not source_ids:
             return []
         placeholders = ", ".join("?" for _ in source_ids)
+        start_stamp = _stamp(start)
         with self._connect() as db:
-            return [
+            recent = [
                 SourceResult.model_validate_json(row[0])
                 for row in db.execute(
                     f"""
-                    SELECT json_remove(s.result_json, '$.sitemap')
+                    SELECT CASE WHEN ? THEN s.result_json
+                                ELSE json_remove(s.result_json, '$.sitemap') END
                     FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
                     WHERE r.domain = ? AND r.observed_at BETWEEN ? AND ?
                     AND s.source_id IN ({placeholders}) AND s.status != 'failed'
-                    AND json_array_length(s.result_json, '$.signals') > 0
+                    AND (json_array_length(s.result_json, '$.signals') > 0 OR (
+                        ? AND s.status = 'ok' AND json_type(s.result_json, '$.sitemap') = 'object'
+                    ))
                     ORDER BY r.observed_at DESC, r.run_id DESC, s.source_id
                     """,
-                    (domain, _stamp(start), _stamp(end), *source_ids),
+                    (
+                        include_sitemaps,
+                        domain,
+                        start_stamp,
+                        _stamp(end),
+                        *source_ids,
+                        include_sitemaps,
+                    ),
                 )
             ]
+            if include_sitemaps:
+                for source_id in source_ids:
+                    anchor = db.execute(
+                        """
+                        SELECT json_remove(s.result_json, '$.signals')
+                        FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
+                        WHERE r.domain = ? AND s.source_id = ? AND r.observed_at < ?
+                        AND s.status = 'ok' AND json_type(s.result_json, '$.sitemap') = 'object'
+                        ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
+                        """,
+                        (domain, source_id, start_stamp),
+                    ).fetchone()
+                    if anchor is not None:
+                        recent.append(SourceResult.model_validate_json(anchor[0]))
+            return recent
 
     def read_evaluation(self, key: str) -> dict | None:
         with self._connect() as db:

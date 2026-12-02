@@ -2,11 +2,12 @@
 
 import asyncio
 import gzip
+import json
 import re
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from html.parser import HTMLParser
 from io import BytesIO
 from urllib.parse import unquote, urljoin, urlsplit
@@ -20,6 +21,7 @@ from ...publication.schema import Evidence
 from .http import MAX_BODY, CollectionError
 from .models import Signal, SourceResult
 
+SITEMAP_WINDOW = timedelta(days=14)
 _COLD_LIMIT = 5
 _MAX_SITEMAPS = 128
 _PAGE_LIMIT = 25
@@ -37,6 +39,8 @@ class _PageHead(HTMLParser):
         super().__init__()
         self.head_done = False
         self.title_parts: list[str] | None = None
+        self.json_ld_parts: list[str] | None = None
+        self.json_ld_published_at: str | None = None
         self.fields: dict[str, str] = {}
 
     def handle_starttag(self, tag, attrs):
@@ -46,19 +50,29 @@ class _PageHead(HTMLParser):
             return
         if tag == "title":
             self.title_parts = []
+        if tag == "script" and self.json_ld_published_at is None:
+            media_type = dict(attrs).get("type") or ""
+            if media_type.strip().casefold() == "application/ld+json":
+                self.json_ld_parts = []
         if tag == "meta":
             values = dict(attrs)
             key = (
-                values.get("property") or values.get("name") or values.get("itemprop") or ""
-            ).strip().casefold()
+                (values.get("property") or values.get("name") or values.get("itemprop") or "")
+                .strip()
+                .casefold()
+            )
             if key in {"description", "og:title", "og:description", *_PUBLISHED_FIELDS}:
                 value = clean_text(values.get("content"), 180 if key == "og:title" else 500)
                 if value:
                     self.fields.setdefault(key, value)
 
     def handle_data(self, data):
-        if self.title_parts is not None and not self.head_done:
+        if self.head_done:
+            return
+        if self.title_parts is not None:
             self.title_parts.append(data)
+        if self.json_ld_parts is not None:
+            self.json_ld_parts.append(data)
 
     def handle_endtag(self, tag):
         if tag == "title" and self.title_parts is not None and not self.head_done:
@@ -66,12 +80,33 @@ class _PageHead(HTMLParser):
             if title:
                 self.fields.setdefault("title", title)
             self.title_parts = None
+        if tag == "script" and self.json_ld_parts is not None:
+            self.json_ld_published_at = _json_ld_published_at("".join(self.json_ld_parts))
+            self.json_ld_parts = None
         if tag == "head":
             self.head_done = True
 
 
+def _json_ld_published_at(raw: str) -> str | None:
+    try:
+        nodes = deque([json.loads(raw)])
+    except (ValueError, RecursionError):
+        return None
+    while nodes:
+        node = nodes.popleft()
+        if isinstance(node, dict):
+            if published := upstream_time(node.get("datePublished")):
+                return published
+            nodes.append(node.get("@graph"))
+        elif isinstance(node, list):
+            nodes.extend(node)
+    return None
+
+
 async def _page_metadata(
-    client: httpx.AsyncClient, url: str, excluded: frozenset[str],
+    client: httpx.AsyncClient,
+    url: str,
+    excluded: frozenset[str],
 ) -> dict[str, str]:
     host = _host(url)
     try:
@@ -85,12 +120,13 @@ async def _page_metadata(
                         continue
                     content_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
                     if not response.is_success or content_type.strip() not in {
-                        "text/html", "application/xhtml+xml",
+                        "text/html",
+                        "application/xhtml+xml",
                     }:
                         return {}
                     body = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=4096):
-                        body.extend(chunk[:_PAGE_BYTES - len(body)])
+                        body.extend(chunk[: _PAGE_BYTES - len(body)])
                         if len(body) >= _PAGE_BYTES:
                             break
                     parser = _PageHead()
@@ -98,16 +134,21 @@ async def _page_metadata(
                     parser.close()
                     fields = parser.fields
                     published = next(
-                        (value for key in _PUBLISHED_FIELDS
-                         if (value := upstream_time(fields.get(key)))),
-                        None,
+                        (
+                            value
+                            for key in _PUBLISHED_FIELDS
+                            if (value := upstream_time(fields.get(key)))
+                        ),
+                        parser.json_ld_published_at,
                     )
                     return {
-                        key: value for key, value in (
+                        key: value
+                        for key, value in (
                             ("title", fields.get("og:title") or fields.get("title")),
                             ("summary", fields.get("og:description") or fields.get("description")),
                             ("published_at", published),
-                        ) if value
+                        )
+                        if value
                     }
     except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, LookupError, OSError):
         pass
@@ -117,13 +158,17 @@ async def _page_metadata(
 async def _read_pages(urls, excluded, transport) -> dict[str, dict[str, str]]:
     slots = asyncio.Semaphore(6)
     async with httpx.AsyncClient(
-        transport=transport, timeout=_PAGE_TIMEOUT, follow_redirects=False,
+        transport=transport,
+        timeout=_PAGE_TIMEOUT,
+        follow_redirects=False,
         headers={
             "User-Agent": "FrontierPulse/0.1 (public ecosystem tracker)",
-            "Accept": "text/html, application/xhtml+xml", "Accept-Encoding": "identity",
+            "Accept": "text/html, application/xhtml+xml",
+            "Accept-Encoding": "identity",
             "Range": f"bytes=0-{_PAGE_BYTES - 1}",
         },
     ) as client:
+
         async def read(url):
             async with slots:
                 return await _page_metadata(client, url, excluded)
@@ -137,11 +182,26 @@ def enrich_sitemap_pages(
     sitemaps: list[Sitemap],
     excluded: frozenset[str],
     transport: httpx.AsyncBaseTransport | None = None,
+    *,
+    retries: dict[str, list[Signal]] | None = None,
 ) -> tuple[SourceResult, ...]:
     hosts = {source.id: _host(str(source.url)) for source in sitemaps}
+    pending = {}
+    if retries:
+        for result in results:
+            if result.status == "failed" or result.source_id not in retries:
+                continue
+            current_urls = {public_url(row.url) for row in result.signals}
+            pending[result.source_id] = tuple(
+                row for row in retries[result.source_id] if public_url(row.url) not in current_urls
+            )
     eligible = sorted(
-        ((row.revision or "", row.url) for result in results for row in result.signals
-         if row.summary in _UNENRICHED and hosts.get(result.source_id) == _host(row.url)),
+        (
+            (row.revision or "", row.url)
+            for result in results
+            for row in (*result.signals, *pending.get(result.source_id, ()))
+            if row.summary in _UNENRICHED and hosts.get(result.source_id) == _host(row.url)
+        ),
         reverse=True,
     )
     urls = list(dict.fromkeys(url for _, url in eligible))[:_PAGE_LIMIT]
@@ -160,8 +220,20 @@ def enrich_sitemap_pages(
         return row.model_copy(update=fields)
 
     return tuple(
-        result.model_copy(update={"signals": tuple(enrich(row) for row in result.signals)})
-        if result.source_id in hosts else result
+        result.model_copy(
+            update={
+                "signals": (
+                    *(enrich(row) for row in result.signals),
+                    *(
+                        recovered
+                        for row in pending.get(result.source_id, ())
+                        if (recovered := enrich(row)).summary not in _UNENRICHED
+                    ),
+                )
+            }
+        )
+        if result.source_id in hosts
+        else result
         for result in results
     )
 
@@ -194,6 +266,14 @@ def _host(value: str) -> str:
     return (urlsplit(value).hostname or "").removeprefix("www.")
 
 
+def _stale_lastmod(lastmod: str | None, cutoff: datetime) -> bool:
+    if lastmod is None:
+        return False
+    if len(lastmod) == 10:
+        return date.fromisoformat(lastmod) < cutoff.date()
+    return datetime.fromisoformat(lastmod) < cutoff
+
+
 def is_sitemap_article(source: Sitemap, url: str) -> bool:
     path = urlsplit(url).path.rstrip("/")
     for prefix in source.path_prefixes:
@@ -210,28 +290,23 @@ def _diff(
     source: Sitemap,
     observed_at: datetime,
     pages: dict[str, str | None],
-    previous: dict[str, str | None] | None,
+    previous: Collection[str] | None,
 ) -> tuple[Signal, ...]:
-    changed = [
+    cutoff = observed_at.astimezone(UTC) - SITEMAP_WINDOW
+    additions = [
         (url, lastmod)
         for url, lastmod in pages.items()
         if is_sitemap_article(source, url)
-        and (previous is None or url not in previous or (lastmod and previous[url] != lastmod))
+        and (previous is None or (url not in previous and not _stale_lastmod(lastmod, cutoff)))
     ]
-    changed.sort(key=lambda row: (row[1] or "", row[0]), reverse=True)
+    additions.sort(key=lambda row: (row[1] or "", row[0]), reverse=True)
     if previous is None:
-        changed = changed[:_COLD_LIMIT]
+        additions = additions[:_COLD_LIMIT]
+    summary = _FIRST_SEEN if previous is None else _NEW_PAGE
     output = []
-    for url, lastmod in changed:
+    for url, lastmod in additions:
         segment = unquote(urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
         title = clean_text(segment.replace("-", " "), 180) or source.name
-        summary = (
-            _FIRST_SEEN
-            if previous is None
-            else _NEW_PAGE
-            if url not in previous
-            else _UPDATED_PAGE
-        )
         output.append(
             Signal(
                 url=url,
@@ -259,7 +334,7 @@ def collect_sitemap(
     source: Sitemap,
     observed_at: datetime,
     get: Callable[[str], bytes],
-    previous: dict[str, str | None] | None,
+    previous: Collection[str] | None,
 ) -> SourceResult:
     root_url = str(source.url)
     visited = {public_url(root_url)}

@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from gzip import compress
+from json import dumps
 
 import httpx
 import pytest
@@ -13,12 +14,19 @@ def test_sitemap_omits_indexes_and_team_pages_from_cold_start_article_budget():
     from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap
 
     sitemap = load_config().watchlist.sitemaps[0]
-    pages = [("/news", "28"), ("/research/team/alignment", "26"),
-             ("/research/model-inference", "25")]
-    xml = "<urlset>" + "".join(
-        f"<url><loc>https://www.anthropic.com{path}</loc><lastmod>2026-11-{day}</lastmod></url>"
-        for path, day in pages
-    ) + "</urlset>"
+    pages = [
+        ("/news", "28"),
+        ("/research/team/alignment", "26"),
+        ("/research/model-inference", "25"),
+    ]
+    xml = (
+        "<urlset>"
+        + "".join(
+            f"<url><loc>https://www.anthropic.com{path}</loc><lastmod>2026-11-{day}</lastmod></url>"
+            for path, day in pages
+        )
+        + "</urlset>"
+    )
     result = collect_sitemap(sitemap, NOW, lambda _: xml.encode(), None)
     assert [row.url for row in result.signals] == [
         "https://www.anthropic.com/research/model-inference",
@@ -30,12 +38,17 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
     from frontier_pulse.storage.ecosystem_store import EcosystemStore
 
     config = load_config()
-    config = config.model_copy(update={
-        "watchlist": config.watchlist.model_copy(update={
-            "sitemaps": config.watchlist.sitemaps[:2], "repositories": [],
-        }),
-        "sources": config.sources.model_copy(update={"sources": []}),
-    })
+    config = config.model_copy(
+        update={
+            "watchlist": config.watchlist.model_copy(
+                update={
+                    "sitemaps": config.watchlist.sitemaps[:2],
+                    "repositories": [],
+                }
+            ),
+            "sources": config.sources.model_copy(update={"sources": []}),
+        }
+    )
     requested = []
     first = True
 
@@ -53,24 +66,35 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
         assert request.headers["range"] == "bytes=0-49151"
         assert "authorization" not in request.headers
         if request.url.path.endswith("17"):
-            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
-                '<html><head><title>Fallback Title</title><meta property="og:title" '
-                'content="Model API &amp; Release"><meta name="description" content="fallback">'
-                '<meta property="og:description" content="A 128K context window and JSON output">'
-                '<meta property="article:published_time" content="2026-11-28T09:00:00Z">'
-                '</head></html>'
-            ))
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html"},
+                text=(
+                    '<html><head><title>Fallback Title</title><meta property="og:title" '
+                    'content="Model API &amp; Release"><meta name="description" content="fallback">'
+                    '<meta property="og:description" '
+                    'content="A 128K context window and JSON output">'
+                    '<meta property="article:published_time" content="2026-11-28T09:00:00Z">'
+                    "</head></html>"
+                ),
+            )
         if request.url.path.endswith("16"):
-            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
-                " " * 49152 + "<title>Too far into the document</title>"
-            ))
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html"},
+                text=(" " * 49152 + "<title>Too far into the document</title>"),
+            )
         if request.url.path.endswith("15"):
             raise httpx.ReadTimeout("unavailable")
         if request.url.path.endswith("14"):
-            return httpx.Response(200, headers={"Content-Type": "text/html"}, text=(
-                '<title>Official SDK Update</title>'
-                '<meta name="description" content="Adds batching">'
-            ))
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html"},
+                text=(
+                    "<title>Official SDK Update</title>"
+                    '<meta name="description" content="Adds batching">'
+                ),
+            )
         return httpx.Response(404)
 
     store = EcosystemStore(tmp_path / "sitemap.sqlite3")
@@ -94,6 +118,58 @@ def test_collect_enriches_new_sitemap_pages_with_a_shared_bounded_budget(tmp_pat
         signal = pages[f"https://www.anthropic.com/news/entry-{suffix}"]
         assert (signal.title, signal.summary) == expected
         assert signal.evidence.source_url == signal.url
+
+
+@pytest.mark.parametrize(
+    "json_ld",
+    [
+        {"datePublished": "2026-11-19T08:00:00+02:00"},
+        {"@graph": [{"@type": "Organization"}, {"datePublished": "2026-11-19T08:00:00+02:00"}]},
+        [{"datePublished": "invalid"}, {"datePublished": "2026-11-19T08:00:00+02:00"}],
+    ],
+    ids=["object", "graph", "list"],
+)
+def test_json_ld_publication_time_keeps_old_sitemap_articles_out_of_digest(json_ld):
+    from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap, enrich_sitemap_pages
+    from frontier_pulse.pipeline.digest_candidates import build_candidates
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+
+    config = load_config()
+    source = config.watchlist.sitemaps[0]
+    url = "https://www.anthropic.com/news/agent-runtime"
+    xml = f"<urlset><url><loc>{url}</loc></url></urlset>".encode()
+    result = collect_sitemap(source, NOW, lambda _: xml, {})
+    page = (
+        "<head><title>New agent runtime</title>"
+        '<meta name="description" content="A sandboxed runtime for agent workflows.">'
+        '<script type="application/ld+json">{malformed</script>'
+        f'<script type="application/ld+json">{dumps(json_ld)}</script></head>'
+    )
+    (enriched,) = enrich_sitemap_pages(
+        (result,),
+        [source],
+        frozenset(),
+        httpx.MockTransport(
+            lambda _: httpx.Response(
+                200,
+                text=page,
+                headers={
+                    "Content-Type": "text/html",
+                },
+            )
+        ),
+    )
+    (signal,) = enriched.signals
+    assert signal.evidence.published_at == "2026-11-19T06:00:00Z"
+    ecosystem = build_ecosystem(config, [enriched])
+    assert len(ecosystem["events"]) == 1
+    contents = {
+        "benchmarks": {"cohorts": []},
+        "extensions": {"extensions": [], "ranking_groups": []},
+        "ecosystem": ecosystem,
+    }
+    candidates, _ = build_candidates(contents, {"cohorts": []}, set(), {source.id}, NOW)
+    assert not candidates
 
 
 def test_ecosystem_topics_and_digest_drop_noise_even_with_primary_evidence():
@@ -121,17 +197,34 @@ def test_ecosystem_topics_and_digest_drop_noise_even_with_primary_evidence():
     source = "anthropic_sitemap"
     for i, (title, summary, _) in enumerate(cases):
         url = f"https://www.anthropic.com/news/topic-{i}"
-        proof = Evidence(source_id=source, source_url=url, observed_at="2026-11-28T00:00:00Z",
-                         published_at=None, external_id=url, kind="primary")
-        signals.append(Signal(
-            url=url, tool_url="https://www.anthropic.com/", name="Lab", title=title,
-            summary=summary, evidence=proof, event_kind="capability",
-        ))
-        candidates.append(Candidate(id=f"item-{i}", module="ecosystem", title=title,
-                                    summary=summary, evidence=(proof,)))
+        proof = Evidence(
+            source_id=source,
+            source_url=url,
+            observed_at="2026-11-28T00:00:00Z",
+            published_at=None,
+            external_id=url,
+            kind="primary",
+        )
+        signals.append(
+            Signal(
+                url=url,
+                tool_url="https://www.anthropic.com/",
+                name="Lab",
+                title=title,
+                summary=summary,
+                evidence=proof,
+                event_kind="capability",
+            )
+        )
+        candidates.append(
+            Candidate(
+                id=f"item-{i}", module="ecosystem", title=title, summary=summary, evidence=(proof,)
+            )
+        )
     config = load_config()
-    ecosystem = build_ecosystem(config, [SourceResult(source_id=source, observed_at=NOW,
-                                                      signals=tuple(signals))])
+    ecosystem = build_ecosystem(
+        config, [SourceResult(source_id=source, observed_at=NOW, signals=tuple(signals))]
+    )
     expected = {title: category for title, _, category in cases if category}
     assert {row["title"]: row["category_id"] for row in ecosystem["events"]} == expected
     digest = score_candidates(candidates, config.preferences.model_copy(update={"daily_limit": 10}))
@@ -142,18 +235,26 @@ def test_verified_watchlist_tools_use_topic_and_news_is_not_a_tool():
     from frontier_pulse.pipeline.ecosystem import build_ecosystem
 
     result = _result(
-        "vercel_skills_repo", "https://github.com/vercel-labs/skills/releases/tag/v1.7.6", "v1.7.6",
+        "vercel_skills_repo",
+        "https://github.com/vercel-labs/skills/releases/tag/v1.7.6",
+        "v1.7.6",
     )
     release = result.signals[0]
-    release = release.model_copy(update={
-        "name": "vercel-labs/skills", "event_kind": "release", "version": "v1.7.6",
-        "summary": "Installer skips missing project directories in copy mode.",
-        "evidence": release.evidence.model_copy(update={"kind": "primary"}),
-    })
-    signals = [result.model_copy(update={"signals": (release,)}),
-               _result("smol_ai_news", "https://www.latent.space/p/ai-news", "Week in review")]
+    release = release.model_copy(
+        update={
+            "name": "vercel-labs/skills",
+            "event_kind": "release",
+            "version": "v1.7.6",
+            "summary": "Installer skips missing project directories in copy mode.",
+            "evidence": release.evidence.model_copy(update={"kind": "primary"}),
+        }
+    )
+    signals = [
+        result.model_copy(update={"signals": (release,)}),
+        _result("smol_ai_news", "https://www.latent.space/p/ai-news", "Week in review"),
+    ]
     tools = build_ecosystem(load_config(), signals)["tools"]
-    tool, = tools
+    (tool,) = tools
     assert (tool["name"], tool["category_id"]) == ("vercel-labs/skills", "mcp_skills")
 
 
@@ -191,8 +292,166 @@ def test_index_gzip_lastmod_diff_and_cold_start_cap():
     pages["https://www.anthropic.com/news/article-1"] = "2026-11-28"
     pages["https://www.anthropic.com/research/new-paper"] = "2026-11-28"
     changed = collect_sitemap(sitemap, NOW + timedelta(days=1), get, cold.sitemap)
-    assert {s.url.rsplit("/", 1)[-1] for s in changed.signals} == {"article-1", "new-paper"}
+    assert [s.url.rsplit("/", 1)[-1] for s in changed.signals] == ["new-paper"]
+    assert changed.sitemap["https://www.anthropic.com/news/article-1"] == "2026-11-28"
     assert collect_sitemap(sitemap, NOW, get, changed.sitemap).signals == ()
+
+
+@pytest.mark.parametrize("lastmod", ["2026-11-13", "2026-11-14T01:00:00+02:00"])
+def test_sitemap_omits_new_urls_with_old_lastmod_from_incremental_signals(lastmod):
+    from frontier_pulse.collectors.ecosystem.sitemap import collect_sitemap
+
+    sitemap = load_config().watchlist.sitemaps[0]
+    root = "https://www.anthropic.com/news"
+    xml = (
+        f"<urlset><url><loc>{root}/restored</loc><lastmod>{lastmod}</lastmod></url>"
+        f"<url><loc>{root}/at-cutoff</loc><lastmod>2026-11-14T00:00:00Z</lastmod></url>"
+        f"<url><loc>{root}/undated</loc></url></urlset>"
+    ).encode()
+    result = collect_sitemap(sitemap, NOW, lambda _: xml, {})
+    assert {row.url for row in result.signals} == {f"{root}/at-cutoff", f"{root}/undated"}
+    assert f"{root}/restored" in result.sitemap
+
+
+def _sitemap_run(source, at, pages, articles=()):
+    from frontier_pulse.collectors.ecosystem.models import Signal, SourceResult
+    from frontier_pulse.public_data import utc_time
+    from frontier_pulse.publication.schema import Evidence
+
+    return SourceResult(
+        source_id=source.id,
+        observed_at=at,
+        sitemap=pages,
+        signals=tuple(
+            Signal(
+                url=url,
+                name=source.name,
+                title=url.rsplit("/", 1)[-1],
+                summary=summary,
+                event_kind="capability",
+                evidence=Evidence(
+                    source_id=source.id,
+                    source_url=url,
+                    observed_at=utc_time(at),
+                    published_at=None,
+                    external_id=url,
+                    kind="primary",
+                ),
+            )
+            for url, summary in articles
+        ),
+    )
+
+
+def test_official_history_filters_sitemap_churn_using_earlier_baselines(tmp_path):
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem
+    from frontier_pulse.storage.ecosystem_store import EcosystemStore
+
+    config = load_config()
+    source = config.watchlist.sitemaps[0]
+    root = "https://www.anthropic.com/news"
+    old = f"{root}/legacy-runtime"
+    restored = f"{root}/restored-runtime"
+    new = f"{root}/new-runtime"
+    store = EcosystemStore(tmp_path / "state.db")
+    batches = (
+        _sitemap_run(source, NOW - timedelta(days=15), {old: "2024-10-01"}),
+        _sitemap_run(source, NOW - timedelta(days=3), {restored: None}),
+        _sitemap_run(source, NOW - timedelta(days=2), {}),
+        _sitemap_run(
+            source,
+            NOW - timedelta(days=1),
+            {old: "2026-11-27", restored: None, new: None},
+            (
+                (old + "?utm_source=fixture", "An older API with support for streaming."),
+                (restored, "An earlier runtime release with sandbox support."),
+                (new, "Introduces a batch API for parallel inference."),
+            ),
+        ),
+    )
+    for result in batches:
+        store.save(config.domain, result.observed_at, [result])
+
+    # A recent attempt may also arrive directly from the publication selector.
+    ecosystem = build_ecosystem(config, [batches[-1]], as_of=NOW, store=store)
+    assert [event["evidence"][0]["source_url"] for event in ecosystem["events"]] == [new]
+
+
+def test_collect_retries_only_unenriched_new_sitemap_articles(tmp_path):
+    from frontier_pulse.pipeline.ecosystem import build_ecosystem, collect_ecosystem
+    from frontier_pulse.storage.ecosystem_store import EcosystemStore
+
+    config = load_config()
+    source = config.watchlist.sitemaps[0]
+    config = config.model_copy(
+        update={
+            "sources": config.sources.model_copy(update={"sources": []}),
+            "watchlist": config.watchlist.model_copy(
+                update={"sitemaps": [source], "repositories": []}
+            ),
+        }
+    )
+    root = "https://www.anthropic.com/news"
+    old = f"{root}/old-release"
+    legacy_update = f"{root}/lastmod-event-without-saved-baseline"
+    missed = f"{root}/missed-release"
+    enriched = f"{root}/enriched-release"
+    pages = dict.fromkeys([old, legacy_update, missed, enriched])
+    placeholder = "官方站点新增该页面（Sitemap）。"
+    store = EcosystemStore(tmp_path / "state.db")
+    first, previous = NOW - timedelta(days=2), NOW - timedelta(days=1)
+    store.save(config.domain, first, [_sitemap_run(source, first, {old: None})])
+    store.save(
+        config.domain,
+        previous,
+        [
+            _sitemap_run(
+                source,
+                previous,
+                pages,
+                (
+                    (old, placeholder),
+                    (legacy_update, "官方站点更新该页面的修改时间（Sitemap）。"),
+                    (missed, placeholder),
+                    (enriched, "Introduces a streaming inference API."),
+                ),
+            )
+        ],
+    )
+    requests = []
+
+    def respond(request):
+        if request.url.path == "/sitemap.xml":
+            xml = "".join(f"<url><loc>{url}</loc></url>" for url in pages)
+            return httpx.Response(200, text=f"<urlset>{xml}</urlset>")
+        requests.append(str(request.url))
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/html"},
+            text=(
+                "<head><title>New reasoning model API</title>"
+                '<meta name="description" '
+                'content="Adds structured tool calls and output streaming.">'
+                '<meta property="article:published_time" content="2026-11-26T12:00:00Z"></head>'
+            ),
+        )
+
+    transport = httpx.MockTransport(respond)
+    (result,) = collect_ecosystem(config, store, NOW, transport=transport)
+    assert requests == [missed]
+    (recovered,) = result.signals
+    assert recovered.title == "New reasoning model API"
+    assert recovered.summary == "Adds structured tool calls and output streaming."
+    assert recovered.evidence.observed_at == "2026-11-27T00:00:00Z"
+    assert recovered.evidence.published_at == "2026-11-26T12:00:00Z"
+    assert store.source_history(config.domain, source.id, NOW) == result
+
+    later = NOW + timedelta(days=1)
+    (result,) = collect_ecosystem(config, store, later, transport=transport)
+    assert result.signals == ()
+    assert requests == [missed]
+    events = build_ecosystem(config, [result], store=store)["events"]
+    assert {event["evidence"][0]["source_url"] for event in events} == {enriched, missed}
 
 
 def test_discovery_and_watchlists_are_isolated_and_keep_provenance(tmp_path, monkeypatch):
@@ -315,10 +574,14 @@ def test_new_repository_requires_delay_and_real_growth_before_promotion(tmp_path
         if request.url.path == "/search/repositories":
             return httpx.Response(403)
         if request.url.host == "raw.githubusercontent.com":
-            return httpx.Response(200, text=(
-                "# Astro\n\nIsolates LLM inference in reproducible containers for local workflows."
-                "\nRuns tasks with filesystem isolation and configurable process limits."
-            ))
+            return httpx.Response(
+                200,
+                text=(
+                    "# Astro\n\nIsolates LLM inference in reproducible containers "
+                    "for local workflows."
+                    "\nRuns tasks with filesystem isolation and configurable process limits."
+                ),
+            )
         rescans += 1
         return httpx.Response(
             200,
@@ -374,15 +637,22 @@ def test_cross_source_canonical_repository_url_merges_exact_news_evidence():
 
     trailing = _result("github_trending", "https://github.com/Team/Stack/?utm_source=feed", "Stack")
     verified = trailing.signals[0]
-    verified = verified.model_copy(update={
-        "repository": "team/stack", "summary": "Monitors agent workloads and test runs locally.",
-        "stars": 1400, "stars_delta": 180, "delta_window": "day",
-        "readme": "Runs test suites in isolated workers and summarizes failures by configuration.",
-        "evidence": verified.evidence.model_copy(update={"kind": "primary"}),
-    })
+    verified = verified.model_copy(
+        update={
+            "repository": "team/stack",
+            "summary": "Monitors agent workloads and test runs locally.",
+            "stars": 1400,
+            "stars_delta": 180,
+            "delta_window": "day",
+            "readme": (
+                "Runs test suites in isolated workers and summarizes failures by configuration."
+            ),
+            "evidence": verified.evidence.model_copy(update={"kind": "primary"}),
+        }
+    )
     trailing = trailing.model_copy(update={"signals": (verified,)})
     other = _result("smol_ai_news", "https://github.com/team/stack", "New build engine")
-    tool, = build_ecosystem(load_config(), (trailing, other))["tools"]
+    (tool,) = build_ecosystem(load_config(), (trailing, other))["tools"]
     assert tool["upstream_url"] == "https://github.com/team/stack"
     assert len(tool["evidence"]) == 2
     assert "AINews 同步收录" in tool["why_trending"]

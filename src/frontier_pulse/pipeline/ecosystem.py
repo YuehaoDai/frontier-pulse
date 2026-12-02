@@ -3,7 +3,7 @@
 import hashlib
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from threading import Event
@@ -16,10 +16,15 @@ from ..collectors.ecosystem.discovery import repository_slug
 from ..collectors.ecosystem.github import prerelease, verify_repository
 from ..collectors.ecosystem.http import CollectionError, blocked_hosts, public_client
 from ..collectors.ecosystem.models import Observation, Signal, SourceResult
-from ..collectors.ecosystem.sitemap import is_sitemap_article
+from ..collectors.ecosystem.sitemap import (
+    _UNENRICHED,
+    _UPDATED_PAGE,
+    SITEMAP_WINDOW,
+    is_sitemap_article,
+)
 from ..collectors.extensions.models import ExtensionSourceResult
 from ..config import Cadence, FrontierConfig
-from ..config.models import UNCATEGORIZED, Category
+from ..config.models import UNCATEGORIZED, Category, Sitemap
 from ..public_data import clean_text, public_url, stable_id, utc_time
 from ..publication.schema import Evidence
 from ..storage.ecosystem_store import EcosystemStore
@@ -31,7 +36,6 @@ DEFAULT_DISTANCE = 3
 DEFAULT_RESCAN_DELAY = timedelta(hours=12)
 _RESCAN_WINDOW = timedelta(days=7)
 _RESCAN_LIMIT = 12
-_OFFICIAL_WINDOW = timedelta(days=14)
 _RELEASE_WINDOW = timedelta(days=7)
 _EMPTY_SUMMARY = re.compile(
     r"^(?:公开信源未提供简介|Hacker News 发现线索|已记录一手更新)|"
@@ -40,21 +44,33 @@ _EMPTY_SUMMARY = re.compile(
     re.I,
 )
 _ROUTINE_COMMIT = re.compile(
-    r"^(?:merge (?:pull request|branch)|chore\b|update benchmark results$)", re.I,
+    r"^(?:merge (?:pull request|branch)|chore\b|update benchmark results$)",
+    re.I,
 )
 _PATCH = re.compile(r"^(?:[\w-]+-)?v?(\d+\.\d+)\.[1-9]\d*(?:\+[\w.-]+)?$", re.I)
 _TOPIC_SOURCES = {
-    "claude_code_repo": "coding_agents", "codex_repo": "coding_agents",
-    "opencode_repo": "coding_agents", "paseo_repo": "engineering_architecture",
+    "claude_code_repo": "coding_agents",
+    "codex_repo": "coding_agents",
+    "opencode_repo": "coding_agents",
+    "paseo_repo": "engineering_architecture",
     "frontier_harness_eval_repo": "benchmarks_evaluation",
-    "vercel_skills_repo": "mcp_skills", "mcp_registry_repo": "mcp_skills",
+    "vercel_skills_repo": "mcp_skills",
+    "mcp_registry_repo": "mcp_skills",
     "smol_ai_news": "industry_updates",
 }
 _AI_NEWS = re.compile(r"\b(?:ai|llms?|large language models?|artificial intelligence)\b|人工智能")
-_AI_TOPICS = frozenset({
-    "frontier_models", "coding_agents", "open_source_frameworks", "benchmarks_evaluation",
-    "mcp_skills", "engineering_architecture", "safety_alignment", "industry_updates",
-})
+_AI_TOPICS = frozenset(
+    {
+        "frontier_models",
+        "coding_agents",
+        "open_source_frameworks",
+        "benchmarks_evaluation",
+        "mcp_skills",
+        "engineering_architecture",
+        "safety_alignment",
+        "industry_updates",
+    }
+)
 
 
 def _text(value: str) -> str:
@@ -217,7 +233,8 @@ def _event_category(config: FrontierConfig, row: Signal, tool_category: str) -> 
 
 def _substantive(signal: Signal) -> bool:
     return bool(
-        clean_text(signal.title) and clean_text(signal.summary)
+        clean_text(signal.title)
+        and clean_text(signal.summary)
         and not _EMPTY_SUMMARY.search(signal.summary)
         and not _ROUTINE_COMMIT.search(signal.title)
         and not is_editorial_noise(signal.title, signal.summary)
@@ -234,8 +251,12 @@ def _repository(row: Signal) -> str | None:
 
 def _community(rows: Sequence[Signal], extensions: tuple[Evidence, ...] = ()) -> Community:
     hn = max(
-        (row for row in rows if row.evidence.source_id == "hacker_news_algolia"
-         and ((row.counter or 0) >= 30 or (row.comments or 0) >= 15)),
+        (
+            row
+            for row in rows
+            if row.evidence.source_id == "hacker_news_algolia"
+            and ((row.counter or 0) >= 30 or (row.comments or 0) >= 15)
+        ),
         key=lambda row: (row.counter or 0, row.comments or 0, row.url, row.evidence.source_url),
         default=None,
     )
@@ -248,7 +269,8 @@ def _community(rows: Sequence[Signal], extensions: tuple[Evidence, ...] = ()) ->
 
 
 def _extensions_by_repo(
-    results: Sequence[ExtensionSourceResult], at: datetime,
+    results: Sequence[ExtensionSourceResult],
+    at: datetime,
 ) -> dict[str, tuple[Evidence, ...]]:
     sources: dict[str, dict[str, Evidence]] = {}
     for result in results:
@@ -259,48 +281,103 @@ def _extensions_by_repo(
             slug = repository_slug(item.repo_url) if item.repo_url else None
             if not url or not slug:
                 continue
-            sources.setdefault(slug, {}).setdefault(result.source_id, Evidence(
-                source_id=result.source_id, source_url=url, observed_at=utc_time(item.observed_at),
-                external_id=None, published_at=None, kind="discovery",
-            ))
+            sources.setdefault(slug, {}).setdefault(
+                result.source_id,
+                Evidence(
+                    source_id=result.source_id,
+                    source_url=url,
+                    observed_at=utc_time(item.observed_at),
+                    external_id=None,
+                    published_at=None,
+                    kind="discovery",
+                ),
+            )
     return {slug: tuple(proofs.values()) for slug, proofs in sources.items()}
+
+
+def _sitemap_first_seen(
+    results: Sequence[SourceResult],
+    at: datetime,
+) -> dict[str, dict[str, datetime]]:
+    known_urls: dict[str, dict[str, datetime]] = {}
+    for result in sorted(results, key=lambda row: row.observed_at):
+        if result.observed_at > at or result.status != "ok" or result.sitemap is None:
+            continue
+        known = known_urls.setdefault(result.source_id, {})
+        for url in result.sitemap:
+            if url not in known and (key := public_url(url)):
+                known.setdefault(key, result.observed_at)
+    return known_urls
+
+
+def _new_sitemap_signals(
+    sources: dict[str, Sitemap],
+    results: Iterable[SourceResult],
+    known_urls: dict[str, dict[str, datetime]],
+    at: datetime,
+) -> Iterator[tuple[str, Signal]]:
+    start = at - SITEMAP_WINDOW
+    for result in results:
+        source = sources.get(result.source_id)
+        if source is None or not start <= result.observed_at <= at:
+            continue
+        known = known_urls.get(result.source_id, {})
+        for row in result.signals:
+            if (
+                row.evidence.kind != "primary"
+                or not row.event_kind
+                or row.summary == _UPDATED_PAGE
+                or not (url := public_url(row.url))
+                or not is_sitemap_article(source, url)
+            ):
+                continue
+            # A successful retry keeps the observation from the original collection.
+            observed = datetime.fromisoformat(row.evidence.observed_at)
+            first_seen = known.get(url)
+            if start <= observed <= result.observed_at and (
+                first_seen is None or first_seen >= observed
+            ):
+                yield url, row
 
 
 def _official_signals(config, results, store, at) -> list[Signal]:
     sources = {source.id: source for source in config.watchlist.sitemaps}
-    start = at - _OFFICIAL_WINDOW
-    history = store.recent_signals(config.domain, sorted(sources), start, at) if store else ()
+    start = at - SITEMAP_WINDOW
+    history = (
+        store.recent_signals(config.domain, sorted(sources), start, at, include_sitemaps=True)
+        if store
+        else ()
+    )
+    attempts = (*results, *history)
+    known_urls = _sitemap_first_seen(attempts, at)
     articles = {}
-    for result in (*results, *history):
-        source = sources.get(result.source_id)
-        if source is None:
+    for url, row in _new_sitemap_signals(sources, attempts, known_urls, at):
+        if not _substantive(row) or not start <= _event_time(row) <= at:
             continue
-        for row in result.signals:
-            if (
-                row.evidence.kind != "primary" or not row.event_kind or not _substantive(row)
-                or not is_sitemap_article(source, row.url) or not start <= _event_time(row) <= at
-            ):
-                continue
-            key = public_url(row.url)
-            previous = articles.get(key)
-            if previous is not None and datetime.fromisoformat(
-                row.evidence.observed_at
-            ) <= datetime.fromisoformat(previous.evidence.observed_at):
-                continue
-            publisher = f"https://{urlsplit(str(source.url)).netloc}/"
-            articles[key] = row.model_copy(update={"tool_url": publisher, "name": source.name})
+        previous = articles.get(url)
+        if previous is not None and datetime.fromisoformat(
+            row.evidence.observed_at
+        ) <= datetime.fromisoformat(previous.evidence.observed_at):
+            continue
+        source = sources[row.evidence.source_id]
+        publisher = f"https://{urlsplit(str(source.url)).netloc}/"
+        articles[url] = row.model_copy(update={"tool_url": publisher, "name": source.name})
     return list(articles.values())
 
 
 def _release_bundle(rows: list[Signal]) -> tuple[Signal, list[str], str | None, list[Evidence]]:
-    newest, *older = sorted(rows, key=lambda row: (_event_time(row), row.version or "",
-                                                    row.url), reverse=True)
+    newest, *older = sorted(
+        rows, key=lambda row: (_event_time(row), row.version or "", row.url), reverse=True
+    )
     branch = _PATCH.fullmatch(newest.version or "")
     folded = {
-        row.version: row for row in older
-        if row.version != newest.version and branch
+        row.version: row
+        for row in older
+        if row.version != newest.version
+        and branch
         and (patch := _PATCH.fullmatch(row.version or ""))
-        and patch[1] == branch[1] and _event_time(newest) - _event_time(row) <= _RELEASE_WINDOW
+        and patch[1] == branch[1]
+        and _event_time(newest) - _event_time(row) <= _RELEASE_WINDOW
     }
     sources = {}
     for row in (newest, *folded.values()):
@@ -313,10 +390,18 @@ def _release_bundle(rows: list[Signal]) -> tuple[Signal, list[str], str | None, 
 
 
 def _official_event(
-    config, row, group, tool_id, category, signal_kind, extra_evidence=(), **details,
+    config,
+    row,
+    group,
+    tool_id,
+    category,
+    signal_kind,
+    extra_evidence=(),
+    **details,
 ) -> dict:
     related = [
-        other.evidence for other in group
+        other.evidence
+        for other in group
         if public_url(other.url) == public_url(row.url) and other.evidence.kind == "discovery"
     ]
     return {
@@ -351,15 +436,29 @@ def build_ecosystem(
     publishers = {row.id for row in config.watchlist.sitemaps}
     watchlist = {row.id: row.repo.casefold() for row in config.watchlist.repositories}
     extension_proof = _extensions_by_repo(extensions, at)
-    signals = [signal for row in results if row.observed_at <= at for signal in row.signals
-               if row.source_id not in publishers]
+    signals = [
+        signal
+        for row in results
+        if row.observed_at <= at
+        for signal in row.signals
+        if row.source_id not in publishers
+    ]
     signals.extend(_official_signals(config, results, store, at))
     groups = _groups(signals, simhash_distance)
     hot_by_group = {}
     for i, group in enumerate(groups):
-        hot = next((row for row in group if row.readme and row.repository and row.stars is not None
-                    and row.evidence.kind == "primary"
-                    and not is_editorial_noise(row.title, row.summary)), None)
+        hot = next(
+            (
+                row
+                for row in group
+                if row.readme
+                and row.repository
+                and row.stars is not None
+                and row.evidence.kind == "primary"
+                and not is_editorial_noise(row.title, row.summary)
+            ),
+            None,
+        )
         if hot:
             same_repo = [row for row in group if _repository(row) == hot.repository]
             community = _community(same_repo, extension_proof.get(hot.repository, ()))
@@ -367,7 +466,10 @@ def build_ecosystem(
                 hot_by_group[i] = HotRepository(hot, community, _category(config, [hot]))
 
     assessments = review_repositories(
-        list(hot_by_group.values()), config.taxonomy.ecosystem_categories, llm, store,
+        list(hot_by_group.values()),
+        config.taxonomy.ecosystem_categories,
+        llm,
+        store,
     )
     tools, events = [], []
     for i, group in enumerate(groups):
@@ -375,10 +477,14 @@ def build_ecosystem(
         repo = hot_by_group.get(i)
         report = assessments.get(repo.signal.repository) if repo else None
         release_rows = [
-            row for row in group if row.event_kind and row.evidence.kind == "primary"
+            row
+            for row in group
+            if row.event_kind
+            and row.evidence.kind == "primary"
             and row.evidence.source_id in watchlist
             and watchlist[row.evidence.source_id] == _repository(row)
-            and not prerelease(row.version or "") and _substantive(row)
+            and not prerelease(row.version or "")
+            and _substantive(row)
         ]
         bundle = _release_bundle(release_rows) if release_rows else None
         if report and not report["keep"]:
@@ -392,46 +498,83 @@ def build_ecosystem(
         proof = [canonical.evidence]
         if repo:
             proof.extend(repo.community.evidence)
-            proof.extend(row.evidence for row in group if _repository(row) == canonical.repository
-                         and row.evidence.source_id == "github_trending")
+            proof.extend(
+                row.evidence
+                for row in group
+                if _repository(row) == canonical.repository
+                and row.evidence.source_id == "github_trending"
+            )
         if official:
             urls = {public_url(row.url) for row in official}
             proof.extend(row.evidence for row in group if public_url(row.url) in urls)
         tool = {
-            "id": tool_id, "name": clean_text(canonical.name) or clean_text(canonical.title),
+            "id": tool_id,
+            "name": clean_text(canonical.name) or clean_text(canonical.title),
             "category_id": category,
             "summary": report["summary_zh"] if report else clean_text(canonical.summary),
-            "upstream_url": identity, "relations": [], "evidence": merge_evidence(proof),
+            "upstream_url": identity,
+            "relations": [],
+            "evidence": merge_evidence(proof),
         }
         if bundle:
             newest, notes, metrics, folded_proof = bundle
             tool.update(repository=_repository(newest), verification_status="official_release")
-            events.append(_official_event(
-                config, newest, group, tool_id, category, "release_highlight", folded_proof,
-                highlights=notes or None, metrics_summary=metrics,
-            ))
-        if repo and report:
-            tool.update({
-                field: getattr(canonical, field) for field in (
-                    "repository", "stars", "stars_delta", "delta_window", "forks",
-                    "language", "license", "topics", "pushed_at",
+            events.append(
+                _official_event(
+                    config,
+                    newest,
+                    group,
+                    tool_id,
+                    category,
+                    "release_highlight",
+                    folded_proof,
+                    highlights=notes or None,
+                    metrics_summary=metrics,
                 )
-            })
+            )
+        if repo and report:
             tool.update(
-                verification_status="verified_hot", verdict=report["verdict"],
-                why_trending=report["why_trending"], highlights=report["highlights"],
+                {
+                    field: getattr(canonical, field)
+                    for field in (
+                        "repository",
+                        "stars",
+                        "stars_delta",
+                        "delta_window",
+                        "forks",
+                        "language",
+                        "license",
+                        "topics",
+                        "pushed_at",
+                    )
+                }
+            )
+            tool.update(
+                verification_status="verified_hot",
+                verdict=report["verdict"],
+                why_trending=report["why_trending"],
+                highlights=report["highlights"],
                 momentum_score=repo.score(report["value_score"]),
             )
-            events.append({
-                "id": stable_id("event", tool_id, "trending_surge"),
-                "tool_id": tool_id, "kind": "capability", "version": None,
-                "title": f"{tool['name']} 的 GitHub 热点异动",
-                "summary": report["summary_zh"], "category_id": category,
-                "evidence": tool["evidence"], "signal_kind": "trending_surge",
-                "highlights": report["highlights"], "metrics_summary": repo.metrics_summary,
-            })
-        events.extend(_official_event(config, row, group, tool_id, category, "official_update")
-                      for row in official)
+            events.append(
+                {
+                    "id": stable_id("event", tool_id, "trending_surge"),
+                    "tool_id": tool_id,
+                    "kind": "capability",
+                    "version": None,
+                    "title": f"{tool['name']} 的 GitHub 热点异动",
+                    "summary": report["summary_zh"],
+                    "category_id": category,
+                    "evidence": tool["evidence"],
+                    "signal_kind": "trending_surge",
+                    "highlights": report["highlights"],
+                    "metrics_summary": repo.metrics_summary,
+                }
+            )
+        events.extend(
+            _official_event(config, row, group, tool_id, category, "official_update")
+            for row in official
+        )
         tools.append(tool)
     return {
         "tools": sorted(tools, key=lambda row: row["id"]),
@@ -440,13 +583,21 @@ def build_ecosystem(
 
 
 def _verify_hot_repositories(
-    config, base: tuple[SourceResult, ...], store, at, rescan_after, client,
+    config,
+    base: tuple[SourceResult, ...],
+    store,
+    at,
+    rescan_after,
+    client,
 ) -> tuple[tuple[SourceResult, ...], list[Observation]]:
     source = next((row for row in base if row.source_id == "github_trending"), None)
     if source is None or source.status == "failed":
         return base, []
-    known = {row.identity: row for row in store.observations(config.domain)
-             if row.source_id == source.source_id and row.last_seen_at <= at}
+    known = {
+        row.identity: row
+        for row in store.observations(config.domain)
+        if row.source_id == source.source_id and row.last_seen_at <= at
+    }
     by_repo: dict[str, list[Signal]] = {}
     for result in base:
         for row in result.signals:
@@ -472,11 +623,16 @@ def _verify_hot_repositories(
                 earlier_stars = previous.signal.counter
         if sample_stars is not None or previous:
             observations[slug] = Observation(
-                source_id=source.source_id, identity=slug, signal=baseline,
-                first_seen_at=first_seen, last_seen_at=at,
+                source_id=source.source_id,
+                identity=slug,
+                signal=baseline,
+                first_seen_at=first_seen,
+                last_seen_at=at,
             )
         if (
-            gain_strength(leader) < 1 and earlier_stars is not None and sample_stars is not None
+            gain_strength(leader) < 1
+            and earlier_stars is not None
+            and sample_stars is not None
             and sample_stars - earlier_stars >= 80
         ):
             leader = leader.model_copy(
@@ -513,9 +669,12 @@ def _verify_hot_repositories(
     for row in checked:
         if row.repository in observations:
             observation = observations[row.repository]
-            observations[row.repository] = observation.model_copy(update={
-                "status": "confirmed", "last_checked_at": at,
-            })
+            observations[row.repository] = observation.model_copy(
+                update={
+                    "status": "confirmed",
+                    "last_checked_at": at,
+                }
+            )
     fields = {"signals": (*source.signals, *checked)}
     if limited.is_set():
         fields.update(status="degraded", issue_code="rate_limited")
@@ -523,21 +682,25 @@ def _verify_hot_repositories(
     return tuple(refreshed if row is source else row for row in base), list(observations.values())
 
 
-def _has_recent_official(
-    config: FrontierConfig, store: EcosystemStore, sitemap, at: datetime,
-) -> bool:
-    start = at - _OFFICIAL_WINDOW
-    for result in store.recent_signals(config.domain, [sitemap.id], start, at):
-        for row in result.signals:
-            if (
-                row.evidence.kind == "primary"
-                and row.event_kind
-                and _substantive(row)
-                and is_sitemap_article(sitemap, row.url)
-                and start <= _event_time(row) <= at
-            ):
-                return True
-    return False
+def _sitemap_retries(
+    sources: dict[str, Sitemap],
+    history: Sequence[SourceResult],
+    known_urls: dict[str, dict[str, datetime]],
+    at: datetime,
+) -> dict[str, list[Signal]]:
+    pending: dict[tuple[str, str], Signal] = {}
+    enriched: set[tuple[str, str]] = set()
+    for url, row in _new_sitemap_signals(sources, reversed(history), known_urls, at):
+        key = row.evidence.source_id, url
+        if row.summary in _UNENRICHED:
+            pending.setdefault(key, row)
+        else:
+            enriched.add(key)
+    retries: dict[str, list[Signal]] = {}
+    for key, row in pending.items():
+        if key not in enriched:
+            retries.setdefault(row.evidence.source_id, []).append(row)
+    return retries
 
 
 def collect_ecosystem(
@@ -551,22 +714,37 @@ def collect_ecosystem(
 ) -> tuple[SourceResult, ...]:
     if rescan_after <= timedelta(0):
         raise ValueError("rescan delay must be positive")
-    baselines = {}
-    for sitemap in config.watchlist.sitemaps:
-        previous = store.source_history(config.domain, sitemap.id, at, successful=True)
-        if (
-            previous is not None
-            and previous.sitemap is not None
-            and (not previous.sitemap or _has_recent_official(config, store, sitemap, at))
-        ):
-            baselines[sitemap.id] = previous.sitemap
+    sitemaps = {source.id: source for source in config.watchlist.sitemaps}
+    history = store.recent_signals(
+        config.domain,
+        sorted(sitemaps),
+        at - SITEMAP_WINDOW,
+        at,
+        include_sitemaps=True,
+    )
+    known_urls = _sitemap_first_seen(history, at)
+    # A quiet window still has a baseline, including URLs absent from the latest sitemap.
+    baselines = {source_id: set(urls) for source_id, urls in known_urls.items()}
+    retries = _sitemap_retries(sitemaps, history, known_urls, at)
     excluded = blocked_hosts(config)
     with public_client(excluded, transport) as client:
         base = collect_sources(
-            config, at, client, baselines, excluded, cadence, transport=transport,
+            config,
+            at,
+            client,
+            baselines,
+            excluded,
+            cadence,
+            transport=transport,
+            sitemap_retries=retries,
         )
         results, observations = _verify_hot_repositories(
-            config, base, store, at, rescan_after, client,
+            config,
+            base,
+            store,
+            at,
+            rescan_after,
+            client,
         )
     store.save(config.domain, at, results, observations)
     return results

@@ -1,91 +1,77 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-02 · 2026-12-02T09:58:16.943526Z
+ai · 2026-12-04 · 2026-12-04T02:02:30.775998Z
 
 研判模式 jev_plus_llm
 
-初筛 28 条 · 注入拦截 0 条 · 低相关 7 条 · 规则降级 0 条
+初筛 20 条 · 注入拦截 0 条 · 低相关 4 条 · 规则降级 0 条
 
 ## 当日总评
 
-当日最值得关注的是固件安全与 Agent 工具链两条线：Anthropic 借助内部研究模型协助修补 EDK II 中一个存在 18 年的漏洞，并把「修复抵达部署机器需数月」的滞后性摆上台面；Mistral 与 AWS 则分别推进多模态嵌入（Clipstral）与自研推理芯片、开放权重编码模型。Agent 侧的变化集中在可审计性：Firecrawl 的 MCP 接入、CLI-Anything 的 CLI harness 与图表 Skill 都扩展了 Agent 能产出的真实文件类型，但来源多为社区热榜，权限与网络访问仍需复核。
+当日变化集中在生态接入与 Agent 运行治理两端：GLM-5.4 进入 Mistral Cloud、OpenAI 把 dots 推向全球 ChatGPT Plus 并扩展 Salesforce 工作流插件，模型与助手的分发面继续扩大。与此同时，Anthropic 给出用蜜罐 token 加推理钩子约束越权 Agent 的检测思路，Claude Code 与 Pydantic AI 则分别在企业侧策略下发和运行上下文注入上做小幅推进。多数条目仅有一手页面或仓库条目、缺少评测与性能数据，实用性判断需以官方技术文档和自查为准。
 
-## 1. Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞
+## 1. Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent
 
-Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。（74.95 分）
+Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。（63.00 分）
 
-服务器固件位于启动链最底层，一旦被利用难以从操作系统侧检测和清除，影响的是数据中心运维、硬件厂商与固件供应链安全团队。实际处置前需核对上游补丁状态、自家机型所用固件版本，以及「数月到达」这一滞后期内的临时缓解手段。
+面向部署自主 Agent 的平台与安全团队：蜜罐 token 提供了低成本越权信号，推理钩子把信号变成阻断动作；落地前需确认钩子是否覆盖全部工具调用路径、误报会不会中断正常任务。
 
-[anthropic\_sitemap](<https://www.anthropic.com/research/server-firmware-vulnerability>)
+演进脉络 · 2026-12-02 [Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞](<https://www.anthropic.com/research/server-firmware-vulnerability>) · 2026-12-02 报道「Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞」，本期记录「We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed…」。
 
-## 2. Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离
+[anthropic\_sitemap](<https://www.anthropic.com/research/honeytokens>)
 
-Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方复测确认。（66.50 分）
+## 2. GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文
 
-多语言转录加说话人分离是会议记录、客服质检与字幕流水线的核心环节，直接决定下游检索与摘要的可用性。选型时应针对目标语种与真实音质（噪声、口音、重叠说话）做小样本复测，并核对实时场景下的延迟与计费口径。
+Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判断：需要长上下文或图像输入且已在用 Mistral Cloud 的团队可先做小流量验证，再决定是否迁移现有模型链路。（55.50 分）
 
-[mistral\_sitemap](<https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive>)
+影响在 Mistral Cloud 上选型的应用团队：百万级上下文会改变检索与分块策略的设计前提，图像输入则决定能否合并视觉与文本流水线；上线前需核实实际可用上下文长度、计费方式与数据驻留条款。
 
-## 3. Mistral 发布 Clipstral：1.2B 开放权重多模态嵌入模型，统一图像、视频与多语言文本
+演进脉络 · 2026-12-02 [Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离](<https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive>) · 2026-12-02 报道「Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离」，本期记录「Mistral Cloud now offers GLM-5.4 featuring advanced reasoning, image input support, and a 1M-token…」。
 
-Mistral 发布开放权重的多模态嵌入模型 Clipstral，参数量 1.2B，将图像、视频与多语言文本映射到统一嵌入空间，官方强调部署快速灵活。材料未给出检索基准（如 Recall@k、MTEB 或视频检索指标）的具体分数、支持的语言清单与最大输入长度，因此跨模态检索质量需在自有数据上复核。（66.50 分）
+[mistral\_sitemap](<https://mistral.ai/news/glm-5-4>)
 
-统一嵌入空间让图片、视频与多语言文本可以共用一套向量索引，简化多模态检索与去重的架构。1.2B 的规模也使其可自托管，适合对数据驻留有要求的内容平台；采纳前要验证的是目标模态组合下的检索质量与索引成本。
+## 3. Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位
 
-[mistral\_sitemap](<https://mistral.ai/news/mistral-multimodal-embed>)
+Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布前不宜据此做选型决策。（54.25 分）
 
-## 4. Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端
+影响做具身智能、机器人与三维场景理解的开源团队：grounding 能力决定模型能否直接驱动下游动作或标注流程；采用前需核实权重开放程度、许可条款与 3D 基准成绩。
 
-Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容性数据，生产切换前应核对现有会话数据的迁移路径与并发写入行为。（63.30 分）
+[huggingface\_blog\_sitemap](<https://huggingface.co/blog/allenai/molmo3>)
 
-会话持久化直接决定 Agent 能否跨进程恢复上下文、做审计回放；支持 Postgres 与 MongoDB 意味着可以复用既有数据库运维体系，而不必为 SQLite 单机文件另立备份方案。升级方需要重点验证的是改名带来的破坏性改动，以及多实例并发下的会话一致性。
+## 4. Claude Code v2.1.336：企业控制台可下发 hooks 与状态栏设置
 
-[pydantic\_ai\_repo](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0>)
+Claude Code v2.1.336 在组织级托管设置中新增 hooks 与状态栏配置，这些设置来自 Anthropic Enterprise Admin Console，并包含控制台中已保存的 hooks。这意味着管理员可以集中定义客户端行为，而不依赖开发者本机配置。材料未说明设置冲突时的优先级、下发生效时延与回滚方式，因此对现有自定义 hooks 的影响范围仍需在灰度环境中确认。（54.00 分）
 
-## 5. MiniMind：以 PyTorch 原生从零训练约 64M 参数小模型的完整开源链路
+影响企业管理员与使用 Claude Code 的开发团队：hooks 集中下发让行为策略可审计、可统一，但也可能覆盖个人配置；上线前应验证优先级规则与异常 hooks 的熔断手段。
 
-MiniMind 提供一条从零训练约 64M 参数小模型的开源链路，覆盖预训练、SFT、LoRA、DPO/PPO/GRPO 等对齐方法、Tool Use、Agentic RL、蒸馏以及多模态变体，全部以 PyTorch 原生实现。项目未给出上述各阶段在统一评测集上的分数与训练成本对比，因此更适合作为教学与方法复现材料，而非能力基线；引用其效果时需注明所用数据与算力配置。（61.45 分）
+[claude\_code\_repo](<https://github.com/anthropics/claude-code/releases/tag/v2.1.336>)
 
-对想在小算力预算下理解完整后训练流程的团队，这类端到端仓库能显著缩短搭环境的时间，也便于对比 PPO 与 GRPO 等策略在同一模型规模下的行为差异。判断是否可用，要看其数据配方是否公开、训练日志是否可复现，以及 64M 规模的结论能否外推到目标模型尺寸。
+## 5. OpenAI 与 Salesforce 扩大合作：销售、营销与收入运营工作流接入 ChatGPT 和 dots
 
-[github\_trending](<https://github.com/jingyaogong/minimind>) · [github\_trending](<https://github.com/trending?since=daily>)
+OpenAI 与 Salesforce 扩大合作，通过更新后的插件把销售、营销和收入运营（RevOps）工作流引入 ChatGPT 与 dots。材料未说明插件可访问的 Salesforce 对象范围、字段级权限继承方式、写入操作是否需人工确认，也未给出任何效率或准确率数据。有条件判断：把 CRM 读写搬进对话界面能缩短操作路径，但在字段权限与审计日志方案确认前，应限制为只读或低风险写入场景。（50.25 分）
 
-## 6. AWS 推出 Trainium3SR 推理芯片，并更新 Trainium、Graviton 与 Nitro 产品线
+直接影响销售运营与 RevOps 团队的日常操作路径，也把 CRM 数据治理问题推到对话式入口；评估时需核实插件是否遵循 Salesforce 既有权限模型、写操作如何留痕与回退。
 
-AWS 公布了 Trainium3SR 推理芯片，并同期更新 Trainium、Graviton 与 Nitro 系列，官方表述称这些创新建立在十余年的芯片设计积累之上，覆盖从训练 AI 模型到日常云工作负载的场景。可核实的材料仅止于产品命名与定位，未见推理吞吐、每瓦性能、内存带宽或与上一代的对比数据，因此性能提升幅度暂不可判断，需等待官方基准与第三方实测。（60.25 分）
+演进脉络 · 2026-11-29 [ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件](<https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare>) · 2026-11-29 报道「ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件」，本期记录「OpenAI and Salesforce expand their partnership to bring sales, marketing, and revenue operations…」。
 
-自研推理芯片直接影响在 AWS 上部署模型的单位成本与可用区域，对做推理成本优化的平台团队具有选型意义。决策前需要拿到具体代际对比基线、支持的实例规格与框架兼容性，而不是仅凭「更快」的表述。
+[openai\_sitemap](<https://openai.com/index/expanding-our-salesforce-partnership>)
 
-[smol\_ai\_news](<https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip>) · [smol\_ai\_news](<https://latent.space/p/ainews-amazon-ergo-1-1t-a55b-new-us-open-weights-leader-beating-thinky>)
+## 6. OpenAI 将 dots 推向全球 ChatGPT Plus 用户
 
-## 7. CLI-Anything：把软件封装为 Agent 可调用的 CLI harness，并配 CLI-Hub 浏览安装
+OpenAI 宣布 dots 面向全球 ChatGPT Plus 用户开放，定位为可主动执行日常任务、跨应用协作并覆盖家庭与工作场景的助手。材料只给出能力描述，未披露支持的应用清单、跨应用访问所依赖的授权机制、是否需要逐步人工确认，以及任务失败率或延迟指标。有条件判断：主动式助手能减少手动搬运操作，但在缺少权限边界与操作审计说明前，不宜让其接触高权限账号或敏感业务系统。（50.00 分）
 
-CLI-Anything 提出把软件封装成 Agent 可调用的 CLI harness：提供 CLI-Hub 用于浏览和安装社区贡献的 CLI，并通过预览与轨迹循环让 Agent 经命令行产出 CAD、3D 场景、图表等真实文件。材料未说明沙箱隔离方式、命令白名单机制或产物校验流程，社区 CLI 的权限范围也未见审计，因此该路径更适合在受控环境中先行验证。（59.50 分）
+影响 ChatGPT Plus 个人与团队用户的任务委派方式，也影响 IT 管理员对跨应用授权的评估；上线后需验证它能触达哪些应用、凭据如何保存、误操作如何回滚。
 
-相比让模型直接生成二进制产物，走成熟 CLI 能把输出交给经过验证的工具链，降低格式错误率，也让轨迹可回放。采纳前需要确认的是每个社区 CLI 的安装来源可信度、文件系统与网络权限边界，以及失败时 Agent 能否从错误码恢复。
+演进脉络 · 2026-11-29 [ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件](<https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare>) · 2026-11-29 报道「ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件」，本期记录「Dots are now available with ChatGPT Plus worldwide. Get a proactive assistant that handles everyday…」。
 
-[github\_trending](<https://github.com/HKUDS/CLI-Anything>) · [github\_trending](<https://github.com/trending?since=daily>)
+[openai\_sitemap](<https://openai.com/index/bringing-dots-to-more-people-in-chatgpt>)
 
-## 8. Firecrawl：把任意网页清洗为 Markdown，并提供搜索、结构化提取与内置 MCP server
+## 7. Pydantic AI v2.78.0：for\_run 前可注入 workspace 并通过 ctx.workspace 读取
 
-Firecrawl 定位为 Agent 的网页知识接入基础设施：抓取任意网页并清洗为 Markdown，提供搜索与结构化数据提取，内置可供 Agent 调用的 MCP server，同时支持本地单二进制、云端和自托管三种部署形态。材料未给出抓取成功率、并发上限或单页成本等指标，也未见安全审计记录，接入前需自行确认目标站点的 robots 与速率限制、凭据存放方式，以及自托管时的出网策略。（59.00 分）
+Pydantic AI v2.78.0 允许在 for\_run 之前附加由 capability 函数提供的 workspace，使 for\_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出性能影响数据，因此实际收益需在具体框架集成中验证。（47.50 分）
 
-对需要把外部网页转为可检索上下文的 Agent 项目，这类组件决定了上下文质量与运维复杂度；MCP 内置意味着可以较少胶水代码接入既有 Agent 框架。选型时要验证的是清洗后的结构保留程度、失败重试语义，以及把抓取权限交给第三方云服务时的数据边界。
+影响使用 Pydantic AI 构建 Agent 的开发者：上下文注入时机前置后，工具与指令可以在同一 workspace 下读取状态，减少手工透传；升级前需确认现有 for\_run 调用与 ctx 访问路径是否受影响。
 
-[github\_trending](<https://github.com/firecrawl/firecrawl>) · [github\_trending](<https://github.com/trending?since=daily>)
+演进脉络 · 2026-12-02 [Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0>) · 相较 v2.77.0 聚焦 ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端，本次推进在运行前上下文注入：capability 函数可在 for\_run 前提供 workspace 并由 ctx.workspace 读取，属不同方向的增量。
 
-## 9. AWS 发布面向编码与 Agent 的开放权重模型 Amazon Ergo
-
-AWS 推出开放权重 LLM Amazon Ergo，定位为面向编码与 AI Agent 的模型，支持自行定制与任意环境部署，也可在 Amazon Bedrock 上使用。官方以「最快、最强」形容该模型，但材料未给出参数量、许可证条款、上下文长度，以及在 SWE-bench 等公开编码基准上的分数与取样时间，能力宣称目前缺乏可比证据。（56.25 分）
-
-开放权重意味着团队可以自托管并做领域微调，这对数据不能出内网的编码场景很关键；而 Bedrock 路径则降低运维门槛。评估时需先确认许可证是否允许商用与再分发，再在自有任务集上复核编码表现，而非直接采纳营销口径。
-
-[smol\_ai\_news](<https://aws.amazon.com/products/ergo>) · [smol\_ai\_news](<https://latent.space/p/ainews-amazon-ergo-1-1t-a55b-new-us-open-weights-leader-beating-thinky>)
-
-## 10. diagram-design：内置 54 种图表类型的 Agent Skill，输出单文件 HTML+SVG
-
-这是一个 Agent Skill，把自然语言需求转成单文件自包含的 HTML+SVG 图表，内置 54 种图表类型，并可导入站点配色与字体以统一品牌风格。单文件自包含意味着产物便于分发和内嵌，但也意味着样式与脚本全部内联；材料未说明是否引入外部字体或 CDN、是否做过产物安全审计，也没有渲染正确率的统计。（52.75 分）
-
-对需要把分析结论快速变成可交付图表的场景，这类 Skill 减少了在图表库与设计规范之间来回的手工工作。落地前要验证的是复杂数据下的布局稳定性、图表类型与实际需求的覆盖度，以及内联产物在企业环境中的合规性。
-
-[github\_trending](<https://github.com/cathrynlavery/diagram-design>) · [github\_trending](<https://github.com/trending?since=daily>) · [skills\_sh\_trending](<https://www.skills.sh/cathrynlavery/diagram-design/diagram-design>)
+[pydantic\_ai\_repo](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0>)

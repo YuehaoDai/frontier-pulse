@@ -133,7 +133,7 @@ def _status(attempt) -> tuple[str, IssueCode | None]:
         if attempt.http_status is None or attempt.http_status >= 400:
             return "failed", "upstream_unavailable"
         return "failed", "parse_error"
-    if isinstance(attempt, ExtensionSourceResult) and (attempt.has_more or attempt.warnings):
+    if isinstance(attempt, ExtensionSourceResult) and attempt.warnings:
         return ("degraded" if attempt.items else "failed"), "incomplete"
     return "ok", None
 

@@ -28,10 +28,12 @@ _STATE_TABLES = {
 }
 _HISTORY = (
     ("runs", "source_runs", "id", ("benchmark_entries", "source_runs")),
-    ("extension_runs", "extension_source_runs", "run_id", ("extension_runs",)),
-    ("ecosystem_runs", "ecosystem_sources", "run_id", ("ecosystem_sources", "ecosystem_runs")),
+    ("extension_runs", "extension_source_runs", "run_id", ("extension_source_runs",)),
+    ("ecosystem_runs", "ecosystem_sources", "run_id", ("ecosystem_sources",)),
 )
 _KEEP_DAYS = 10
+_EXTENSION_KEEP_DAYS = 9
+_ECOSYSTEM_KEEP_DAYS = 14
 _LEGACY_DESCRIPTIONS = {
     "benchmark_entries": ("raw_metadata",),
     "source_runs": ("error",),
@@ -149,55 +151,109 @@ def _prune(connection: sqlite3.Connection, tables: set[str]) -> None:
         latest = connection.execute(f"SELECT MAX(observed_at) FROM {batch}").fetchone()[0]
         if latest is None:
             continue
-        keep_days = 14 if batch == "ecosystem_runs" else _KEEP_DAYS
+        keep_days = (
+            _ECOSYSTEM_KEEP_DAYS
+            if batch == "ecosystem_runs"
+            else _EXTENSION_KEEP_DAYS
+            if batch == "extension_runs"
+            else _KEEP_DAYS
+        )
         cutoff = (datetime.fromisoformat(latest) - timedelta(days=keep_days)).isoformat(
             timespec="microseconds",
         )
-        connection.execute("CREATE TEMP TABLE discarded (run_id TEXT PRIMARY KEY)")
         connection.execute(
-            f"""
-            INSERT INTO discarded
-            WITH history AS (
-                SELECT r.{identifier} AS run_id, s.status,
-                ROW_NUMBER() OVER (
-                    PARTITION BY r.domain,s.source_id
-                    ORDER BY r.observed_at DESC,r.{identifier} DESC
-                ) AS recent,
-                ROW_NUMBER() OVER (
-                    PARTITION BY r.domain,s.source_id,s.status
-                    ORDER BY r.observed_at DESC,r.{identifier} DESC
-                ) AS recent_status
-                FROM {batch} r JOIN {source} s ON s.run_id=r.{identifier}
-            ),
-            required AS (
-                SELECT run_id FROM history
-                WHERE recent = 1 OR (status = 'ok' AND recent_status <= 2)
-            )
-            SELECT {identifier} FROM {batch}
-            WHERE observed_at < ? AND {identifier} NOT IN (SELECT run_id FROM required)
-            """,
-            (cutoff,),
+            "CREATE TEMP TABLE discarded "
+            "(run_id TEXT NOT NULL, source_id TEXT NOT NULL, PRIMARY KEY (run_id, source_id))"
         )
         if batch == "extension_runs":
-            # Bounded pagination can leave newer attempts degraded. Keep the last complete scan.
-            connection.execute("""
-                DELETE FROM discarded WHERE run_id IN (
-                    SELECT run_id FROM (
-                        SELECT s.run_id, ROW_NUMBER() OVER (
-                            PARTITION BY r.domain, s.source_id
-                            ORDER BY r.observed_at DESC,r.run_id DESC
-                        ) AS recent
-                        FROM extension_source_runs s JOIN extension_runs r USING(run_id)
-                        WHERE s.status='ok' AND s.has_more=0 AND s.warnings_json='[]'
-                    ) WHERE recent=1
+            # Keep the latest clean scan (has_more=True is bounded pagination, not an error)
+            # and collapse same-day duplicate extension scans per source.
+            connection.execute(
+                """
+                INSERT INTO discarded
+                WITH history AS (
+                    SELECT r.run_id, s.source_id, r.observed_at, s.status,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id
+                        ORDER BY r.observed_at DESC, r.run_id DESC
+                    ) AS recent,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id, s.status
+                        ORDER BY r.observed_at DESC, r.run_id DESC
+                    ) AS recent_status,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id, substr(r.observed_at, 1, 10)
+                        ORDER BY r.observed_at DESC, r.run_id DESC
+                    ) AS day_rank
+                    FROM extension_source_runs s JOIN extension_runs r USING (run_id)
+                ),
+                clean_ok AS (
+                    SELECT r.run_id, s.source_id,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id
+                        ORDER BY r.observed_at DESC, r.run_id DESC
+                    ) AS clean_rank
+                    FROM extension_source_runs s JOIN extension_runs r USING (run_id)
+                    WHERE s.status = 'ok' AND s.warnings_json = '[]'
                 )
-            """)
+                SELECT run_id, source_id FROM history
+                WHERE NOT (
+                    recent = 1
+                    OR (status = 'ok' AND recent_status <= 2)
+                    OR (observed_at >= ? AND day_rank = 1)
+                    OR EXISTS (
+                        SELECT 1 FROM clean_ok c
+                        WHERE c.run_id = history.run_id
+                          AND c.source_id = history.source_id
+                          AND c.clean_rank = 1
+                    )
+                )
+                """,
+                (cutoff,),
+            )
+        else:
+            # Collapse duplicate runs on historical UTC days only; keep all runs on the latest
+            # UTC day per domain so same-day digest/ecosystem preservation stays identical.
+            connection.execute(
+                f"""
+                INSERT INTO discarded
+                WITH history AS (
+                    SELECT r.{identifier} AS run_id, s.source_id, r.observed_at, s.status,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id
+                        ORDER BY r.observed_at DESC, r.{identifier} DESC
+                    ) AS recent,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id, s.status
+                        ORDER BY r.observed_at DESC, r.{identifier} DESC
+                    ) AS recent_status,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY r.domain, s.source_id, substr(r.observed_at, 1, 10)
+                        ORDER BY r.observed_at DESC, r.{identifier} DESC
+                    ) AS day_rank,
+                    MAX(substr(r.observed_at, 1, 10)) OVER (PARTITION BY r.domain) AS latest_day
+                    FROM {batch} r JOIN {source} s ON s.run_id = r.{identifier}
+                )
+                SELECT run_id, source_id FROM history
+                WHERE NOT (
+                    recent = 1
+                    OR (status = 'ok' AND recent_status <= 2)
+                    OR substr(observed_at, 1, 10) = latest_day
+                    OR (observed_at >= ? AND day_rank = 1)
+                )
+                """,
+                (cutoff,),
+            )
         for child in children:
             connection.execute(
-                f"DELETE FROM {child} WHERE run_id IN (SELECT run_id FROM discarded)"
+                f"DELETE FROM {child} WHERE EXISTS ("
+                f"SELECT 1 FROM discarded d WHERE d.run_id = {child}.run_id "
+                f"AND d.source_id = {child}.source_id)"
             )
-        if batch == "runs":
-            connection.execute("DELETE FROM runs WHERE id IN (SELECT run_id FROM discarded)")
+        connection.execute(
+            f"DELETE FROM {batch} WHERE NOT EXISTS ("
+            f"SELECT 1 FROM {source} s WHERE s.run_id = {batch}.{identifier})"
+        )
         connection.execute("DROP TABLE discarded")
 
 

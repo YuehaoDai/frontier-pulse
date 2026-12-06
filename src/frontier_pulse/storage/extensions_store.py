@@ -215,7 +215,7 @@ class ExtensionStore:
                 """
                 SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING(run_id)
                 WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
-                AND (? = 0 OR (s.status = 'ok' AND s.has_more = 0 AND s.warnings_json = '[]'))
+                AND (? = 0 OR (s.status = 'ok' AND s.warnings_json = '[]'))
                 ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
                 """,
                 (domain, source_id, _utc_stamp(at), successful),

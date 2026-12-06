@@ -305,3 +305,205 @@ def seed_batch(db, config, at, *, ok, challenger=0):
         ],
     )
     seed_ecosystem(db, config, at, ok=ok)
+
+
+def _compact_config():
+    config = load_config()
+    selected_sources = [
+        source
+        for source in config.sources.sources
+        if source.id in {"livebench", "official_mcp_registry", "skills_sh_leaderboard"}
+    ]
+    return config.model_copy(
+        update={
+            "sources": config.sources.model_copy(update={"sources": selected_sources}),
+            "watchlist": config.watchlist.model_copy(
+                update={"repositories": [], "sitemaps": config.watchlist.sitemaps[:1]}
+            ),
+        }
+    )
+
+
+def _seed_compact_batch(
+    db,
+    config,
+    at,
+    *,
+    mcp_has_more=False,
+    mcp_warnings=(),
+    include_leaderboard=True,
+    leaderboard_ok=True,
+    leaderboard_has_more=False,
+    leaderboard_warnings=(),
+):
+    from frontier_pulse.collectors.benchmarks import (
+        BenchmarkEntry,
+        BenchmarkLayer,
+        SourceFetchResult,
+    )
+    from frontier_pulse.collectors.extensions.models import (
+        ExtensionItem,
+        ExtensionMetrics,
+        ExtensionSourceResult,
+        SecurityAssessment,
+    )
+    from frontier_pulse.storage.extensions_store import ExtensionStore
+    from frontier_pulse.storage.sqlite_store import SQLiteStore
+
+    board = "2.0/2026-11-17"
+    bench_url = "https://livebench.ai/data/20261117/table.csv"
+    SQLiteStore(db).record_run(
+        config.domain,
+        at,
+        [
+            SourceFetchResult(
+                source_id="livebench",
+                source_url=bench_url,
+                layer=BenchmarkLayer.MODEL,
+                observed_at=at,
+                status="ok",
+                board_version=board,
+                entries=[
+                    BenchmarkEntry(
+                        domain=config.domain,
+                        source_id="livebench",
+                        source_url=bench_url,
+                        observed_at=at,
+                        board_version=board,
+                        layer=BenchmarkLayer.MODEL,
+                        score_unit="percent",
+                        entity_key="Atlas-2",
+                        model_name="Atlas 2",
+                        rank=1,
+                        score=80,
+                        cost_usd=2,
+                        raw_metadata={"external_id": "atlas-2", "cost_basis": "usd_per_task"},
+                    )
+                ],
+            )
+        ],
+    )
+    mcp_url = "https://registry.modelcontextprotocol.io/servers/test"
+    leaderboard_url = "https://www.skills.sh/"
+    results = [
+        ExtensionSourceResult(
+            source_id="official_mcp_registry",
+            source_url=mcp_url,
+            status="ok",
+            observed_at=at,
+            has_more=mcp_has_more,
+            warnings=mcp_warnings,
+            items=(
+                ExtensionItem(
+                    domain=config.domain,
+                    source_id="official_mcp_registry",
+                    observed_at=at,
+                    source_url=mcp_url,
+                    canonical_id="mcp:org.example/tool",
+                    name="Useful Tool",
+                    extension_type="mcp",
+                    publisher="org.example",
+                    version="2.1",
+                    repo_url="https://github.com/example/tool",
+                    metrics=ExtensionMetrics(total_installs=15),
+                    security=SecurityAssessment(
+                        status="yellow", is_verified=True, has_public_repo=True
+                    ),
+                ),
+            ),
+        ),
+    ]
+    if include_leaderboard:
+        results.append(
+            ExtensionSourceResult(
+                source_id="skills_sh_leaderboard",
+                source_url=leaderboard_url,
+                status="ok" if leaderboard_ok else "failed",
+                observed_at=at,
+                has_more=leaderboard_has_more,
+                warnings=leaderboard_warnings,
+                error=None if leaderboard_ok else "HTTP 503",
+                items=(
+                    ExtensionItem(
+                        domain=config.domain,
+                        source_id="skills_sh_leaderboard",
+                        observed_at=at,
+                        source_url=leaderboard_url,
+                        canonical_id="skill:org.example/weekly-skill",
+                        name="Weekly Skill",
+                        extension_type="skill",
+                        publisher="org.example",
+                        repo_url="https://github.com/example/weekly-skill",
+                        metrics=ExtensionMetrics(total_installs=120, rank=1),
+                        security=SecurityAssessment(
+                            status="green", is_verified=True, has_public_repo=True
+                        ),
+                    ),
+                )
+                if leaderboard_ok
+                else (),
+            )
+        )
+    ExtensionStore(db).save(config.domain, config.taxonomy.extension_categories, results)
+    seed_ecosystem(db, config, at, ok=True)
+
+
+def test_bounded_extension_pagination_is_ok_and_fresh_without_warnings(tmp_path):
+    from frontier_pulse.pipeline.publish import publish, validate_publish
+
+    config = _compact_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    _seed_compact_batch(db, config, NOW, mcp_has_more=True, leaderboard_has_more=True)
+    manifest = publish([config], db, root)
+    validate_publish(root)
+    domain = manifest["domains"][0]
+    health = {row["source_id"]: row for row in domain["source_health"]}
+    for source_id in ("official_mcp_registry", "skills_sh_leaderboard"):
+        assert health[source_id]["status"] == "ok"
+        assert health[source_id]["issue"] is None
+        assert health[source_id]["last_success_at"] == "2026-11-28T00:00:00Z"
+    assert domain["modules"]["extensions"]["status"] == "fresh"
+    assert domain["modules"]["extensions"]["issue"] is None
+    assert domain["modules"]["digest"]["status"] == "fresh"
+    assert domain["modules"]["digest"]["issue"] is None
+
+
+def test_extension_warnings_still_mark_degraded_and_partial(tmp_path):
+    from frontier_pulse.pipeline.publish import publish, validate_publish
+
+    config = _compact_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    _seed_compact_batch(
+        db,
+        config,
+        NOW,
+        mcp_has_more=True,
+        mcp_warnings=("audit coverage unavailable",),
+    )
+    manifest = publish([config], db, root)
+    validate_publish(root)
+    domain = manifest["domains"][0]
+    health = {row["source_id"]: row for row in domain["source_health"]}
+    assert health["official_mcp_registry"]["status"] == "degraded"
+    assert health["official_mcp_registry"]["issue"]["code"] == "incomplete"
+    assert domain["modules"]["extensions"]["status"] == "partial"
+    assert domain["modules"]["digest"]["status"] == "partial"
+
+
+def test_weekly_bounded_extension_source_falls_back_after_subsequent_failure(tmp_path):
+    from frontier_pulse.pipeline.publish import publish, validate_publish
+
+    config = _compact_config()
+    db, root = tmp_path / "state.db", tmp_path / "out"
+    _seed_compact_batch(db, config, NOW - timedelta(days=3), leaderboard_has_more=True)
+    _seed_compact_batch(db, config, NOW - timedelta(days=1), leaderboard_ok=False)
+    _seed_compact_batch(db, config, NOW, include_leaderboard=False)
+    manifest = publish([config], db, root)
+    validate_publish(root)
+    domain = manifest["domains"][0]
+    health = {row["source_id"]: row for row in domain["source_health"]}
+    assert health["skills_sh_leaderboard"]["status"] == "failed"
+    assert health["skills_sh_leaderboard"]["attempted_at"] == "2026-11-27T00:00:00Z"
+    assert health["skills_sh_leaderboard"]["last_success_at"] == "2026-11-25T00:00:00Z"
+    extensions = json.loads((root / "extensions/latest.json").read_bytes())["extensions"]
+    assert any(row["name"] == "Weekly Skill" for row in extensions)

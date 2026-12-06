@@ -3,17 +3,17 @@
   "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 4,
+    "evaluated": 24,
     "fallback": 0,
     "injection_blocked": 0,
-    "irrelevant": 1,
-    "stage2_candidates": 3,
-    "stage2_evaluated": 3
+    "irrelevant": 6,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
   },
   "digest_id": "digest-a23512c6003f52a61f46c827",
   "domain": "ai",
-  "executive_summary": "当日三条线索分别落在本地推理客户端、开源密钥与特权访问基础设施，以及后量子密码迁移的联合表态上。可核实的细节都偏少：前两条仅有仓库级描述、没有版本或性能指标，第三条只有立场而没有算法清单和攻击模型。共同影响是它们都指向「把敏感数据与凭证留在自有边界内」的工程需求，但在入选前都需要补齐版本、审计与适用范围证据。",
-  "generated_at": "2026-12-06T01:23:28.435484Z",
+  "executive_summary": "当日最值得跟踪的是 Pydantic AI v2.79.0 对 FileSystem 媒体返回大小的显式参数，以及 OpenAI 与 Anthropic 就部分在线密码学弱点和加快采用 NIST 后量子标准发表联合声明；前者是可落地的 Agent 运行时控制，后者把迁移压力推到基础设施安全议程。Mistral 的 Crashtral 与 Keyrings/TextOrca 分别指向物理仿真和生成内容溯源，但候选材料普遍缺少基准、误报率、吞吐与审计细节，采用前应以原始论文、模型卡和可复现仓库为准。",
+  "generated_at": "2026-12-06T08:55:57.004108Z",
   "items": [
     {
       "category_id": "industry_updates",
@@ -59,40 +59,412 @@
       "related": {
         "cohort_id": null,
         "record_id": "event-df6ed653ea4dc1d77fb872a5",
-        "snapshot_id": "pulse-9428946f3efe030db4d02689"
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
       },
-      "score": 59.5,
+      "score": 70.5,
       "scores": {
-        "authority": 70.0,
-        "novelty": 45.0,
-        "safety": 65.0,
+        "authority": 75.0,
+        "novelty": 65.0,
+        "safety": 80.0,
+        "utility": 70.0,
+        "value": 65.0
+      },
+      "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+      "summary_zh": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "title_zh": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准",
+      "why_it_matters": "基础设施和安全团队需要把后量子迁移纳入议程，并核查当前依赖的密码学组件；在排期前应确认受影响算法、NIST 标准映射和供应商支持情况。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://mistral.ai/news/mistral-crash-dynamics",
+          "kind": "primary",
+          "observed_at": "2026-12-04T02:02:30.775998Z",
+          "published_at": null,
+          "source_id": "mistral_sitemap",
+          "source_url": "https://mistral.ai/news/mistral-crash-dynamics"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-04 报道「GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文」，本期记录「Mistral Crash Dynamics, aka Crashtral, predicts full-vehicle crash trajectories in seconds with…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://mistral.ai/news/glm-5-4",
+          "item_id": "digest-item-48eeac41c28c0a30f1cba3cc",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判",
+          "title": "GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://mistral.ai/news/glm-5-4",
+            "item_id": "digest-item-48eeac41c28c0a30f1cba3cc",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判",
+            "title": "GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive",
+            "item_id": "digest-item-c6a1e98674f037d166348b47",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方",
+            "title": "Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.mistral_sitemap",
+        "subject_label": "mistral.ai"
+      },
+      "id": "digest-item-e31fdec1187d407607a55016",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-cd8720706b60cdb49c253d9c",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 61.0,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 80.0,
+        "safety": 45.0,
         "utility": 65.0,
         "value": 60.0
       },
-      "summary": "OpenAI 与 Anthropic 发布联合声明，称部分在线使用的密码学存在弱点，并支持加快采用 NIST 的后量子标准，声明同时表示这些标准不受上述弱点影响。材料未给出具体算法名称、攻击模型、受影响产品清单或迁移时间线。有条件判断：该表态可作为后量子迁移立项的行业信号，但不能替代组织自身的密码资产盘点与风险评估。",
-      "summary_zh": "OpenAI 与 Anthropic 发布联合声明，称部分在线使用的密码学存在弱点，并支持加快采用 NIST 的后量子标准，声明同时表示这些标准不受上述弱点影响。材料未给出具体算法名称、攻击模型、受影响产品清单或迁移时间线。有条件判断：该表态可作为后量子迁移立项的行业信号，但不能替代组织自身的密码资产盘点与风险评估。",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "title_zh": "OpenAI 与 Anthropic 联合声明：指出部分在线密码学存在弱点，支持加速采用未受影响的 NIST 后量子标准",
-      "why_it_matters": "影响依赖 TLS 与数字签名体系、或有长期数据保密要求的组织；需进一步验证哪些算法与协议版本实际受影响、迁移窗口多长以及所用供应商的支持节奏。"
+      "summary": "材料称 Mistral 的 Crash Dynamics（Crashtral）可预测整车碰撞轨迹，速度为秒级、精度为毫米级，定位为物理基础模型。材料未给出验证数据集、碰撞工况、误差定义和基线对比，因此“毫米级”只在当前材料口径下成立；若用于工程仿真，需先复现精度与泛化边界。",
+      "summary_zh": "材料称 Mistral 的 Crash Dynamics（Crashtral）可预测整车碰撞轨迹，速度为秒级、精度为毫米级，定位为物理基础模型。材料未给出验证数据集、碰撞工况、误差定义和基线对比，因此“毫米级”只在当前材料口径下成立；若用于工程仿真，需先复现精度与泛化边界。",
+      "title": "Mistral Crash Dynamics (Crashtral): physics foundation model",
+      "title_zh": "Mistral Crash Dynamics（Crashtral）：宣称秒级整车碰撞轨迹预测、毫米级精度",
+      "why_it_matters": "汽车安全、碰撞仿真和物理建模团队会关注其是否能替代或加速高成本仿真；决策前需验证不同车型、边界条件和实验数据上的误差，以及监管场景的接受度。"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "infisical/infisical",
+          "external_id": "https://mistral.ai/news/keyrings-textorca-watermark",
           "kind": "primary",
-          "observed_at": "2026-12-06T01:23:28.435484Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/Infisical/infisical"
+          "observed_at": "2026-12-04T02:02:30.775998Z",
+          "published_at": "2026-12-02T10:46:44.258000Z",
+          "source_id": "mistral_sitemap",
+          "source_url": "https://mistral.ai/news/keyrings-textorca-watermark"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-04 报道「GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文」，本期记录「The most powerful AI platform for enterprises. Customize, fine-tune, and deploy AI assistants,…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://mistral.ai/news/glm-5-4",
+          "item_id": "digest-item-48eeac41c28c0a30f1cba3cc",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判",
+          "title": "GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://mistral.ai/news/glm-5-4",
+            "item_id": "digest-item-48eeac41c28c0a30f1cba3cc",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判",
+            "title": "GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive",
+            "item_id": "digest-item-c6a1e98674f037d166348b47",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方",
+            "title": "Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.mistral_sitemap",
+        "subject_label": "mistral.ai"
+      },
+      "id": "digest-item-b76bf3e77253ccb41c4f80c1",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-c28327e1a28b128e9cc15574",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 58.25,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 70.0,
+        "safety": 60.0,
+        "utility": 55.0,
+        "value": 55.0
+      },
+      "summary": "Mistral 页面介绍 Keyrings 与 TextOrca，材料称其提供保多样性、无失真的水印和更强的检测器，并可在投机解码下服务。材料未给水印容量、检测准确率、误报率、吞吐开销和攻击测试结果；若用于生成内容溯源，需以论文或代码验证检测鲁棒性与部署成本。",
+      "summary_zh": "Mistral 页面介绍 Keyrings 与 TextOrca，材料称其提供保多样性、无失真的水印和更强的检测器，并可在投机解码下服务。材料未给水印容量、检测准确率、误报率、吞吐开销和攻击测试结果；若用于生成内容溯源，需以论文或代码验证检测鲁棒性与部署成本。",
+      "title": "Keyrings and TextOrca: a diversity-preserving, distortion-free watermark and a stronger detector, served under speculative decoding | Mistral",
+      "title_zh": "Mistral：Keyrings 与 TextOrca——保多样性无失真水印及更强检测器，在投机解码下服务",
+      "why_it_matters": "生成内容溯源、模型输出审计和推理服务团队会关注水印对文本质量与吞吐的影响；上线前需验证检测器在改写、投机解码和不同模型上的表现。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "469745663",
+          "kind": "primary",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": "2026-12-04T21:37:44Z",
+          "source_id": "pydantic_ai_repo",
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 v2.78.0 的 for_run 前 workspace 注入，v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于限制 read_file 以文件本身返回的图片、PDF 或视频大小。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0",
+          "item_id": "digest-item-42f336687ad9cec804c45e27",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Pydantic AI v2.78.0 允许在 for_run 之前附加由 capability 函数提供的 workspace，使 for_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出",
+          "title": "Pydantic AI v2.78.0：for_run 前可注入 workspace 并通过 ctx.workspace 读取"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0",
+            "item_id": "digest-item-42f336687ad9cec804c45e27",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Pydantic AI v2.78.0 允许在 for_run 之前附加由 capability 函数提供的 workspace，使 for_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出",
+            "title": "Pydantic AI v2.78.0：for_run 前可注入 workspace 并通过 ctx.workspace 读取"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0",
+            "item_id": "digest-item-d52bf4434817b3e6255aa53c",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容",
+            "title": "Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.pydantic-pydantic-ai",
+        "subject_label": "pydantic/pydantic-ai"
+      },
+      "id": "digest-item-a78b3badc3256acd09cb1f81",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-9f30fa47791e705f905e97c2",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 57.5,
+      "scores": {
+        "authority": 70.0,
+        "novelty": 40.0,
+        "safety": 55.0,
+        "utility": 65.0,
+        "value": 70.0
+      },
+      "summary": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
+      "summary_zh": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
+      "title": "v2.79.0 (2026-12-04)",
+      "title_zh": "Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小",
+      "why_it_matters": "使用 Pydantic AI FileSystem 的 Agent 开发者需要检查该参数对媒体读取、错误处理和迁移兼容性的影响；生产部署前应验证默认值及超限策略。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "kind": "primary",
+          "observed_at": "2026-12-05T09:09:45.707422Z",
+          "published_at": "2026-12-04T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier"
         },
         {
-          "external_id": "infisical/infisical",
+          "external_id": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": "2026-12-05T02:53:58Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-04 报道「Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent」，本期记录「Jared Kaplan shares Anthropic’s pretraining loss curve, and weighs the advantages and drawbacks of…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://www.anthropic.com/research/honeytokens",
+          "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
+          "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://www.anthropic.com/research/honeytokens",
+            "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
+            "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+            "item_id": "digest-item-1ddc54b0f82239aac391b3a6",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。",
+            "title": "Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-0e14891269ede468e1abddd2",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-db992da52888cd90c5bc5288",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 57.25,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 65.0,
+        "safety": 55.0,
+        "utility": 50.0,
+        "value": 50.0
+      },
+      "summary": "材料显示 Jared Kaplan 分享 Anthropic 的预训练损失曲线，并讨论用 loss 为前沿 AI 能力进展定速的优势与缺陷。材料未给出曲线数据、评测任务、阈值设定和外部验证，因此目前只能视为方法论讨论，不能据此得出可操作的能力门槛。",
+      "summary_zh": "材料显示 Jared Kaplan 分享 Anthropic 的预训练损失曲线，并讨论用 loss 为前沿 AI 能力进展定速的优势与缺陷。材料未给出曲线数据、评测任务、阈值设定和外部验证，因此目前只能视为方法论讨论，不能据此得出可操作的能力门槛。",
+      "title": "Measuring model capabilities for pacing the frontier",
+      "title_zh": "Anthropic：Jared Kaplan 分享预训练损失曲线，讨论用损失为前沿 AI 定速的利弊",
+      "why_it_matters": "模型评估与治理团队会关心 loss 能否作为能力进展的代理指标；采用前需验证 loss 与下游能力、风险表现及不同训练配方之间的相关性。"
+    },
+    {
+      "category_id": "benchmarks_evaluation",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/finding-logic-bugs",
+          "kind": "primary",
+          "observed_at": "2026-12-04T02:02:30.775998Z",
+          "published_at": "2026-12-02T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/finding-logic-bugs"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-04 报道「Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent」，本期记录「Logic bugs rarely trigger the failures that automated tools detect. We tested four ways of using…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://www.anthropic.com/research/honeytokens",
+          "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
+          "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://www.anthropic.com/research/honeytokens",
+            "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
+            "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+            "item_id": "digest-item-1ddc54b0f82239aac391b3a6",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。",
+            "title": "Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-97a0a067608af52856f3d797",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-4e02c48532deb3fe8d561523",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 55.0,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 60.0,
+        "safety": 45.0,
+        "utility": 55.0,
+        "value": 55.0
+      },
+      "summary": "Anthropic 文章报告测试了四种使用 LLM 寻找逻辑 bug 的方法，结论是其中最简单的方法表现最好；其出发点是逻辑 bug 很少触发自动化工具所检测的失败。材料未给出任务集、bug 类型、检出率、误报率、模型与提示设置，因此不能量化其替代现有测试工具的效果。",
+      "summary_zh": "Anthropic 文章报告测试了四种使用 LLM 寻找逻辑 bug 的方法，结论是其中最简单的方法表现最好；其出发点是逻辑 bug 很少触发自动化工具所检测的失败。材料未给出任务集、bug 类型、检出率、误报率、模型与提示设置，因此不能量化其替代现有测试工具的效果。",
+      "title": "Finding logic bugs without general-purpose bug oracles",
+      "title_zh": "Anthropic：测试四种用 LLM 找逻辑 bug 的方法，最简单方法效果最好",
+      "why_it_matters": "测试、代码审计和安全团队可据此调整 LLM 辅助找逻辑缺陷的路线；采用前需在自有代码库复现任务集与基线，并验证误报成本和覆盖边界。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "obra/superpowers",
+          "kind": "primary",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/obra/superpowers"
+        },
+        {
+          "external_id": "obra/superpowers",
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
           "kind": "discovery",
           "observed_at": "2026-12-06T01:23:28.435484Z",
           "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/obra/superpowers/brainstorming"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-06T01:23:28.435484Z",
+          "published_at": null,
+          "source_id": "smithery_skills",
+          "source_url": "https://registry.smithery.ai/skills/obra/brainstorming"
         }
       ],
       "evolution": {
@@ -102,30 +474,150 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.infisical-infisical",
-        "subject_label": "Infisical/infisical"
+        "subject_key": "repo.obra-superpowers",
+        "subject_label": "obra/superpowers"
       },
-      "id": "digest-item-aa155d67497893d7c58e4a84",
+      "id": "digest-item-61c896f2c018008320eac2e9",
       "module": "ecosystem",
-      "rank": 2,
+      "rank": 7,
       "related": {
         "cohort_id": null,
-        "record_id": "event-baaf6e2dbdad97edb65b84f6",
-        "snapshot_id": "pulse-9428946f3efe030db4d02689"
+        "record_id": "event-46eed4d586f9e8f491bb8613",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
       },
-      "score": 49.0,
+      "score": 44.25,
       "scores": {
-        "authority": 35.0,
-        "novelty": 40.0,
-        "safety": 40.0,
-        "utility": 70.0,
-        "value": 65.0
+        "authority": 25.0,
+        "novelty": 50.0,
+        "safety": 25.0,
+        "utility": 60.0,
+        "value": 55.0
       },
-      "summary": "材料仅说明 Infisical 是开源安全基础设施平台，集中管理密钥、证书、特权访问及 AI Agent 访问权限。未给出具体版本号、支持的密钥后端、审计日志能力、部署形态或合规认证等细节，也没有可核实的性能或规模指标。有条件判断：可作为自托管 secrets 与 AI Agent 凭证治理的候选方案进入评估，但需先确认权限模型、审计日志完整性和 Agent 凭证的隔离边界。",
-      "summary_zh": "材料仅说明 Infisical 是开源安全基础设施平台，集中管理密钥、证书、特权访问及 AI Agent 访问权限。未给出具体版本号、支持的密钥后端、审计日志能力、部署形态或合规认证等细节，也没有可核实的性能或规模指标。有条件判断：可作为自托管 secrets 与 AI Agent 凭证治理的候选方案进入评估，但需先确认权限模型、审计日志完整性和 Agent 凭证的隔离边界。",
-      "title": "Infisical/infisical 的 GitHub 热点异动",
-      "title_zh": "Infisical 开源安全基础设施平台现身 GitHub 热点：集中管理密钥、证书、特权访问与 AI Agent 访问权限",
-      "why_it_matters": "影响平台与安全团队在密钥管理、特权访问和 AI Agent 凭证治理上的选型决策；采购或自托管前需验证版本可审计性、审计日志留存与泄露后的轮换与应急路径。"
+      "summary": "候选材料称 Superpowers 为编码代理提供可组合技能与开发方法：先澄清目标并形成规格，再按流程分块实现，覆盖 Claude Code、Codex、Cursor 等多种宿主。材料未给版本、技能清单、权限范围和可复现用例；适合作为工作流设计参考，接入前仍需审计技能内容与宿主权限。",
+      "summary_zh": "候选材料称 Superpowers 为编码代理提供可组合技能与开发方法：先澄清目标并形成规格，再按流程分块实现，覆盖 Claude Code、Codex、Cursor 等多种宿主。材料未给版本、技能清单、权限范围和可复现用例；适合作为工作流设计参考，接入前仍需审计技能内容与宿主权限。",
+      "title": "obra/superpowers 的 GitHub 热点异动",
+      "title_zh": "obra/superpowers：面向编码代理的可组合技能与开发方法体系",
+      "why_it_matters": "使用多种编码 Agent 的团队可评估其规格先行、分块实现的方法能否提升可审查性；采用前需验证技能质量、宿主兼容性和对代码库的访问边界。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "mattpocock/skills",
+          "kind": "primary",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/mattpocock/skills"
+        },
+        {
+          "external_id": "mattpocock/skills",
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-06T01:23:28.435484Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/mattpocock/skills/ask-matt"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/mattpocock/skills/ask-matt"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.mattpocock-skills",
+        "subject_label": "mattpocock/skills"
+      },
+      "id": "digest-item-7ffc79fb851bca8cb634e35e",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-20323f5964215374500ca511",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 42.75,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 45.0,
+        "safety": 25.0,
+        "utility": 60.0,
+        "value": 55.0
+      },
+      "summary": "候选材料称该仓库提供面向真实工程流程的 Agent 技能集合，强调小型、可组合、易改造，并支持多种 Agent 宿主。材料未给出具体技能列表、版本审计、权限需求和真实用例；可将其视为技能组织方式的线索，生产使用前需逐项审查。",
+      "summary_zh": "候选材料称该仓库提供面向真实工程流程的 Agent 技能集合，强调小型、可组合、易改造，并支持多种 Agent 宿主。材料未给出具体技能列表、版本审计、权限需求和真实用例；可将其视为技能组织方式的线索，生产使用前需逐项审查。",
+      "title": "mattpocock/skills 的 GitHub 热点异动",
+      "title_zh": "mattpocock/skills：面向真实工程流程的小型可组合 Agent 技能集合",
+      "why_it_matters": "工程团队可参考其技能拆分方式，决定哪些任务适合交给编码 Agent；接入前需核对技能来源、可修改性、网络访问和敏感数据接触面。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "primary",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/google-labs-code/stitch-skills"
+        },
+        {
+          "external_id": "google-labs-code/stitch-skills",
+          "kind": "discovery",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.google-labs-code-stitch-skills",
+        "subject_label": "google-labs-code/stitch-skills"
+      },
+      "id": "digest-item-d1140989a5ac90d0156f670d",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-8c35e32b1f257286e987a19b",
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
+      },
+      "score": 41.75,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 50.0,
+        "safety": 20.0,
+        "utility": 55.0,
+        "value": 50.0
+      },
+      "summary": "候选材料显示，该仓库按 Agent Skills 开放标准提供面向 Google Stitch 的技能，并通过 Stitch MCP server 接入 Claude Code、Codex、Cursor 等编码 Agent。材料未给出技能清单、版本审计、所需权限和网络访问范围；它更适合作为待复核的集成线索，而非可直接信任的生产技能包。",
+      "summary_zh": "候选材料显示，该仓库按 Agent Skills 开放标准提供面向 Google Stitch 的技能，并通过 Stitch MCP server 接入 Claude Code、Codex、Cursor 等编码 Agent。材料未给出技能清单、版本审计、所需权限和网络访问范围；它更适合作为待复核的集成线索，而非可直接信任的生产技能包。",
+      "title": "google-labs-code/stitch-skills 的 GitHub 热点异动",
+      "title_zh": "google-labs-code/stitch-skills：面向 Google Stitch 的 Agent Skills 插件集合",
+      "why_it_matters": "使用 Stitch 或编码 Agent 的团队可评估其能否减少界面生成与代码衔接工作；接入前需核对发布者、技能权限、MCP 访问范围和敏感数据处理方式。"
     },
     {
       "category_id": "local_runtime_sandbox",
@@ -133,7 +625,7 @@
         {
           "external_id": "niko1221/strata",
           "kind": "primary",
-          "observed_at": "2026-12-06T01:23:28.435484Z",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/Niko1221/Strata"
@@ -141,7 +633,7 @@
         {
           "external_id": "niko1221/strata",
           "kind": "discovery",
-          "observed_at": "2026-12-06T01:23:28.435484Z",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -149,7 +641,7 @@
         {
           "external_id": "niko1221/strata",
           "kind": "discovery",
-          "observed_at": "2026-12-06T01:23:28.435484Z",
+          "observed_at": "2026-12-06T08:55:57.004108Z",
           "published_at": "2026-12-05T02:53:58Z",
           "source_id": "smol_ai_news",
           "source_url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve"
@@ -167,25 +659,25 @@
       },
       "id": "digest-item-f88952379acf7423df4d8433",
       "module": "ecosystem",
-      "rank": 3,
+      "rank": 10,
       "related": {
         "cohort_id": null,
         "record_id": "event-b151dc9628ef2cd8970f7547",
-        "snapshot_id": "pulse-9428946f3efe030db4d02689"
+        "snapshot_id": "pulse-a46585a9bee81e5e829c129e"
       },
-      "score": 45.5,
+      "score": 38.5,
       "scores": {
-        "authority": 30.0,
-        "novelty": 55.0,
+        "authority": 20.0,
+        "novelty": 40.0,
         "safety": 25.0,
         "utility": 55.0,
-        "value": 55.0
+        "value": 50.0
       },
-      "summary": "材料显示 Strata 是面向消费级硬件的本地大模型推理与桌面客户端，提供 Windows/Linux/macOS 一键安装、跨 Intel/AMD/NVIDIA/Apple 的推理引擎及量化模型包，用于本地聊天、编码和图像工作流。材料未给出模型清单、量化精度、吞吐与显存占用、安装包体积等任何指标，也未提供安全审计或二进制签名信息。有条件判断：适合希望在不依赖云端的前提下试跑本地模型的用户，但部署前须自行核对模型许可、显存门槛与安装包来源。",
-      "summary_zh": "材料显示 Strata 是面向消费级硬件的本地大模型推理与桌面客户端，提供 Windows/Linux/macOS 一键安装、跨 Intel/AMD/NVIDIA/Apple 的推理引擎及量化模型包，用于本地聊天、编码和图像工作流。材料未给出模型清单、量化精度、吞吐与显存占用、安装包体积等任何指标，也未提供安全审计或二进制签名信息。有条件判断：适合希望在不依赖云端的前提下试跑本地模型的用户，但部署前须自行核对模型许可、显存门槛与安装包来源。",
+      "summary": "候选材料称 Strata 支持在 Windows、Linux、macOS 上本地运行聊天、代码和图像模型，并提供一键安装体验。材料未说明支持的模型列表、硬件门槛、量化与推理后端、安装脚本权限和模型来源；适合有本地推理需求者做待审计评估，但不宜直接用于受管环境。",
+      "summary_zh": "候选材料称 Strata 支持在 Windows、Linux、macOS 上本地运行聊天、代码和图像模型，并提供一键安装体验。材料未说明支持的模型列表、硬件门槛、量化与推理后端、安装脚本权限和模型来源；适合有本地推理需求者做待审计评估，但不宜直接用于受管环境。",
       "title": "Niko1221/Strata 的 GitHub 热点异动",
-      "title_zh": "Strata 本地大模型推理桌面客户端登上 GitHub 热点：覆盖 Windows/Linux/macOS 与 Intel/AMD/NVIDIA/Apple 加速",
-      "why_it_matters": "影响需要在本地处理敏感数据、又不愿自建推理栈的开发者和桌面用户；上线前应验证推理后端是否复用成熟引擎、量化模型包来源是否可追溯、客户端是否请求网络权限。"
+      "title_zh": "Niko1221/Strata：面向消费级硬件的本地 AI 推理与一键安装工具",
+      "why_it_matters": "关注数据不出本地的开发者和小型团队会评估其作为消费级硬件推理入口；部署前需核查安装脚本、模型许可证、硬件兼容性和更新机制。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
@@ -193,7 +685,7 @@
   "schema_version": 1,
   "scoring_version": "weighted-v2",
   "snapshot_date": "2026-12-06",
-  "snapshot_id": "pulse-9428946f3efe030db4d02689",
+  "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

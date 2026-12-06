@@ -1,21 +1,21 @@
 {
   "domain": "ai",
-  "generated_at": "2026-12-06T01:23:28.435484Z",
+  "generated_at": "2026-12-06T08:55:57.004108Z",
   "jev": {
-    "evaluated": 4,
+    "evaluated": 24,
     "fallback": 0,
     "injection_blocked": 0,
-    "irrelevant": 1,
+    "irrelevant": 6,
     "model": "jev-latest",
     "status": "ready"
   },
   "mode": "jev_plus_llm",
   "schema_version": 1,
   "snapshot_date": "2026-12-06",
-  "snapshot_id": "pulse-9428946f3efe030db4d02689",
+  "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
   "stage_two": {
-    "candidates": 3,
-    "evaluated": 3,
+    "candidates": 10,
+    "evaluated": 10,
     "model": "deepseek-v4.1-flash-1017",
     "status": "completed"
   }

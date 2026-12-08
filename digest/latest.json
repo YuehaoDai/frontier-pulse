@@ -1,44 +1,123 @@
 {
-  "alerts": [],
+  "alerts": [
+    {
+      "baseline": "Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-07T10:33:16.261402Z",
+      "digest_item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+      "evidence": [
+        {
+          "external_id": "44059b1749b7773326c3ee04acbfaba2",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "id": "alert-7a35c0b724791a6f35238be4",
+      "kind": "value_breakthrough",
+      "summary": "Artificial Analysis Coding Agents 同口径得分 25.8938 → 25.8938，任务成本 USD 0.192171 → 0.192171。",
+      "title": "GPT-6 Luna × Codex (max) · 性价比突破"
+    }
+  ],
   "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 13,
+    "evaluated": 16,
     "fallback": 0,
     "injection_blocked": 0,
-    "irrelevant": 4,
-    "stage2_candidates": 9,
-    "stage2_evaluated": 9
+    "irrelevant": 1,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
   },
-  "digest_id": "digest-fb55c03bd90bbe9d2cacf21f",
+  "digest_id": "digest-e5863f91b110bfa51c54eedd",
   "domain": "ai",
-  "executive_summary": "当日候选集中在 Agent 工作区与凭据治理基础设施、端侧视觉/语言模型，以及多语言评测与能力指数，另有向后量子密码迁移的联合声明。多数条目只有热榜或博客标题级证据，缺少参数量、延迟、准确率、许可与审计细节，因此共同影响是相关方向值得跟踪，但尚不足以支撑生产选型。决策时应优先补齐原始评测、权限边界和可复现运行条件。",
-  "generated_at": "2026-12-07T10:33:16.261402Z",
+  "executive_summary": "当天最值得关注的是两类信号：Anthropic 用 400 名社会科学家的随机试验给出编码 Agent 的真实产出边界——启动项目数增加 14%，但论文投稿与发布未见增加；以及 Open WebUI v0.14.0 把项目、模型与知识库纳入团队级共享权限模型。榜单侧 GPT-6 Luna × Codex (max) 的条目虽被标为「性价比突破」，但同口径分数与任务成本均未变化，与上次里程碑相比成本涨幅也高于分数涨幅，暂不构成可核实的帕累托改进。研究侧 RLM、LeJEPA 与 MiMo-V2.6 分别从推理期扩展、自监督目标理论和 RL 算力扩展提出机制性主张，均缺少可复现的第三方审计。",
+  "generated_at": "2026-12-08T11:54:53.810362Z",
   "items": [
     {
-      "category_id": "industry_updates",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+          "external_id": "https://arxiv.org/abs/2512.24601",
           "kind": "primary",
-          "observed_at": "2026-12-04T02:02:30.775998Z",
-          "published_at": "2026-12-02T00:00:00Z",
-          "source_id": "anthropic_sitemap",
-          "source_url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://arxiv.org/abs/2512.24601"
+        },
+        {
+          "external_id": "https://arxiv.org/abs/2512.24601",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-06 报道「Anthropic：Jared Kaplan 分享预训练损失曲线，讨论用损失为前沿 AI 定速的利弊」，本期记录「Anthropic is an AI safety and research company that's working to build reliable, interpretable, and…」。",
-        "history_count": 4,
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-a0551bae05b49be240f69ded",
+        "subject_label": "arxiv.org"
+      },
+      "id": "digest-item-0a8e2890813c0fd3350c4e5a",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-b8571498eac426e3fa4b43e3",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
+      },
+      "score": 65.75,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 85.0,
+        "safety": 55.0,
+        "utility": 60.0,
+        "value": 60.0
+      },
+      "summary": "该研究从推理期扩展角度提出 Recursive Language Models（RLM）：把长提示置于外部环境，让模型以程序化方式检查、分解片段并递归调用自身，从而处理超出上下文窗口最多两个数量级的输入。摘要同时提到即便在常规长度下也有表现，但材料截断于此，未提供具体任务集、基线名称、评测口径与成本数据；有条件判断是，这一范式把上下文压力转移到编排与递归调用的工程成本上，实际收益需在自带的长文档任务上按同口径复现后才能确认。",
+      "summary_zh": "该研究从推理期扩展角度提出 Recursive Language Models（RLM）：把长提示置于外部环境，让模型以程序化方式检查、分解片段并递归调用自身，从而处理超出上下文窗口最多两个数量级的输入。摘要同时提到即便在常规长度下也有表现，但材料截断于此，未提供具体任务集、基线名称、评测口径与成本数据；有条件判断是，这一范式把上下文压力转移到编排与递归调用的工程成本上，实际收益需在自带的长文档任务上按同口径复现后才能确认。",
+      "title": "Recursive Language Models",
+      "title_zh": "Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入",
+      "why_it_matters": "对需要处理超长文档或代码库的 Agent 工程团队，这提供了一条「不改权重、改推理编排」的替代路线，可能影响分块策略与检索管线的取舍。需要验证的条件是递归深度与调用次数带来的成本、错误累积，以及在自身任务上的可复现结果。"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/social-science-rct",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-07T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/social-science-rct"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-07 报道「Anthropic 参与向后量子密码迁移联合声明」，本期记录「We randomly gave 400 social scientists access to Claude Code. After six months, they had started…」。",
+        "history_count": 5,
         "previous": {
-          "date": "2026-12-06",
-          "evidence_url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "item_id": "digest-item-0e14891269ede468e1abddd2",
-          "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
-          "summary": "材料显示 Jared Kaplan 分享 Anthropic 的预训练损失曲线，并讨论用 loss 为前沿 AI 能力进展定速的优势与缺陷。材料未给出曲线数据、评测任务、阈值设定和外部验证，因此目前只能视为方法论讨论，不能据此得出可操作的能力门槛。",
-          "title": "Anthropic：Jared Kaplan 分享预训练损失曲线，讨论用损失为前沿 AI 定速的利弊"
+          "date": "2026-12-07",
+          "evidence_url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+          "item_id": "digest-item-d43d6484e9feb6c37340390a",
+          "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+          "summary": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
+          "title": "Anthropic 参与向后量子密码迁移联合声明"
         },
         "recent_milestones": [
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+            "item_id": "digest-item-d43d6484e9feb6c37340390a",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
+            "title": "Anthropic 参与向后量子密码迁移联合声明"
+          },
           {
             "date": "2026-12-06",
             "evidence_url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
@@ -69,218 +148,142 @@
         "subject_key": "publisher.anthropic_sitemap",
         "subject_label": "anthropic.com"
       },
-      "id": "digest-item-d43d6484e9feb6c37340390a",
-      "module": "ecosystem",
-      "rank": 1,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-1a482603c8518716d8e5c418",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
-      },
-      "score": 50.75,
-      "scores": {
-        "authority": 55.0,
-        "novelty": 45.0,
-        "safety": 50.0,
-        "utility": 55.0,
-        "value": 50.0
-      },
-      "summary": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
-      "summary_zh": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
-      "title": "Joint statement on transition to post-quantum cryptography",
-      "title_zh": "Anthropic 参与向后量子密码迁移联合声明",
-      "why_it_matters": "受影响的是负责 API 接入、数据加密和长期存档的安全与平台团队；需要验证现有依赖是否支持后量子密钥交换、证书链是否可升级，以及迁移期间如何保持兼容性与审计记录。"
-    },
-    {
-      "category_id": "benchmarks_evaluation",
-      "evidence": [
-        {
-          "external_id": "https://epoch.ai/eci?view=table",
-          "kind": "primary",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": "2026-12-05T02:53:58Z",
-          "source_id": "smol_ai_news",
-          "source_url": "https://epoch.ai/eci?view=table"
-        },
-        {
-          "external_id": "https://epoch.ai/eci?view=table",
-          "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": "2026-12-05T02:53:58Z",
-          "source_id": "smol_ai_news",
-          "source_url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "tool.tool-b4189f98c596a8af28e09ee8",
-        "subject_label": "epoch.ai"
-      },
-      "id": "digest-item-b6703991d9a5111f7f027faa",
+      "id": "digest-item-a069a4882c5e854d49554a93",
       "module": "ecosystem",
       "rank": 2,
       "related": {
         "cohort_id": null,
-        "record_id": "event-e6a928e006281a23389012de",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-bc1143a49123e9e650a15bc7",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 50.5,
+      "score": 64.0,
       "scores": {
-        "authority": 45.0,
-        "novelty": 50.0,
-        "safety": 40.0,
+        "authority": 65.0,
+        "novelty": 70.0,
+        "safety": 60.0,
         "utility": 60.0,
-        "value": 55.0
+        "value": 60.0
       },
-      "summary": "材料说明 Epoch Capabilities Index 把多项基准合并为单一能力刻度，用于跨时间比较模型；未给纳入基准清单、权重、校准方法、置信区间或更新频率。有条件判断：它可作为能力趋势参考，但不应替代任务级评测或采购决策，尤其需要确认不同基准之间是否做了可比性校准。",
-      "summary_zh": "材料说明 Epoch Capabilities Index 把多项基准合并为单一能力刻度，用于跨时间比较模型；未给纳入基准清单、权重、校准方法、置信区间或更新频率。有条件判断：它可作为能力趋势参考，但不应替代任务级评测或采购决策，尤其需要确认不同基准之间是否做了可比性校准。",
-      "title": "Epoch Capabilities Index",
-      "title_zh": "Epoch Capabilities Index：用单一能力刻度汇总多项基准",
-      "why_it_matters": "受影响的是跟踪模型能力进展的研究者、政策分析者和技术选型团队；使用前应核对指数是否公开原始分数、是否处理基准污染与版本漂移，以及单一分数是否会掩盖目标任务的专项差异。"
+      "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以论文数衡量 ROI 的组织需要重新设定评估指标。",
+      "summary_zh": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以论文数衡量 ROI 的组织需要重新设定评估指标。",
+      "title": "Can coding agents accelerate social science?",
+      "title_zh": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加",
+      "why_it_matters": "对科研机构、资助方和企业研发管理者，这条证据说明 Agent 的产出可能堆积在「已启动未发表」阶段，考核与资源分配指标应加入中间产物口径。需要验证的条件是样本学科构成、对照组定义，以及更长窗口下投稿是否出现滞后增长。"
     },
     {
-      "category_id": "frontier_models",
+      "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "https://huggingface.co/blog/qwen4",
+          "external_id": "https://arxiv.org/abs/2511.08544",
           "kind": "primary",
-          "observed_at": "2026-12-05T09:09:45.707422Z",
-          "published_at": "2026-12-04T00:00:00.782000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/qwen4"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://arxiv.org/abs/2511.08544"
+        },
+        {
+          "external_id": "https://arxiv.org/abs/2511.08544",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-04 报道「Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-          "item_id": "digest-item-a91e1885d86cfff42c929d95",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-          "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-            "item_id": "digest-item-a91e1885d86cfff42c929d95",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.huggingface_blog_sitemap",
-        "subject_label": "huggingface.co"
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-a0551bae05b49be240f69ded",
+        "subject_label": "arxiv.org"
       },
-      "id": "digest-item-ff9b5bef5823f97bb6fcc108",
+      "id": "digest-item-2ca4be6a4f66d6efa8138b68",
       "module": "ecosystem",
       "rank": 3,
       "related": {
         "cohort_id": null,
-        "record_id": "event-db4849920e23e2cb125f5227",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-b4aa998d935ef4147caac887",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 48.75,
+      "score": 62.0,
       "scores": {
-        "authority": 25.0,
-        "novelty": 60.0,
-        "safety": 35.0,
-        "utility": 60.0,
+        "authority": 55.0,
+        "novelty": 80.0,
+        "safety": 60.0,
+        "utility": 50.0,
         "value": 55.0
       },
-      "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
-      "summary_zh": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
-      "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
-      "title_zh": "Qwen 4：主打端侧前沿智能的新版本亮相",
-      "why_it_matters": "受影响的是端侧应用开发者、模型压缩团队和需要在离线环境部署智能能力的组织；决策前应验证目标硬件上的首 token 延迟、持续吞吐、内存峰值，以及是否存在可审计的评测与许可证。"
+      "summary": "该工作提出 JEPA 的系统性理论，并把理论落实为 LeJEPA 这一精简、可扩展且理论依据明确的训练目标。其关键结论是各向同性高斯分布是 JEPA 嵌入为最小化下游损失应遵循的最优分布，从而替代此前临时拼凑的正则与停止梯度等启发式做法。材料未给出具体下游基准分数、模型规模与训练算力；有条件判断是，若该理论成立，可减少 JEPA 类方法的调参负担，但需要在标准自监督基准上按同口径对比才能确认收益。",
+      "summary_zh": "该工作提出 JEPA 的系统性理论，并把理论落实为 LeJEPA 这一精简、可扩展且理论依据明确的训练目标。其关键结论是各向同性高斯分布是 JEPA 嵌入为最小化下游损失应遵循的最优分布，从而替代此前临时拼凑的正则与停止梯度等启发式做法。材料未给出具体下游基准分数、模型规模与训练算力；有条件判断是，若该理论成立，可减少 JEPA 类方法的调参负担，但需要在标准自监督基准上按同口径对比才能确认收益。",
+      "title": "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics",
+      "title_zh": "LeJEPA：给出 JEPA 的完整理论，并提出无启发式的自监督训练目标",
+      "why_it_matters": "对做表示学习与自监督预训练的研究和工程团队，这提供了减少启发式超参的方向，可能影响嵌入归一化与正则设计的选择。验证条件是是否有可复现实验代码、下游评测协议与规模扩展结果。"
     },
     {
       "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://huggingface.co/blog/qvac/visionpsy2-blog",
+          "external_id": "https://arxiv.org/abs/2610.11959",
           "kind": "primary",
-          "observed_at": "2026-12-04T02:02:30.775998Z",
-          "published_at": "2026-12-03T05:01:31.806000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/qvac/visionpsy2-blog"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://arxiv.org/abs/2610.11959"
+        },
+        {
+          "external_id": "https://arxiv.org/abs/2610.11959",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-08T04:26:52Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-04 报道「Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位」，本期记录「A Blog post by QVAC on Hugging Face」。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-          "item_id": "digest-item-a91e1885d86cfff42c929d95",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-          "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-            "item_id": "digest-item-a91e1885d86cfff42c929d95",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.huggingface_blog_sitemap",
-        "subject_label": "huggingface.co"
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-a0551bae05b49be240f69ded",
+        "subject_label": "arxiv.org"
       },
-      "id": "digest-item-6872b01c308908e12884207f",
+      "id": "digest-item-bbdeb7baacf482e8109019b6",
       "module": "ecosystem",
       "rank": 4,
       "related": {
         "cohort_id": null,
-        "record_id": "event-b4f9ac6b626c42254eb13bc2",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-c5e6c21941dd372a0c6cb55e",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 48.25,
+      "score": 57.5,
       "scores": {
-        "authority": 30.0,
-        "novelty": 55.0,
-        "safety": 35.0,
-        "utility": 60.0,
-        "value": 55.0
+        "authority": 50.0,
+        "novelty": 75.0,
+        "safety": 50.0,
+        "utility": 50.0,
+        "value": 50.0
       },
-      "summary": "QVAC 的博客标题显示 VisionPsy2 面向端侧视觉语言模型，并推进到 1B 参数以下的方向；材料未给具体参数量、量化方式、内存占用、吞吐、准确率或权重许可。有条件判断：若细节成立，它可能降低端侧视觉推理门槛，但必须在目标设备上复测延迟、内存与精度，不能仅凭标题判断可用性。",
-      "summary_zh": "QVAC 的博客标题显示 VisionPsy2 面向端侧视觉语言模型，并推进到 1B 参数以下的方向；材料未给具体参数量、量化方式、内存占用、吞吐、准确率或权重许可。有条件判断：若细节成立，它可能降低端侧视觉推理门槛，但必须在目标设备上复测延迟、内存与精度，不能仅凭标题判断可用性。",
-      "title": "VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs",
-      "title_zh": "VisionPsy2：QVAC 探索 1B 参数以下的端侧视觉语言模型",
-      "why_it_matters": "受影响的是在手机、边缘盒子或离线设备上部署视觉语言模型的工程团队；采用前需验证模型是否能在目标内存预算内运行、量化后精度损失多大，以及许可是否允许商用与再分发。"
+      "summary": "MiMo-V2.6 系列是全模态模型家族，主张通过扩展强化学习算力推进模型智能上限：RL 之前先在广泛多模态语料上做中期训练以提供探索空间，并在预训练阶段的 hybrid-SWA 架构上构建基础设施以支撑后续扩容，RL 算力沿三个维度扩展（材料在此截断，未列明三个维度的具体定义）。材料未给出参数量、基准分数、算力规模与成本；有条件判断是，这条属于训练方法披露而非可复现结果，选型时应等待同口径评测数据。",
+      "summary_zh": "MiMo-V2.6 系列是全模态模型家族，主张通过扩展强化学习算力推进模型智能上限：RL 之前先在广泛多模态语料上做中期训练以提供探索空间，并在预训练阶段的 hybrid-SWA 架构上构建基础设施以支撑后续扩容，RL 算力沿三个维度扩展（材料在此截断，未列明三个维度的具体定义）。材料未给出参数量、基准分数、算力规模与成本；有条件判断是，这条属于训练方法披露而非可复现结果，选型时应等待同口径评测数据。",
+      "title": "MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement",
+      "title_zh": "MiMo-V2.6：全模态模型系列，沿三个方向扩展强化学习算力",
+      "why_it_matters": "对关注后训练路线与自改进能力的研究团队，它给出了「中期训练扩展探索空间 + RL 算力扩展」的组合方案，可能影响多模态后训练资源分配。需要验证的条件是三个扩展维度的定义、基准成绩与是否公开权重及评测协议。"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "open_source_frameworks",
       "evidence": [
         {
-          "external_id": "infisical/infisical",
+          "external_id": "473019436",
           "kind": "primary",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/Infisical/infisical"
-        },
-        {
-          "external_id": "infisical/infisical",
-          "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": "2026-12-07T23:23:39Z",
+          "source_id": "open_webui_repo",
+          "source_url": "https://github.com/open-webui/open-webui/releases/tag/v0.14.0"
         }
       ],
       "evolution": {
@@ -288,48 +291,108 @@
         "history_count": 1,
         "previous": null,
         "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.infisical-infisical",
-        "subject_label": "Infisical/infisical"
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.open-webui-open-webui",
+        "subject_label": "open-webui/open-webui"
       },
-      "id": "digest-item-aa155d67497893d7c58e4a84",
+      "id": "digest-item-fc2098e6bf99b6a5dcd960e9",
       "module": "ecosystem",
       "rank": 5,
       "related": {
         "cohort_id": null,
-        "record_id": "event-baaf6e2dbdad97edb65b84f6",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-58c54e174e06d051ca8914e6",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 47.75,
+      "score": 55.75,
       "scores": {
-        "authority": 30.0,
+        "authority": 60.0,
         "novelty": 45.0,
-        "safety": 40.0,
+        "safety": 50.0,
         "utility": 65.0,
-        "value": 60.0
+        "value": 65.0
       },
-      "summary": "热点条目显示，Infisical 是开源安全基础设施平台，集中管理多环境密钥、证书、特权访问与 AI Agent 凭据访问，目标是减少分散配置和泄漏风险。材料未给出版本号、部署规模、轮换机制细节或第三方审计报告。有条件判断：它适合需要统一凭据治理的团队评估，但采用前应验证自托管边界、Agent 凭据的最小权限、审计日志完整性与密钥轮换的可复现流程。",
-      "summary_zh": "热点条目显示，Infisical 是开源安全基础设施平台，集中管理多环境密钥、证书、特权访问与 AI Agent 凭据访问，目标是减少分散配置和泄漏风险。材料未给出版本号、部署规模、轮换机制细节或第三方审计报告。有条件判断：它适合需要统一凭据治理的团队评估，但采用前应验证自托管边界、Agent 凭据的最小权限、审计日志完整性与密钥轮换的可复现流程。",
-      "title": "Infisical/infisical 的 GitHub 热点异动",
-      "title_zh": "Infisical：集中管理多环境密钥、证书与 AI Agent 凭据的开源平台",
-      "why_it_matters": "平台工程、安全和基础设施团队会关注它能否替代分散的密钥配置；决策前需确认多环境隔离是否符合现有权限模型、AI Agent 访问是否可审计，以及证书与密钥轮换失败时的恢复路径。"
+      "summary": "Open WebUI v0.14.0 引入团队共享能力：可把项目文件夹、模型或知识库共享给团队，并置顶在团队概览页便于成员查找；管理员开启 Teams 并授予创建权限后，成员可建立公开或仅受邀可见的团队，团队所有者可组织子团队（#17858）。材料未给出权限继承规则、审计日志字段或迁移影响；有条件判断是：多租户自托管部署在升级前应先确认公开团队与仅受邀团队的可见性边界，以及既有工作区的归属是否会随权限模型变化而暴露。",
+      "summary_zh": "Open WebUI v0.14.0 引入团队共享能力：可把项目文件夹、模型或知识库共享给团队，并置顶在团队概览页便于成员查找；管理员开启 Teams 并授予创建权限后，成员可建立公开或仅受邀可见的团队，团队所有者可组织子团队（#17858）。材料未给出权限继承规则、审计日志字段或迁移影响；有条件判断是：多租户自托管部署在升级前应先确认公开团队与仅受邀团队的可见性边界，以及既有工作区的归属是否会随权限模型变化而暴露。",
+      "title": "v0.14.0",
+      "title_zh": "Open WebUI v0.14.0：新增 Teams 团队共享、置顶与子团队管理",
+      "why_it_matters": "受影响的是自托管 Open WebUI 的管理员与团队负责人，他们需要在升级前重新审视模型与知识库的可见范围，避免公开团队把内部知识库意外扩散。需要验证的条件是管理员授权开关的默认状态、子团队是否继承父团队共享，以及操作是否留痕。"
     },
     {
-      "category_id": "agent_workspace_orchestration",
+      "category_id": "local_runtime_sandbox",
       "evidence": [
         {
-          "external_id": "rindig/icm-architect",
+          "external_id": "jesdga95/basalt",
           "kind": "primary",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/RinDig/icm-architect"
+          "source_url": "https://github.com/jesdga95/basalt"
         },
         {
-          "external_id": "rindig/icm-architect",
+          "external_id": "jesdga95/basalt",
           "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "jesdga95/basalt",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.jesdga95-basalt",
+        "subject_label": "jesdga95/basalt"
+      },
+      "id": "digest-item-1b65dbb7c4bb7c2053965dfd",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-85eac7b36c5bbc958e61e96f",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
+      },
+      "score": 49.75,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 60.0,
+        "value": 55.0
+      },
+      "summary": "basalt 是面向 NVIDIA Blackwell 的本地 LLM 推理引擎，核心机制是把 MoE 专家权重溢出到系统内存以突破显存限制，并对外暴露 OpenAI 与 Anthropic 兼容 API。材料仅来自社区热榜，未给出吞吐、延迟、可支持模型规模、溢出后的性能代价或版本号与许可证；有条件判断是，它适合在 Blackwell 单机上试跑超出显存的 MoE 模型，但「突破显存限制」必然以内存带宽换容量，实际可用性取决于溢出比例与批大小。",
+      "summary_zh": "basalt 是面向 NVIDIA Blackwell 的本地 LLM 推理引擎，核心机制是把 MoE 专家权重溢出到系统内存以突破显存限制，并对外暴露 OpenAI 与 Anthropic 兼容 API。材料仅来自社区热榜，未给出吞吐、延迟、可支持模型规模、溢出后的性能代价或版本号与许可证；有条件判断是，它适合在 Blackwell 单机上试跑超出显存的 MoE 模型，但「突破显存限制」必然以内存带宽换容量，实际可用性取决于溢出比例与批大小。",
+      "title": "jesdga95/basalt 的 GitHub 热点异动",
+      "title_zh": "basalt：面向 NVIDIA Blackwell 的本地推理引擎，MoE 专家权重溢出到系统内存",
+      "why_it_matters": "对受显存约束又想本地跑大 MoE 的团队，这是降低硬件门槛的候选方案，但需要先验证溢出后的吞吐下降幅度与 API 兼容层的行为差异。验证条件是发布者身份、可审计版本、许可证与实测延迟数据。"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "evidence": [
+        {
+          "external_id": "jackwener/opencli",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/jackwener/OpenCLI"
+        },
+        {
+          "external_id": "jackwener/opencli",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -342,226 +405,217 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.rindig-icm-architect",
-        "subject_label": "RinDig/icm-architect"
+        "subject_key": "repo.jackwener-opencli",
+        "subject_label": "jackwener/OpenCLI"
       },
-      "id": "digest-item-6f68b6498a89ffd033e8f1be",
-      "module": "ecosystem",
-      "rank": 6,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-a12ae57aab0b59532701fd75",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
-      },
-      "score": 46.0,
-      "scores": {
-        "authority": 25.0,
-        "novelty": 55.0,
-        "safety": 30.0,
-        "utility": 60.0,
-        "value": 50.0
-      },
-      "summary": "热点条目显示，该项目可把流程、想法或问题设计成以编号文件夹、层级上下文作用域和 Markdown 状态文件承载的可解释 Agent 工作区，也支持把现有目录重构为 ICM 工作区。材料未给出性能指标、兼容范围、并发行为或安全审计证据。有条件判断：它适合需要可读状态与目录级上下文隔离的 Agent 编排试验，但生产采用前需验证权限边界、状态一致性与多人协作冲突处理。",
-      "summary_zh": "热点条目显示，该项目可把流程、想法或问题设计成以编号文件夹、层级上下文作用域和 Markdown 状态文件承载的可解释 Agent 工作区，也支持把现有目录重构为 ICM 工作区。材料未给出性能指标、兼容范围、并发行为或安全审计证据。有条件判断：它适合需要可读状态与目录级上下文隔离的 Agent 编排试验，但生产采用前需验证权限边界、状态一致性与多人协作冲突处理。",
-      "title": "RinDig/icm-architect 的 GitHub 热点异动",
-      "title_zh": "RinDig/icm-architect：用编号文件夹与 Markdown 状态文件承载可解释 Agent 工作区",
-      "why_it_matters": "受影响的是设计 Agent 工作流、维护上下文隔离和审查状态变更的开发者与平台团队；在把它用于真实项目前，应核对目录作用域是否可强制隔离、Markdown 状态是否可回滚，以及重构现有目录时是否会破坏既有权限与文件布局。"
-    },
-    {
-      "category_id": "frontier_models",
-      "evidence": [
-        {
-          "external_id": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
-          "kind": "primary",
-          "observed_at": "2026-12-05T09:09:45.707422Z",
-          "published_at": "2026-12-04T15:30:06.171000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-12-04 报道「Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位」，本期记录「A Blog post by Multiverse Computing on Hugging Face」。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-          "item_id": "digest-item-a91e1885d86cfff42c929d95",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-          "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-            "item_id": "digest-item-a91e1885d86cfff42c929d95",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.huggingface_blog_sitemap",
-        "subject_label": "huggingface.co"
-      },
-      "id": "digest-item-beb2d594b81865daae38b420",
+      "id": "digest-item-d1f1a4fbeca5c8cbdf7ef139",
       "module": "ecosystem",
       "rank": 7,
       "related": {
         "cohort_id": null,
-        "record_id": "event-edd98cdc5e4e4edc86051b00",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-e79031946d92eef1d44976fb",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 43.0,
+      "score": 49.5,
       "scores": {
-        "authority": 25.0,
-        "novelty": 55.0,
-        "safety": 30.0,
-        "utility": 50.0,
-        "value": 45.0
+        "authority": 30.0,
+        "novelty": 60.0,
+        "safety": 25.0,
+        "utility": 65.0,
+        "value": 55.0
       },
-      "summary": "Multiverse Computing 的博客标题显示 Ash 是面向边缘的 Physical AI 模型；材料未给参数规模、传感器模态、推理硬件、延迟、成功率或安全评估。有条件判断：它对机器人或边缘物理智能场景有潜在价值，但在任务成功率、实时性与失效模式公开前，不能判断是否适合实际部署。",
-      "summary_zh": "Multiverse Computing 的博客标题显示 Ash 是面向边缘的 Physical AI 模型；材料未给参数规模、传感器模态、推理硬件、延迟、成功率或安全评估。有条件判断：它对机器人或边缘物理智能场景有潜在价值，但在任务成功率、实时性与失效模式公开前，不能判断是否适合实际部署。",
-      "title": "Ash: a leading Physical AI model built for the edge",
-      "title_zh": "Ash：Multiverse Computing 推出面向边缘的 Physical AI 模型",
-      "why_it_matters": "受影响的是机器人、边缘计算和物理系统集成团队；采用前需验证模型在目标硬件上的实时推理能力、对传感器噪声的鲁棒性，以及物理动作失败时的安全回退机制。"
+      "summary": "OpenCLI 把任意网站转为 CLI 形式的浏览器自动化能力，复用本机已登录的 Chrome 会话，为 AI Agent 提供导航、填表、点击、抽取、截图等确定性操作，内置 170+ 站点适配器并支持 MCP、Claude Code 与 Cursor 接入。材料来自社区热榜，未给出权限声明、凭据存放方式、审计日志或版本信息；有条件判断是，确定性操作确实比纯视觉点击更可复现，但复用已登录会话意味着 Agent 直接继承用户全部登录态，需在隔离配置或专用账号下使用。",
+      "summary_zh": "OpenCLI 把任意网站转为 CLI 形式的浏览器自动化能力，复用本机已登录的 Chrome 会话，为 AI Agent 提供导航、填表、点击、抽取、截图等确定性操作，内置 170+ 站点适配器并支持 MCP、Claude Code 与 Cursor 接入。材料来自社区热榜，未给出权限声明、凭据存放方式、审计日志或版本信息；有条件判断是，确定性操作确实比纯视觉点击更可复现，但复用已登录会话意味着 Agent 直接继承用户全部登录态，需在隔离配置或专用账号下使用。",
+      "title": "jackwener/OpenCLI 的 GitHub 热点异动",
+      "title_zh": "OpenCLI：把网站转成 CLI 的浏览器自动化工具，复用本机已登录 Chrome 会话",
+      "why_it_matters": "对需要让 Agent 操作内部后台或第三方站点的团队，这类适配器能显著降低集成成本，但风险与便利同源：登录态复用扩大了越权和误操作的后果面。验证条件是站点适配器是否可审计、敏感数据是否落盘、能否限制可访问域名。"
     },
     {
-      "category_id": "benchmarks_evaluation",
+      "category_id": "open_source_frameworks",
       "evidence": [
         {
-          "external_id": "https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual",
+          "external_id": "magnitudedev/magnitude",
           "kind": "primary",
-          "observed_at": "2026-12-04T02:02:30.775998Z",
-          "published_at": "2026-12-02T15:06:47.925000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/magnitudedev/magnitude"
         },
         {
-          "external_id": "50793299",
+          "external_id": "magnitudedev/magnitude",
           "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": "2026-12-07T09:58:55Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50793299"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "magnitudedev/magnitude",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-04 报道「Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位」，本期记录「A Blog post by ServiceNow-AI on Hugging Face」。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-          "item_id": "digest-item-a91e1885d86cfff42c929d95",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-          "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-            "item_id": "digest-item-a91e1885d86cfff42c929d95",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.huggingface_blog_sitemap",
-        "subject_label": "huggingface.co"
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.magnitudedev-magnitude",
+        "subject_label": "magnitudedev/magnitude"
       },
-      "id": "digest-item-482db592aa33d8dadcaca8c6",
+      "id": "digest-item-79fb22917b0766e20daec9d1",
       "module": "ecosystem",
       "rank": 8,
       "related": {
         "cohort_id": null,
-        "record_id": "event-bc006ae90692d88a4ade7ac3",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-d4b6cede145dba3e43fac8cd",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 42.75,
+      "score": 46.5,
       "scores": {
-        "authority": 25.0,
+        "authority": 30.0,
         "novelty": 50.0,
-        "safety": 30.0,
+        "safety": 45.0,
         "utility": 55.0,
-        "value": 45.0
+        "value": 50.0
       },
-      "summary": "ServiceNow-AI 的博客显示 EVA-Bench 推出多语言版本，并讨论英语分数不能说明的问题；材料未给出语言列表、样本量、指标变化、评测协议或跨语言可比性验证。有条件判断：它可能补足多语言评测盲区，但在原始论文、数据集与榜单结果可查前，不能把英语分数之外的差异当作已量化的模型能力结论。",
-      "summary_zh": "ServiceNow-AI 的博客显示 EVA-Bench 推出多语言版本，并讨论英语分数不能说明的问题；材料未给出语言列表、样本量、指标变化、评测协议或跨语言可比性验证。有条件判断：它可能补足多语言评测盲区，但在原始论文、数据集与榜单结果可查前，不能把英语分数之外的差异当作已量化的模型能力结论。",
-      "title": "EVA-Bench Goes Multilingual: What English Scores Don't Tell You",
-      "title_zh": "EVA-Bench 多语言扩展：ServiceNow-AI 讨论英语分数之外的差异",
-      "why_it_matters": "受影响的是使用 EVA-Bench 做模型选型或多语言产品验收的团队；需要验证新增语言是否覆盖目标市场、翻译与本地化质量如何控制，以及分数变化是否来自任务难度而非评测协议差异。"
+      "summary": "magnitude 是开源推理引擎，把模型专家分布到 GPU、RAM 和 SSD 三层存储，以便在普通 Mac/PC 及 Apple Silicon、NVIDIA、AMD、Intel 或纯 CPU 环境上运行；机制上与显存受限场景下的专家卸载属同一类思路。材料来自社区热榜，未给出支持模型规模、各层级带宽开销、吞吐指标、版本与许可证；有条件判断是，越往 SSD 下沉容量越大而延迟代价越高，适合离线或低并发场景，不适合交互式高并发服务。",
+      "summary_zh": "magnitude 是开源推理引擎，把模型专家分布到 GPU、RAM 和 SSD 三层存储，以便在普通 Mac/PC 及 Apple Silicon、NVIDIA、AMD、Intel 或纯 CPU 环境上运行；机制上与显存受限场景下的专家卸载属同一类思路。材料来自社区热榜，未给出支持模型规模、各层级带宽开销、吞吐指标、版本与许可证；有条件判断是，越往 SSD 下沉容量越大而延迟代价越高，适合离线或低并发场景，不适合交互式高并发服务。",
+      "title": "magnitudedev/magnitude 的 GitHub 热点异动",
+      "title_zh": "magnitude：开源推理引擎，把模型专家分布到 GPU、RAM 与 SSD",
+      "why_it_matters": "对只有消费级硬件的开发者和做本地化部署评估的团队，它把「能否跑起来」与「能否可用」分开：需要按并发量与首 token 延迟要求实测再决定下沉层级。验证条件是跨硬件后端的一致性、内存与磁盘占用的实测值。"
     },
     {
-      "category_id": "benchmarks_evaluation",
+      "category_id": "vertical_agents",
       "evidence": [
         {
-          "external_id": "https://huggingface.co/blog/voice-code-bench",
+          "external_id": "bittersecurity/decepticon",
           "kind": "primary",
-          "observed_at": "2026-12-04T02:02:30.775998Z",
-          "published_at": "2026-12-02T00:00:00.780000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/voice-code-bench"
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/BitterSecurity/Decepticon"
+        },
+        {
+          "external_id": "bittersecurity/decepticon",
+          "kind": "discovery",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-04 报道「Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-          "item_id": "digest-item-a91e1885d86cfff42c929d95",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-          "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
-            "item_id": "digest-item-a91e1885d86cfff42c929d95",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
-            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.huggingface_blog_sitemap",
-        "subject_label": "huggingface.co"
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.bittersecurity-decepticon",
+        "subject_label": "BitterSecurity/Decepticon"
       },
-      "id": "digest-item-7bbaaa25cf6788e7060b9a11",
+      "id": "digest-item-eb73e739f720949ab4c5b795",
       "module": "ecosystem",
       "rank": 9,
       "related": {
         "cohort_id": null,
-        "record_id": "event-d2dd0c08dbe1756cfbbda36e",
-        "snapshot_id": "pulse-21299d7b055506f62ff52b30"
+        "record_id": "event-8b2ddc9485308c5d9b1d591a",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
       },
-      "score": 40.0,
+      "score": 45.75,
       "scores": {
-        "authority": 25.0,
-        "novelty": 45.0,
-        "safety": 30.0,
-        "utility": 50.0,
-        "value": 45.0
+        "authority": 30.0,
+        "novelty": 60.0,
+        "safety": 20.0,
+        "utility": 55.0,
+        "value": 50.0
       },
-      "summary": "材料显示 Voice Code Bench 加入 Open ASR Leaderboard，但未提供评测集规模、语言覆盖、指标定义、榜单排名或与其他基准的对比结果。可确认的机制仅是它进入现有 ASR 排行榜体系，尚不能核实其评测可复现性。有条件判断：对关注语音识别基准的人来说值得查看任务定义，但在原始数据与运行设置公开前，不宜据此比较模型优劣。",
-      "summary_zh": "材料显示 Voice Code Bench 加入 Open ASR Leaderboard，但未提供评测集规模、语言覆盖、指标定义、榜单排名或与其他基准的对比结果。可确认的机制仅是它进入现有 ASR 排行榜体系，尚不能核实其评测可复现性。有条件判断：对关注语音识别基准的人来说值得查看任务定义，但在原始数据与运行设置公开前，不宜据此比较模型优劣。",
-      "title": "Voice Code Bench joins the Open ASR Leaderboard",
-      "title_zh": "Voice Code Bench 加入 Open ASR Leaderboard",
-      "why_it_matters": "受影响的是使用 Open ASR Leaderboard 选型的语音团队和评测维护者；需要验证 Voice Code Bench 的测试集是否公开、指标是否与现有榜单可比，以及提交结果是否附带取样时间和运行配置。"
+      "summary": "Decepticon 是基于 LangGraph 的自主红队渗透测试 Agent，通过 Docker Compose 启动 LiteLLM、PostgreSQL、Neo4j、沙箱与专用工具链，在终端 CLI/TUI 中执行自动化渗透流程。材料来自社区热榜，未给出授权范围控制、目标白名单、动作边界或审计日志设计；有条件判断是，自主渗透 Agent 的价值前提是严格限定在书面授权目标与隔离网络内，缺少这些约束时风险高于收益。",
+      "summary_zh": "Decepticon 是基于 LangGraph 的自主红队渗透测试 Agent，通过 Docker Compose 启动 LiteLLM、PostgreSQL、Neo4j、沙箱与专用工具链，在终端 CLI/TUI 中执行自动化渗透流程。材料来自社区热榜，未给出授权范围控制、目标白名单、动作边界或审计日志设计；有条件判断是，自主渗透 Agent 的价值前提是严格限定在书面授权目标与隔离网络内，缺少这些约束时风险高于收益。",
+      "title": "BitterSecurity/Decepticon 的 GitHub 热点异动",
+      "title_zh": "Decepticon：基于 LangGraph 的自主红队渗透测试 Agent，用 Docker Compose 拉起完整工具链",
+      "why_it_matters": "受影响的是安全团队与需要做授权内红队演练的组织：它降低了编排门槛，也放大了误打外部目标与工具链滥用的后果。验证条件是是否有目标白名单、沙箱网络策略、完整操作留痕与人工确认环节。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "44059b1749b7773326c3ee04acbfaba2",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 2026-12-05 的记录，同榜单得分由 25.054 升至 25.8938、任务成本由 USD 0.16018 升至 USD 0.192171，成本涨幅高于分数涨幅，未显示性价比改善。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-05",
+          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+          "item_id": "digest-item-7549bda4782b3ae210ecf82e",
+          "snapshot_id": "pulse-960ae038fb2593a26715939d",
+          "summary": "该条目记录 GPT-6 Luna 配合 mini-swe-agent（max）在 Artificial Analysis Coding Agents 上的同口径得分为 25.054，任务成本为 USD 0.16018；相较自身基线，分数与成本均未变化，因此不构成可核实的性价比突破。材料未给出任务集、耗时与运行次数；若用于选型，应与同榜单、同运行设置的其它条目",
+          "title": "GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-7549bda4782b3ae210ecf82e",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 GPT-6 Luna 配合 mini-swe-agent（max）在 Artificial Analysis Coding Agents 上的同口径得分为 25.054，任务成本为 USD 0.16018；相较自身基线，分数与成本均未变化，因此不构成可核实的性价比突破。材料未给出任务集、耗时与运行次数；若用于选型，应与同榜单、同运行设置的其它条目",
+            "title": "GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-88a00bdf6850a344d4e52edf",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 配合 Antigravity CLI（xhigh 档）在 Artificial Analysis Coding Agents 2.1 上的独立最高分为 58.6396。该榜单聚焦编码 Agent 场景，分数与 xhigh 算力档绑定；材料未给出任务集、耗时、单任务成本与是否为多轮平均。同一榜单版本 2.1 内可与其它组",
+            "title": "Gemini 4 Neon × Antigravity CLI（xhigh）在 Artificial Analysis Coding Agents 2.1 记录最高分 58.6396"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_coding_agents",
+        "subject_label": "Artificial Analysis Coding Agents"
+      },
+      "id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+      "module": "benchmarks",
+      "rank": 10,
+      "related": {
+        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
+        "record_id": "subject-918abbef0aa02e94a19e189f",
+        "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2"
+      },
+      "score": 38.25,
+      "scores": {
+        "authority": 50.0,
+        "novelty": 25.0,
+        "safety": 55.0,
+        "utility": 40.0,
+        "value": 25.0
+      },
+      "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness 组合如何对比；若用于选型，只能在同榜单、同运行设置下与其它条目并列核对，不能据此断言效率提升。",
+      "summary_zh": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness 组合如何对比；若用于选型，只能在同榜单、同运行设置下与其它条目并列核对，不能据此断言效率提升。",
+      "title": "GPT-6 Luna × Codex (max) · 性价比突破",
+      "title_zh": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化",
+      "why_it_matters": "对用它做模型与 Harness 选型的团队，这条数据表明当前配置在分数和成本上都没有增量，选型决策应回到任务集匹配度和耗时数据，而非该条目标题给出的「突破」结论。需要验证的条件是：榜单任务集版本、运行次数与取样时间是否与自身负载一致。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-07",
-  "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+  "snapshot_date": "2026-12-08",
+  "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

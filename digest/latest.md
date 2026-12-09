@@ -1,99 +1,109 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-08 · 2026-12-08T11:54:53.810362Z
+ai · 2026-12-09 · 2026-12-09T12:52:42.603611Z
 
 研判模式 jev_plus_llm
 
-初筛 16 条 · 注入拦截 0 条 · 低相关 1 条 · 规则降级 0 条
+初筛 12 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 0 条
 
 ## 当日总评
 
-当天最值得关注的是两类信号：Anthropic 用 400 名社会科学家的随机试验给出编码 Agent 的真实产出边界——启动项目数增加 14%，但论文投稿与发布未见增加；以及 Open WebUI v0.14.0 把项目、模型与知识库纳入团队级共享权限模型。榜单侧 GPT-6 Luna × Codex (max) 的条目虽被标为「性价比突破」，但同口径分数与任务成本均未变化，与上次里程碑相比成本涨幅也高于分数涨幅，暂不构成可核实的帕累托改进。研究侧 RLM、LeJEPA 与 MiMo-V2.6 分别从推理期扩展、自监督目标理论和 RL 算力扩展提出机制性主张，均缺少可复现的第三方审计。
+当日最可核实的变化是 Muse Ember 1.1 在三条榜单上同时出现任务成本大幅下降、得分仅小幅提升；但三条的上次里程碑记录的都是其他模型组合，无法做同口径的跨期比较。可直接行动的一项是 Pydantic AI 修补 CVE-2026-148247：客户端可控的文件 URL 会以应用凭据读取模型供应商存储中的文件。其余生态条目（vLLM 对 Qwen4-35B-A3B 的 day-0 支持、Codex CLI 0.175.0、opencode v2.5.0 连接池）给出了明确机制但缺少运行数据与审计信息，宜先复核再纳入生产。
 
-## 1. Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入
+## 1. Pydantic AI v1.107.12 / v2.80.0：修复 CVE-2026-148247，客户端文件 URL 可借应用凭据读取供应商存储文件
 
-该研究从推理期扩展角度提出 Recursive Language Models（RLM）：把长提示置于外部环境，让模型以程序化方式检查、分解片段并递归调用自身，从而处理超出上下文窗口最多两个数量级的输入。摘要同时提到即便在常规长度下也有表现，但材料截断于此，未提供具体任务集、基线名称、评测口径与成本数据；有条件判断是，这一范式把上下文压力转移到编排与递归调用的工程成本上，实际收益需在自带的长文档任务上按同口径复现后才能确认。（65.75 分）
+GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize\_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai 与 pydantic-ai-slim 2.0.0b6–2.79.0、1.106.0–1.107.11，以及 pydantic-ai-harness 0.65.0–0.79.0（AskUser）；v1 线在 1.107.12、v2 线在 2.80.0 修复。材料未说明利用前置条件与是否存在在野利用；升级前应先盘点是否将用户可控 URL 传入消息。（69.75 分）
 
-对需要处理超长文档或代码库的 Agent 工程团队，这提供了一条「不改权重、改推理编排」的替代路线，可能影响分块策略与检索管线的取舍。需要验证的条件是递归深度与调用次数带来的成本、错误累积，以及在自身任务上的可复现结果。
+影响所有把用户输入 URL 交给多模态 Agent 的应用：这是以应用凭据进行的越权读取，而非普通提示注入，泄露面在供应商存储侧。需核对自身版本、URL 白名单与凭据作用域，并在升级后回归验证 sanitize\_messages 与 UI 适配器对文件 URL 的处理。
 
-[smol\_ai\_news](<https://arxiv.org/abs/2512.24601>) · [smol\_ai\_news](<https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report>)
+演进脉络 · 2026-12-06 [Pydantic AI v2.79.0：新增 FileSystem(max\_media\_bytes=) 限制 read\_file 返回媒体大小](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0>) · 2026-12-06 报道「Pydantic AI v2.79.0：新增 FileSystem(max\_media\_bytes=) 限制 read\_file 返回媒体大小」，本期记录「GHSA-hhg5-78fg-8wp7 (CVE-2026-148247, medium): a client-submitted file URL that names…」。
 
-## 2. Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加
+[pydantic\_ai\_repo](<https://github.com/pydantic/pydantic-ai/releases/tag/v1.107.12>)
 
-Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以论文数衡量 ROI 的组织需要重新设定评估指标。（64.00 分）
+## 2. Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127
 
-对科研机构、资助方和企业研发管理者，这条证据说明 Agent 的产出可能堆积在「已启动未发表」阶段，考核与资源分配指标应加入中间产物口径。需要验证的条件是样本学科构成、对照组定义，以及更长窗口下投稿是否出现滞后增长。
+Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时，也未说明 Harness 配置差异；若这些元数据与基线一致，该组合可作为高性价比编码 Agent 候选，否则只能视为待复核记录。（62.50 分）
 
-演进脉络 · 2026-12-07 [Anthropic 参与向后量子密码迁移联合声明](<https://www.anthropic.com/news/joint-statement-post-quantum-cryptography>) · 2026-12-07 报道「Anthropic 参与向后量子密码迁移联合声明」，本期记录「We randomly gave 400 social scientists access to Claude Code. After six months, they had started…」。
+影响在成本约束下选择编码 Agent 与 Harness 的团队：分数几乎持平而单价大幅下降，会直接改变批量调用的预算分配。替换前需核对任务集版本、运行次数、限流与延迟，并确认低价是否伴随上下文或工具调用限制。
 
-[anthropic\_sitemap](<https://www.anthropic.com/research/social-science-rct>)
+演进脉络 · 2026-12-08 [GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化](<https://artificialanalysis.ai/agents/coding-agents>) · 2026-12-08 报道「GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171…」，本期记录「Artificial Analysis Coding Agents 同口径得分 45.3517 → 45.9441，任务成本 USD 0.571786 →…」。
 
-## 3. LeJEPA：给出 JEPA 的完整理论，并提出无启发式的自监督训练目标
+[artificial\_analysis\_coding\_agents](<https://artificialanalysis.ai/agents/coding-agents>) · [artificial\_analysis\_coding\_agents](<https://artificialanalysis.ai/agents/coding-agents>)
 
-该工作提出 JEPA 的系统性理论，并把理论落实为 LeJEPA 这一精简、可扩展且理论依据明确的训练目标。其关键结论是各向同性高斯分布是 JEPA 嵌入为最小化下游损失应遵循的最优分布，从而替代此前临时拼凑的正则与停止梯度等启发式做法。材料未给出具体下游基准分数、模型规模与训练算力；有条件判断是，若该理论成立，可减少 JEPA 类方法的调参负担，但需要在标准自监督基准上按同口径对比才能确认收益。（62.00 分）
+## 3. vLLM 宣布对 Qwen4-35B-A3B 提供 day-0 支持：混合 Gated DeltaNet、Qwen Sparse Attention 与 NVFP4 KV cache
 
-对做表示学习与自监督预训练的研究和工程团队，这提供了减少启发式超参的方向，可能影响嵌入归一化与正则设计的选择。验证条件是是否有可复现实验代码、下游评测协议与规模扩展结果。
+vLLM 宣布对 Qwen4-35B-A3B 实现 day-0 支持，涵盖混合 Gated DeltaNet 与 Qwen Sparse Attention、NVFP4 KV cache、驻留主机内存的 N-gram embeddings 以及 MTP。材料同时给出「514 tok」这一数字，但未给出单位全称、batch 大小、硬件与量化配置，也没有可对比的吞吐基线。部署前需在自有硬件上复现吞吐与显存占用，再判断该数字对应的是单请求还是聚合吞吐。（61.35 分）
 
-[smol\_ai\_news](<https://arxiv.org/abs/2511.08544>) · [smol\_ai\_news](<https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report>)
+影响准备在自建推理栈上部署 Qwen4-35B-A3B 的团队：混合注意力与 NVFP4 KV cache 决定显存上限，N-gram embeddings 放主机内存会影响长上下文场景的延迟。需验证 day-0 支持是否覆盖目标量化格式、MTP 是否默认开启，以及多卡张量并行下的稳定性。
 
-## 4. MiMo-V2.6：全模态模型系列，沿三个方向扩展强化学习算力
+[smol\_ai\_news](<https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b>) · [smol\_ai\_news](<https://latent.space/p/ainews-nano-banana-3-editability-is-all-you-need>)
 
-MiMo-V2.6 系列是全模态模型家族，主张通过扩展强化学习算力推进模型智能上限：RL 之前先在广泛多模态语料上做中期训练以提供探索空间，并在预训练阶段的 hybrid-SWA 架构上构建基础设施以支撑后续扩容，RL 算力沿三个维度扩展（材料在此截断，未列明三个维度的具体定义）。材料未给出参数量、基准分数、算力规模与成本；有条件判断是，这条属于训练方法披露而非可复现结果，选型时应等待同口径评测数据。（57.50 分）
+## 4. Muse Ember 1.1 (max)：LiveBench 同口径得分 66.11→69.88，任务成本降至 USD 0.0253545
 
-对关注后训练路线与自改进能力的研究团队，它给出了「中期训练扩展探索空间 + RL 算力扩展」的组合方案，可能影响多模态后训练资源分配。需要验证的条件是三个扩展维度的定义、基准成绩与是否公开权重及评测协议。
+LiveBench 同口径记录显示，Muse Ember 1.1 (max) 的得分由 66.11 升至 69.88（+3.77），任务成本由 USD 0.115965 降至 USD 0.0253545，按所给两值计算约为原成本的 21.9%。材料未给出取样日期、题目数量、子类分布与运行次数，也未说明 max 档的解码与采样设置；在补齐这些元数据前，只能把它当作低成本推理候选，不能直接外推到自有任务集。（61.30 分）
 
-[smol\_ai\_news](<https://arxiv.org/abs/2610.11959>) · [smol\_ai\_news](<https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report>)
+影响用 LiveBench 类比自家推理负载、并据此选择模型档位的团队：分数提升有限而成本降幅更大，价值主要体现在高频调用场景。需先在自有题目分布上复测准确率与耗时，确认成本下降不是以截断或降采样换来的。
 
-## 5. Open WebUI v0.14.0：新增 Teams 团队共享、置顶与子团队管理
+演进脉络 · 2026-12-05 [Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559](<https://livebench.ai/data/20261106/table.csv>) · 2026-12-05 报道「Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559」，本期记录「LiveBench 同口径得分 66.11 → 69.88，任务成本 USD 0.115965 → 0.0253545」。
 
-Open WebUI v0.14.0 引入团队共享能力：可把项目文件夹、模型或知识库共享给团队，并置顶在团队概览页便于成员查找；管理员开启 Teams 并授予创建权限后，成员可建立公开或仅受邀可见的团队，团队所有者可组织子团队（#17858）。材料未给出权限继承规则、审计日志字段或迁移影响；有条件判断是：多租户自托管部署在升级前应先确认公开团队与仅受邀团队的可见性边界，以及既有工作区的归属是否会随权限模型变化而暴露。（55.75 分）
+[livebench](<https://livebench.ai/data/20261106/table.csv>) · [livebench](<https://livebench.ai/data/20261106/table.csv>)
 
-受影响的是自托管 Open WebUI 的管理员与团队负责人，他们需要在升级前重新审视模型与知识库的可见范围，避免公开团队把内部知识库意外扩散。需要验证的条件是管理员授权开关的默认状态、子团队是否继承父团队共享，以及操作是否留痕。
+## 5. Llama 文档新增 MoE cache（RAM + disk）：从磁盘流式加载专家以运行超出内存的 MoE 模型
 
-[open\_webui\_repo](<https://github.com/open-webui/open-webui/releases/tag/v0.14.0>)
+Llama 文档新增 MoE cache（RAM + disk）说明：把专家权重放在磁盘上按需流式加载，从而运行总参数规模超过本机内存的 MoE 模型。材料未给出磁盘带宽要求、每 token 专家换入次数、精度损失与吞吐影响，也未说明适用的模型格式与最小内存配置。若随机读性能不足，收益可能被 I/O 抵消，需用目标模型实测 tokens/s 与首 token 延迟。（60.50 分）
 
-## 6. basalt：面向 NVIDIA Blackwell 的本地推理引擎，MoE 专家权重溢出到系统内存
+影响显存与内存受限、想本地跑大 MoE 的团队：它把内存上限换成磁盘带宽上限，改变了硬件采购与部署形态的判断依据。采用前需确认所用客户端是否支持该缓存路径，以及 SSD 随机读能否支撑目标并发。
 
-basalt 是面向 NVIDIA Blackwell 的本地 LLM 推理引擎，核心机制是把 MoE 专家权重溢出到系统内存以突破显存限制，并对外暴露 OpenAI 与 Anthropic 兼容 API。材料仅来自社区热榜，未给出吞吐、延迟、可支持模型规模、溢出后的性能代价或版本号与许可证；有条件判断是，它适合在 Blackwell 单机上试跑超出显存的 MoE 模型，但「突破显存限制」必然以内存带宽换容量，实际可用性取决于溢出比例与批大小。（49.75 分）
+[smol\_ai\_news](<https://llama.app/docs/moe-cache>) · [smol\_ai\_news](<https://latent.space/p/ainews-nano-banana-3-editability-is-all-you-need>)
 
-对受显存约束又想本地跑大 MoE 的团队，这是降低硬件门槛的候选方案，但需要先验证溢出后的吞吐下降幅度与 API 兼容层的行为差异。验证条件是发布者身份、可审计版本、许可证与实测延迟数据。
+## 6. opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出
 
-[github\_trending](<https://github.com/jesdga95/basalt>) · [github\_trending](<https://github.com/trending?since=daily>) · [github\_trending](<https://github.com/trending?since=weekly>)
+opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。（59.75 分）
 
-## 7. OpenCLI：把网站转成 CLI 的浏览器自动化工具，复用本机已登录 Chrome 会话
+影响同时打开多个仓库、并依赖远程 MCP 工具的开发者：连接数从数百降到一条会减轻服务端限流与本地句柄压力，但共享连接可能带来会话串扰。需验证 pool: false 在哪些服务器上必须启用，并观察断线重连后的工具可用性。
 
-OpenCLI 把任意网站转为 CLI 形式的浏览器自动化能力，复用本机已登录的 Chrome 会话，为 AI Agent 提供导航、填表、点击、抽取、截图等确定性操作，内置 170+ 站点适配器并支持 MCP、Claude Code 与 Cursor 接入。材料来自社区热榜，未给出权限声明、凭据存放方式、审计日志或版本信息；有条件判断是，确定性操作确实比纯视觉点击更可复现，但复用已登录会话意味着 Agent 直接继承用户全部登录态，需在隔离配置或专用账号下使用。（49.50 分）
+演进脉络 · 2026-11-28 [anomalyco/opencode 发布 v2.4.0](<https://github.com/anomalyco/opencode/releases/tag/v2.4.0>) · 2026-11-28 报道「anomalyco/opencode 发布 v2.4.0」，本期记录「One connection per remote MCP server: Remote MCP servers now share one connection across all your…」。
 
-对需要让 Agent 操作内部后台或第三方站点的团队，这类适配器能显著降低集成成本，但风险与便利同源：登录态复用扩大了越权和误操作的后果面。验证条件是站点适配器是否可审计、敏感数据是否落盘、能否限制可访问域名。
+[opencode\_repo](<https://github.com/anomalyco/opencode/releases/tag/v2.5.0>)
 
-[github\_trending](<https://github.com/jackwener/OpenCLI>) · [github\_trending](<https://github.com/trending?since=daily>)
+## 7. Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON
 
-## 8. magnitude：开源推理引擎，把模型专家分布到 GPU、RAM 与 SSD
+Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云端数据保留与审计日志；接入 CI 前需确认凭据作用域、失败重试语义与流式 JSON 的稳定性。（59.75 分）
 
-magnitude 是开源推理引擎，把模型专家分布到 GPU、RAM 和 SSD 三层存储，以便在普通 Mac/PC 及 Apple Silicon、NVIDIA、AMD、Intel 或纯 CPU 环境上运行；机制上与显存受限场景下的专家卸载属同一类思路。材料来自社区热榜，未给出支持模型规模、各层级带宽开销、吞吐指标、版本与许可证；有条件判断是，越往 SSD 下沉容量越大而延迟代价越高，适合离线或低并发场景，不适合交互式高并发服务。（46.50 分）
+影响希望把云端 Codex 任务放进自动化流水线的开发者与平台团队：脚本化加 JSON 流是从人工操作走向可编排的关键一步。需先确认云端会话对私有代码的保留策略与权限边界，否则自动化会放大数据外发面。
 
-对只有消费级硬件的开发者和做本地化部署评估的团队，它把「能否跑起来」与「能否可用」分开：需要按并发量与首 token 延迟要求实测再决定下沉层级。验证条件是跨硬件后端的一致性、内存与磁盘占用的实测值。
+演进脉络 · 2026-12-05 [Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境](<https://github.com/openai/codex/releases/tag/rust-v0.174.0>) · 相较 0.174.0 仅提供交互式的 codex --cloud 与 codex resume --cloud 入口，0.175.0 增加了脚本化的 codex exec --cloud 与 JSON 流式输出，可纳入自动化流程。
 
-[github\_trending](<https://github.com/magnitudedev/magnitude>) · [github\_trending](<https://github.com/trending?since=daily>) · [github\_trending](<https://github.com/trending?since=weekly>)
+[codex\_repo](<https://github.com/openai/codex/releases/tag/rust-v0.175.0>)
 
-## 9. Decepticon：基于 LangGraph 的自主红队渗透测试 Agent，用 Docker Compose 拉起完整工具链
+## 8. Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273
 
-Decepticon 是基于 LangGraph 的自主红队渗透测试 Agent，通过 Docker Compose 启动 LiteLLM、PostgreSQL、Neo4j、沙箱与专用工具链，在终端 CLI/TUI 中执行自动化渗透流程。材料来自社区热榜，未给出授权范围控制、目标白名单、动作边界或审计日志设计；有条件判断是，自主渗透 Agent 的价值前提是严格限定在书面授权目标与隔离网络内，缺少这些约束时风险高于收益。（45.75 分）
+Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，也未说明 fallback 配置；因此只能确认记录值变化，无法判断是哪些子能力带来的差异。（55.10 分）
 
-受影响的是安全团队与需要做授权内红队演练的组织：它降低了编排门槛，也放大了误打外部目标与工具链滥用的后果。验证条件是是否有目标白名单、沙箱网络策略、完整操作留痕与人工确认环节。
+影响把聚合指数当作通用能力代理指标的选型决策：本条几乎只是成本改善，能力基本持平。若工作负载需要更高上限，需注意上一里程碑在同一指数上记录的 Claude Fable 5.2（max，default-fallback）为 64.7656；两者版本与配置不同，不能直接并列比较，但提示本条并非高能力档。
 
-[github\_trending](<https://github.com/BitterSecurity/Decepticon>) · [github\_trending](<https://github.com/trending?since=daily>)
+演进脉络 · 2026-11-28 [Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656](<https://artificialanalysis.ai/leaderboards/models>) · 2026-11-28 报道「Claude Fable 5.2（max，default-fallback）在 Artificial Analysis…」，本期记录「Artificial Analysis Intelligence Index 同口径得分 40.5525 → 40.7613，任务成本 USD 0.183585 → 0.077273」。
 
-## 10. GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化
+[artificial\_analysis\_models](<https://artificialanalysis.ai/leaderboards/models>) · [artificial\_analysis\_models](<https://artificialanalysis.ai/leaderboards/models>)
 
-Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness 组合如何对比；若用于选型，只能在同榜单、同运行设置下与其它条目并列核对，不能据此断言效率提升。（38.25 分）
+## 9. tt-a1i/archify：把想法、计划或代码库转成交互式 HTML 图表与单页答案的 Agent Skill
 
-对用它做模型与 Harness 选型的团队，这条数据表明当前配置在分数和成本上都没有增量，选型决策应回到任务集匹配度和耗时数据，而非该条目标题给出的「突破」结论。需要验证的条件是：榜单任务集版本、运行次数与取样时间是否与自身负载一致。
+archify 以 Agent Skill 形式提供 10 种图表、架构诊断、PR/MR 导览与 1080p 故事视频，输入可以是想法、计划或代码库，声明可接入 Claude Code、Codex、Cursor 等。条目来自 GitHub 热点异动，未附版本号、许可证、所需权限、网络访问与数据外发说明，也没有可复现的示例产物。在私有代码库使用前应先审计读取范围、渲染产物的存放位置与是否调用外部服务。（43.00 分）
 
-演进脉络 · 2026-12-05 [GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平](<https://artificialanalysis.ai/agents/coding-agents>) · 相较 2026-12-05 的记录，同榜单得分由 25.054 升至 25.8938、任务成本由 USD 0.16018 升至 USD 0.192171，成本涨幅高于分数涨幅，未显示性价比改善。
+影响需要把架构或 PR 变更讲清楚的工程与评审场景：图表与导览能降低沟通成本，但 Skill 会读取代码库并可能外发内容。建议先在脱敏仓库试跑，确认权限清单与产物落盘位置后再进入团队工作流。
 
-[artificial\_analysis\_coding\_agents](<https://artificialanalysis.ai/agents/coding-agents>)
+[github\_trending](<https://github.com/tt-a1i/archify>) · [github\_trending](<https://github.com/trending?since=weekly>) · [skills\_sh\_leaderboard](<https://www.skills.sh/tt-a1i/archify/archify>) · [skills\_sh\_trending](<https://www.skills.sh/tt-a1i/archify/archify>)
+
+## 10. OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御
+
+OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。（33.25 分）
+
+影响安全团队评估是否把编码 Agent 纳入漏洞响应流程：文章给出的是思路而非可核验指标。若要落地，需自行定义响应时长、误报率与补丁前验证的判定标准，并明确 Agent 在无补丁阶段的权限边界。
+
+演进脉络 · 2026-12-06 [OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准](<https://openai.com/index/joint-statement-recent-advances-cryptography>) · 2026-12-06 报道「OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准」，本期记录「Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software…」。
+
+[openai\_sitemap](<https://openai.com/index/vulnerability-response-with-ai>)
 
 ## 关键异动
 
-- **GPT-6 Luna × Codex (max) · 性价比突破** Artificial Analysis Coding Agents 同口径得分 25.8938 → 25.8938，任务成本 USD 0.192171 → 0.192171。 基线 Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-07T10:33:16.261402Z
+- **Muse Ember 1.1 × Muse Code (max) · 性价比突破** Artificial Analysis Coding Agents 同口径得分 45.3517 → 45.9441，任务成本 USD 0.571786 → 0.0774127。 基线 Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-08T11:54:53.810362Z

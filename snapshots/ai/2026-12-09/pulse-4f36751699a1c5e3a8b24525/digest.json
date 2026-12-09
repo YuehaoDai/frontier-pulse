@@ -1,0 +1,720 @@
+{
+  "alerts": [
+    {
+      "baseline": "Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-08T11:54:53.810362Z",
+      "digest_item_id": "digest-item-3b92db83e833d7e4e9d07166",
+      "evidence": [
+        {
+          "external_id": "2827f8a25558cdb94dfada79c70b0d8c",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "external_id": "f9ae65b1cb63ed0a2f249b75a6f9d0fc",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "id": "alert-1bcb3cdbc471f54fa478133a",
+      "kind": "value_breakthrough",
+      "summary": "Artificial Analysis Coding Agents 同口径得分 45.3517 → 45.9441，任务成本 USD 0.571786 → 0.0774127。",
+      "title": "Muse Ember 1.1 × Muse Code (max) · 性价比突破"
+    }
+  ],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 12,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
+  },
+  "digest_id": "digest-6f22a4a3d30c07a4854ef2a9",
+  "domain": "ai",
+  "executive_summary": "当日最可核实的变化是 Muse Ember 1.1 在三条榜单上同时出现任务成本大幅下降、得分仅小幅提升；但三条的上次里程碑记录的都是其他模型组合，无法做同口径的跨期比较。可直接行动的一项是 Pydantic AI 修补 CVE-2026-148247：客户端可控的文件 URL 会以应用凭据读取模型供应商存储中的文件。其余生态条目（vLLM 对 Qwen4-35B-A3B 的 day-0 支持、Codex CLI 0.175.0、opencode v2.5.0 连接池）给出了明确机制但缺少运行数据与审计信息，宜先复核再纳入生产。",
+  "generated_at": "2026-12-09T12:52:42.603611Z",
+  "items": [
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "474499219",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T00:09:35Z",
+          "source_id": "pydantic_ai_repo",
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v1.107.12"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-06 报道「Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小」，本期记录「GHSA-hhg5-78fg-8wp7 (CVE-2026-148247, medium): a client-submitted file URL that names…」。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-06",
+          "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0",
+          "item_id": "digest-item-a78b3badc3256acd09cb1f81",
+          "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+          "summary": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
+          "title": "Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0",
+            "item_id": "digest-item-a78b3badc3256acd09cb1f81",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
+            "title": "Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0",
+            "item_id": "digest-item-42f336687ad9cec804c45e27",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Pydantic AI v2.78.0 允许在 for_run 之前附加由 capability 函数提供的 workspace，使 for_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出",
+            "title": "Pydantic AI v2.78.0：for_run 前可注入 workspace 并通过 ctx.workspace 读取"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0",
+            "item_id": "digest-item-d52bf4434817b3e6255aa53c",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容",
+            "title": "Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "repo.pydantic-pydantic-ai",
+        "subject_label": "pydantic/pydantic-ai"
+      },
+      "id": "digest-item-520e9f59037c667515e393ad",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5161910c2d041e0024282847",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 69.75,
+      "scores": {
+        "authority": 85.0,
+        "novelty": 40.0,
+        "safety": 85.0,
+        "utility": 80.0,
+        "value": 80.0
+      },
+      "summary": "GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai 与 pydantic-ai-slim 2.0.0b6–2.79.0、1.106.0–1.107.11，以及 pydantic-ai-harness 0.65.0–0.79.0（AskUser）；v1 线在 1.107.12、v2 线在 2.80.0 修复。材料未说明利用前置条件与是否存在在野利用；升级前应先盘点是否将用户可控 URL 传入消息。",
+      "summary_zh": "GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai 与 pydantic-ai-slim 2.0.0b6–2.79.0、1.106.0–1.107.11，以及 pydantic-ai-harness 0.65.0–0.79.0（AskUser）；v1 线在 1.107.12、v2 线在 2.80.0 修复。材料未说明利用前置条件与是否存在在野利用；升级前应先盘点是否将用户可控 URL 传入消息。",
+      "title": "v1.107.12 (2026-12-08)",
+      "title_zh": "Pydantic AI v1.107.12 / v2.80.0：修复 CVE-2026-148247，客户端文件 URL 可借应用凭据读取供应商存储文件",
+      "why_it_matters": "影响所有把用户输入 URL 交给多模态 Agent 的应用：这是以应用凭据进行的越权读取，而非普通提示注入，泄露面在供应商存储侧。需核对自身版本、URL 白名单与凭据作用域，并在升级后回归验证 sanitize_messages 与 UI 适配器对文件 URL 的处理。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "2827f8a25558cdb94dfada79c70b0d8c",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "external_id": "f9ae65b1cb63ed0a2f249b75a6f9d0fc",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-08 报道「GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171…」，本期记录「Artificial Analysis Coding Agents 同口径得分 45.3517 → 45.9441，任务成本 USD 0.571786 →…」。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-08",
+          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+          "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+          "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+          "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
+          "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
+            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-7549bda4782b3ae210ecf82e",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 GPT-6 Luna 配合 mini-swe-agent（max）在 Artificial Analysis Coding Agents 上的同口径得分为 25.054，任务成本为 USD 0.16018；相较自身基线，分数与成本均未变化，因此不构成可核实的性价比突破。材料未给出任务集、耗时与运行次数；若用于选型，应与同榜单、同运行设置的其它条目",
+            "title": "GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-88a00bdf6850a344d4e52edf",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 配合 Antigravity CLI（xhigh 档）在 Artificial Analysis Coding Agents 2.1 上的独立最高分为 58.6396。该榜单聚焦编码 Agent 场景，分数与 xhigh 算力档绑定；材料未给出任务集、耗时、单任务成本与是否为多轮平均。同一榜单版本 2.1 内可与其它组",
+            "title": "Gemini 4 Neon × Antigravity CLI（xhigh）在 Artificial Analysis Coding Agents 2.1 记录最高分 58.6396"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_coding_agents",
+        "subject_label": "Artificial Analysis Coding Agents"
+      },
+      "id": "digest-item-3b92db83e833d7e4e9d07166",
+      "module": "benchmarks",
+      "rank": 2,
+      "related": {
+        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
+        "record_id": "subject-fffd8654c09810e4cb76aa80",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 62.5,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 55.0,
+        "safety": 50.0,
+        "utility": 72.0,
+        "value": 85.0
+      },
+      "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时，也未说明 Harness 配置差异；若这些元数据与基线一致，该组合可作为高性价比编码 Agent 候选，否则只能视为待复核记录。",
+      "summary_zh": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时，也未说明 Harness 配置差异；若这些元数据与基线一致，该组合可作为高性价比编码 Agent 候选，否则只能视为待复核记录。",
+      "title": "Muse Ember 1.1 × Muse Code (max) · 性价比突破",
+      "title_zh": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127",
+      "why_it_matters": "影响在成本约束下选择编码 Agent 与 Harness 的团队：分数几乎持平而单价大幅下降，会直接改变批量调用的预算分配。替换前需核对任务集版本、运行次数、限流与延迟，并确认低价是否伴随上下文或工具调用限制。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-04T00:00:00Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b"
+        },
+        {
+          "external_id": "https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b",
+          "kind": "discovery",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T12:07:44Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-nano-banana-3-editability-is-all-you-need"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-c6b041dd74f416a08c238102",
+        "subject_label": "vllm.ai"
+      },
+      "id": "digest-item-c3ab48db87567436b4444dca",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-7aa3ec6a9fee814dc2855952",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 61.35,
+      "scores": {
+        "authority": 58.0,
+        "novelty": 65.0,
+        "safety": 45.0,
+        "utility": 68.0,
+        "value": 65.0
+      },
+      "summary": "vLLM 宣布对 Qwen4-35B-A3B 实现 day-0 支持，涵盖混合 Gated DeltaNet 与 Qwen Sparse Attention、NVFP4 KV cache、驻留主机内存的 N-gram embeddings 以及 MTP。材料同时给出「514 tok」这一数字，但未给出单位全称、batch 大小、硬件与量化配置，也没有可对比的吞吐基线。部署前需在自有硬件上复现吞吐与显存占用，再判断该数字对应的是单请求还是聚合吞吐。",
+      "summary_zh": "vLLM 宣布对 Qwen4-35B-A3B 实现 day-0 支持，涵盖混合 Gated DeltaNet 与 Qwen Sparse Attention、NVFP4 KV cache、驻留主机内存的 N-gram embeddings 以及 MTP。材料同时给出「514 tok」这一数字，但未给出单位全称、batch 大小、硬件与量化配置，也没有可对比的吞吐基线。部署前需在自有硬件上复现吞吐与显存占用，再判断该数字对应的是单请求还是聚合吞吐。",
+      "title": "Qwen4-35B-A3B on vLLM: Day-0 Support",
+      "title_zh": "vLLM 宣布对 Qwen4-35B-A3B 提供 day-0 支持：混合 Gated DeltaNet、Qwen Sparse Attention 与 NVFP4 KV cache",
+      "why_it_matters": "影响准备在自建推理栈上部署 Qwen4-35B-A3B 的团队：混合注意力与 NVFP4 KV cache 决定显存上限，N-gram embeddings 放主机内存会影响长上下文场景的延迟。需验证 day-0 支持是否覆盖目标量化格式、MTP 是否默认开启，以及多卡张量并行下的稳定性。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "mimo-v2.6-pro",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "livebench",
+          "source_url": "https://livebench.ai/data/20261106/table.csv"
+        },
+        {
+          "external_id": "muse-ember-1.1",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "livebench",
+          "source_url": "https://livebench.ai/data/20261106/table.csv"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-05 报道「Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559」，本期记录「LiveBench 同口径得分 66.11 → 69.88，任务成本 USD 0.115965 → 0.0253545」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-05",
+          "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+          "item_id": "digest-item-9b8f1328e03ef47f8e27b004",
+          "snapshot_id": "pulse-960ae038fb2593a26715939d",
+          "summary": "该条目记录 Qwen4-35B-A3B（max）在 LiveBench 的同口径得分从 60.67 升至 61.13，任务成本从 USD 0.105941 降至 USD 0.0317559；分数仅小幅提升，主要变化是成本下降，但材料未给出取样日期、题目数量、子类分布与运行次数。若这些元数据与基线一致，它可作为低成本推理候选；在缺少版本与复现信息前，不宜直接外",
+          "title": "Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-9b8f1328e03ef47f8e27b004",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 Qwen4-35B-A3B（max）在 LiveBench 的同口径得分从 60.67 升至 61.13，任务成本从 USD 0.105941 降至 USD 0.0317559；分数仅小幅提升，主要变化是成本下降，但材料未给出取样日期、题目数量、子类分布与运行次数。若这些元数据与基线一致，它可作为低成本推理候选；在缺少版本与复现信息前，不宜直接外",
+            "title": "Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-f238313c256b7ac8001de7be",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 在 xhigh 档下于 LiveBench 2.0 的 2026-11-06 取样版本取得独立最高分 87.44。LiveBench 采用按时间更新的题集，因此分数与取样日期强绑定，材料未说明该日期的题目数量、子类分布与运行次数。xhigh 档意味着非默认推理预算，成本对照需以同版本其它条目为基准。",
+            "title": "Gemini 4 Neon（xhigh）在 LiveBench 2.0（2026-11-06）记录最高分 87.44"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.livebench",
+        "subject_label": "LiveBench"
+      },
+      "id": "digest-item-cd11e5a948253f210fd3c564",
+      "module": "benchmarks",
+      "rank": 4,
+      "related": {
+        "cohort_id": "cohort-9067bd5d3678952ec515e14c",
+        "record_id": "subject-9430b09dcf9962568d8d7d30",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 61.3,
+      "scores": {
+        "authority": 58.0,
+        "novelty": 55.0,
+        "safety": 50.0,
+        "utility": 70.0,
+        "value": 82.0
+      },
+      "summary": "LiveBench 同口径记录显示，Muse Ember 1.1 (max) 的得分由 66.11 升至 69.88（+3.77），任务成本由 USD 0.115965 降至 USD 0.0253545，按所给两值计算约为原成本的 21.9%。材料未给出取样日期、题目数量、子类分布与运行次数，也未说明 max 档的解码与采样设置；在补齐这些元数据前，只能把它当作低成本推理候选，不能直接外推到自有任务集。",
+      "summary_zh": "LiveBench 同口径记录显示，Muse Ember 1.1 (max) 的得分由 66.11 升至 69.88（+3.77），任务成本由 USD 0.115965 降至 USD 0.0253545，按所给两值计算约为原成本的 21.9%。材料未给出取样日期、题目数量、子类分布与运行次数，也未说明 max 档的解码与采样设置；在补齐这些元数据前，只能把它当作低成本推理候选，不能直接外推到自有任务集。",
+      "title": "Muse Ember 1.1 (max) · 性价比突破",
+      "title_zh": "Muse Ember 1.1 (max)：LiveBench 同口径得分 66.11→69.88，任务成本降至 USD 0.0253545",
+      "why_it_matters": "影响用 LiveBench 类比自家推理负载、并据此选择模型档位的团队：分数提升有限而成本降幅更大，价值主要体现在高频调用场景。需先在自有题目分布上复测准确率与耗时，确认成本下降不是以截断或降采样换来的。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://llama.app/docs/moe-cache",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T12:07:44Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://llama.app/docs/moe-cache"
+        },
+        {
+          "external_id": "https://llama.app/docs/moe-cache",
+          "kind": "discovery",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T12:07:44Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-nano-banana-3-editability-is-all-you-need"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-b76763875efdec4d7109675d",
+        "subject_label": "llama.app"
+      },
+      "id": "digest-item-78c0868102279674ec98a1ab",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-c85151de19c92ad2a4f09508",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 60.5,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 65.0,
+        "safety": 40.0,
+        "utility": 70.0,
+        "value": 65.0
+      },
+      "summary": "Llama 文档新增 MoE cache（RAM + disk）说明：把专家权重放在磁盘上按需流式加载，从而运行总参数规模超过本机内存的 MoE 模型。材料未给出磁盘带宽要求、每 token 专家换入次数、精度损失与吞吐影响，也未说明适用的模型格式与最小内存配置。若随机读性能不足，收益可能被 I/O 抵消，需用目标模型实测 tokens/s 与首 token 延迟。",
+      "summary_zh": "Llama 文档新增 MoE cache（RAM + disk）说明：把专家权重放在磁盘上按需流式加载，从而运行总参数规模超过本机内存的 MoE 模型。材料未给出磁盘带宽要求、每 token 专家换入次数、精度损失与吞吐影响，也未说明适用的模型格式与最小内存配置。若随机读性能不足，收益可能被 I/O 抵消，需用目标模型实测 tokens/s 与首 token 延迟。",
+      "title": "MoE cache (RAM + disk) · Llama docs",
+      "title_zh": "Llama 文档新增 MoE cache（RAM + disk）：从磁盘流式加载专家以运行超出内存的 MoE 模型",
+      "why_it_matters": "影响显存与内存受限、想本地跑大 MoE 的团队：它把内存上限换成磁盘带宽上限，改变了硬件采购与部署形态的判断依据。采用前需确认所用客户端是否支持该缓存路径，以及 SSD 随机读能否支撑目标并发。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "474716558",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T05:18:41Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.5.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-28 报道「anomalyco/opencode 发布 v2.4.0」，本期记录「One connection per remote MCP server: Remote MCP servers now share one connection across all your…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-28",
+          "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.0",
+          "item_id": "digest-item-05011cc5f58dbaf5987b80f7",
+          "snapshot_id": "pulse-94b046de3bac968881c07a72",
+          "summary": "anomalyco/opencode 仓库发布正式版本 v2.4.0，属于版本号层面的发布观测。材料未附变更日志、兼容性说明、权限或安全相关改动，也未说明是否影响配置格式或插件接口。因此目前只能确认版本号推进，无法判断该版本是否包含影响工作流的行为变化，证据边界限于版本记录本身。",
+          "title": "anomalyco/opencode 发布 v2.4.0"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.0",
+            "item_id": "digest-item-05011cc5f58dbaf5987b80f7",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "anomalyco/opencode 仓库发布正式版本 v2.4.0，属于版本号层面的发布观测。材料未附变更日志、兼容性说明、权限或安全相关改动，也未说明是否影响配置格式或插件接口。因此目前只能确认版本号推进，无法判断该版本是否包含影响工作流的行为变化，证据边界限于版本记录本身。",
+            "title": "anomalyco/opencode 发布 v2.4.0"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.anomalyco-opencode",
+        "subject_label": "OpenCode"
+      },
+      "id": "digest-item-f996367f3380efbca5714dee",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-a2f47827bef8eeeb0a2d5cb0",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 59.75,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 72.0,
+        "value": 65.0
+      },
+      "summary": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
+      "summary_zh": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
+      "title": "v2.5.0",
+      "title_zh": "opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出",
+      "why_it_matters": "影响同时打开多个仓库、并依赖远程 MCP 工具的开发者：连接数从数百降到一条会减轻服务端限流与本地句柄压力，但共享连接可能带来会话串扰。需验证 pool: false 在哪些服务器上必须启用，并观察断线重连后的工具可用性。"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "474571381",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-09T01:53:45Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 0.174.0 仅提供交互式的 codex --cloud 与 codex resume --cloud 入口，0.175.0 增加了脚本化的 codex exec --cloud 与 JSON 流式输出，可纳入自动化流程。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-05",
+          "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+          "item_id": "digest-item-c3cbb8c88997ae34b781ee61",
+          "snapshot_id": "pulse-960ae038fb2593a26715939d",
+          "summary": "Codex CLI 0.174.0 增加云端聊天入口：可用 codex --cloud 新建 Cloud chat，或用 codex resume --cloud 重新打开；新建聊天时用 --env 选择环境，终端还会按项目记住所选环境。材料未说明云端数据保留、权限边界或环境切换的审计方式；开发者若处理私有代码，应先确认项目级环境记忆与云端会话的访问控制。",
+          "title": "Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+            "item_id": "digest-item-c3cbb8c88997ae34b781ee61",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "Codex CLI 0.174.0 增加云端聊天入口：可用 codex --cloud 新建 Cloud chat，或用 codex resume --cloud 重新打开；新建聊天时用 --env 选择环境，终端还会按项目记住所选环境。材料未说明云端数据保留、权限边界或环境切换的审计方式；开发者若处理私有代码，应先确认项目级环境记忆与云端会话的访问控制。",
+            "title": "Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.openai-codex",
+        "subject_label": "OpenAI Codex"
+      },
+      "id": "digest-item-ff6e3e3a5f971cd13d2ec3bd",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-975b3391ca2fa1306606c36b",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 59.75,
+      "scores": {
+        "authority": 65.0,
+        "novelty": 50.0,
+        "safety": 40.0,
+        "utility": 75.0,
+        "value": 70.0
+      },
+      "summary": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云端数据保留与审计日志；接入 CI 前需确认凭据作用域、失败重试语义与流式 JSON 的稳定性。",
+      "summary_zh": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云端数据保留与审计日志；接入 CI 前需确认凭据作用域、失败重试语义与流式 JSON 的稳定性。",
+      "title": "0.175.0",
+      "title_zh": "Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON",
+      "why_it_matters": "影响希望把云端 Codex 任务放进自动化流水线的开发者与平台团队：脚本化加 JSON 流是从人工操作走向可编排的关键一步。需先确认云端会话对私有代码的保留策略与权限边界，否则自动化会放大数据外发面。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "77d3633a-0341-4326-965b-6dd3fc23cb55",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "external_id": "a77965fb-2117-4e2c-bd8b-80b5579a7e7e",
+          "kind": "primary",
+          "observed_at": "2026-12-08T11:54:53.810362Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-11-28 报道「Claude Fable 5.2（max，default-fallback）在 Artificial Analysis…」，本期记录「Artificial Analysis Intelligence Index 同口径得分 40.5525 → 40.7613，任务成本 USD 0.183585 → 0.077273」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-11-28",
+          "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
+          "item_id": "digest-item-5291370db1c994f96e7a97c6",
+          "snapshot_id": "pulse-94b046de3bac968881c07a72",
+          "summary": "该条目记录 Claude Fable 5.2 在 max 档、default-fallback 配置下于 Artificial Analysis Intelligence Index 5.0.2 取得独立最高分 64.7656，数值保留四位小数，说明为聚合指数而非单一任务通过率。材料未披露该指数包含的子项权重、采样时间与运行次数，也未说明 fallback",
+          "title": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
+            "item_id": "digest-item-5291370db1c994f96e7a97c6",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Claude Fable 5.2 在 max 档、default-fallback 配置下于 Artificial Analysis Intelligence Index 5.0.2 取得独立最高分 64.7656，数值保留四位小数，说明为聚合指数而非单一任务通过率。材料未披露该指数包含的子项权重、采样时间与运行次数，也未说明 fallback",
+            "title": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_models",
+        "subject_label": "Artificial Analysis Intelligence Index"
+      },
+      "id": "digest-item-d5ec171f6d0ae096dc20802f",
+      "module": "benchmarks",
+      "rank": 8,
+      "related": {
+        "cohort_id": "cohort-2a535ad0559f6be6fbd159d9",
+        "record_id": "subject-9430b09dcf9962568d8d7d30",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 55.1,
+      "scores": {
+        "authority": 58.0,
+        "novelty": 45.0,
+        "safety": 50.0,
+        "utility": 62.0,
+        "value": 70.0
+      },
+      "summary": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，也未说明 fallback 配置；因此只能确认记录值变化，无法判断是哪些子能力带来的差异。",
+      "summary_zh": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，也未说明 fallback 配置；因此只能确认记录值变化，无法判断是哪些子能力带来的差异。",
+      "title": "Muse Ember 1.1 (max) · 性价比突破",
+      "title_zh": "Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273",
+      "why_it_matters": "影响把聚合指数当作通用能力代理指标的选型决策：本条几乎只是成本改善，能力基本持平。若工作负载需要更高上限，需注意上一里程碑在同一指数上记录的 Claude Fable 5.2（max，default-fallback）为 64.7656；两者版本与配置不同，不能直接并列比较，但提示本条并非高能力档。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "tt-a1i/archify",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/tt-a1i/archify"
+        },
+        {
+          "external_id": "tt-a1i/archify",
+          "kind": "discovery",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/tt-a1i/archify/archify"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/tt-a1i/archify/archify"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.tt-a1i-archify",
+        "subject_label": "tt-a1i/archify"
+      },
+      "id": "digest-item-8e20f6eefd797c161ca2d829",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-c10b82fc4e9084eeede37ba2",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 43.0,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 50.0,
+        "safety": 25.0,
+        "utility": 55.0,
+        "value": 45.0
+      },
+      "summary": "archify 以 Agent Skill 形式提供 10 种图表、架构诊断、PR/MR 导览与 1080p 故事视频，输入可以是想法、计划或代码库，声明可接入 Claude Code、Codex、Cursor 等。条目来自 GitHub 热点异动，未附版本号、许可证、所需权限、网络访问与数据外发说明，也没有可复现的示例产物。在私有代码库使用前应先审计读取范围、渲染产物的存放位置与是否调用外部服务。",
+      "summary_zh": "archify 以 Agent Skill 形式提供 10 种图表、架构诊断、PR/MR 导览与 1080p 故事视频，输入可以是想法、计划或代码库，声明可接入 Claude Code、Codex、Cursor 等。条目来自 GitHub 热点异动，未附版本号、许可证、所需权限、网络访问与数据外发说明，也没有可复现的示例产物。在私有代码库使用前应先审计读取范围、渲染产物的存放位置与是否调用外部服务。",
+      "title": "tt-a1i/archify 的 GitHub 热点异动",
+      "title_zh": "tt-a1i/archify：把想法、计划或代码库转成交互式 HTML 图表与单页答案的 Agent Skill",
+      "why_it_matters": "影响需要把架构或 PR 变更讲清楚的工程与评审场景：图表与导览能降低沟通成本，但 Skill 会读取代码库并可能外发内容。建议先在脱敏仓库试跑，确认权限清单与产物落盘位置后再进入团队工作流。"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/vulnerability-response-with-ai",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/vulnerability-response-with-ai"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-06 报道「OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准」，本期记录「Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-06",
+          "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+          "item_id": "digest-item-433c1ee66829fac138cee87f",
+          "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+          "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+          "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://openai.com/index/expanding-ai-access-california-government",
+            "item_id": "digest-item-41c159e96a8b660c58f9a2a7",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "OpenAI 面向符合条件的加州州与地方机构提供 ChatGPT Enterprise：每用户免月度平台费，使用量按 50% 折扣计费，机构需申请报价。材料未给出适用期限、资格细则、用量计费口径与数据处理条款；公共机构在采购前应核算总拥有成本并核对数据合规要求。",
+            "title": "OpenAI 面向加州符合条件的州与地方机构：ChatGPT Enterprise 免每用户月度平台费、用量五折"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-1ca0d1b74bc296ccd82fab12",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-9e762aec6ace15b18a7e548a",
+        "snapshot_id": "pulse-4f36751699a1c5e3a8b24525"
+      },
+      "score": 33.25,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 30.0,
+        "safety": 30.0,
+        "utility": 45.0,
+        "value": 25.0
+      },
+      "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+      "summary_zh": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+      "title": "Scaling a coordinated response to critical vulnerabilities",
+      "title_zh": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御",
+      "why_it_matters": "影响安全团队评估是否把编码 Agent 纳入漏洞响应流程：文章给出的是思路而非可核验指标。若要落地，需自行定义响应时长、误报率与补丁前验证的判定标准，并明确 Agent 在无补丁阶段的权限边界。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-09",
+  "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

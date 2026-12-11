@@ -1,393 +1,479 @@
 {
-  "alerts": [
-    {
-      "baseline": "Terminal-Bench · 4.1.0 · 前次观测 2026-12-09T12:52:42.603611Z",
-      "digest_item_id": "digest-item-40eabec7f9f08bd6f6004527",
-      "evidence": [
-        {
-          "external_id": "59900b4c-7011-4d43-850f-8f7ca4aaed8d",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "terminal_bench",
-          "source_url": "https://www.tbench.ai/"
-        },
-        {
-          "external_id": "f6f90aa8-f706-49b8-b9fe-f9fecbf4b7fe",
-          "kind": "primary",
-          "observed_at": "2026-12-09T12:52:42.603611Z",
-          "published_at": null,
-          "source_id": "terminal_bench",
-          "source_url": "https://www.tbench.ai/"
-        }
-      ],
-      "id": "alert-fdbe9b8226fcb805b2a0802b",
-      "kind": "value_breakthrough",
-      "summary": "Terminal-Bench 同口径得分 38.48 → 47.27，任务成本 USD 0.560273 → 0.101667。",
-      "title": "Muse Ember 1.1 × Muse Code (xhigh) · 性价比突破"
-    }
-  ],
+  "alerts": [],
   "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 17,
+    "evaluated": 15,
     "fallback": 0,
     "injection_blocked": 0,
     "irrelevant": 4,
-    "stage2_candidates": 7,
-    "stage2_evaluated": 7
+    "stage2_candidates": 8,
+    "stage2_evaluated": 8
   },
-  "digest_id": "digest-fc5fbb646731908b86ada3dd",
+  "digest_id": "digest-e6b9c04e5f546ef94cbd140c",
   "domain": "ai",
-  "executive_summary": "当日最值得关注的是成本侧变化：Muse Ember 1.1 与 Muse Code（xhigh）在 Terminal-Bench 同口径下把单任务成本从 USD 0.560273 压到 USD 0.101667，同时得分由 38.48 升至 47.27，但该成绩仍低于此前记录的 71.21，且属不同模型与 Harness 组合。平台侧，OpenAI 与 Moonshot 把暴力风险干预前移到聊天内警告与临时账户暂停，DeepMind 则以 AlphaFold 3 为基础推出预测激酶开关状态的 AlphaFold Kinome。开源生态这批条目多为桌面化、多平台化的整合工具，均只有仓库热度线索、缺乏独立审计与基准数据，实用价值需自行复现验证。",
-  "generated_at": "2026-12-10T15:26:37.609251Z",
+  "executive_summary": "今日最值得关注的是 Dify 1.21.0 把个人 Agent、外部 A2A Agent、MCP 主机连接与日志/调用限额治理放进同一工作区，代理平台的互操作与管控能力继续扩展。科学计算侧，OpenAI 与 Ligo Biosciences 的 CryoAnalysisBench 用 100 个冷冻电镜任务评测 AI，DeepMind 的 CANOS-PST/CANOS-Switch 以毫秒级目标缓解电网拥塞，两者都指向领域基准与物理约束模型。开发者工具方面 Codex CLI 0.177.0 增加 Cloud 插件搜索；但多数条目缺少量化指标、权限与审计细节，采用前需复核证据边界。",
+  "generated_at": "2026-12-11T16:29:12.061980Z",
   "items": [
-    {
-      "category_id": "frontier_models",
-      "evidence": [
-        {
-          "external_id": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": "2026-12-10T14:00:00Z",
-          "source_id": "google_deepmind_sitemap",
-          "source_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "publisher.google_deepmind_sitemap",
-        "subject_label": "deepmind.google"
-      },
-      "id": "digest-item-111a3558fa1b8546bec2f081",
-      "module": "ecosystem",
-      "rank": 1,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-50301e6281ec6e03a0fc03af",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 65.35,
-      "scores": {
-        "authority": 66.0,
-        "novelty": 78.0,
-        "safety": 60.0,
-        "utility": 55.0,
-        "value": 60.0
-      },
-      "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失活构象，将对靶点筛选与信号通路研究形成上游加速，但当前证据仅到方法层面，尚不足以判断可用性。",
-      "summary_zh": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失活构象，将对靶点筛选与信号通路研究形成上游加速，但当前证据仅到方法层面，尚不足以判断可用性。",
-      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
-      "title_zh": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路",
-      "why_it_matters": "受影响的是药物发现与基础生物学研究团队，决策点在于是否把激酶状态预测纳入早期靶点评估流程。需要验证的条件是开放程度（权重与代码是否可得）、预测结果与已有实验结构的一致性，以及模型输出是否附带不确定性估计以避免误用。"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "59900b4c-7011-4d43-850f-8f7ca4aaed8d",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "terminal_bench",
-          "source_url": "https://www.tbench.ai/"
-        },
-        {
-          "external_id": "f6f90aa8-f706-49b8-b9fe-f9fecbf4b7fe",
-          "kind": "primary",
-          "observed_at": "2026-12-09T12:52:42.603611Z",
-          "published_at": null,
-          "source_id": "terminal_bench",
-          "source_url": "https://www.tbench.ai/"
-        }
-      ],
-      "evolution": {
-        "delta_note": "相较上次记录的 Copilot Fusion × GitHub Copilot（max）在 Terminal-Bench 4.1.0 的 71.21，本条为不同模型与 Harness 组合且得分更低，能核实的实质推进仅是本条目自身的得分上升与单任务成本大幅下降，两者不可直接横比。",
-        "history_count": 2,
-        "previous": {
-          "date": "2026-11-28",
-          "evidence_url": "https://www.tbench.ai/",
-          "item_id": "digest-item-5dcc25cb6aa501295b5c13f8",
-          "snapshot_id": "pulse-94b046de3bac968881c07a72",
-          "summary": "该条目记录 Copilot Fusion 在 GitHub Copilot（max 档）下于 Terminal-Bench 4.1.0 取得独立最高分 71.21。Terminal-Bench 面向终端环境下的任务执行，分数与 Harness 的调度、工具调用和错误恢复强相关，因此该成绩应视为模型与 Harness 组合的结果，而非单一模型能力。材料未提供任",
-          "title": "Copilot Fusion × GitHub Copilot（max）在 Terminal-Bench 4.1.0 记录最高分 71.21"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://www.tbench.ai/",
-            "item_id": "digest-item-5dcc25cb6aa501295b5c13f8",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Copilot Fusion 在 GitHub Copilot（max 档）下于 Terminal-Bench 4.1.0 取得独立最高分 71.21。Terminal-Bench 面向终端环境下的任务执行，分数与 Harness 的调度、工具调用和错误恢复强相关，因此该成绩应视为模型与 Harness 组合的结果，而非单一模型能力。材料未提供任",
-            "title": "Copilot Fusion × GitHub Copilot（max）在 Terminal-Bench 4.1.0 记录最高分 71.21"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.terminal_bench",
-        "subject_label": "Terminal-Bench"
-      },
-      "id": "digest-item-40eabec7f9f08bd6f6004527",
-      "module": "benchmarks",
-      "rank": 2,
-      "related": {
-        "cohort_id": "cohort-1d71c2d6306c81f7e578171c",
-        "record_id": "subject-761cd29babe7b7daa6529503",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 61.5,
-      "scores": {
-        "authority": 55.0,
-        "novelty": 60.0,
-        "safety": 40.0,
-        "utility": 72.0,
-        "value": 85.0
-      },
-      "summary": "材料显示，Muse Ember 1.1 搭配 Muse Code（xhigh）在 Terminal-Bench 同一口径下得分由 38.48 提升到 47.27，单任务成本由 USD 0.560273 降至 USD 0.101667，属于同时提分与降本的帕累托向移动。Terminal-Bench 面向终端环境的任务执行，分数与 Harness 的调度、工具调用和错误恢复强相关，因此该结果应视为模型与 Harness 组合的成绩而非单一模型能力；材料未给出任务集版本、取样时间与运行次数，也未说明成本口径是否包含重试。有条件判断：若你的负载以终端任务为主且对成本敏感，该组合的成本降幅具备实际意义，但需在本地复现同版本评测后再决定迁移。",
-      "summary_zh": "材料显示，Muse Ember 1.1 搭配 Muse Code（xhigh）在 Terminal-Bench 同一口径下得分由 38.48 提升到 47.27，单任务成本由 USD 0.560273 降至 USD 0.101667，属于同时提分与降本的帕累托向移动。Terminal-Bench 面向终端环境的任务执行，分数与 Harness 的调度、工具调用和错误恢复强相关，因此该结果应视为模型与 Harness 组合的成绩而非单一模型能力；材料未给出任务集版本、取样时间与运行次数，也未说明成本口径是否包含重试。有条件判断：若你的负载以终端任务为主且对成本敏感，该组合的成本降幅具备实际意义，但需在本地复现同版本评测后再决定迁移。",
-      "title": "Muse Ember 1.1 × Muse Code (xhigh) · 性价比突破",
-      "title_zh": "Muse Ember 1.1 × Muse Code（xhigh）在 Terminal-Bench 同口径下把单任务成本降至 USD 0.101667",
-      "why_it_matters": "直接影响为终端类 Agent 选型与预算决策：单任务成本下降约一个数量级，可让高频自动化任务从试验走向常态运行。需要验证的条件是评测版本、重复次数与失败重试是否计入成本，以及绝对得分仍低于已有 71.21 记录是否会影响高风险任务的可靠性要求。"
-    },
-    {
-      "category_id": "safety_alignment",
-      "evidence": [
-        {
-          "external_id": "https://openai.com/index/violence-interventions-in-chatgpt",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "openai_sitemap",
-          "source_url": "https://openai.com/index/violence-interventions-in-chatgpt"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-12-04 报道「OpenAI 与 Salesforce 扩大合作：销售、营销与收入运营工作流接入 ChatGPT 和 dots」，本期记录「Learn how OpenAI and Moonshot are strengthening ChatGPT safeguards with in-chat warnings and…」。",
-        "history_count": 3,
-        "previous": {
-          "date": "2026-12-04",
-          "evidence_url": "https://openai.com/index/expanding-our-salesforce-partnership",
-          "item_id": "digest-item-b295c52873f8ceb018f4c48f",
-          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-          "summary": "OpenAI 与 Salesforce 扩大合作，通过更新后的插件把销售、营销和收入运营（RevOps）工作流引入 ChatGPT 与 dots。材料未说明插件可访问的 Salesforce 对象范围、字段级权限继承方式、写入操作是否需人工确认，也未给出任何效率或准确率数据。有条件判断：把 CRM 读写搬进对话界面能缩短操作路径，但在字段权限与审计日志方案确",
-          "title": "OpenAI 与 Salesforce 扩大合作：销售、营销与收入运营工作流接入 ChatGPT 和 dots"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://openai.com/index/expanding-our-salesforce-partnership",
-            "item_id": "digest-item-b295c52873f8ceb018f4c48f",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "OpenAI 与 Salesforce 扩大合作，通过更新后的插件把销售、营销和收入运营（RevOps）工作流引入 ChatGPT 与 dots。材料未说明插件可访问的 Salesforce 对象范围、字段级权限继承方式、写入操作是否需人工确认，也未给出任何效率或准确率数据。有条件判断：把 CRM 读写搬进对话界面能缩短操作路径，但在字段权限与审计日志方案确",
-            "title": "OpenAI 与 Salesforce 扩大合作：销售、营销与收入运营工作流接入 ChatGPT 和 dots"
-          },
-          {
-            "date": "2026-11-29",
-            "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
-            "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
-            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
-            "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "product.chatgpt",
-        "subject_label": "ChatGPT"
-      },
-      "id": "digest-item-41c799fd316be122c665d6b3",
-      "module": "ecosystem",
-      "rank": 3,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-2e8b130eba253f8cdc0d3470",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 60.0,
-      "scores": {
-        "authority": 65.0,
-        "novelty": 52.0,
-        "safety": 78.0,
-        "utility": 58.0,
-        "value": 52.0
-      },
-      "summary": "材料称 OpenAI 与 Moonshot 合作加强 ChatGPT 的安全防护，手段是聊天内警告与临时账户暂停，目标是帮助预防与暴力相关的伤害。这是一次干预时点前移的产品改动，而非模型能力更新；材料未说明触发判定由哪类分类器或多信号组合完成、误报与漏报的评估方式、暂停时长与申诉路径，也未给出任何效果指标。有条件判断：把干预从封禁后置改为对话内实时提示，理论上能让用户在升级前获得反馈，但其实际安全收益与误伤成本仍需可审计的评测数据支撑。",
-      "summary_zh": "材料称 OpenAI 与 Moonshot 合作加强 ChatGPT 的安全防护，手段是聊天内警告与临时账户暂停，目标是帮助预防与暴力相关的伤害。这是一次干预时点前移的产品改动，而非模型能力更新；材料未说明触发判定由哪类分类器或多信号组合完成、误报与漏报的评估方式、暂停时长与申诉路径，也未给出任何效果指标。有条件判断：把干预从封禁后置改为对话内实时提示，理论上能让用户在升级前获得反馈，但其实际安全收益与误伤成本仍需可审计的评测数据支撑。",
-      "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
-      "title_zh": "OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害",
-      "why_it_matters": "受影响的是 ChatGPT 的普通用户、依赖该平台的客服与内容运营团队，以及需要评估供应商安全策略的合规决策者。需要验证的条件包括触发规则的透明程度、临时暂停是否影响付费账户的正常业务连续性、跨语言场景下的判定一致性，以及是否存在可复核的申诉与日志机制。"
-    },
-    {
-      "category_id": "safety_alignment",
-      "evidence": [
-        {
-          "external_id": "https://www.anthropic.com/research/multi-agent-governance",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": "2026-12-09T00:00:00Z",
-          "source_id": "anthropic_sitemap",
-          "source_url": "https://www.anthropic.com/research/multi-agent-governance"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-12-08 报道「Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加」，本期记录「Groups of AI agents can fail together even when each one acts sensibly. We look at five…」。",
-        "history_count": 6,
-        "previous": {
-          "date": "2026-12-08",
-          "evidence_url": "https://www.anthropic.com/research/social-science-rct",
-          "item_id": "digest-item-a069a4882c5e854d49554a93",
-          "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-          "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
-          "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-08",
-            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
-            "item_id": "digest-item-a069a4882c5e854d49554a93",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
-            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
-          },
-          {
-            "date": "2026-12-07",
-            "evidence_url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
-            "item_id": "digest-item-d43d6484e9feb6c37340390a",
-            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
-            "summary": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
-            "title": "Anthropic 参与向后量子密码迁移联合声明"
-          },
-          {
-            "date": "2026-12-06",
-            "evidence_url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-            "item_id": "digest-item-0e14891269ede468e1abddd2",
-            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
-            "summary": "材料显示 Jared Kaplan 分享 Anthropic 的预训练损失曲线，并讨论用 loss 为前沿 AI 能力进展定速的优势与缺陷。材料未给出曲线数据、评测任务、阈值设定和外部验证，因此目前只能视为方法论讨论，不能据此得出可操作的能力门槛。",
-            "title": "Anthropic：Jared Kaplan 分享预训练损失曲线，讨论用损失为前沿 AI 定速的利弊"
-          },
-          {
-            "date": "2026-12-04",
-            "evidence_url": "https://www.anthropic.com/research/honeytokens",
-            "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
-            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
-            "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
-          },
-          {
-            "date": "2026-12-02",
-            "evidence_url": "https://www.anthropic.com/research/server-firmware-vulnerability",
-            "item_id": "digest-item-1ddc54b0f82239aac391b3a6",
-            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
-            "summary": "Anthropic 称其在使用内部研究模型的过程中，发现并协助修补了 EDK II（多数服务器固件所依赖的开源项目）中一个存在 18 年的漏洞，并说明了该缺陷的成因、可利用人群，以及修复为何可能需要数月才能到达已部署机器。文中未给出漏洞编号、CVSS 评分或受影响固件版本区间，因此可利用性与影响面仍需以 EDK II 上游公告和厂商固件更新说明为准。",
-            "title": "Anthropic：用内部研究模型发现并协助修补 EDK II 中沉睡 18 年的服务器固件漏洞"
-          }
-        ],
-        "stage": "capability_update",
-        "stage_label": "能力演进",
-        "subject_key": "publisher.anthropic_sitemap",
-        "subject_label": "anthropic.com"
-      },
-      "id": "digest-item-e55a31fd633e7116b2f030ad",
-      "module": "ecosystem",
-      "rank": 4,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-a7bf0b934b7e0b4ddb3d8ce5",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 57.5,
-      "scores": {
-        "authority": 66.0,
-        "novelty": 58.0,
-        "safety": 66.0,
-        "utility": 48.0,
-        "value": 50.0
-      },
-      "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材料适合用于设计多 Agent 协作的失效检查清单，但不足以支撑对某一缓解方案的效果承诺。",
-      "summary_zh": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材料适合用于设计多 Agent 协作的失效检查清单，但不足以支撑对某一缓解方案的效果承诺。",
-      "title": "The political economy of multi-agent governance",
-      "title_zh": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到",
-      "why_it_matters": "受影响的是正在搭建多 Agent 编排、评审或分工流水线的团队，决策点在于是否在架构中预留冲突消解与相互监督机制。需要验证的条件包括哪些失败模式对应具体可观测指标、缓解手段在自有负载上是否可复现，以及第五类尚未在自有系统观察到的问题是否需要额外监控覆盖。"
-    },
-    {
-      "category_id": "local_runtime_sandbox",
-      "evidence": [
-        {
-          "external_id": "unslothai/unsloth",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/unslothai/unsloth"
-        },
-        {
-          "external_id": "unslothai/unsloth",
-          "kind": "discovery",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.unslothai-unsloth",
-        "subject_label": "unslothai/unsloth"
-      },
-      "id": "digest-item-ee436f2f8a03aac305b90c88",
-      "module": "ecosystem",
-      "rank": 5,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-478c44242eeda8a2da6c124a",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 54.85,
-      "scores": {
-        "authority": 42.0,
-        "novelty": 55.0,
-        "safety": 45.0,
-        "utility": 68.0,
-        "value": 62.0
-      },
-      "summary": "Unsloth 桌面应用把本地大模型与扩散模型的推理和微调整合进一个图形界面，支持 GGUF、MLX、NVFP4/FP8 量化格式，并覆盖 NVIDIA、AMD、Intel GPU、CPU 与 Vulkan 后端。该条目来自 GitHub 热度线索，未经独立审计，材料未给出吞吐、显存占用、微调速度等任何量化指标，也未说明模型来源与许可证约束。有条件判断：面向需要在本机完成量化推理与轻量微调的个人或小团队，这类一体化 GUI 能显著缩短环境配置路径，但性能与稳定性需按自身硬件后端实测。",
-      "summary_zh": "Unsloth 桌面应用把本地大模型与扩散模型的推理和微调整合进一个图形界面，支持 GGUF、MLX、NVFP4/FP8 量化格式，并覆盖 NVIDIA、AMD、Intel GPU、CPU 与 Vulkan 后端。该条目来自 GitHub 热度线索，未经独立审计，材料未给出吞吐、显存占用、微调速度等任何量化指标，也未说明模型来源与许可证约束。有条件判断：面向需要在本机完成量化推理与轻量微调的个人或小团队，这类一体化 GUI 能显著缩短环境配置路径，但性能与稳定性需按自身硬件后端实测。",
-      "title": "unslothai/unsloth 的 GitHub 热点异动",
-      "title_zh": "Unsloth 推出桌面应用：单一 GUI 整合本地大模型与扩散模型的推理与微调",
-      "why_it_matters": "受影响的是希望脱离命令行与容器、在本机跑通推理加微调流程的开发者，决策点在于是否用 GUI 换取配置便利。需要验证的条件包括各 GPU 后端的实际可用性、NVFP4/FP8 精度损失、显存下限，以及加载外部模型权重时的来源与许可合规。"
-    },
     {
       "category_id": "agent_workspace_orchestration",
       "evidence": [
         {
-          "external_id": "langbot-app/langbot",
+          "external_id": "477836625",
           "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T07:49:12Z",
+          "source_id": "dify_repo",
+          "source_url": "https://github.com/langgenius/dify/releases/tag/1.21.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.langgenius-dify",
+        "subject_label": "langgenius/dify"
+      },
+      "id": "digest-item-4c38966b6e8e0f0142fbca41",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-59280cb7028ffa3c945e11f3",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 73.35,
+      "scores": {
+        "authority": 76.0,
+        "novelty": 72.0,
+        "safety": 55.0,
+        "utility": 82.0,
+        "value": 78.0
+      },
+      "summary": "Dify 发布 1.21.0，工作区可接入个人 Agent 与外部 A2A Agent，并允许 MCP 主机直接连接 Dify 的 OpenAPI 端点；同时支持把应用与 Agent 日志导出为 CSV，增加 Chatflow Agent 会话与单工具调用上限控制。可选加入的部署还可试用 External Agents（BYOA），在工作流中编排 A2A Agent。实用判断：这些是生态集成与治理能力，但材料未给出兼容范围、调用上限默认值或审计字段，生产采用前需在自有工作区验证。",
+      "summary_zh": "Dify 发布 1.21.0，工作区可接入个人 Agent 与外部 A2A Agent，并允许 MCP 主机直接连接 Dify 的 OpenAPI 端点；同时支持把应用与 Agent 日志导出为 CSV，增加 Chatflow Agent 会话与单工具调用上限控制。可选加入的部署还可试用 External Agents（BYOA），在工作流中编排 A2A Agent。实用判断：这些是生态集成与治理能力，但材料未给出兼容范围、调用上限默认值或审计字段，生产采用前需在自有工作区验证。",
+      "title": "v1.21.0",
+      "title_zh": "Dify 1.21.0 发布：支持个人 Agent、外部 A2A Agent 与 MCP 主机连接",
+      "why_it_matters": "平台管理员和 Agent 开发者需要重新评估工作区权限边界、外部 Agent 接入审批、日志留存与单工具调用上限；BYOA 为可选能力，需确认其数据流向和可审计性。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T15:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-10 报道「DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路」，本期记录「CANOS-PST and CANOS-Switch are physics-constrained machine learning models that help grid…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-10",
+          "evidence_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
+          "item_id": "digest-item-111a3558fa1b8546bec2f081",
+          "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+          "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失",
+          "title": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-10",
+            "evidence_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
+            "item_id": "digest-item-111a3558fa1b8546bec2f081",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失",
+            "title": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.google_deepmind_sitemap",
+        "subject_label": "deepmind.google"
+      },
+      "id": "digest-item-51d0afa41bb90752e09854c1",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-9ffca10ea7db644f16ad662b",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 72.2,
+      "scores": {
+        "authority": 74.0,
+        "novelty": 82.0,
+        "safety": 62.0,
+        "utility": 66.0,
+        "value": 70.0
+      },
+      "summary": "DeepMind 公布 CANOS-PST 与 CANOS-Switch，两者是受物理约束的机器学习模型，帮助电网运营方在毫秒级缓解电力网络拥塞。材料未给出测试电网规模、对比基线、约束满足率、部署条件或现场验证结果。实用判断：毫秒级目标是关键机制信号，但在未看到仿真与现场数据前，不能评估其相对传统调度方法的可靠性或成本。",
+      "summary_zh": "DeepMind 公布 CANOS-PST 与 CANOS-Switch，两者是受物理约束的机器学习模型，帮助电网运营方在毫秒级缓解电力网络拥塞。材料未给出测试电网规模、对比基线、约束满足率、部署条件或现场验证结果。实用判断：毫秒级目标是关键机制信号，但在未看到仿真与现场数据前，不能评估其相对传统调度方法的可靠性或成本。",
+      "title": "Easing Power Grid Congestion with CANOS-PST & CANOS-Switch",
+      "title_zh": "DeepMind 发布 CANOS-PST 与 CANOS-Switch：毫秒级缓解电网拥塞",
+      "why_it_matters": "电网运营方、调度算法团队和监管机构需要验证模型对拓扑变化、约束违规、极端工况和实时数据质量的鲁棒性；在关键基础设施中采用前，应要求独立仿真与失效模式审计。"
+    },
+    {
+      "category_id": "benchmarks_evaluation",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御」，本期记录「OpenAI and Ligo Biosciences built CryoAnalysisBench to test AI on 100 cryo-EM tasks. GPT-6.2 Astra…」。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+          "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+          "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          },
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://openai.com/index/expanding-ai-access-california-government",
+            "item_id": "digest-item-41c159e96a8b660c58f9a2a7",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "OpenAI 面向符合条件的加州州与地方机构提供 ChatGPT Enterprise：每用户免月度平台费，使用量按 50% 折扣计费，机构需申请报价。材料未给出适用期限、资格细则、用量计费口径与数据处理条款；公共机构在采购前应核算总拥有成本并核对数据合规要求。",
+            "title": "OpenAI 面向加州符合条件的州与地方机构：ChatGPT Enterprise 免每用户月度平台费、用量五折"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-2e72fddf370f24de59982195",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-daea88eff1bbcfe3a2f3822e",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 66.85,
+      "scores": {
+        "authority": 74.0,
+        "novelty": 78.0,
+        "safety": 58.0,
+        "utility": 55.0,
+        "value": 62.0
+      },
+      "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用于在 100 个冷冻电镜任务上测试 AI；材料称 GPT-6.2 Astra 在部分较简单分子结构上达到与专家相当的结果。未给出任务构成、评分方法、误差率、模型配置或可复现实验设置。实用判断：该基准值得关注，但目前只能确认任务数量与部分定性结果，不能据此推断整体结构解析能力。",
+      "summary_zh": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用于在 100 个冷冻电镜任务上测试 AI；材料称 GPT-6.2 Astra 在部分较简单分子结构上达到与专家相当的结果。未给出任务构成、评分方法、误差率、模型配置或可复现实验设置。实用判断：该基准值得关注，但目前只能确认任务数量与部分定性结果，不能据此推断整体结构解析能力。",
+      "title": "Reconstructing molecular structures with AI",
+      "title_zh": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：用 100 个冷冻电镜任务评测 AI",
+      "why_it_matters": "结构生物学团队和基准评测者需要核对任务覆盖、专家基线、评分标准与模型访问条件；在将 AI 用于冷冻电镜结构重建前，应要求可复现流程和失败案例分析。"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "477503919",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T00:32:06Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.177.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 0.175.0 的 codex exec --cloud，本次可核实的实质推进是 Cloud 内新增 /plugins 搜索已安装 ChatGPT 插件并支持自动补全提及；材料未说明其他改动。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+          "item_id": "digest-item-ff6e3e3a5f971cd13d2ec3bd",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云",
+          "title": "Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+            "item_id": "digest-item-ff6e3e3a5f971cd13d2ec3bd",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云",
+            "title": "Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+            "item_id": "digest-item-c3cbb8c88997ae34b781ee61",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "Codex CLI 0.174.0 增加云端聊天入口：可用 codex --cloud 新建 Cloud chat，或用 codex resume --cloud 重新打开；新建聊天时用 --env 选择环境，终端还会按项目记住所选环境。材料未说明云端数据保留、权限边界或环境切换的审计方式；开发者若处理私有代码，应先确认项目级环境记忆与云端会话的访问控制。",
+            "title": "Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.openai-codex",
+        "subject_label": "OpenAI Codex"
+      },
+      "id": "digest-item-6dc585c77543a23f817cdc08",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-b42e2eab5dc375ddebfd42e4",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 63.199999999999996,
+      "scores": {
+        "authority": 70.0,
+        "novelty": 58.0,
+        "safety": 52.0,
+        "utility": 70.0,
+        "value": 65.0
+      },
+      "summary": "Codex CLI 0.177.0 允许在 Cloud 中用 /plugins 搜索已安装的 ChatGPT 插件，并通过自动补全提及这些插件。材料未说明插件权限边界、可用范围、调用审计或与本地 CLI 的差异。实用判断：这改善了 Cloud 会话中的插件发现与引用效率，但采用前需确认已安装插件的访问权限和数据暴露范围。",
+      "summary_zh": "Codex CLI 0.177.0 允许在 Cloud 中用 /plugins 搜索已安装的 ChatGPT 插件，并通过自动补全提及这些插件。材料未说明插件权限边界、可用范围、调用审计或与本地 CLI 的差异。实用判断：这改善了 Cloud 会话中的插件发现与引用效率，但采用前需确认已安装插件的访问权限和数据暴露范围。",
+      "title": "0.177.0",
+      "title_zh": "Codex CLI 0.177.0：在 Cloud 中用 /plugins 搜索已安装 ChatGPT 插件",
+      "why_it_matters": "使用 Codex Cloud 的开发者需要核对插件安装范围、自动补全是否会误引用、插件调用是否留痕；团队若依赖插件处理代码或数据，应验证权限隔离与审计能力。"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/hf-s3ream",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T00:00:00.789000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/hf-s3ream"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-07 报道「Qwen 4：主打端侧前沿智能的新版本亮相」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-07",
+          "evidence_url": "https://huggingface.co/blog/qwen4",
+          "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+          "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+          "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+          "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-de87fc34910862a19333a5e9",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-2b71f9bef7fd84f4274ef33e",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 61.5,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 60.0,
+        "safety": 50.0,
+        "utility": 68.0,
+        "value": 66.0
+      },
+      "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+      "summary_zh": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+      "title": "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
+      "title_zh": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制",
+      "why_it_matters": "数据平台团队在迁移大型训练集或模型资产时，需要验证复制吞吐、跨区域费用、权限边界、校验与可恢复性；涉及敏感数据时还需确认传输与静态存储的审计记录。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "koala73/worldmonitor",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/langbot-app/LangBot"
+          "source_url": "https://github.com/koala73/worldmonitor"
         },
         {
-          "external_id": "langbot-app/langbot",
+          "external_id": "koala73/worldmonitor",
           "kind": "discovery",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         },
         {
-          "external_id": "langbot-app/langbot",
+          "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "published_at": null,
+          "source_id": "mcp_toplist",
+          "source_url": "https://mcptoplist.com/server/app.worldmonitor%2Fmcp"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.koala73-worldmonitor",
+        "subject_label": "koala73/worldmonitor"
+      },
+      "id": "digest-item-b717c4c37b88587ab0e59580",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-e70a079929d10872b54566fe",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 52.8,
+      "scores": {
+        "authority": 38.0,
+        "novelty": 58.0,
+        "safety": 32.0,
+        "utility": 68.0,
+        "value": 60.0
+      },
+      "summary": "GitHub 热点项目 worldmonitor 提供实时地缘政治、冲突、航运咽喉、市场与国家风险的仪表盘、REST API 和 MCP Server，供监控与代理取数。材料未给出数据源、更新频率、覆盖范围、鉴权方式、许可或准确率指标。实用判断：它可作为风险监控与 Agent 取数的候选入口，但在接入前必须核实来源时效、权限和敏感数据处理。",
+      "summary_zh": "GitHub 热点项目 worldmonitor 提供实时地缘政治、冲突、航运咽喉、市场与国家风险的仪表盘、REST API 和 MCP Server，供监控与代理取数。材料未给出数据源、更新频率、覆盖范围、鉴权方式、许可或准确率指标。实用判断：它可作为风险监控与 Agent 取数的候选入口，但在接入前必须核实来源时效、权限和敏感数据处理。",
+      "title": "koala73/worldmonitor 的 GitHub 热点异动",
+      "title_zh": "koala73/worldmonitor 登上 GitHub 热点：提供地缘风险仪表盘、REST API 与 MCP Server",
+      "why_it_matters": "风险分析师、供应链与安全运营人员可能用它汇总地缘与航运风险；若接入 Agent，需要验证 API/MCP 的鉴权、配额、数据许可和错误处理，避免把未审计的风险信号用于决策。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/phonon-15-languages",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-10T00:00:00.788000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/phonon-15-languages"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-07 报道「Qwen 4：主打端侧前沿智能的新版本亮相」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-07",
+          "evidence_url": "https://huggingface.co/blog/qwen4",
+          "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+          "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+          "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+          "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-f1761f504e898a7069e62a4a",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f4cc7aa36c40aeca8d8859b0",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 52.55,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 52.0,
+        "safety": 48.0,
+        "utility": 55.0,
+        "value": 50.0
+      },
+      "summary": "Hugging Face 博客标题显示 Phonon TTS 现在支持 15 种语言。材料未给出模型规模、语音质量指标、延迟、音频样例、许可或部署方式，也未说明新增语言列表。实用判断：多语言覆盖是明确变化，但在缺少可试听样例和评测数据前，不能判断其相对现有 TTS 的质量与成本优势。",
+      "summary_zh": "Hugging Face 博客标题显示 Phonon TTS 现在支持 15 种语言。材料未给出模型规模、语音质量指标、延迟、音频样例、许可或部署方式，也未说明新增语言列表。实用判断：多语言覆盖是明确变化，但在缺少可试听样例和评测数据前，不能判断其相对现有 TTS 的质量与成本优势。",
+      "title": "Phonon TTS now speaks 15 languages",
+      "title_zh": "Phonon TTS 扩展至 15 种语言",
+      "why_it_matters": "语音应用开发者和本地化团队需要核对目标语言覆盖、发音质量、延迟与许可；若要用于面向用户的产品，应先做小范围盲测并确认数据与商用条款。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "ethanplusai/sellbird",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/ethanplusai/sellbird"
+        },
+        {
+          "external_id": "ethanplusai/sellbird",
+          "kind": "discovery",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -400,90 +486,38 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.langbot-app-langbot",
-        "subject_label": "langbot-app/LangBot"
+        "subject_key": "repo.ethanplusai-sellbird",
+        "subject_label": "ethanplusai/sellbird"
       },
-      "id": "digest-item-e0cc2c4591a15b48829f07ac",
+      "id": "digest-item-746bbeebf6a09a399b56643e",
       "module": "ecosystem",
-      "rank": 6,
+      "rank": 8,
       "related": {
         "cohort_id": null,
-        "record_id": "event-2b35fbafcd89c30564116477",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
+        "record_id": "event-b47ae47ddbd71385cdf3c7d0",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
       },
-      "score": 50.5,
+      "score": 46.5,
       "scores": {
-        "authority": 40.0,
-        "novelty": 45.0,
-        "safety": 45.0,
-        "utility": 65.0,
-        "value": 60.0
-      },
-      "summary": "LangBot 是开源多平台 IM 智能机器人平台，统一接入 Slack、Discord、Telegram、微信、飞书等渠道，提供 Agent 对话、工具调用、RAG、可视化 Workflow 与插件系统。该条目来自 GitHub 热度线索，材料未给出并发能力、消息延迟、插件沙箱机制、凭证存放方式与任何基准数据。有条件判断：对于需要跨多个 IM 渠道部署同一 Agent 的团队，把渠道适配与编排收敛到一层可减少重复开发，但生产可用性取决于权限隔离与审计能力是否达标。",
-      "summary_zh": "LangBot 是开源多平台 IM 智能机器人平台，统一接入 Slack、Discord、Telegram、微信、飞书等渠道，提供 Agent 对话、工具调用、RAG、可视化 Workflow 与插件系统。该条目来自 GitHub 热度线索，材料未给出并发能力、消息延迟、插件沙箱机制、凭证存放方式与任何基准数据。有条件判断：对于需要跨多个 IM 渠道部署同一 Agent 的团队，把渠道适配与编排收敛到一层可减少重复开发，但生产可用性取决于权限隔离与审计能力是否达标。",
-      "title": "langbot-app/LangBot 的 GitHub 热点异动",
-      "title_zh": "LangBot：开源多平台 IM 智能机器人平台，统一接入 Slack、Discord、Telegram、微信与飞书",
-      "why_it_matters": "受影响的是需要在多个即时通讯渠道投放客服或内部助手的工程团队，决策点在于自建编排还是采用此类聚合层。需要验证的条件包括插件是否限制网络访问与文件写入、渠道 Token 与用户数据的存储与脱敏方式，以及 Workflow 变更是否留痕可回滚。"
-    },
-    {
-      "category_id": "agent_interaction_surfaces",
-      "evidence": [
-        {
-          "external_id": "purpledoubled/locally-uncensored",
-          "kind": "primary",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/PurpleDoubleD/locally-uncensored"
-        },
-        {
-          "external_id": "purpledoubled/locally-uncensored",
-          "kind": "discovery",
-          "observed_at": "2026-12-10T15:26:37.609251Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.purpledoubled-locally-uncensored",
-        "subject_label": "PurpleDoubleD/locally-uncensored"
-      },
-      "id": "digest-item-bb6ab09786295e890442d6e8",
-      "module": "ecosystem",
-      "rank": 7,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-20b05498cf6eaca21497a45a",
-        "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68"
-      },
-      "score": 38.8,
-      "scores": {
-        "authority": 30.0,
-        "novelty": 40.0,
-        "safety": 22.0,
-        "utility": 52.0,
+        "authority": 28.0,
+        "novelty": 63.0,
+        "safety": 20.0,
+        "utility": 58.0,
         "value": 45.0
       },
-      "summary": "仓库 locally-uncensored 提供本地桌面 AI 工作室，把聊天、图像与视频生成以及编码 Agent 打包为单一应用，支持 Windows、Linux、macOS 与 Android，运行时无需 Docker 或终端。该条目仅有 GitHub 热度线索，未提供模型清单、硬件要求、量化方案、许可证说明与任何性能或质量基准；其命名指向减少内容限制，材料未包含与之配套的对齐或审计说明。有条件判断：它降低了在本地跑多模态与编码 Agent 的安装门槛，但适用性依赖具体硬件与模型选择，安全边界需使用者自行划定。",
-      "summary_zh": "仓库 locally-uncensored 提供本地桌面 AI 工作室，把聊天、图像与视频生成以及编码 Agent 打包为单一应用，支持 Windows、Linux、macOS 与 Android，运行时无需 Docker 或终端。该条目仅有 GitHub 热度线索，未提供模型清单、硬件要求、量化方案、许可证说明与任何性能或质量基准；其命名指向减少内容限制，材料未包含与之配套的对齐或审计说明。有条件判断：它降低了在本地跑多模态与编码 Agent 的安装门槛，但适用性依赖具体硬件与模型选择，安全边界需使用者自行划定。",
-      "title": "PurpleDoubleD/locally-uncensored 的 GitHub 热点异动",
-      "title_zh": "locally-uncensored 打包本地桌面 AI 工作室：聊天、图像/视频生成与编码 Agent 合一",
-      "why_it_matters": "受影响的是想在离线或受限网络环境中使用多模态与编码 Agent 的个人用户和小团队。需要验证的条件包括是否有可审计的版本发布与源码、模型权重来源与许可、内容过滤的可配置程度，以及缺乏安全约束时在共享设备或受监管环境中的合规风险。"
+      "summary": "GitHub 热点项目 sellbird 是可在 Claude Code、Claude desktop 或 Codex 内运行的外呼销售 Agent，完成线索发现、邮箱验证、个性化冷邮件发送与回复处理。材料未给出版本、权限范围、数据留存策略、退订与同意机制、投递率或审计证据。实用判断：它展示了销售流程自动化的组合方式，但在客户数据与冷邮件合规方面需要先做安全评估。",
+      "summary_zh": "GitHub 热点项目 sellbird 是可在 Claude Code、Claude desktop 或 Codex 内运行的外呼销售 Agent，完成线索发现、邮箱验证、个性化冷邮件发送与回复处理。材料未给出版本、权限范围、数据留存策略、退订与同意机制、投递率或审计证据。实用判断：它展示了销售流程自动化的组合方式，但在客户数据与冷邮件合规方面需要先做安全评估。",
+      "title": "ethanplusai/sellbird 的 GitHub 热点异动",
+      "title_zh": "sellbird：可在 Claude Code、Claude desktop 或 Codex 内运行的外呼销售 Agent",
+      "why_it_matters": "销售运营和收入团队若采用该 Agent，需要确认线索数据来源合法性、邮箱验证质量、退订与同意流程、发送配额以及工具权限；安全与审计证据不足时不宜直接接入生产邮箱或客户数据。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-10",
-  "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+  "snapshot_date": "2026-12-12",
+  "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

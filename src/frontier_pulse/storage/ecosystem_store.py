@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS ecosystem_sources (
     result_json TEXT NOT NULL,
     PRIMARY KEY (run_id, source_id)
 );
+CREATE INDEX IF NOT EXISTS ecosystem_sources_by_source
+    ON ecosystem_sources(source_id, status, run_id);
 CREATE TABLE IF NOT EXISTS ecosystem_observations (
     domain TEXT NOT NULL,
     source_id TEXT NOT NULL,
@@ -54,6 +56,20 @@ class EcosystemStore:
             with connection:
                 connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 yield connection
+
+    @contextmanager
+    def _read(self, table: str) -> Iterator[sqlite3.Connection | None]:
+        if not self.path.is_file():
+            yield None
+            return
+        uri = self.path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=30)) as connection:
+            connection.row_factory = sqlite3.Row
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
+                (table,),
+            ).fetchone()
+            yield connection if exists else None
 
     def save(
         self,
@@ -98,7 +114,9 @@ class EcosystemStore:
             )
 
     def observations(self, domain: str) -> list[Observation]:
-        with self._connect() as db:
+        with self._read("ecosystem_observations") as db:
+            if db is None:
+                return []
             return [
                 Observation.model_validate_json(row[0])
                 for row in db.execute(
@@ -111,12 +129,34 @@ class EcosystemStore:
             ]
 
     def latest_time(self, domain: str) -> datetime | None:
-        with self._connect() as db:
+        with self._read("ecosystem_runs") as db:
+            if db is None:
+                return None
             value = db.execute(
                 "SELECT MAX(observed_at) FROM ecosystem_runs WHERE domain = ?",
                 (domain,),
             ).fetchone()[0]
         return datetime.fromisoformat(value) if value else None
+
+    @staticmethod
+    def _query_history(
+        db: sqlite3.Connection,
+        domain: str,
+        source_id: str,
+        stamp: str,
+        *,
+        successful: bool = False,
+    ) -> SourceResult | None:
+        row = db.execute(
+            """
+            SELECT s.result_json FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
+            WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
+            AND (? = 0 OR s.status = 'ok')
+            ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
+            """,
+            (domain, source_id, stamp, successful),
+        ).fetchone()
+        return SourceResult.model_validate_json(row[0]) if row else None
 
     def source_history(
         self,
@@ -126,17 +166,39 @@ class EcosystemStore:
         *,
         successful: bool = False,
     ) -> SourceResult | None:
-        with self._connect() as db:
-            row = db.execute(
-                """
-                SELECT s.result_json FROM ecosystem_sources s JOIN ecosystem_runs r USING(run_id)
-                WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
-                AND (? = 0 OR s.status = 'ok')
-                ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
-                """,
-                (domain, source_id, _stamp(at), successful),
-            ).fetchone()
-        return SourceResult.model_validate_json(row[0]) if row else None
+        with self._read("ecosystem_sources") as db:
+            if db is None:
+                return None
+            return self._query_history(db, domain, source_id, _stamp(at), successful=successful)
+
+    def source_histories(
+        self,
+        domain: str,
+        source_ids: Sequence[str],
+        at: datetime,
+        *,
+        include_fallback_success: bool = False,
+    ) -> tuple[dict[str, SourceResult], dict[str, SourceResult]]:
+        if not source_ids:
+            return {}, {}
+        stamp = _stamp(at)
+        attempts: dict[str, SourceResult] = {}
+        successes: dict[str, SourceResult] = {}
+        with self._read("ecosystem_sources") as db:
+            if db is None:
+                return attempts, successes
+            for source_id in source_ids:
+                attempt = self._query_history(db, domain, source_id, stamp, successful=False)
+                if attempt is not None:
+                    attempts[source_id] = attempt
+                    if include_fallback_success:
+                        if attempt.status == "ok":
+                            successes[source_id] = attempt
+                        elif (
+                            ok := self._query_history(db, domain, source_id, stamp, successful=True)
+                        ) is not None:
+                            successes[source_id] = ok
+        return attempts, successes
 
     def recent_signals(
         self,
@@ -152,7 +214,9 @@ class EcosystemStore:
             return []
         placeholders = ", ".join("?" for _ in source_ids)
         start_stamp = _stamp(start)
-        with self._connect() as db:
+        with self._read("ecosystem_sources") as db:
+            if db is None:
+                return []
             recent = [
                 SourceResult.model_validate_json(row[0])
                 for row in db.execute(
@@ -193,13 +257,27 @@ class EcosystemStore:
                         recent.append(SourceResult.model_validate_json(anchor[0]))
             return recent
 
+    def read_evaluations(self, keys: Sequence[str]) -> dict[str, dict]:
+        unique = tuple(dict.fromkeys(keys))
+        if not unique:
+            return {}
+        with self._read("digest_evaluations") as db:
+            if db is None:
+                return {}
+            found: dict[str, dict] = {}
+            for index in range(0, len(unique), 400):
+                chunk = unique[index : index + 400]
+                placeholders = ", ".join("?" for _ in chunk)
+                for eval_id, raw in db.execute(
+                    f"SELECT evaluation_id, result_json FROM digest_evaluations "
+                    f"WHERE evaluation_id IN ({placeholders})",
+                    chunk,
+                ):
+                    found[eval_id] = json.loads(raw)
+            return found
+
     def read_evaluation(self, key: str) -> dict | None:
-        with self._connect() as db:
-            row = db.execute(
-                "SELECT result_json FROM digest_evaluations WHERE evaluation_id = ?",
-                (key,),
-            ).fetchone()
-        return json.loads(row[0]) if row else None
+        return self.read_evaluations((key,)).get(key)
 
     def save_evaluation(self, key: str, result: dict) -> dict:
         with self._connect(write=True) as db:

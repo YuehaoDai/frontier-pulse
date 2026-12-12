@@ -78,6 +78,20 @@ class ExtensionStore:
                 connection.execute("BEGIN")
                 yield connection
 
+    @contextmanager
+    def _read(self, table: str) -> Iterator[sqlite3.Connection | None]:
+        if not self.database.is_file():
+            yield None
+            return
+        uri = self.database.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=30)) as connection:
+            connection.row_factory = sqlite3.Row
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
+                (table,),
+            ).fetchone()
+            yield connection if exists else None
+
     def save(
         self,
         domain: str,
@@ -163,7 +177,9 @@ class ExtensionStore:
         return tuple(ExtensionItem.model_validate_json(row["item_json"]) for row in rows)
 
     def latest(self) -> ExtensionRun | None:
-        with self._connect() as db:
+        with self._read("extension_runs") as db:
+            if db is None:
+                return None
             row = db.execute(
                 "SELECT * FROM extension_runs ORDER BY observed_at DESC, run_id DESC LIMIT 1"
             ).fetchone()
@@ -201,43 +217,102 @@ class ExtensionStore:
         )
 
     def latest_time(self, domain: str) -> datetime | None:
-        with self._connect() as db:
+        with self._read("extension_runs") as db:
+            if db is None:
+                return None
             value = db.execute(
                 "SELECT MAX(observed_at) FROM extension_runs WHERE domain = ?", (domain,),
             ).fetchone()[0]
         return datetime.fromisoformat(value) if value else None
 
+    def _query_history(
+        self,
+        db: sqlite3.Connection,
+        domain: str,
+        source_id: str,
+        stamp: str,
+        *,
+        successful: bool = False,
+    ) -> ExtensionSourceResult | None:
+        source = db.execute(
+            """
+            SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING(run_id)
+            WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
+            AND (? = 0 OR (s.status = 'ok' AND s.warnings_json = '[]'))
+            ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
+            """,
+            (domain, source_id, stamp, successful),
+        ).fetchone()
+        return self._result(db, source) if source else None
+
     def source_history(
         self, domain: str, source_id: str, at: datetime, *, successful: bool = False,
     ) -> ExtensionSourceResult | None:
-        with self._connect() as db:
-            source = db.execute(
-                """
-                SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING(run_id)
-                WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
-                AND (? = 0 OR (s.status = 'ok' AND s.warnings_json = '[]'))
-                ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
-                """,
-                (domain, source_id, _utc_stamp(at), successful),
-            ).fetchone()
-            return self._result(db, source) if source else None
+        with self._read("extension_source_runs") as db:
+            if db is None:
+                return None
+            return self._query_history(db, domain, source_id, _utc_stamp(at), successful=successful)
+
+    def source_histories(
+        self,
+        domain: str,
+        source_ids: Sequence[str],
+        at: datetime,
+        *,
+        include_fallback_success: bool = False,
+    ) -> tuple[dict[str, ExtensionSourceResult], dict[str, ExtensionSourceResult]]:
+        if not source_ids:
+            return {}, {}
+        stamp = _utc_stamp(at)
+        attempts: dict[str, ExtensionSourceResult] = {}
+        successes: dict[str, ExtensionSourceResult] = {}
+        with self._read("extension_source_runs") as db:
+            if db is None:
+                return attempts, successes
+            for source_id in source_ids:
+                attempt = self._query_history(db, domain, source_id, stamp, successful=False)
+                if attempt is not None:
+                    attempts[source_id] = attempt
+                    if include_fallback_success:
+                        if attempt.status == "ok" and not attempt.warnings:
+                            successes[source_id] = attempt
+                        elif (
+                            ok := self._query_history(db, domain, source_id, stamp, successful=True)
+                        ) is not None:
+                            successes[source_id] = ok
+        return attempts, successes
 
     def week_baseline(
         self, domain: str, source_id: str, at: datetime,
     ) -> ExtensionSourceResult | None:
         """Find the matching observation exactly seven UTC days earlier."""
-        baseline = _utc_stamp(at - timedelta(days=7))
-        with self._connect() as db:
-            row = db.execute(
-                """
-                SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING (run_id)
-                WHERE r.domain = ? AND s.source_id = ? AND s.status = 'ok'
-                  AND s.observed_at = ?
-                ORDER BY s.observed_at DESC, r.run_id DESC LIMIT 1
-                """,
-                (domain, source_id, baseline),
-            ).fetchone()
-            return self._result(db, row) if row else None
+        return self.week_baselines(domain, ((source_id, at),)).get(source_id)
+
+    def week_baselines(
+        self,
+        domain: str,
+        targets: Sequence[tuple[str, datetime]],
+    ) -> dict[str, ExtensionSourceResult]:
+        if not targets:
+            return {}
+        found: dict[str, ExtensionSourceResult] = {}
+        with self._read("extension_source_runs") as db:
+            if db is None:
+                return found
+            for source_id, at in targets:
+                baseline = _utc_stamp(at - timedelta(days=7))
+                row = db.execute(
+                    """
+                    SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING (run_id)
+                    WHERE r.domain = ? AND s.source_id = ? AND s.status = 'ok'
+                      AND s.observed_at = ?
+                    ORDER BY s.observed_at DESC, r.run_id DESC LIMIT 1
+                    """,
+                    (domain, source_id, baseline),
+                ).fetchone()
+                if row is not None:
+                    found[source_id] = self._result(db, row)
+        return found
 
     def baselines(
         self,
@@ -249,7 +324,9 @@ class ExtensionStore:
         cutoff = _utc_stamp(observed_at - timedelta(days=7))
         earliest = _utc_stamp(observed_at - timedelta(days=8))
         baselines = {}
-        with self._connect() as db:
+        with self._read("extension_source_runs") as db:
+            if db is None:
+                return baselines
             for source_id in source_ids:
                 row = db.execute(
                     """

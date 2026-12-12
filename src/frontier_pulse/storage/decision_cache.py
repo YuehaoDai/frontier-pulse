@@ -3,6 +3,7 @@
 import math
 import re
 import sqlite3
+from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from ..public_data import json_bytes
 from ..publication.validate import PublishError, check_public, read_json, require
 
 _COLUMNS = ("decision_hash", "result_json", "model", "rubric_version", "input_tokens", "cost_usd")
+_CHUNK_SIZE = 400
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS decision_cache (
     decision_hash TEXT PRIMARY KEY,
@@ -27,17 +29,48 @@ class DecisionCache:
     def __init__(self, database: Path) -> None:
         self.database = database
 
-    def read(self, key: str, questions: Questions) -> DecisionResult | None:
-        if not self.database.is_file():
-            return None
+    @staticmethod
+    def decode_row(raw_json: object, input_tokens: object, questions: Questions) -> DecisionResult:
+        try:
+            if not isinstance(raw_json, str):
+                raise ValueError
+            raw = read_json(raw_json.encode())
+            parse_answers(raw)
+            if type(input_tokens) is not int or input_tokens < 0:
+                raise ValueError
+            return DecisionResult(parse_answers(raw, questions), input_tokens)
+        except (AttributeError, ValueError, PublishError):
+            raise ValueError("invalid decision cache result") from None
+
+    def read_raw_many(self, keys: Sequence[str]) -> dict[str, tuple[object, object]]:
+        unique = tuple(dict.fromkeys(keys))
+        if not unique or not self.database.is_file():
+            return {}
         with closing(
             sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
         ) as db:
             if not db.execute(
                 "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='decision_cache'"
             ).fetchone():
-                return None
-            return self._read(db, key, questions)
+                return {}
+            found: dict[str, tuple[object, object]] = {}
+            for index in range(0, len(unique), _CHUNK_SIZE):
+                chunk = unique[index : index + _CHUNK_SIZE]
+                placeholders = ", ".join("?" for _ in chunk)
+                for key, raw_json, tokens in db.execute(
+                    f"SELECT decision_hash, result_json, input_tokens FROM decision_cache "
+                    f"WHERE decision_hash IN ({placeholders})",
+                    chunk,
+                ):
+                    found[key] = (raw_json, tokens)
+            return found
+
+    def read(self, key: str, questions: Questions) -> DecisionResult | None:
+        rows = self.read_raw_many((key,))
+        if key not in rows:
+            return None
+        raw_json, tokens = rows[key]
+        return self.decode_row(raw_json, tokens, questions)
 
     @staticmethod
     def _read(db: sqlite3.Connection, key: str, questions: Questions) -> DecisionResult | None:
@@ -46,14 +79,37 @@ class DecisionCache:
         ).fetchone()
         if row is None:
             return None
-        try:
-            raw = read_json(row[0].encode())
-            parse_answers(raw)
-            if type(row[1]) is not int or row[1] < 0:
-                raise ValueError
-            return DecisionResult(parse_answers(raw, questions), row[1])
-        except (AttributeError, ValueError, PublishError):
-            raise ValueError("invalid decision cache result") from None
+        return DecisionCache.decode_row(row[0], row[1], questions)
+
+    def save_many(
+        self,
+        entries: Sequence[tuple[str, str, str, Questions, DecisionResult, float]],
+    ) -> dict[str, DecisionResult]:
+        if not entries:
+            return {}
+        self.database.parent.mkdir(parents=True, exist_ok=True)
+        saved: dict[str, DecisionResult] = {}
+        with closing(sqlite3.connect(self.database, timeout=30)) as db, db:
+            db.execute(_SCHEMA)
+            for key, model, rubric, questions, result, cost in entries:
+                inserted = db.execute(
+                    "INSERT INTO decision_cache VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                    (
+                        key,
+                        json_bytes(result.answer_data()).decode(),
+                        model,
+                        rubric,
+                        result.input_tokens,
+                        cost,
+                    ),
+                )
+                if inserted.rowcount:
+                    saved[key] = result
+                else:
+                    previous = self._read(db, key, questions)
+                    assert previous is not None
+                    saved[key] = previous
+        return saved
 
     def save(
         self,
@@ -64,25 +120,7 @@ class DecisionCache:
         result: DecisionResult,
         cost: float,
     ) -> DecisionResult:
-        self.database.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(self.database)) as db, db:
-            db.execute(_SCHEMA)
-            inserted = db.execute(
-                "INSERT INTO decision_cache VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
-                (
-                    key,
-                    json_bytes(result.answer_data()).decode(),
-                    model,
-                    rubric,
-                    result.input_tokens,
-                    cost,
-                ),
-            )
-            if inserted.rowcount:
-                return result
-            previous = self._read(db, key, questions)
-            assert previous is not None
-            return previous
+        return self.save_many(((key, model, rubric, questions, result, cost),))[key]
 
 
 def audit_decision_cache(db: sqlite3.Connection) -> None:

@@ -1,5 +1,7 @@
 """Independent read-side checks for the published version-1 data contract."""
 
+import copy
+import hashlib
 import json
 import math
 import re
@@ -99,8 +101,7 @@ def public_payload(value: object) -> None:
         raise ReadError("unsafe_content", "A local snapshot contains private or unsafe text.")
 
 
-def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
-    data = read_local(root, parts, _MAX_JSON_BYTES)
+def _decode_json_object(data: bytes) -> dict:
     try:
         value = decode_json(data)
     except (ValueError, RecursionError):
@@ -110,6 +111,10 @@ def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
     if type(value.get("schema_version")) is not int or value["schema_version"] != 1:
         raise ReadError("unsupported_schema", "Only schema_version 1 is supported.")
     return value
+
+
+def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
+    return _decode_json_object(read_local(root, parts, _MAX_JSON_BYTES))
 
 
 def _snapshot_parts(path: object, domain: str, module: str, ref: dict) -> tuple[str, ...]:
@@ -185,12 +190,21 @@ def _public_extensions(data: dict) -> dict:
     return sanitized
 
 
+_MAX_CACHE_ENTRIES = 16
+
+
 class Snapshots:
     def __init__(self, root: Path):
         self.root = root
+        self._manifest_cache: tuple[bytes, dict] | None = None
+        self._module_cache: dict[tuple[str, str, str, str, str], tuple[bytes, dict]] = {}
 
     def manifest(self) -> dict:
-        result = _json_at(self.root, ("manifest.json",))
+        raw = read_local(self.root, ("manifest.json",), _MAX_JSON_BYTES)
+        digest = hashlib.blake2b(raw, digest_size=16).digest()
+        if self._manifest_cache is not None and self._manifest_cache[0] == digest:
+            return copy.deepcopy(self._manifest_cache[1])
+        result = _decode_json_object(raw)
         utc_time(result.get("generated_at"))
         names = set()
         for entry in records(result, "domains"):
@@ -210,7 +224,8 @@ class Snapshots:
         if not isinstance(default, str) or default not in names:
             raise invalid_snapshot()
         public_payload(result)
-        return result
+        self._manifest_cache = (digest, result)
+        return copy.deepcopy(result)
 
     @staticmethod
     def domain(manifest: dict, domain: str | None = None) -> dict:
@@ -235,7 +250,19 @@ class Snapshots:
         generated_at = utc_time(ref.get("generated_at"))
         if utc_time(ref.get("stale_after")) < generated_at:
             raise invalid_snapshot()
-        data = _json_at(self.root, parts)
+        raw = read_local(self.root, parts, _MAX_JSON_BYTES)
+        digest = hashlib.blake2b(raw, digest_size=16).digest()
+        cache_key = (
+            entry["domain"],
+            module,
+            ref["snapshot_id"],
+            parts[2],
+            ref["generated_at"],
+        )
+        cached = self._module_cache.get(cache_key)
+        if cached is not None and cached[0] == digest:
+            return copy.deepcopy(cached[1])
+        data = _decode_json_object(raw)
         if (
             data.get("domain"),
             data.get("snapshot_id"),
@@ -250,4 +277,7 @@ class Snapshots:
         if module == "extensions":
             data = _public_extensions(data)
         public_payload(data)
-        return data
+        if len(self._module_cache) >= _MAX_CACHE_ENTRIES:
+            self._module_cache.pop(next(iter(self._module_cache)))
+        self._module_cache[cache_key] = (digest, data)
+        return copy.deepcopy(data)

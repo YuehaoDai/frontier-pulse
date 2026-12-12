@@ -14,6 +14,8 @@ import { action, focusAndScroll, html, icon, options, timestamp } from "./ui/dom
 import { ecosystem, toolFilters } from "./ui/ecosystem.ts";
 import { extensionFilters, extensions } from "./ui/extensions.ts";
 import { pipelinePulse, pipelineView } from "./ui/pipeline.ts";
+import { createQuickSearch } from "./ui/quick-search.ts";
+import type { QuickJumpTarget } from "./ui/quick-search.ts";
 
 const viewLabels = {
   briefing: ["总览", "brief"],
@@ -83,6 +85,18 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const refreshButton = action("", refresh, { id: "refresh-dashboard", class: "control icon-button",
     title: "刷新快照", "aria-label": "刷新快照" });
   refreshButton.append(icon("refresh"));
+  const quickSearch = createQuickSearch({
+    getState: () => state,
+    onSelect: (target) => handleQuickJump(target),
+  });
+  const quickSearchButton = action("", () => quickSearch.open(quickSearchButton), {
+    id: "quick-search-open",
+    class: "control quick-trigger",
+    title: "全局检索 (Ctrl+K 或 /)",
+    "aria-label": "全局检索",
+  });
+  quickSearchButton.append(icon("search"), html("span", { class: "quick-trigger-label" }, "检索"),
+    html("kbd", { class: "mono quick-kbd", "aria-hidden": "true" }, "/"));
   const editionSwitch = html("select", { id: "edition-switch", class: "edition-date mono", "aria-label": "切换刊期" });
   editionSwitch.addEventListener("change", () => chooseEdition(editionSwitch.value));
   const editionStep = (offset: number, direction: "back" | "arrow", label: string) => {
@@ -108,7 +122,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     html("div", { class: "masthead-grid" }, metadata,
       html("div", { class: "brand" }, html("span", { class: "nameplate", lang: "en" }, "Frontier Pulse"),
         html("span", { class: "brand-caption" }, icon("pulse", "brand-mark"), "前沿内参")),
-      html("div", { class: "utility" }, html("label", { class: "domain" },
+      html("div", { class: "utility" }, quickSearchButton, html("label", { class: "domain" },
         html("span", { class: "muted small", "aria-hidden": "true" }, "领域"),
         domainSwitch), themeToggle, refreshButton)));
 
@@ -148,7 +162,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   status.append(domainNotice, networkNotice, archiveIssue, archiveBanner);
   const footer = html("footer", { class: "shell footer" });
   const live = html("div", { id: "action-status", class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
-  root.replaceChildren(skip, header, navigation, status, main, footer, live);
+  root.replaceChildren(skip, header, navigation, status, main, footer, quickSearch.element, live);
   main.addEventListener("click", (event) => {
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-edition-link]");
     if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -246,7 +260,9 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   function applyBoard(id: string, run: string | null = null) {
     const cohort = state.modules.benchmarks.snapshot?.cohorts.find((item) => item.id === id);
     if (!cohort) return false;
-    Object.assign(board, { mode: "pareto", layer: cohort.layer, board: cohort.id, run, brand: null });
+    Object.assign(board, {
+      mode: "pareto", layer: cohort.layer, board: cohort.id, run, brand: null, baseline: null, search: "",
+    });
     viewDependencies = [];
     return true;
   }
@@ -255,6 +271,50 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (!applyBoard(id, run)) return;
     requestedBoard = id;
     selectView("benchmarks", true);
+  }
+
+  function handleQuickJump(target: QuickJumpTarget) {
+    switch (target.kind) {
+      case "view":
+        selectView(target.view, true);
+        break;
+      case "theme":
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+        break;
+      case "refresh":
+        refresh();
+        break;
+      case "briefing":
+        requestedItem = target.itemId;
+        targetPending = true;
+        selectView("briefing", false);
+        updateRoute("push");
+        focusReport();
+        break;
+      case "benchmark":
+        openBoard(target.cohortId, target.runId);
+        break;
+      case "extension": {
+        extension = { ...extensionFilters(), target: target.extensionId };
+        viewDependencies = [];
+        selectView("extensions");
+        const card = [...sections.get("extensions")!.querySelectorAll<HTMLElement>("[data-extension-card]")]
+          .find((node) => node.getAttribute("data-extension-card") === target.extensionId);
+        focusAndScroll(card ?? tabs.get("extensions"));
+        break;
+      }
+      case "ecosystem": {
+        tools = { ...toolFilters(), view: target.radarView, target: target.eventId ?? null };
+        viewDependencies = [];
+        selectView("ecosystem");
+        const attr = target.eventId ? "data-tool-event" : "data-tool-card";
+        const wanted = target.eventId ?? target.toolId ?? "";
+        const card = [...sections.get("ecosystem")!.querySelectorAll<HTMLElement>("[" + attr + "]")]
+          .find((node) => node.getAttribute(attr) === wanted);
+        focusAndScroll(card ?? tabs.get("ecosystem"));
+        break;
+      }
+    }
   }
 
   function openRelated(item: Digest["items"][number]) {
@@ -431,6 +491,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (active === "benchmarks" && requestedBoard && requestedBoard !== board.board) applyBoard(requestedBoard);
     renderStatus();
     renderView();
+    quickSearch.refresh();
     if (!update.busy && fatalRetry) {
       fatalRetry = false;
       announce(update.archiveIssue ?? update.manifestIssue ?? "快照已重验证");
@@ -465,6 +526,52 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     }
   }
 
+  function isEditableTarget(target: EventTarget | null) {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']"));
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (quickSearch.isOpen()) quickSearch.close();
+      else quickSearch.open();
+      return;
+    }
+    if (quickSearch.isOpen()) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        quickSearch.close();
+      }
+      return;
+    }
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
+      return;
+    }
+    if (event.key === "/") {
+      event.preventDefault();
+      quickSearch.open();
+      return;
+    }
+    if (event.key >= "1" && event.key <= "5") {
+      const nextView = views[Number(event.key) - 1];
+      if (nextView) {
+        event.preventDefault();
+        selectView(nextView, true);
+      }
+      return;
+    }
+    if ((event.key === "[" || event.key === "]") && state.archiveDates.length >= 2) {
+      const currentEdition = state.selectedDate ?? state.latestDate;
+      if (!currentEdition) return;
+      const offset = event.key === "[" ? -1 : 1;
+      const nextDate = state.archiveDates[state.archiveDates.indexOf(currentEdition) + offset];
+      if (nextDate) {
+        event.preventDefault();
+        chooseEdition(nextDate);
+      }
+    }
+  }, { signal });
   window.addEventListener("hashchange", restoreRoute, { signal });
   window.addEventListener("popstate", restoreRoute, { signal });
   document.addEventListener("visibilitychange", () => {

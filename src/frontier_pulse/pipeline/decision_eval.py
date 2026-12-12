@@ -160,9 +160,15 @@ def evaluate_backend(
 
     warmed = DecisionService(backend, DecisionCache(cache), max_items=0, pricing=pricing)
     start = perf_counter()
-    for sample in samples:
-        version, questions = rubrics[sample.kind]
-        warmed.evaluate(sample.state, questions, version)
+    for kind in KINDS:
+        kind_items = [
+            (index, sample.state)
+            for index, sample in enumerate(samples)
+            if sample.kind == kind
+        ]
+        if kind_items:
+            version, questions = rubrics[kind]
+            warmed.evaluate_many(kind_items, questions, version)
     return {
         "execution": execution,
         "model": backend.model,

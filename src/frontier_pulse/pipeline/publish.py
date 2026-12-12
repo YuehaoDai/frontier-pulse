@@ -141,17 +141,32 @@ def _status(attempt) -> tuple[str, IssueCode | None]:
 def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
     selected = _Selected([], [], [], [], False)
     day = day_key(utc_time(at), timezone)
-    for source in sorted(sources, key=lambda row: row.id):
+    ordered_sources = sorted(sources, key=lambda row: row.id)
+    batch_attempts, batch_successes = (
+        store.source_histories(
+            domain, [row.id for row in ordered_sources], at, include_fallback_success=True
+        )
+        if hasattr(store, "source_histories")
+        else (None, None)
+    )
+    for source in ordered_sources:
         name, raw_url, cadence = _descriptor(source)
         url = public_url(raw_url)
         require(url is not None, "configured source does not have a public HTTPS URL")
-        attempt = store.source_history(domain, source.id, at)
-        status, code = _status(attempt)
-        success = (
-            attempt
-            if status == "ok"
-            else (store.source_history(domain, source.id, at, successful=True) if attempt else None)
+        attempt = (
+            batch_attempts.get(source.id)
+            if batch_attempts is not None
+            else store.source_history(domain, source.id, at)
         )
+        status, code = _status(attempt)
+        if status == "ok":
+            success = attempt
+        elif attempt is None:
+            success = None
+        elif batch_successes is not None:
+            success = batch_successes.get(source.id)
+        else:
+            success = store.source_history(domain, source.id, at, successful=True)
         selected.ids.append(source.id)
         selected.health.append(
             {
@@ -190,12 +205,21 @@ def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
 def _previous_events(config, stores, at, selected, distance) -> set[str]:
     earliest = min((row.observed_at for row in selected.current), default=at)
     earlier = earliest - timedelta(microseconds=1)
-    rows = [
-        result
-        for source_id in selected.ids
-        if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
-        and earlier - result.observed_at <= timedelta(days=7)
-    ]
+    if hasattr(stores.ecosystem, "source_histories"):
+        attempts, _ = stores.ecosystem.source_histories(config.domain, selected.ids, earlier)
+        rows = [
+            result
+            for source_id in selected.ids
+            if (result := attempts.get(source_id)) is not None
+            and earlier - result.observed_at <= timedelta(days=7)
+        ]
+    else:
+        rows = [
+            result
+            for source_id in selected.ids
+            if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
+            and earlier - result.observed_at <= timedelta(days=7)
+        ]
     content = build_ecosystem(
         config,
         rows,
@@ -394,19 +418,25 @@ def _digest(
     editorial_history: DigestHistory,
     preserved_same_day: _SameDayDigest | None = None,
 ) -> tuple[dict, set[str]]:
-    prev = {
-        row.source_id: previous
-        for row in selections["benchmarks"].current
-        if (
-            previous := stores.benchmarks.source_history(
-                config.domain,
-                row.source_id,
-                row.observed_at,
-                successful=True,
-                before=True,
-            )
+    if hasattr(stores.benchmarks, "previous_histories"):
+        prev = stores.benchmarks.previous_histories(
+            config.domain,
+            [(row.source_id, row.observed_at) for row in selections["benchmarks"].current],
         )
-    }
+    else:
+        prev = {
+            row.source_id: previous
+            for row in selections["benchmarks"].current
+            if (
+                previous := stores.benchmarks.source_history(
+                    config.domain,
+                    row.source_id,
+                    row.observed_at,
+                    successful=True,
+                    before=True,
+                )
+            )
+        }
     previous_benchmarks, _ = build_benchmarks(config, list(prev.values()))
     sources = {row.source_id for selection in selections.values() for row in selection.current}
     for row in selections["benchmarks"].current:
@@ -836,11 +866,22 @@ def _domain(
     health = {row["source_id"]: row for selection in selected.values() for row in selection.health}
     bench, incomplete = build_benchmarks(config, selected["benchmarks"].results)
     selected["benchmarks"].incomplete |= incomplete
-    baselines = {
-        row.source_id: previous.items
-        for row in selected["extensions"].results
-        if (previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at))
-    }
+    if hasattr(stores.extensions, "week_baselines"):
+        baselines = {
+            source_id: previous.items
+            for source_id, previous in stores.extensions.week_baselines(
+                domain,
+                [(row.source_id, row.observed_at) for row in selected["extensions"].results],
+            ).items()
+        }
+    else:
+        baselines = {
+            row.source_id: previous.items
+            for row in selected["extensions"].results
+            if (
+                previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at)
+            )
+        }
     ext = build_extensions(config, selected["extensions"].results, baselines)
     eco = build_ecosystem(
         config,

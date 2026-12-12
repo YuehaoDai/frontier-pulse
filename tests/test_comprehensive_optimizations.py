@@ -1,0 +1,389 @@
+"""Tests for flagship model profiles, multi-model failover, batch SQLite/Jev, and MCP caching."""
+
+import json
+import time
+from hashlib import sha256
+from threading import Lock
+
+import httpx
+import pytest
+from test_m3_publication import NOW, seed_batch
+
+from frontier_pulse.config import load_config
+from frontier_pulse.decision import Choice, DecisionService, Noul
+from frontier_pulse.mcp_server.local_files import ReadError
+from frontier_pulse.mcp_server.snapshots import Snapshots
+from frontier_pulse.pipeline.digest import (
+    Candidate,
+    _normalize_executive_summary,
+    evaluate_candidates,
+)
+from frontier_pulse.pipeline.llm import LLM, configured_llm, extract_json_text
+from frontier_pulse.publication.schema import Evidence
+from frontier_pulse.storage.decision_cache import DecisionCache
+from frontier_pulse.storage.ecosystem_store import EcosystemStore
+from frontier_pulse.storage.extensions_store import ExtensionStore
+from frontier_pulse.storage.sqlite_store import SQLiteStore
+
+
+@pytest.mark.parametrize(
+    ("base_url", "expected_stage2", "expected_filter"),
+    [
+        ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen4-max", "qwen3.8-flash"),
+        (
+            "https://ws-123.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "qwen4-max",
+            "qwen3.8-flash",
+        ),
+        ("https://api.openai.com/v1", "gpt-6.2-astra", "gpt-6.2-sol"),
+        ("https://api.anthropic.com/v1", "claude-fable-5-2", "claude-haiku-5-5"),
+        (
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+        ),
+        (
+            "https://openrouter.ai/api/v1",
+            "anthropic/claude-fable-5.2",
+            "google/gemini-4-carbon",
+        ),
+        ("https://api.deepseek.com/v1", "deepseek-v4-pro", "deepseek-v4.1-flash"),
+        ("https://api.moonshot.cn/v1", "kimi-k3.1-pro", "kimi-k2.5"),
+        ("https://open.bigmodel.cn/api/paas/v4", "glm-5.4", "glm-5.3-flash"),
+        ("https://api.minimax.chat/v1", "MiniMax-M4", "MiniMax-M3.1-Flash"),
+    ],
+)
+def test_configured_llm_selects_provider_flagship_and_fallbacks(
+    monkeypatch, base_url, expected_stage2, expected_filter
+):
+    monkeypatch.setenv("LLM_API_KEY", "fixture-key")
+    monkeypatch.setenv("LLM_BASE_URL", base_url)
+    for var in ("LLM_MODEL", "LLM_FILTER_MODEL", "LLM_PRESET", "LLM_FALLBACK_MODELS"):
+        monkeypatch.delenv(var, raising=False)
+
+    with configured_llm(True) as llm:
+        assert llm is not None
+        assert llm.model == expected_stage2
+        assert llm.filter_model == expected_filter
+        assert expected_stage2 not in llm.fallback_models
+        assert len(llm.fallback_models) >= 1
+
+    monkeypatch.setenv("LLM_PRESET", "fast")
+    with configured_llm(True) as fast_llm:
+        assert fast_llm is not None
+        assert fast_llm.model == expected_filter
+
+    monkeypatch.setenv("LLM_FALLBACK_MODELS", "none")
+    with configured_llm(True) as no_fallback:
+        assert no_fallback is not None
+        assert no_fallback.fallback_models == ()
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ('{"keep_ids":["a"]}', {"keep_ids": ["a"]}),
+        (
+            "<think>\nReasoning step 1\n</think>\n```json\n{\"keep_ids\":[\"b\"]}\n```",
+            {"keep_ids": ["b"]},
+        ),
+        ("Here is the JSON:\n{\"keep_ids\":[\"c\"]}\nDone.", {"keep_ids": ["c"]}),
+    ],
+)
+def test_extract_json_text_handles_thinking_traces_and_code_fences(raw, expected):
+    assert json.loads(extract_json_text(raw)) == expected
+
+
+def test_llm_failover_records_winning_model_and_aborts_on_401(monkeypatch):
+    monkeypatch.setattr("frontier_pulse.pipeline.llm.time.sleep", lambda _: None)
+    cfg = load_config()
+    candidate = Candidate(
+        id="cand-1",
+        module="ecosystem",
+        title="Agent runtime release",
+        summary="Adds sandboxed parallel execution",
+        change="release",
+        evidence=(
+            Evidence(
+                source_id="paseo_repo",
+                source_url="https://github.com/getpaseo/paseo",
+                observed_at="2026-11-28T00:00:00Z",
+                published_at=None,
+                external_id="1",
+                kind="primary",
+            ),
+        ),
+    )
+
+    attempted = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        model = body["model"]
+        attempted.append(model)
+        if model == "filter-fast":
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": '{"keep_ids":["cand-1"]}'}}]}
+            )
+        if model == "flagship-unavailable":
+            return httpx.Response(503)
+        if model == "flagship-hallucinating":
+            bad = {
+                "executive_summary": "包含非法链接 https://example.org。第二句。",
+                "items": [],
+            }
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": json.dumps(bad)}}]}
+            )
+        assert model == "flagship-backup"
+        good = {
+            "executive_summary": (
+                "<think>draft</think>```json\n"
+                + json.dumps(
+                    {
+                        "executive_summary": (
+                            "沙箱运行时新增并行执行；团队可在隔离环境验证吞吐收益。”"
+                        ),
+                        "items": [
+                            {
+                                "id": "cand-1",
+                                "title_zh": "Agent 运行时新增并行沙箱执行",
+                                "summary_zh": (
+                                    "新版支持隔离沙箱内的并行任务调度，需核对现有资源配额。"
+                                ),
+                                "why_it_matters": "多工作区并发任务可在本地先验证隔离边界。",
+                                "scores": {
+                                    "novelty": 92,
+                                    "utility": 88,
+                                    "authority": 90,
+                                    "value": 80,
+                                    "safety": 86,
+                                },
+                            }
+                        ],
+                    }
+                )
+                + "\n```"
+            )
+        }
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": good["executive_summary"]}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "fixture",
+            "flagship-unavailable",
+            "filter-fast",
+            fallback_models=("flagship-hallucinating", "flagship-backup"),
+            max_retries=1,
+        )
+        scored = evaluate_candidates([candidate], cfg.preferences, llm)
+
+    assert scored.mode == "llm_two_stage"
+    assert scored.llm_model == "flagship-backup"
+    assert scored.executive_summary == "沙箱运行时新增并行执行。团队可在隔离环境验证吞吐收益。"
+    assert attempted == [
+        "filter-fast",
+        "flagship-unavailable",
+        "flagship-unavailable",
+        "flagship-hallucinating",
+        "flagship-backup",
+    ]
+
+    auth_calls = []
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda req: (auth_calls.append(json.loads(req.content)["model"]), httpx.Response(401))[
+                1
+            ]
+        )
+    ) as client:
+        auth_llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "bad-key",
+            "qwen4-max",
+            fallback_models=("qwen3.8-max", "deepseek-v4.1-flash-1017"),
+            max_retries=2,
+        )
+        with pytest.raises(ValueError, match="Upstream HTTP 401"):
+            auth_llm.complete("Return JSON", {}, filter_stage=False)
+    assert auth_calls == ["qwen4-max"]
+
+
+def test_dashscope_400_retries_with_enable_thinking_disabled():
+    seen_payloads = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        seen_payloads.append(body)
+        if body.get("enable_thinking") is not False:
+            return httpx.Response(400, json={"error": "json_object requires enable_thinking=false"})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"ok": true}'}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "fixture",
+            "qwen4-max",
+        )
+        assert json.loads(llm.complete("Output JSON", {}, filter_stage=False)) == {"ok": True}
+    assert len(seen_payloads) == 2
+    assert "enable_thinking" not in seen_payloads[0]
+    assert seen_payloads[1]["enable_thinking"] is False
+
+
+def test_normalize_executive_summary_heals_minor_punctuation_and_rejects_noise():
+    assert (
+        _normalize_executive_summary("第一句说明技术变化。第二句给出核验建议")
+        == "第一句说明技术变化。第二句给出核验建议。"
+    )
+    assert (
+        _normalize_executive_summary("第一句说明变化；第二句指出工程边界")
+        == "第一句说明变化。第二句指出工程边界。"
+    )
+    assert (
+        _normalize_executive_summary("第一句。第二句。第三句。第四句补充。")
+        == "第一句。第二句。第三句。"
+    )
+    with pytest.raises(ValueError):
+        _normalize_executive_summary("只有短短一句。")
+
+
+def test_evaluate_many_batches_cache_respects_budget_and_runs_concurrently(tmp_path):
+    database = tmp_path / "decisions.sqlite3"
+    questions = {
+        "risk": Noul("Risk?"),
+        "category": Choice("Category", {"coding": "Coding", "other": "Other"}),
+    }
+    lock = Lock()
+    active = 0
+    peak_active = 0
+    seen_titles = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal active, peak_active
+        title = json.loads(request.content)["state"]["title"]
+        with lock:
+            active += 1
+            peak_active = max(peak_active, active)
+            seen_titles.append(title)
+        time.sleep(0.03)
+        with lock:
+            active -= 1
+        return httpx.Response(
+            200,
+            json={
+                "answers": {
+                    "risk": {"type": "noul", "noul": 0.1},
+                    "category": {"type": "choice", "choice": "coding", "confidence": 0.9},
+                },
+                "usage": {"input_tokens": 100, "output_tokens": 10},
+            },
+        )
+
+    transport = httpx.MockTransport(respond)
+    with httpx.Client(transport=transport) as client:
+        from frontier_pulse.decision.jev import JevBackend
+
+        backend = JevBackend(client, "https://api.typesafe.ai", "fixture-key", "jev-latest")
+        cold = DecisionService(backend, DecisionCache(database), max_items=4)
+        items = [(f"id-{i}", {"title": f"Item {i}"}) for i in range(6)]
+        # Add a duplicate state to verify in-flight deduplication.
+        items.append(("id-dup", {"title": "Item 0"}))
+        out = cold.evaluate_many(items, questions, "rubric-v1", max_workers=4)
+
+        assert peak_active >= 2
+        assert cold.stats.calls == 4
+        assert cold.stats.budget_skips == 2
+        assert cold.stats.hits == 1  # id-dup reused Item 0
+        assert all(out[f"id-{i}"] is not None for i in range(4))
+        assert out["id-dup"] == out["id-0"]
+        assert out["id-4"] is None and out["id-5"] is None
+
+        warm = DecisionService(backend, DecisionCache(database), max_items=0)
+        warm_out = warm.evaluate_many(items[:5], questions, "rubric-v1")
+        assert warm.stats.calls == 0
+        assert warm.stats.hits == 4
+        assert warm.stats.budget_skips == 1
+        assert warm_out["id-0"] is not None and out["id-0"] is not None
+        assert warm_out["id-0"].answers == out["id-0"].answers
+        assert warm_out["id-0"].input_tokens == out["id-0"].input_tokens == 100
+        assert warm_out["id-4"] is None
+
+
+def test_read_only_stores_never_create_or_mutate_partial_databases(tmp_path):
+    absent = tmp_path / "missing.sqlite3"
+    eco = EcosystemStore(absent)
+    ext = ExtensionStore(absent)
+    assert eco.latest_time("ai") is None
+    assert eco.observations("ai") == []
+    assert eco.source_histories("ai", ["openai_sitemap"], NOW) == ({}, {})
+    assert eco.read_evaluations(["k1", "k2"]) == {}
+    assert ext.latest() is None
+    assert ext.latest_time("ai") is None
+    assert ext.source_histories("ai", ["official_mcp_registry"], NOW) == ({}, {})
+    assert not absent.exists()
+
+    bench_only = tmp_path / "bench_only.sqlite3"
+    SQLiteStore(bench_only)
+    digest_before = sha256(bench_only.read_bytes()).hexdigest()
+    assert EcosystemStore(bench_only).latest_time("ai") is None
+    assert ExtensionStore(bench_only).latest_time("ai") is None
+    assert sha256(bench_only.read_bytes()).hexdigest() == digest_before
+
+
+def test_mcp_snapshots_cache_hits_and_detects_in_place_corruption(tmp_path):
+    config = load_config()
+    db, published = tmp_path / "radar.db", tmp_path / "published"
+    seed_batch(db, config, NOW, ok=True)
+    from frontier_pulse.pipeline.publish import publish
+
+    publish([config], db, published)
+    snapshots = Snapshots(published)
+    manifest = snapshots.manifest()
+    entry = snapshots.domain(manifest, "ai")
+    first = snapshots.module(entry, "benchmarks")
+    # Mutating caller copy must not poison cached snapshot.
+    first["cohorts"].clear()
+    second = snapshots.module(entry, "benchmarks")
+    assert len(second["cohorts"]) >= 1
+
+    # Corrupting the underlying snapshot file on disk must immediately invalidate the cache.
+    bench_path = published / entry["modules"]["benchmarks"]["path"]
+    bench_path.write_text("{broken json", encoding="utf-8")
+    with pytest.raises(ReadError) as err:
+        snapshots.module(entry, "benchmarks")
+    assert err.value.code == "invalid_json"
+
+
+def test_parallel_extension_collection_fetches_skills_audits_once():
+    from test_extension_collectors import SOURCE_IDS, _public_catalog
+
+    from frontier_pulse.collectors.extensions import collect_extensions
+
+    audit_calls = 0
+    lock = Lock()
+
+    def counting_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal audit_calls
+        if request.url.host == "www.skills.sh" and request.url.path == "/audits":
+            with lock:
+                audit_calls += 1
+        return _public_catalog(request)
+
+    results = collect_extensions(
+        load_config(),
+        SOURCE_IDS,
+        transport=httpx.MockTransport(counting_handler),
+        observed_at=NOW,
+    )
+    assert tuple(row.source_id for row in results) == SOURCE_IDS
+    assert all(row.status == "ok" for row in results)
+    assert audit_calls == 1

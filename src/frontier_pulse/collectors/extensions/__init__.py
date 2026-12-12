@@ -1,7 +1,9 @@
 """Collect public extension metadata without executing upstream content."""
 
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Lock
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -57,8 +59,8 @@ def collect_extensions(
         if request.url.scheme not in {"http", "https"} or request.url.userinfo:
             raise CatalogError("Catalog requests require an HTTP(S) URL without credentials")
 
-    results = []
     audit_cache = {}
+    audit_lock = Lock()
     with httpx.Client(
         transport=transport,
         follow_redirects=True,
@@ -69,13 +71,13 @@ def collect_extensions(
         },
         event_hooks={"request": [guard_request]},
     ) as client:
-        for source_id in selected:
+        def collect_one(source_id: str) -> ExtensionSourceResult:
             source = available[source_id]
             catalog = Catalog(source, _endpoint(source), observed_at, client, excluded_hosts)
             try:
                 match source_id:
                     case "skills_sh_trending" | "skills_sh_leaderboard":
-                        rows = skills_leaderboard(catalog, audit_cache)
+                        rows = skills_leaderboard(catalog, audit_cache, audit_lock)
                     case "official_mcp_registry":
                         rows = official_registry(catalog)
                     case "smithery_skills" | "smithery_servers":
@@ -85,33 +87,32 @@ def collect_extensions(
                     case _:
                         raise CatalogError("No adapter for this extension source")
             except Exception as error:
-                results.append(
-                    ExtensionSourceResult(
-                        source_id=source_id,
-                        source_url=catalog.endpoint,
-                        status="failed",
-                        observed_at=observed_at,
-                        http_status=catalog.http_status,
-                        error=source_error(error),
-                        pages_fetched=catalog.pages_fetched,
-                    )
+                return ExtensionSourceResult(
+                    source_id=source_id,
+                    source_url=catalog.endpoint,
+                    status="failed",
+                    observed_at=observed_at,
+                    http_status=catalog.http_status,
+                    error=source_error(error),
+                    pages_fetched=catalog.pages_fetched,
                 )
-                continue
             items = {}
             for row in rows:
                 items.setdefault(row.canonical_id, row)
-            results.append(
-                ExtensionSourceResult(
-                    source_id=source_id,
-                    source_url=catalog.endpoint,
-                    status="ok",
-                    observed_at=observed_at,
-                    http_status=catalog.http_status,
-                    items=tuple(items.values()),
-                    pages_fetched=catalog.pages_fetched,
-                    upstream_total=catalog.upstream_total,
-                    has_more=catalog.has_more,
-                    warnings=tuple(catalog.warnings),
-                )
+            return ExtensionSourceResult(
+                source_id=source_id,
+                source_url=catalog.endpoint,
+                status="ok",
+                observed_at=observed_at,
+                http_status=catalog.http_status,
+                items=tuple(items.values()),
+                pages_fetched=catalog.pages_fetched,
+                upstream_total=catalog.upstream_total,
+                has_more=catalog.has_more,
+                warnings=tuple(catalog.warnings),
             )
-    return tuple(results)
+
+        if len(selected) <= 1:
+            return tuple(collect_one(source_id) for source_id in selected)
+        with ThreadPoolExecutor(max_workers=min(6, len(selected))) as pool:
+            return tuple(pool.map(collect_one, selected))

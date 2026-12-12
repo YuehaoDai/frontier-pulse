@@ -12,10 +12,11 @@ const layers = { model: "Model", model_harness: "Model×Harness", harness: "Harn
 const modes = { pareto: "能力 / 成本", percentiles: "多榜百分位" };
 export type BenchmarkChoice = {
   layer: Layer; mode: keyof typeof modes; board: string | null; run: string | null; composite: string | null;
-  historyOpen: boolean; brand: string | null;
+  historyOpen: boolean; brand: string | null; baseline: string | null; search: string;
 };
 export const benchmarkChoice = (): BenchmarkChoice => ({
-  layer: "model_harness", mode: "pareto", board: null, run: null, composite: null, historyOpen: false, brand: null,
+  layer: "model_harness", mode: "pareto", board: null, run: null, composite: null,
+  historyOpen: false, brand: null, baseline: null, search: "",
 });
 
 function rubric(board: Cohort, context: ViewContext) {
@@ -159,7 +160,9 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     html("span", { class: "filter-label", "aria-hidden": "true" }, "榜单 / 版本"), select);
 
   function changeBoard(board: Cohort) {
-    if (choice.board !== board.id) Object.assign(choice, { board: board.id, run: null, brand: null });
+    if (choice.board !== board.id) {
+      Object.assign(choice, { board: board.id, run: null, brand: null, baseline: null, search: "" });
+    }
     Object.assign(choice, { layer: board.layer, mode: "pareto" });
     onBoardChange(board.id);
     render();
@@ -167,7 +170,9 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
 
   const layerBar = toggleGroup("排名实体层级", "layer", layers, choice.layer, (value) => {
     if (Object.hasOwn(layers, value) && value !== choice.layer) {
-      Object.assign(choice, { layer: value as Layer, board: null, run: null, brand: null, composite: null });
+      Object.assign(choice, {
+        layer: value as Layer, board: null, run: null, brand: null, composite: null, baseline: null, search: "",
+      });
       onBoardChange(null);
     }
     render();
@@ -210,7 +215,9 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     updateHistory = undefined;
     const boards = snapshot?.cohorts.filter((item) => item.layer === choice.layer) ?? [];
     const board = boards.find((item) => item.id === choice.board) ?? boards[0];
-    if (board?.id !== choice.board) Object.assign(choice, { board: board?.id ?? null, run: null, brand: null });
+    if (board?.id !== choice.board) {
+      Object.assign(choice, { board: board?.id ?? null, run: null, brand: null, baseline: null, search: "" });
+    }
     options(select, boards.map((item) => [item.id, cohortName(item)]), choice.board);
     select.disabled = !board;
     boardChoice.hidden = choice.mode !== "pareto";
@@ -227,6 +234,11 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const ranked = rankRuns(board);
     const byId = new Map(ranked.map((item) => [item.run.subject_id, item]));
     const providers = new Map(ranked.map(({ run }) => [run.subject_id, runBrand(run)]));
+    const searchIndex = new Map(ranked.map(({ run }) => [
+      run.subject_id,
+      [runName(run), run.model?.name ?? "", run.harness?.name ?? "", run.effort ?? "",
+        run.variant ?? "", providers.get(run.subject_id)?.label ?? ""].join(" ").toLocaleLowerCase(),
+    ]));
     const analysis = pareto(board);
     const ratio = scoreRuler(board);
     const boardSource = sources.find((item) => item.source_id === board.benchmark.id);
@@ -249,10 +261,38 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const tableBody = html("tbody", { role: "rowgroup" });
     const legend = brandLegend(ranked, filterBrand);
     const sortAttributes = new Map<SortKey, { head: HTMLTableCellElement; button: HTMLButtonElement }>();
+    const matrixSearch = html("input", {
+      id: "benchmark-search",
+      type: "search",
+      placeholder: "筛选模型、Harness 或推理档位",
+      "aria-label": "筛选对比矩阵",
+    });
+    matrixSearch.value = choice.search;
+    const matrixCount = html("span", { class: "small muted mono", "data-matrix-count": true });
     let sort: Sort | null = null;
     let inspected: string | null | undefined;
+    let activeHover: string | null = null;
     let visibleRows = ranked;
-    const match = (run: BenchmarkRun) => !choice.brand || providers.get(run.subject_id)?.id === choice.brand;
+    const matchBrand = (run: BenchmarkRun) => !choice.brand || providers.get(run.subject_id)?.id === choice.brand;
+    const matchQuery = (run: BenchmarkRun, query: string) =>
+      !query || (searchIndex.get(run.subject_id)?.includes(query) ?? false);
+
+    function formatDelta(run: BenchmarkRun, base: BenchmarkRun) {
+      const parts: string[] = [];
+      if (run.score !== null && base.score !== null) {
+        const rawDiff = run.score - base.score;
+        const sign = rawDiff > 0 ? "+" : "";
+        const suffix = board.metric.unit === "percentage_points" ? " pp" : board.metric.unit === "seconds" ? "s" : "";
+        parts.push("得分 " + sign + rawDiff.toFixed(2) + suffix);
+      }
+      if (run.cost !== null && base.cost !== null && base.cost > 0) {
+        const ratio = run.cost / base.cost;
+        const pct = Math.round((1 - ratio) * 100);
+        const note = pct > 0 ? "（省 " + pct + "%）" : pct < 0 ? "（+" + Math.abs(pct) + "%）" : "";
+        parts.push("费用 " + ratio.toFixed(2) + "×" + note);
+      }
+      return parts.join(" · ");
+    }
 
     function designation(run: BenchmarkRun) {
       const status = run.score === null ? "缺得分" : run.cost === null ? "缺成本" :
@@ -261,9 +301,10 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
         analysis.knee === run.subject_id ? "甜点" : null].filter(Boolean).join(" · ");
     }
 
-    function inspectRun(hover: string | null) {
+    function inspectRun(hover: string | null, force = false) {
+      activeHover = hover;
       const id = hover ?? choice.run;
-      if (id === inspected) return;
+      if (!force && id === inspected) return;
       inspected = id;
       const item = id ? byId.get(id) : undefined;
       if (!item) { details.replaceChildren(html("p", { class: "muted" }, "当期暂无记录")); return; }
@@ -281,6 +322,16 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
         run.started_tasks !== null ? html("span", {}, "试验 ", html("span", { class: "mono" }, run.started_tasks), " 次") : null,
         run.runtime_seconds !== null ? html("span", {}, "耗时 ", html("span", { class: "mono" }, run.runtime_seconds), " 秒") : null,
       ];
+      const isBaseline = choice.baseline === run.subject_id;
+      const baselineRun = choice.baseline ? byId.get(choice.baseline)?.run : undefined;
+      const deltaText = baselineRun && !isBaseline ? formatDelta(run, baselineRun) : "";
+      const pinButton = action(isBaseline ? "取消对比基线" : "设为对比基线", () => {
+        choice.baseline = isBaseline ? null : run.subject_id;
+        context.announce(choice.baseline ? "已将 " + runName(run) + " 设为对比基线" : "已清除对比基线");
+        inspectRun(activeHover, true);
+      }, { class: "control baseline-pin", "data-pin-baseline": run.subject_id, "aria-pressed": String(isBaseline) });
+      const deltaBlock = baselineRun ? html("p", { class: "run-delta small mono", "data-run-delta": true },
+        isBaseline ? "当前已钉住为对比基线" : "对比基线差值 · " + (deltaText || "缺少同口径数值")) : null;
       const links = evidenceLinks(run.evidence, sources);
       details.replaceChildren(
         html("h4", { id: "run-title", title: runName(run) }, primaryName),
@@ -292,9 +343,10 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
           metric(calculated ? "组内名次" : "名次", rank ?? "—"), metric("推理档位", run.effort ?? "—")),
         html("p", { class: "run-status" }, html("span", { class: "status-dot",
           "data-front": String(analysis.front.has(run.subject_id)) }), designation(run)),
+        ...(deltaBlock ? [deltaBlock] : []),
         html("div", { class: "run-extras" }, ...extras,
           html("span", {}, "取样 ", timestamp(run.evidence[0]?.observed_at ?? snapshot.generated_at, zone))),
-        html("div", { class: "byline inspector-links" }, ...links));
+        html("div", { class: "byline inspector-links" }, pinButton, ...links));
     }
 
     function selectRun(id: string | null) {
@@ -308,21 +360,38 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       updateHistory?.();
     }
 
+    function updateVisibleRows() {
+      const query = choice.search.trim().toLocaleLowerCase();
+      visibleRows = ranked.filter(({ run }) => matchBrand(run) && matchQuery(run, query));
+      matrixCount.textContent = query || choice.brand
+        ? visibleRows.length + " / " + ranked.length + " 条"
+        : "";
+    }
+
     function filterBrand(id: string | null) {
       choice.brand = id;
-      visibleRows = ranked.filter(({ run }) => match(run));
+      updateVisibleRows();
       legend.select(id);
       plot.filter(id);
       renderMatrix();
-      const selected = visibleRows.some(({ run }) => run.subject_id === choice.run);
-      const plotted = analysis.points.length ? visibleRows.find(({ run }) => run.cost !== null && run.score !== null)?.run : null;
-      selectRun(selected ? choice.run : (plotted ?? visibleRows[0]?.run)?.subject_id ?? null);
+      const brandMatches = ranked.filter(({ run }) => matchBrand(run));
+      const selected = brandMatches.some(({ run }) => run.subject_id === choice.run);
+      const plotted = analysis.points.length
+        ? brandMatches.find(({ run }) => run.cost !== null && run.score !== null)?.run
+        : null;
+      selectRun(selected ? choice.run : (plotted ?? brandMatches[0]?.run)?.subject_id ?? null);
     }
 
     function renderMatrix() {
       const ordered = sort ? [...visibleRows].sort((a, b) => withinMatrix(a, b, sort!)) : visibleRows;
       tableBody.replaceChildren(...ordered.map(({ run }) => rows.get(run.subject_id)!.row));
     }
+
+    matrixSearch.addEventListener("input", () => {
+      choice.search = matrixSearch.value;
+      updateVisibleRows();
+      renderMatrix();
+    });
 
     const scatter = analysis.points.length ? paretoPlot(board, analysis, sources, choice.run, selectRun, inspectRun) : null;
     const bars = scoreBars(board, choice.run, selectRun, inspectRun);
@@ -393,8 +462,12 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     }
 
     const matrix = html("section", { class: "matrix", "aria-labelledby": "matrix-title" },
-      html("header", { class: "rule-head" }, html("h3", { id: "matrix-title" }, "对比矩阵"),
-        html("span", { class: "small muted" }, ranked.some(({ calculated }) => calculated) ? "* 组内名次按得分计算" : costUnit(board))),
+      html("header", { class: "rule-head matrix-head" },
+        html("div", { class: "matrix-title-group" },
+          html("h3", { id: "matrix-title" }, "对比矩阵"),
+          matrixCount,
+          html("span", { class: "small muted" }, ranked.some(({ calculated }) => calculated) ? "* 组内名次按得分计算" : costUnit(board))),
+        ranked.length ? html("label", { class: "control searchbox matrix-search" }, icon("search"), matrixSearch) : null),
       ranked.length ? html("div", { class: "matrix-scroll", tabindex: 0, role: "region", "aria-label": "对比矩阵" },
         html("table", { class: "table matrix-table", "aria-label": "快照排名" }, tableHead, tableBody)) : empty());
 

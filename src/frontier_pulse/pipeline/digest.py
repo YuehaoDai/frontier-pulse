@@ -219,17 +219,21 @@ def _payload(candidates, preferences, *, include_weights: bool = True, include_h
 def _legacy_filter(candidates, preferences: Preferences, llm: LLM) -> list[Candidate]:
     # Send only normalized metadata and evidence identifiers to a configured provider.
     want = {row.id for row in candidates}
-    filtered = _FilterResult.model_validate(
-        read_json(
-            llm.complete(
-                _FILTER,
-                _payload(candidates, preferences),
-                filter_stage=True,
-            ).encode()
-        )
-    ).keep_ids
-    if len(filtered) != len(set(filtered)) or not set(filtered) <= want:
-        raise ValueError("invalid stage-one selection")
+
+    def validate_filter(raw: str) -> list[Id]:
+        filtered = _FilterResult.model_validate(read_json(raw.encode())).keep_ids
+        if len(filtered) != len(set(filtered)) or not set(filtered) <= want:
+            raise ValueError("invalid stage-one selection")
+        return filtered
+
+    payload = _payload(candidates, preferences)
+    if hasattr(llm, "complete_detailed"):
+        filtered = llm.complete_detailed(
+            _FILTER, payload, filter_stage=True, validator=validate_filter
+        ).parsed
+        assert isinstance(filtered, list)
+    else:
+        filtered = validate_filter(llm.complete(_FILTER, payload, filter_stage=True))
     passing_ids = set(filtered)
     return [row for row in candidates if row.id in passing_ids][: preferences.daily_limit]
 
@@ -245,40 +249,67 @@ def _editorial_text(value: str) -> str:
     return value
 
 
-def _rate(candidates, preferences: Preferences, llm: LLM, *, include_weights: bool) -> _Ratings:
-    rated = _Ratings.model_validate(
-        read_json(
-            llm.complete(
-                _SCORE,
-                _payload(
-                    candidates, preferences, include_weights=include_weights, include_history=True
-                ),
-                filter_stage=False,
-            ).encode()
-        )
-    )
-    if len(rated.items) != len(candidates) or {row.id for row in rated.items} != {
-        row.id for row in candidates
-    }:
-        raise ValueError("invalid stage-two selection")
-    executive = _editorial_text(rated.executive_summary)
+def _normalize_executive_summary(value: str) -> str:
+    executive = _editorial_text(value)
     sentences = [part for part in re.split(r"[。！？!?]+", executive) if part.strip()]
-    if len(sentences) not in {2, 3} or not executive.endswith(("。", "！", "？")):
+    if len(sentences) in {2, 3} and executive.endswith(("。", "！", "？")):
+        return executive
+    executive = re.sub(r"([。！？!?])[”」』\"']+$", r"\1", executive).rstrip()
+    if not executive.endswith(("。", "！", "？")):
+        executive = f"{executive}。"
+    sentences = [part for part in re.split(r"[。！？!?]+", executive) if part.strip()]
+    if len(sentences) == 1 and "；" in executive:
+        executive = executive.replace("；", "。", 2)
+        sentences = [part for part in re.split(r"[。！？!?]+", executive) if part.strip()]
+    elif len(sentences) > 3:
+        clauses = re.findall(r"[^。！？!?]+[。！？!?]+", executive)
+        if len(clauses) >= 3:
+            executive = "".join(clauses[:3]).strip()
+            sentences = [part for part in re.split(r"[。！？!?]+", executive) if part.strip()]
+    if (
+        len(sentences) not in {2, 3}
+        or not executive.endswith(("。", "！", "？"))
+        or len(executive) > 480
+    ):
         raise ValueError("invalid stage-two executive summary")
-    return rated.model_copy(
-        update={
-            "executive_summary": executive,
-            "items": [
-                row.model_copy(
-                    update={
-                        field: _editorial_text(getattr(row, field))
-                        for field in ("title_zh", "summary_zh", "why_it_matters")
-                    }
-                )
-                for row in rated.items
-            ],
-        }
+    return executive
+
+
+def _rate(
+    candidates, preferences: Preferences, llm: LLM, *, include_weights: bool
+) -> tuple[_Ratings, str]:
+    expected_ids = {row.id for row in candidates}
+
+    def validate_ratings(raw: str) -> _Ratings:
+        rated = _Ratings.model_validate(read_json(raw.encode()))
+        if len(rated.items) != len(candidates) or {row.id for row in rated.items} != expected_ids:
+            raise ValueError("invalid stage-two selection")
+        executive = _normalize_executive_summary(rated.executive_summary)
+        return rated.model_copy(
+            update={
+                "executive_summary": executive,
+                "items": [
+                    row.model_copy(
+                        update={
+                            field: _editorial_text(getattr(row, field))
+                            for field in ("title_zh", "summary_zh", "why_it_matters")
+                        }
+                    )
+                    for row in rated.items
+                ],
+            }
+        )
+
+    payload = _payload(
+        candidates, preferences, include_weights=include_weights, include_history=True
     )
+    if hasattr(llm, "complete_detailed"):
+        completion = llm.complete_detailed(
+            _SCORE, payload, filter_stage=False, validator=validate_ratings
+        )
+        assert isinstance(completion.parsed, _Ratings)
+        return completion.parsed, completion.model
+    return validate_ratings(llm.complete(_SCORE, payload, filter_stage=False)), llm.model
 
 
 def _delta_excerpt(value: str, limit: int) -> str:
@@ -391,15 +422,34 @@ def evaluate_candidates(
     refined, llm_model = None, None
     jev_model = (clean_text(decision.backend.model, 120) or None) if decision else None
     questions = digest_questions(categories) if decision is not None else {}
-    for identifier, row in sorted(eligible.items()):
+    ordered_eligible = sorted(eligible.items())
+    safe_eligible: list[tuple[Id, Candidate]] = []
+    for identifier, row in ordered_eligible:
         if rule_injection_risk(row.title, row.summary):
             stats["injection_blocked"] += 1
             continue
+        safe_eligible.append((identifier, row))
+
+    batch_answers: dict[Id, object] = {}
+    if decision is not None:
+        eco_targets = [
+            (identifier, candidate_decision_state(row, domain))
+            for identifier, row in safe_eligible
+            if row.module == "ecosystem"
+        ]
+        if eco_targets:
+            if hasattr(decision, "evaluate_many"):
+                batch_answers = decision.evaluate_many(eco_targets, questions, DIGEST_RUBRIC)
+            else:
+                batch_answers = {
+                    identifier: decision.evaluate(state, questions, DIGEST_RUBRIC)
+                    for identifier, state in eco_targets
+                }
+
+    for identifier, row in safe_eligible:
         scores, summary = _rules(row)
         if decision is not None and row.module == "ecosystem":
-            answer = decision.evaluate(
-                candidate_decision_state(row, domain), questions, DIGEST_RUBRIC
-            )
+            answer = batch_answers.get(identifier)
             if answer is None:
                 stats["fallback"] += 1
             else:
@@ -453,12 +503,13 @@ def evaluate_candidates(
         if llm and shortlist:
             llm_model = clean_text(llm.model, 120) or None
             try:
-                refined = _rate(
+                refined, used_model = _rate(
                     [eligible[identifier] for _, _, _, identifier in shortlist],
                     preferences,
                     llm,
                     include_weights=False,
                 )
+                llm_model = clean_text(used_model, 120) or llm_model
                 mode = "jev_plus_llm"
             except _LLM_ERRORS:
                 pass
@@ -474,7 +525,8 @@ def evaluate_candidates(
             stats["stage2_candidates"] = len(passing)
             if passing:
                 llm_model = clean_text(llm.model, 120) or None
-                refined = _rate(passing, preferences, llm, include_weights=True)
+                refined, used_model = _rate(passing, preferences, llm, include_weights=True)
+                llm_model = clean_text(used_model, 120) or llm_model
                 mode = "llm_two_stage"
             else:
                 rated = {}

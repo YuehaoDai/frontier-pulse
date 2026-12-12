@@ -68,8 +68,12 @@ uv run frontier-pulse validate-publish
 | `GITHUB_TOKEN` | 可选。用于 GitHub API 的公开仓库元数据读取与限流额度。 |
 | `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
 | `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
-| `LLM_MODEL` | 第二阶段结构化评分与中文精研模型。显式设置优先，使用兼容的 `LLM_BASE_URL` 时默认 `deepseek-v4.1-flash-1017`。默认 OpenAI 基址需要显式指定该端点支持的模型。 |
-| `LLM_FILTER_MODEL` | 可选。旧版轻模型初筛与评估用的廉价 LLM。 |
+| `LLM_MODEL` | 第二阶段结构化评分与中文精研旗舰模型。显式设置优先；未显式设置时按端点自动选用旗舰模型（百炼 DashScope `qwen4-max`、OpenAI `gpt-6.2-astra`、Anthropic `claude-fable-5-2`、Gemini `gemini-4-neon`、OpenRouter `anthropic/claude-fable-5.2`、Moonshot `kimi-k3.1-pro`、智谱 `glm-5.4`、MiniMax `MiniMax-M4`、DeepSeek `deepseek-v4-pro`；其他未知兼容网关回退 `deepseek-v4.1-flash-1017`）。 |
+| `LLM_FILTER_MODEL` | 可选。轻模型初筛与评估用的高速 LLM；已识别端点未设置时自动匹配对应轻量模型（如百炼 `qwen3.8-flash`、OpenAI `gpt-6.2-sol`）。 |
+| `LLM_PRESET` | 可选。设为 `fast` 时第二阶段改用端点对应的轻量高速模型，默认使用旗舰模型。 |
+| `LLM_FALLBACK_MODELS` | 可选。逗号分隔的故障转移模型链（如 `qwen3.8-max,deepseek-v4-pro,glm-5.4`）；设为 `none` 可关闭自动多模型降级。 |
+| `LLM_REASONING_EFFORT` | 可选。推理档位（`low`、`medium`、`high`、`xhigh`、`max`）。 |
+| `LLM_MAX_RETRIES` | 可选。瞬态 HTTP 或网络错误的退避重试次数（0–4，默认 `2`）。 |
 | `TYPESAFE_API_KEY` | 可选。原厂 Jev 密钥，优先于 OpenRouter。 |
 | `JEV_BASE_URL` | TypeSafe 基址，默认 `https://api.typesafe.ai`。 |
 | `JEV_MODEL` | TypeSafe 模型，默认 `jev-latest`。 |
@@ -113,7 +117,7 @@ npm run build
 npm run preview
 ```
 
-`npm run dev` 提供本地开发服务器。四个视图支持深链，例如 `?domain=ai#benchmarks`。主题偏好和个人工具状态保存在当前浏览器。内置初始快照来自公开榜单、目录及官方发行记录，页面显示真实采集与生成时点。 [看板设计](docs/UI_DESIGN_SPEC.md) · [数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
+`npm run dev` 提供本地开发服务器。视图支持深链（例如 `?domain=ai#benchmarks`）、全局跨模块检索（`Ctrl+K` 或 `/`）、数字键 `1`–`5` 快速切换视图及 `[` / `]` 翻阅往期归档。总览支持一键导出本期 Markdown 简报，榜单实验室支持矩阵即时筛选与钉住基线差值对比。主题偏好和个人工具状态保存在当前浏览器。内置初始快照来自公开榜单、目录及官方发行记录，页面显示真实采集与生成时点。 [看板设计](docs/UI_DESIGN_SPEC.md) · [数据契约](docs/DASHBOARD_DATA_CONTRACT.md)
 
 GitHub Pages 使用 **Settings → Pages → Source → GitHub Actions**。从 `main` 运行 **Dashboard Pages** 即可构建预览同款站点。工作流收到 `frontier-pulse-data-published` 仓库事件后，会校验并发布 `data` 的快照。首份清单发布前，工作流沿用内置快照。 [部署与归档同步](docs/ARCHITECTURE.md#m4-情报看板与-pages)
 

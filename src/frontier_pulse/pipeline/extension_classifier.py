@@ -102,10 +102,7 @@ def extension_state(item: ExtensionItem) -> dict:
     }
 
 
-def _complete_category(
-    item: ExtensionItem, decision: DecisionService, questions: Questions
-) -> ExtensionItem:
-    result = decision.evaluate(extension_state(item), questions, EXTENSION_RUBRIC)
+def _apply_category(item: ExtensionItem, result) -> ExtensionItem:
     answer = result.answers["category"] if result else None
     if isinstance(answer, ChoiceAnswer) and (category := category_prediction(answer)) != (
         UNCATEGORIZED
@@ -118,6 +115,13 @@ def _complete_category(
             }
         )
     return item
+
+
+def _complete_category(
+    item: ExtensionItem, decision: DecisionService, questions: Questions
+) -> ExtensionItem:
+    evaluated = decision.evaluate(extension_state(item), questions, EXTENSION_RUBRIC)
+    return _apply_category(item, evaluated)
 
 
 def classify_extension_results(
@@ -133,14 +137,25 @@ def classify_extension_results(
             id(item): (i, j) for i, rows in enumerate(classified) for j, item in enumerate(rows)
         }
         groups = group_extensions([item for rows in classified for item in rows])
+        targets: list[tuple[tuple[int, int], ExtensionItem]] = []
         for _, group in sorted(groups.items()):
             if any(item.category != UNCATEGORIZED for item in group):
                 continue
             item = min(
                 group, key=lambda row: (not row.description, row.source_id, row.canonical_id)
             )
-            i, j = positions[id(item)]
-            classified[i][j] = _complete_category(item, decision, questions)
+            targets.append((positions[id(item)], item))
+        if hasattr(decision, "evaluate_many"):
+            answers = decision.evaluate_many(
+                [(pos, extension_state(item)) for pos, item in targets],
+                questions,
+                EXTENSION_RUBRIC,
+            )
+            for (i, j), item in targets:
+                classified[i][j] = _apply_category(item, answers.get((i, j)))
+        else:
+            for (i, j), item in targets:
+                classified[i][j] = _complete_category(item, decision, questions)
     return tuple(
         result.model_copy(update={"items": tuple(items)})
         for result, items in zip(results, classified, strict=True)

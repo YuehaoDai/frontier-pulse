@@ -20,12 +20,13 @@ export type ExtensionFilters = {
   ranking: ExtensionRanking["kind"];
   type: string;
   category: string;
+  security: string;
   search: string;
   page: number;
   target: string | null;
 };
 export const extensionFilters = (): ExtensionFilters => ({
-  ranking: "established", type: "all", category: "all", search: "", page: 1, target: null,
+  ranking: "established", type: "all", category: "all", security: "all", search: "", page: 1, target: null,
 });
 
 type Listing = { item: Extension; value: string | null; metric: string; rank: number | null;
@@ -135,6 +136,22 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
   const ids = snapshot?.extensions.flatMap((item) => item.category_ids) ?? [];
   const choices = categoryFilters(labels, ids, "全部赛道");
   if (snapshot && !Object.hasOwn(choices, filter.category)) filter.category = "all";
+  const securityChoices = {
+    all: "全部状态",
+    reviewed: "已复核",
+    needs_review: "待复核",
+    unreviewed: "未审计",
+    blocked: "已阻止",
+  };
+  if (!Object.hasOwn(securityChoices, filter.security)) filter.security = "all";
+  const searchIndex = new Map(
+    (snapshot?.extensions ?? []).map((item) => [
+      item.id,
+      [item.name, item.publisher, item.summary, extensionTypes[item.type],
+        ...item.category_ids, ...item.category_ids.map((id) => categoryLabel(labels, id))]
+        .join(" ").toLocaleLowerCase(),
+    ]),
+  );
 
   const search = html("input", { id: "extension-search", type: "search", placeholder: "搜索扩展名称、发布者或用途",
     "aria-label": "搜索扩展" });
@@ -173,10 +190,16 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     filter.category = value;
     resetPage();
   });
+  const securityFilter = toggleGroup("安全复核状态", "extension-security", securityChoices, filter.security, (value) => {
+    filter.security = value;
+    resetPage();
+  });
   search.addEventListener("input", () => { filter.search = search.value; resetPage(); });
 
   const bar = html("div", { class: "filters", "aria-label": "扩展筛选" },
-    html("div", { class: "filter-line" }, ranking.group),
+    html("div", { class: "filter-line" }, ranking.group,
+      html("div", { class: "filter-pair" },
+        html("span", { class: "filter-label", "aria-hidden": "true" }, "安全"), securityFilter.group)),
     html("div", { class: "filter-line" }, html("span", { class: "filter-label", "aria-hidden": "true" }, "形态"), type.group,
       html("label", { class: "control searchbox" }, icon("search"), search)),
     html("div", { class: "filter-line" }, html("span", { class: "filter-label", "aria-hidden": "true" }, "赛道"), category.group));
@@ -189,10 +212,9 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     const query = filter.search.trim().toLocaleLowerCase();
     const items = snapshot.extensions.filter((item) =>
       (filter.type === "all" || filter.type === item.type) &&
+      (filter.security === "all" || filter.security === item.security.status) &&
       (filter.category === "all" || item.category_ids.some((id) => categoryKey(labels, id) === filter.category)) &&
-      [item.name, item.publisher, item.summary, extensionTypes[item.type],
-        ...item.category_ids, ...item.category_ids.map((id) => categoryLabel(labels, id))]
-        .join(" ").toLocaleLowerCase().includes(query));
+      (!query || (searchIndex.get(item.id)?.includes(query) ?? false)));
     count.textContent = items.length + " 项";
     pager.hidden = true;
     if (!snapshot.extensions.length) {
@@ -201,9 +223,10 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     }
     if (!items.length) {
       list.replaceChildren(empty("没有匹配结果", action("清除筛选", () => {
-        Object.assign(filter, { type: "all", category: "all", search: "" });
+        Object.assign(filter, { type: "all", category: "all", security: "all", search: "" });
         type.select(filter.type);
         category.select(filter.category);
+        securityFilter.select(filter.security);
         search.value = "";
         resetPage();
         search.focus();

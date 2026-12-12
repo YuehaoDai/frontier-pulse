@@ -15,7 +15,7 @@ from ..config.models import Category
 from ..public_data import clean_text, stable_id
 from ..publication.schema import Evidence
 from ..storage.ecosystem_store import EcosystemStore
-from .llm import LLM
+from .llm import LLM, extract_json_text
 
 GAIN_THRESHOLDS = {"day": 80, "week": 250, "snapshot": 80}
 GAIN_LABELS = {"day": "今日", "week": "本周", "snapshot": "跨快照"}
@@ -202,22 +202,22 @@ def _validated(item: object, category_ids: set[str], facts: str) -> dict | None:
 
 
 def _parse_reply(raw: str) -> list:
-    text = raw.strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I)
-    reply = json.loads(text)
+    reply = json.loads(extract_json_text(raw))
     items = reply.get("items") if isinstance(reply, dict) else None
-    return items if isinstance(items, list) else []
+    if not isinstance(items, list):
+        raise ValueError("invalid repository review JSON")
+    return items
 
 
 def _review_batch(llm: LLM, taxonomy: dict[str, str], batch: list[dict]) -> list:
+    payload = {"categories": taxonomy, "items": batch}
     try:
-        raw = llm.complete(
-            _PROMPT,
-            {"categories": taxonomy, "items": batch},
-            filter_stage=False,
-        )
-        return _parse_reply(raw)
+        if hasattr(llm, "complete_detailed"):
+            parsed = llm.complete_detailed(
+                _PROMPT, payload, filter_stage=False, validator=_parse_reply
+            ).parsed
+            return parsed if isinstance(parsed, list) else []
+        return _parse_reply(llm.complete(_PROMPT, payload, filter_stage=False))
     except (httpx.HTTPError, ValueError, RecursionError):
         return []
 
@@ -239,7 +239,7 @@ def review_repositories(
         key=lambda repo: (-repo.score(assessments[repo.signal.repository]["value_score"]),
                           repo.signal.repository),
     )
-    uncached, keys = {}, {}
+    candidates_by_slug: dict[str, tuple[dict, str]] = {}
     for repo in ranked[:_LLM_LIMIT]:
         signal = repo.signal
         slug = signal.repository
@@ -252,9 +252,24 @@ def review_repositories(
             "community_sources": [proof.source_url for proof in repo.community.evidence],
         }
         key = stable_id("ecosystem-intel", _PROMPT, llm.base_url, llm.model, taxonomy, facts)
-        cached = store.read_evaluation(key) if store else None
-        if cached is not None:
-            assessments[slug] = cached
+        candidates_by_slug[slug] = (facts, key)
+
+    cached_map: dict[str, dict] = {}
+    if store is not None and candidates_by_slug:
+        lookup_keys = [key for _, key in candidates_by_slug.values()]
+        if hasattr(store, "read_evaluations"):
+            cached_map = store.read_evaluations(lookup_keys)
+        else:
+            cached_map = {
+                key: value
+                for key in lookup_keys
+                if (value := store.read_evaluation(key)) is not None
+            }
+
+    uncached, keys = {}, {}
+    for slug, (facts, key) in candidates_by_slug.items():
+        if key in cached_map:
+            assessments[slug] = cached_map[key]
         else:
             uncached[slug], keys[slug] = facts, key
     if not uncached:

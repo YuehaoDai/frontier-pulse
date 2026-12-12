@@ -43,6 +43,16 @@ function serveLiveData(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [serveLiveData()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/zod")) return "vendor-zod";
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     host: "127.0.0.1",
   },

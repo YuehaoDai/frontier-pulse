@@ -1,6 +1,7 @@
 import { rankRuns, representativeBoards } from "../analytics.ts";
 import { dateInZone } from "../data/primitives.ts";
 import type { Cohort, Digest } from "../data/module-schemas.ts";
+import { publicHttps } from "../data/security.ts";
 import { writeRoute } from "../navigation.ts";
 import type { ViewContext } from "./context.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
@@ -22,6 +23,68 @@ const kinds = {
   rising_extension: ["spark", "本周黑马", "caution"],
 } as const;
 const labels = { benchmarks: "榜单", extensions: "扩展", ecosystem: "生态" };
+const shortDimensions = {
+  novelty: "前沿", utility: "实用", authority: "权威", value: "性价比", safety: "安全",
+} as const;
+
+function scoreBreakdown(scores: DigestItem["scores"]) {
+  const parts = (Object.keys(shortDimensions) as (keyof typeof shortDimensions)[])
+    .map((key) => shortDimensions[key] + " " + Math.round(scores[key]));
+  return html("span", { class: "story-scores mono small muted", "data-story-scores": true }, parts.join(" · "));
+}
+
+function formatBriefingMarkdown(snapshot: Digest) {
+  const lines = ["# Frontier Pulse 每日简报 · " + snapshot.snapshot_date, ""];
+  if (snapshot.executive_summary) {
+    lines.push("## 当日研判", "", snapshot.executive_summary, "");
+  }
+  for (const item of snapshot.items.slice(0, snapshot.daily_limit)) {
+    lines.push("### " + item.rank + ". " + (item.title_zh ?? item.title) + " (" + item.score.toFixed(1) + " 分)");
+    lines.push("", item.summary_zh ?? item.summary);
+    if (item.why_it_matters) lines.push("", "- 选型判断：" + item.why_it_matters);
+    const urls = item.evidence
+      .filter((ev) => ev.kind === "primary")
+      .map((ev) => publicHttps(ev.source_url))
+      .filter((url): url is string => Boolean(url));
+    if (urls.length) lines.push("- 一手证据：" + urls.join(" · "));
+    lines.push("");
+  }
+  return lines.join("\n").trim() + "\n";
+}
+
+function copyBriefingAction(snapshot: Digest, context: ViewContext) {
+  if (!snapshot.items.length) return null;
+  const markdown = formatBriefingMarkdown(snapshot);
+  const field = html("textarea", { readonly: true, rows: 4, class: "mono copy-text",
+    "aria-label": "本期简报 Markdown 原文" });
+  field.value = markdown;
+  const fallback = html("div", { class: "command-fallback", hidden: true }, field,
+    html("p", { class: "small muted" }, "选择原文并用系统快捷键复制。"));
+  const button = action("", () => {
+    void (async () => {
+      try {
+        if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(markdown);
+        if (!button.isConnected) return;
+        label.textContent = "已复制简报";
+        context.announce("本期简报 Markdown 已复制");
+      } catch {
+        if (!button.isConnected) return;
+        fallback.hidden = false;
+        field.focus();
+        field.select();
+        context.announce("剪贴板不可用。已显示本期简报 Markdown 原文");
+      }
+    })();
+  }, { class: "control brief-copy", "data-copy-briefing": true, "aria-label": "复制本期简报 Markdown" });
+  const label = html("span", {}, "复制简报 Markdown");
+  button.append(icon("copy"), label);
+  return html("div", { class: "brief-export" },
+    html("div", { class: "brief-export-bar" },
+      html("span", { class: "small muted mono" }, "收录 " + Math.min(snapshot.items.length, snapshot.daily_limit) + " 条一手情报"),
+      button),
+    fallback);
+}
 const dimensions = {
   novelty: "前沿性", utility: "实用性", authority: "信源权威性", value: "性价比", safety: "安全性",
 } as const;
@@ -131,7 +194,8 @@ function story(item: DigestItem, context: ViewContext, openRelated: (item: Diges
       html("span", { class: "story-section" }, cover ? "头版 · " + labels[item.module] : labels[item.module]),
       html("span", { class: "muted" }, "精选分 ", html("span", { class: "mono" }, item.score.toFixed(1))),
       evolution ? html("span", { class: "story-stage" }, evolution.subject_label, " · ",
-        html("strong", {}, evolution.stage_label)) : null),
+        html("strong", {}, evolution.stage_label)) : null,
+      scoreBreakdown(item.scores)),
     html("p", { class: "story-summary" }, item.summary_zh ?? item.summary),
     evolution?.delta_note ? html("p", { class: "story-delta" },
       html("strong", {}, "时间线变化"), evolution.delta_note) : null,
@@ -240,7 +304,9 @@ export function briefing(context: ViewContext, openRelated: (item: DigestItem) =
   return [
     html("h1", { class: "sr-only" }, "头版简报"),
     moduleNotice(entry, context),
-    html("div", { class: "front-page" }, html("div", { class: "editorial-column" }, editorial,
+    html("div", { class: "front-page" }, html("div", { class: "editorial-column" },
+      copyBriefingAction(snapshot, context),
+      editorial,
       cover ? story(cover, context, openRelated, navigation, true) : empty()),
     html("aside", { class: "editorial-aside", "aria-label": "榜单与扩展速览" },
       leaders(context, openBoard), hotExtensions(context))),

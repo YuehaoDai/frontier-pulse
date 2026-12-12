@@ -314,6 +314,53 @@ class SQLiteStore:
             )
             return _result(connection, rows[0]) if rows else None
 
+    def source_histories(
+        self,
+        domain: str,
+        source_ids: Sequence[str],
+        at: datetime,
+        *,
+        include_fallback_success: bool = False,
+    ) -> tuple[dict[str, SourceFetchResult], dict[str, SourceFetchResult]]:
+        if not source_ids:
+            return {}, {}
+        attempts: dict[str, SourceFetchResult] = {}
+        successes: dict[str, SourceFetchResult] = {}
+        with self._connection() as connection:
+            for source_id in source_ids:
+                rows = _attempt_rows(connection, domain, source_id, at=at)
+                if not rows:
+                    continue
+                attempt = _result(connection, rows[0])
+                attempts[source_id] = attempt
+                if include_fallback_success:
+                    if attempt.status == "ok":
+                        successes[source_id] = attempt
+                    else:
+                        ok_rows = _attempt_rows(
+                            connection, domain, source_id, at=at, successful=True
+                        )
+                        if ok_rows:
+                            successes[source_id] = _result(connection, ok_rows[0])
+        return attempts, successes
+
+    def previous_histories(
+        self,
+        domain: str,
+        targets: Sequence[tuple[str, datetime]],
+    ) -> dict[str, SourceFetchResult]:
+        if not targets:
+            return {}
+        found: dict[str, SourceFetchResult] = {}
+        with self._connection() as connection:
+            for source_id, at in targets:
+                rows = _attempt_rows(
+                    connection, domain, source_id, at=at, before=True, successful=True
+                )
+                if rows:
+                    found[source_id] = _result(connection, rows[0])
+        return found
+
     def successful_snapshots(
         self,
         domain: str,

@@ -31,6 +31,8 @@ export type DashboardState = {
 
 const manifestKey = "frontier-pulse.manifest.v1";
 const snapshotKey = (domain: string, module: Module) => "frontier-pulse.snapshot.v1." + domain + "." + module;
+const maxImmutableCache = 96;
+const historyConcurrency = 6;
 
 function moduleEmpty(status: "loading" | "unavailable", issue: string | null = null) {
   return { status, issue, cached: false, descriptor: null, snapshot: null };
@@ -55,8 +57,23 @@ export function selectDomain(manifest: Manifest, requested: string | null) {
 export class DashboardLoader {
   private request?: AbortController;
   private current = initialState;
+  private readonly immutableSnapshots = new Map<string, unknown>();
 
   constructor(private readonly base: URL, private readonly fetcher: Fetch, private readonly storage: Storage | null) {}
+
+  private rememberImmutable<T>(key: string, snapshot: T): T {
+    if (this.immutableSnapshots.has(key)) this.immutableSnapshots.delete(key);
+    else if (this.immutableSnapshots.size >= maxImmutableCache) {
+      const oldest = this.immutableSnapshots.keys().next().value;
+      if (oldest !== undefined) this.immutableSnapshots.delete(oldest);
+    }
+    this.immutableSnapshots.set(key, snapshot);
+    return snapshot;
+  }
+
+  private immutableKey(module: Module, domain: DomainEntry, descriptor: ModuleFile) {
+    return [domain.domain, module, descriptor.path, descriptor.snapshot_id, descriptor.generated_at].join("|");
+  }
 
   async load(requestedDomain: string | null, publish: (state: DashboardState) => void, requestedDate: string | null = null) {
     this.request?.abort();
@@ -128,9 +145,15 @@ export class DashboardLoader {
     if (signal.aborted) return;
     const isHistorical = selectedDate !== null;
     if (!isHistorical && !manifestCached) writeStored(this.storage, manifestKey, manifest);
+    const preserveModules = state.domain?.domain === domain.domain &&
+      state.isHistorical === isHistorical &&
+      state.selectedDate === selectedDate &&
+      !(manifestCached && !isHistorical) &&
+      !state.manifestCached;
     state = { manifest, domain, availableDomains, unknownDomain, busy: true,
       manifestCached: manifestCached && !isHistorical, manifestIssue,
-      archiveDates: editions, archiveIssue, selectedDate, latestDate, isHistorical, modules: moduleStates("loading") };
+      archiveDates: editions, archiveIssue, selectedDate, latestDate, isHistorical,
+      modules: preserveModules ? state.modules : moduleStates("loading") };
     emit();
 
     const loadModule = async <K extends Module>(module: K) => {
@@ -163,8 +186,15 @@ export class DashboardLoader {
     const key = snapshotKey(domain.domain, module);
     let issue = offline ? "清单重验证失败" : "快照描述符无效";
     if (!offline && descriptor?.path) {
+      const cacheKey = this.immutableKey(module, domain, descriptor);
+      if (this.immutableSnapshots.has(cacheKey)) {
+        const snapshot = this.immutableSnapshots.get(cacheKey) as SnapshotMap[K];
+        this.rememberImmutable(cacheKey, snapshot);
+        return { snapshot, descriptor, status: descriptor.status, cached: false, issue: descriptor.issue?.message ?? null };
+      }
       try {
         const snapshot = parseSnapshot(module, await this.json(descriptor.path, signal), domain);
+        this.rememberImmutable(cacheKey, snapshot);
         if (!signal.aborted && !historical) writeStored(this.storage, key, { snapshot, descriptor });
         return { snapshot, descriptor, status: descriptor.status, cached: false, issue: descriptor.issue?.message ?? null };
       } catch (error) {
@@ -199,15 +229,29 @@ export class DashboardLoader {
     try {
       const index = await this.json("archive-index.json", signal);
       const dates = archiveDates(index, domain.domain).slice(-30);
-      const snapshots = await Promise.all(dates.map(async (date) => {
-        try {
-          const { domain: entry } = await this.archivedEdition(domain, date, signal);
-          const descriptor = entry.modules.benchmarks;
-          if (!descriptor?.path) return { date, snapshot: null };
-          const snapshot = parseSnapshot("benchmarks", await this.json(descriptor.path, signal), entry);
-          return { date, snapshot: snapshot.snapshot_date === date ? snapshot : null };
-        } catch { return { date, snapshot: null }; }
-      }));
+      const snapshots = new Array<{ date: string; snapshot: SnapshotMap["benchmarks"] | null }>(dates.length);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < dates.length && !signal.aborted) {
+          const position = cursor;
+          cursor += 1;
+          const date = dates[position];
+          try {
+            const { domain: entry } = await this.archivedEdition(domain, date, signal);
+            const descriptor = entry.modules.benchmarks;
+            if (!descriptor?.path) { snapshots[position] = { date, snapshot: null }; continue; }
+            const cacheKey = this.immutableKey("benchmarks", entry, descriptor);
+            const cached = this.immutableSnapshots.get(cacheKey) as SnapshotMap["benchmarks"] | undefined;
+            const snapshot = cached
+              ? this.rememberImmutable(cacheKey, cached)
+              : this.rememberImmutable(cacheKey, parseSnapshot("benchmarks", await this.json(descriptor.path, signal), entry));
+            snapshots[position] = { date, snapshot: snapshot.snapshot_date === date ? snapshot : null };
+          } catch {
+            snapshots[position] = { date, snapshot: null };
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(historyConcurrency, dates.length) }, () => worker()));
       return signal.aborted ? [] : snapshots;
     } catch { return []; }
   }

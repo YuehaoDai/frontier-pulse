@@ -62,6 +62,7 @@ const icons = {
   step: "m6 5 9 7-9 7Zm12 0v14",
   cinema: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
   cinemaExit: "M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5",
+  copy: "M9 9h10v11H9zM5 15H4V4h11v1",
 };
 
 export function icon(name: keyof typeof icons, className = "icon") {

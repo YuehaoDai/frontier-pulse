@@ -1,0 +1,728 @@
+{
+  "alerts": [
+    {
+      "baseline": "Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-11T16:29:12.061980Z",
+      "digest_item_id": "digest-item-1209b8c9e94dce91efd57431",
+      "evidence": [
+        {
+          "external_id": "0e83808f70b1124acfd892d02c7ac3f2",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "external_id": "7853ef55ffc046be0c351cb5ba7d0290",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "id": "alert-8f90e77cfcc9c0725dbfa1db",
+      "kind": "value_breakthrough",
+      "summary": "Artificial Analysis Coding Agents 同口径得分 53.4702 → 53.5786，任务成本 USD 5.11692 → 2.14841。",
+      "title": "GPT-6.3 Astra × Codex (high) · 性价比突破"
+    }
+  ],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 35,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 9,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
+  },
+  "digest_id": "digest-e6b9c04e5f546ef94cbd140c",
+  "domain": "ai",
+  "executive_summary": "本期收录 10 条更新。头条包括「Cloudflare security-audit-skill：代码库审计、CI 基线审查与沙箱复现」、「Dify 1.21.0：开放个人 Agent 与外部 A2A Agent，支持 MCP、CSV 日志和工具级限额」、「DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解」。",
+  "generated_at": "2026-12-12T15:39:16.761701Z",
+  "items": [
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "cloudflare/security-audit-skill",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/cloudflare/security-audit-skill"
+        },
+        {
+          "external_id": "cloudflare/security-audit-skill",
+          "kind": "discovery",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/cloudflare/security-audit-skill/security-audit"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/cloudflare/security-audit-skill/security-audit"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.cloudflare-security-audit-skill",
+        "subject_label": "cloudflare/security-audit-skill"
+      },
+      "id": "digest-item-52f6052140d61f9bb23e712b",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5a6d88c53029b918c025ca30",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 71.4,
+      "scores": {
+        "authority": 68.0,
+        "novelty": 72.0,
+        "safety": 66.0,
+        "utility": 78.0,
+        "value": 68.0
+      },
+      "summary": "Cloudflare 的 coding-agent 安全审计 skill 先审计整个代码库，再在 CI 中按审计基线审查变更，并用六阶段隔离 Agent 在沙箱复现发现。材料未给出许可、版本、规则覆盖率、误报率和沙箱隔离强度，条目来自 GitHub 热点且未审计；有条件判断：该流程适合把安全审计前置到编码 Agent 工作流，但需验证基线维护、沙箱逃逸风险和告警处置责任。",
+      "summary_zh": "Cloudflare 的 coding-agent 安全审计 skill 先审计整个代码库，再在 CI 中按审计基线审查变更，并用六阶段隔离 Agent 在沙箱复现发现。材料未给出许可、版本、规则覆盖率、误报率和沙箱隔离强度，条目来自 GitHub 热点且未审计；有条件判断：该流程适合把安全审计前置到编码 Agent 工作流，但需验证基线维护、沙箱逃逸风险和告警处置责任。",
+      "title": "cloudflare/security-audit-skill 的 GitHub 热点异动",
+      "title_zh": "Cloudflare security-audit-skill：代码库审计、CI 基线审查与沙箱复现",
+      "why_it_matters": "影响使用编码 Agent 的研发与安全团队：持续审查和沙箱复现能提升可审计性，但需要确认 CI 权限、敏感代码处理、隔离边界和发现复现证据是否足以支撑合并门禁。"
+    },
+    {
+      "category_id": "agent_workspace_orchestration",
+      "evidence": [
+        {
+          "external_id": "477836625",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": "2026-12-11T07:49:12Z",
+          "source_id": "dify_repo",
+          "source_url": "https://github.com/langgenius/dify/releases/tag/1.21.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.langgenius-dify",
+        "subject_label": "langgenius/dify"
+      },
+      "id": "digest-item-4c38966b6e8e0f0142fbca41",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-59280cb7028ffa3c945e11f3",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 70.2,
+      "scores": {
+        "authority": 72.0,
+        "novelty": 68.0,
+        "safety": 58.0,
+        "utility": 78.0,
+        "value": 72.0
+      },
+      "summary": "Dify 1.21.0 将工作区扩展到个人 Agent 和外部 A2A Agent，并收紧 Agent 护栏；支持 MCP 主机直连 Dify 的 OpenAPI 端点、将应用与 Agent 日志导出为 CSV，以及控制 Chatflow Agent 会话和单工具调用上限。可选部署还可试用 External Agents（BYOA）在工作流内编排 A2A Agent。材料未给出兼容性范围、默认权限和审计细节；有条件判断：适合需要接入外部 Agent 并补齐调用限额的团队，但上线前应验证权限边界与日志完整性。",
+      "summary_zh": "Dify 1.21.0 将工作区扩展到个人 Agent 和外部 A2A Agent，并收紧 Agent 护栏；支持 MCP 主机直连 Dify 的 OpenAPI 端点、将应用与 Agent 日志导出为 CSV，以及控制 Chatflow Agent 会话和单工具调用上限。可选部署还可试用 External Agents（BYOA）在工作流内编排 A2A Agent。材料未给出兼容性范围、默认权限和审计细节；有条件判断：适合需要接入外部 Agent 并补齐调用限额的团队，但上线前应验证权限边界与日志完整性。",
+      "title": "v1.21.0",
+      "title_zh": "Dify 1.21.0：开放个人 Agent 与外部 A2A Agent，支持 MCP、CSV 日志和工具级限额",
+      "why_it_matters": "影响平台管理员、Agent 开发者和安全审计人员：外部 Agent 与 MCP 接入会扩大信任边界，需确认 BYOA 是否默认关闭、工具级限额能否强制执行、CSV 日志是否覆盖敏感数据并可追溯。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T15:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-10 报道「DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路」，本期记录「CANOS-PST and CANOS-Switch are physics-constrained machine learning models that help grid…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-10",
+          "evidence_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
+          "item_id": "digest-item-111a3558fa1b8546bec2f081",
+          "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+          "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失",
+          "title": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-10",
+            "evidence_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
+            "item_id": "digest-item-111a3558fa1b8546bec2f081",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失",
+            "title": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.google_deepmind_sitemap",
+        "subject_label": "deepmind.google"
+      },
+      "id": "digest-item-51d0afa41bb90752e09854c1",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-9ffca10ea7db644f16ad662b",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 65.9,
+      "scores": {
+        "authority": 66.0,
+        "novelty": 76.0,
+        "safety": 52.0,
+        "utility": 66.0,
+        "value": 56.0
+      },
+      "summary": "DeepMind 公布 CANOS-PST 和 CANOS-Switch 两个物理约束机器学习模型，称可帮助电网运营方在毫秒级缓解电网拥塞。材料未给出电网规模、基准对比、毫秒级延迟的测量环境、约束满足率或部署条件，条目未审计；有条件判断：该方向适合作为电网实时调度辅助的研究线索，但不能据此认定可直接用于生产控制。",
+      "summary_zh": "DeepMind 公布 CANOS-PST 和 CANOS-Switch 两个物理约束机器学习模型，称可帮助电网运营方在毫秒级缓解电网拥塞。材料未给出电网规模、基准对比、毫秒级延迟的测量环境、约束满足率或部署条件，条目未审计；有条件判断：该方向适合作为电网实时调度辅助的研究线索，但不能据此认定可直接用于生产控制。",
+      "title": "Easing Power Grid Congestion with CANOS-PST & CANOS-Switch",
+      "title_zh": "DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解",
+      "why_it_matters": "影响电网运营与能源系统 AI 研究者：若用于实时调度，需要验证物理约束的硬保证、故障场景鲁棒性、与现有调度系统的集成方式和监管审计证据。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-08T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "product.claude",
+        "subject_label": "Claude"
+      },
+      "id": "digest-item-bc6bf9a59bae6e06ef56921f",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-dbd24155a6ef258bb3d9d039",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 65.75,
+      "scores": {
+        "authority": 66.0,
+        "novelty": 82.0,
+        "safety": 55.0,
+        "utility": 58.0,
+        "value": 52.0
+      },
+      "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现率。",
+      "summary_zh": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现率。",
+      "title": "Using Claude to find a new dwarf planet candidate in public telescope data",
+      "title_zh": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体",
+      "why_it_matters": "影响天文数据检索与 AI 科研助手评估：若要复用，需要核对档案范围、筛选规则、假阳性控制、人工天文学家复核和候选体后续观测确认。"
+    },
+    {
+      "category_id": "benchmarks_evaluation",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御」，本期记录「OpenAI and Ligo Biosciences built CryoAnalysisBench to test AI on 100 cryo-EM tasks. GPT-6.2 Astra…」。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+          "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+          "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          },
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://openai.com/index/expanding-ai-access-california-government",
+            "item_id": "digest-item-41c159e96a8b660c58f9a2a7",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "OpenAI 面向符合条件的加州州与地方机构提供 ChatGPT Enterprise：每用户免月度平台费，使用量按 50% 折扣计费，机构需申请报价。材料未给出适用期限、资格细则、用量计费口径与数据处理条款；公共机构在采购前应核算总拥有成本并核对数据合规要求。",
+            "title": "OpenAI 面向加州符合条件的州与地方机构：ChatGPT Enterprise 免每用户月度平台费、用量五折"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-2e72fddf370f24de59982195",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-daea88eff1bbcfe3a2f3822e",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 64.9,
+      "scores": {
+        "authority": 66.0,
+        "novelty": 72.0,
+        "safety": 52.0,
+        "utility": 66.0,
+        "value": 58.0
+      },
+      "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成功率。",
+      "summary_zh": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成功率。",
+      "title": "Reconstructing molecular structures with AI",
+      "title_zh": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测",
+      "why_it_matters": "影响结构生物学团队和 AI 评测设计者：若要把模型用于冷冻电镜辅助建模，需要核对任务子集、专家基线、失败模式、数据泄漏控制和候选结构的后续验证成本。"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/hf-s3ream",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-11T00:00:00.789000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/hf-s3ream"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-07 报道「Qwen 4：主打端侧前沿智能的新版本亮相」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-07",
+          "evidence_url": "https://huggingface.co/blog/qwen4",
+          "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+          "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+          "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+          "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-de87fc34910862a19333a5e9",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-2b71f9bef7fd84f4274ef33e",
+        "snapshot_id": "pulse-2fbeaa78b7c696977d3cef23"
+      },
+      "score": 61.5,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 60.0,
+        "safety": 50.0,
+        "utility": 68.0,
+        "value": 66.0
+      },
+      "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+      "summary_zh": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+      "title": "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
+      "title_zh": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制",
+      "why_it_matters": "数据平台团队在迁移大型训练集或模型资产时，需要验证复制吞吐、跨区域费用、权限边界、校验与可恢复性；涉及敏感数据时还需确认传输与静态存储的审计记录。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "0e83808f70b1124acfd892d02c7ac3f2",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "external_id": "7853ef55ffc046be0c351cb5ba7d0290",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441…」，本期记录「Artificial Analysis Coding Agents 同口径得分 53.4702 → 53.5786，任务成本 USD 5.11692 → 2.14841」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+          "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
+          "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
+            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+          },
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
+            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-7549bda4782b3ae210ecf82e",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 GPT-6 Luna 配合 mini-swe-agent（max）在 Artificial Analysis Coding Agents 上的同口径得分为 25.054，任务成本为 USD 0.16018；相较自身基线，分数与成本均未变化，因此不构成可核实的性价比突破。材料未给出任务集、耗时与运行次数；若用于选型，应与同榜单、同运行设置的其它条目",
+            "title": "GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-88a00bdf6850a344d4e52edf",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 配合 Antigravity CLI（xhigh 档）在 Artificial Analysis Coding Agents 2.1 上的独立最高分为 58.6396。该榜单聚焦编码 Agent 场景，分数与 xhigh 算力档绑定；材料未给出任务集、耗时、单任务成本与是否为多轮平均。同一榜单版本 2.1 内可与其它组",
+            "title": "Gemini 4 Neon × Antigravity CLI（xhigh）在 Artificial Analysis Coding Agents 2.1 记录最高分 58.6396"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_coding_agents",
+        "subject_label": "Artificial Analysis Coding Agents"
+      },
+      "id": "digest-item-1209b8c9e94dce91efd57431",
+      "module": "benchmarks",
+      "rank": 7,
+      "related": {
+        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
+        "record_id": "subject-ec2aa354c8469658b3352200",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 59.55,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 48.0,
+        "safety": 45.0,
+        "utility": 72.0,
+        "value": 80.0
+      },
+      "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 42%，有条件判断：适合作为编码 Agent 的成本效率候选，但需复核原始榜单和复现设置。",
+      "summary_zh": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 42%，有条件判断：适合作为编码 Agent 的成本效率候选，但需复核原始榜单和复现设置。",
+      "title": "GPT-6.3 Astra × Codex (high) · 性价比突破",
+      "title_zh": "GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841",
+      "why_it_matters": "影响关注编码 Agent 成本效率的团队，用于判断 high 档配置是否值得进入评测或生产候选；采用前需验证任务集、运行次数、延迟与失败率，并确认未审计榜单不覆盖安全与权限行为。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "1bb40beb-8574-4b7a-94ed-501ebca201d2",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "external_id": "76942526-cc96-46b0-bc27-29561c53ed70",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_models",
+          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分…」，本期记录「Artificial Analysis Intelligence Index 同口径得分 62.2167 → 64.0301，任务成本 USD 14.8286 → 6.13094」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
+          "item_id": "digest-item-d5ec171f6d0ae096dc20802f",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，",
+          "title": "Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
+            "item_id": "digest-item-d5ec171f6d0ae096dc20802f",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，",
+            "title": "Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
+            "item_id": "digest-item-5291370db1c994f96e7a97c6",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Claude Fable 5.2 在 max 档、default-fallback 配置下于 Artificial Analysis Intelligence Index 5.0.2 取得独立最高分 64.7656，数值保留四位小数，说明为聚合指数而非单一任务通过率。材料未披露该指数包含的子项权重、采样时间与运行次数，也未说明 fallback",
+            "title": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_models",
+        "subject_label": "Artificial Analysis Intelligence Index"
+      },
+      "id": "digest-item-ebbcf63fe6a2aad29c06e402",
+      "module": "benchmarks",
+      "rank": 8,
+      "related": {
+        "cohort_id": "cohort-2a535ad0559f6be6fbd159d9",
+        "record_id": "subject-5d7c9d6a000205a6ed4589eb",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 57.95,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 62.0,
+        "value": 68.0
+      },
+      "summary": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先且能承受仍显著高于 high 档成本的场景，需复核原始设置。",
+      "summary_zh": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先且能承受仍显著高于 high 档成本的场景，需复核原始设置。",
+      "title": "GPT-6.3 Astra (max) · 性价比突破",
+      "title_zh": "GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD 14.8286→6.13094",
+      "why_it_matters": "影响高能力档位的采购与评测：max 得分更高但成本仍远高于 high，只有在任务收益明确且预算允许时才应选用；需验证指数构成、延迟和失败重试成本。"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": "7853ef55ffc046be0c351cb5ba7d0290",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        },
+        {
+          "external_id": "daf1acd838198b2c92621a77d40774ba",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "artificial_analysis_coding_agents",
+          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441…」，本期记录「Artificial Analysis Coding Agents 同口径得分 53.4702 → 53.6161，任务成本 USD 5.11692 → 3.34777」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+          "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
+          "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
+            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+          },
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
+            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-7549bda4782b3ae210ecf82e",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 GPT-6 Luna 配合 mini-swe-agent（max）在 Artificial Analysis Coding Agents 上的同口径得分为 25.054，任务成本为 USD 0.16018；相较自身基线，分数与成本均未变化，因此不构成可核实的性价比突破。材料未给出任务集、耗时与运行次数；若用于选型，应与同榜单、同运行设置的其它条目",
+            "title": "GPT-6 Luna × mini-swe-agent（max）：Coding Agents 得分 25.054、任务成本 USD 0.16018 均持平"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
+            "item_id": "digest-item-88a00bdf6850a344d4e52edf",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 配合 Antigravity CLI（xhigh 档）在 Artificial Analysis Coding Agents 2.1 上的独立最高分为 58.6396。该榜单聚焦编码 Agent 场景，分数与 xhigh 算力档绑定；材料未给出任务集、耗时、单任务成本与是否为多轮平均。同一榜单版本 2.1 内可与其它组",
+            "title": "Gemini 4 Neon × Antigravity CLI（xhigh）在 Artificial Analysis Coding Agents 2.1 记录最高分 58.6396"
+          }
+        ],
+        "stage": "breakthrough",
+        "stage_label": "榜首突破",
+        "subject_key": "bench.artificial_analysis_coding_agents",
+        "subject_label": "Artificial Analysis Coding Agents"
+      },
+      "id": "digest-item-66ece923796d2b843b98b249",
+      "module": "benchmarks",
+      "rank": 9,
+      "related": {
+        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
+        "record_id": "subject-c2a31fad4489e55b06c1d7bf",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 55.75,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 45.0,
+        "safety": 45.0,
+        "utility": 66.0,
+        "value": 66.0
+      },
+      "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (xhigh) 的得分从 53.4702 升至 53.6161，单任务成本从 USD 5.11692 降至 USD 3.34777。与同批 high 配置的 53.5786 和 USD 2.14841 相比，xhigh 得分仅略高而成本更高；材料未给出任务集版本、运行次数与耗时，条目未审计，适合在确认 xhigh 额外推理确实带来收益后再选用。",
+      "summary_zh": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (xhigh) 的得分从 53.4702 升至 53.6161，单任务成本从 USD 5.11692 降至 USD 3.34777。与同批 high 配置的 53.5786 和 USD 2.14841 相比，xhigh 得分仅略高而成本更高；材料未给出任务集版本、运行次数与耗时，条目未审计，适合在确认 xhigh 额外推理确实带来收益后再选用。",
+      "title": "GPT-6.3 Astra × Codex (xhigh) · 性价比突破",
+      "title_zh": "GPT-6.3 Astra × Codex (xhigh)：Coding Agents 得分 53.4702→53.6161，任务成本 USD 5.11692→3.34777",
+      "why_it_matters": "影响编码 Agent 的档位选择：若团队对成本敏感，xhigh 相对 high 的增量得分很小而单任务成本更高，应先在自身任务集上验证收益是否覆盖额外开销。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "baarai/artex",
+          "kind": "primary",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/BaaRai/ARTEX"
+        },
+        {
+          "external_id": "baarai/artex",
+          "kind": "discovery",
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.baarai-artex",
+        "subject_label": "BaaRai/ARTEX"
+      },
+      "id": "digest-item-fae0f1da711177643fd452fe",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-cef34ce6fccc1edb48edfbd7",
+        "snapshot_id": "pulse-c72ac0e087cb826785bb11c7"
+      },
+      "score": 54.55,
+      "scores": {
+        "authority": 42.0,
+        "novelty": 66.0,
+        "safety": 35.0,
+        "utility": 62.0,
+        "value": 56.0
+      },
+      "summary": "BaaRai/ARTEX 是自托管、模型无关的自主渗透测试多代理系统：规划器拆解目标，执行器调用真实工具，并把发现绑定到资产与 HTTP 证据。材料未给出许可、版本、依赖、网络访问范围、误报率或授权边界，条目来自 GitHub 热点且未审计；有条件判断：适合在隔离环境做红队与安全验证研究，但必须确认授权、工具权限和证据链后再扩大使用。",
+      "summary_zh": "BaaRai/ARTEX 是自托管、模型无关的自主渗透测试多代理系统：规划器拆解目标，执行器调用真实工具，并把发现绑定到资产与 HTTP 证据。材料未给出许可、版本、依赖、网络访问范围、误报率或授权边界，条目来自 GitHub 热点且未审计；有条件判断：适合在隔离环境做红队与安全验证研究，但必须确认授权、工具权限和证据链后再扩大使用。",
+      "title": "BaaRai/ARTEX 的 GitHub 热点异动",
+      "title_zh": "BaaRai/ARTEX：自托管、模型无关的自主渗透测试多代理系统",
+      "why_it_matters": "影响安全团队和红队工具选型：若用于真实资产，需要验证范围白名单、速率限制、人工审批、审计日志和漏洞证据可复现性，避免自动化扫描越过授权边界。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-12",
+  "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

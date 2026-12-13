@@ -65,15 +65,16 @@ PROVIDER_PROFILES: dict[str, ProviderModelProfile] = {
         fallback_models=("claude-opus-5-5", "claude-sonnet-5-5"),
     ),
     "generativelanguage.googleapis.com": ProviderModelProfile(
-        stage2_model="gemini-4-neon",
+        stage2_model="gemini-4-carbon",
         filter_model="gemini-4-hydrogen",
-        fallback_models=("gemini-4-carbon", "gemini-4-hydrogen"),
+        fallback_models=("gemini-4-neon", "gemini-4-hydrogen"),
     ),
     "openrouter.ai": ProviderModelProfile(
         stage2_model="anthropic/claude-fable-5.2",
         filter_model="google/gemini-4-hydrogen",
         fallback_models=(
             "openai/gpt-6.3-astra",
+            "google/gemini-4-carbon",
             "google/gemini-4-neon",
             "openai/gpt-6.2-astra",
             "qwen/qwen4-max",
@@ -255,6 +256,41 @@ class LLM:
             time.sleep(delay)
         raise AssertionError("retry schedule must have a final attempt")
 
+    def _compat_variants(
+        self,
+        profile: ProviderModelProfile | None,
+        *,
+        max_tokens: int | None,
+    ) -> list[tuple[bool, bool, bool, bool]]:
+        completion_tokens = bool(profile and profile.use_max_completion_tokens)
+        wants_disable_thinking = bool(profile and profile.disable_thinking_param)
+        has_effort = self.reasoning_effort in _REASONING_EFFORTS
+        initial_disable = wants_disable_thinking and not has_effort
+        variants: list[tuple[bool, bool, bool, bool]] = [
+            (True, initial_disable, has_effort, completion_tokens)
+        ]
+
+        def add(
+            json_mode: bool,
+            disable_thinking: bool,
+            include_effort: bool,
+            use_completion_tokens: bool,
+        ) -> None:
+            candidate = (json_mode, disable_thinking, include_effort, use_completion_tokens)
+            if candidate not in variants:
+                variants.append(candidate)
+
+        if has_effort:
+            add(True, wants_disable_thinking, False, completion_tokens)
+        if wants_disable_thinking:
+            add(True, not initial_disable, False, completion_tokens)
+        if max_tokens is not None:
+            add(True, wants_disable_thinking, False, not completion_tokens)
+        add(False, wants_disable_thinking, False, completion_tokens)
+        if max_tokens is not None:
+            add(False, wants_disable_thinking, False, not completion_tokens)
+        return variants
+
     def _request_one(
         self,
         endpoint: str,
@@ -265,40 +301,31 @@ class LLM:
         max_tokens: int | None,
     ) -> tuple[str, object]:
         profile = provider_profile(self.base_url)
-        completion_tokens = bool(profile and profile.use_max_completion_tokens)
-        payload = self._build_payload(
-            model_name,
-            instruction,
-            data,
-            max_tokens=max_tokens,
-            use_max_completion_tokens=completion_tokens,
-        )
-        try:
-            response = self._send_with_retry(endpoint, payload)
-        except InferenceHTTPError as error:
-            disable_thinking = bool(profile and profile.disable_thinking_param)
-            toggle_token_key = (
-                max_tokens is not None and not disable_thinking and self.reasoning_effort is None
+        variants = self._compat_variants(profile, max_tokens=max_tokens)
+        response: httpx.Response | None = None
+        for idx, (
+            json_mode,
+            disable_thinking,
+            include_effort,
+            use_completion_tokens,
+        ) in enumerate(variants):
+            payload = self._build_payload(
+                model_name,
+                instruction,
+                data,
+                max_tokens=max_tokens,
+                json_mode=json_mode,
+                disable_thinking=disable_thinking,
+                include_effort=include_effort,
+                use_max_completion_tokens=use_completion_tokens,
             )
-            needs_compat = (
-                disable_thinking or self.reasoning_effort is not None or toggle_token_key
-            )
-            if error.status_code in {400, 422} and needs_compat:
-                compat_payload = self._build_payload(
-                    model_name,
-                    instruction,
-                    data,
-                    max_tokens=max_tokens,
-                    json_mode=True,
-                    disable_thinking=disable_thinking,
-                    include_effort=False,
-                    use_max_completion_tokens=(
-                        (not completion_tokens) if toggle_token_key else completion_tokens
-                    ),
-                )
-                response = self._send_with_retry(endpoint, compat_payload)
-            else:
-                raise
+            try:
+                response = self._send_with_retry(endpoint, payload)
+                break
+            except InferenceHTTPError as error:
+                if error.status_code not in {400, 422} or idx >= len(variants) - 1:
+                    raise
+        assert response is not None
         try:
             body = response.json()
             content = _message_text(body["choices"][0]["message"])

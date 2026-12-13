@@ -68,7 +68,7 @@ uv run frontier-pulse validate-publish
 | `GITHUB_TOKEN` | 可选。用于 GitHub API 的公开仓库元数据读取与限流额度。 |
 | `LLM_API_KEY` | 可选。启用 `publish --llm` 或 `digest build --llm` 时从环境读取。 |
 | `LLM_BASE_URL` | OpenAI 兼容接口基址，含版本路径，默认 `https://api.openai.com/v1`。 |
-| `LLM_MODEL` | 第二阶段结构化评分与中文精研旗舰模型。显式设置优先；未显式设置时按端点自动选用旗舰模型（百炼 DashScope `qwen4-max`、OpenAI `gpt-6.3-astra`、Anthropic `claude-fable-5-2`、Gemini `gemini-4-neon`、OpenRouter `anthropic/claude-fable-5.2`、Moonshot `kimi-k3.1-pro`、智谱 `glm-5.4`、MiniMax `MiniMax-M4`、DeepSeek `deepseek-v4-pro`；其他未知兼容网关回退 `deepseek-v4.1-flash-1017`）。 |
+| `LLM_MODEL` | 第二阶段结构化评分与中文精研旗舰模型。显式设置优先；未显式设置时按端点自动选用旗舰模型（百炼 DashScope `qwen4-max`、OpenAI `gpt-6.3-astra`、Anthropic `claude-fable-5-2`、Gemini `gemini-4-carbon`、OpenRouter `anthropic/claude-fable-5.2`、Moonshot `kimi-k3.1-pro`、智谱 `glm-5.4`、MiniMax `MiniMax-M4`、DeepSeek `deepseek-v4-pro`；其他未知兼容网关回退 `deepseek-v4.1-flash-1017`）。 |
 | `LLM_FILTER_MODEL` | 可选。轻模型初筛与评估用的高速 LLM；已识别端点未设置时自动匹配对应轻量模型（如百炼 `qwen3.8-flash`、OpenAI `gpt-6.1-terra`、Gemini `gemini-4-hydrogen`）。 |
 | `LLM_PRESET` | 可选。设为 `fast` 时第二阶段改用端点对应的轻量高速模型，默认使用旗舰模型。 |
 | `LLM_FALLBACK_MODELS` | 可选。逗号分隔的故障转移模型链（如 `qwen3.8-max,deepseek-v4-pro,glm-5.4`）；设为 `none` 可关闭自动多模型降级。 |

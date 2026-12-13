@@ -282,14 +282,19 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       if (run.score !== null && base.score !== null) {
         const rawDiff = run.score - base.score;
         const sign = rawDiff > 0 ? "+" : "";
-        const suffix = board.metric.unit === "percentage_points" ? " pp" : board.metric.unit === "seconds" ? "s" : "";
-        parts.push("得分 " + sign + rawDiff.toFixed(2) + suffix);
+        const suffix = board.metric.unit === "percentage_points" ? " pp" : board.metric.unit === "seconds" ? " 秒" : " 分";
+        const metricName = board.metric.better === "lower" ? board.metric.label : "得分";
+        parts.push(metricName + " " + sign + rawDiff.toFixed(2) + suffix);
       }
-      if (run.cost !== null && base.cost !== null && base.cost > 0) {
-        const ratio = run.cost / base.cost;
-        const pct = Math.round((1 - ratio) * 100);
-        const note = pct > 0 ? "（省 " + pct + "%）" : pct < 0 ? "（+" + Math.abs(pct) + "%）" : "";
-        parts.push("费用 " + ratio.toFixed(2) + "×" + note);
+      if (run.cost !== null && base.cost !== null) {
+        if (base.cost > 0) {
+          const ratio = run.cost / base.cost;
+          const pct = Math.round((1 - ratio) * 100);
+          const note = pct > 0 ? "（省 " + pct + "%）" : pct < 0 ? "（+" + Math.abs(pct) + "%）" : "";
+          parts.push("费用 " + ratio.toFixed(2) + "×" + note);
+        } else {
+          parts.push(run.cost === 0 ? "费用同为 $0.00" : "费用 +" + formatCost(run.cost));
+        }
       }
       return parts.join(" · ");
     }

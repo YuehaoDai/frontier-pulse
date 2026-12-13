@@ -69,7 +69,10 @@ def _evaluate(args: argparse.Namespace) -> None:
             require(llm is not None, "live LLM baseline requires a configured endpoint and model")
             model = args.llm_baseline_model or llm.filter_model
             require(bool(model), "set LLM_FILTER_MODEL or --llm-baseline-model for the baseline")
-            baseline = BaselineBackend(replace(llm, filter_model=model), model)
+            baseline = BaselineBackend(
+                replace(llm, model=model, filter_model=model, fallback_models=()),
+                model,
+            )
         providers = (
             ("jev", jev, args.jev_replay, MockBackend("mock-jev"), DecisionPricing.from_env()),
             (

@@ -1,6 +1,6 @@
 """Offline replay and OpenAI-compatible comparison of typed decisions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 
@@ -29,8 +29,14 @@ class BaselineBackend:
     model: str
 
     def decide(self, state: dict, questions: Questions) -> DecisionResult:
+        pinned = replace(
+            self.llm,
+            model=self.model,
+            filter_model=self.model,
+            fallback_models=(),
+        )
         try:
-            content, usage = self.llm.complete_with_usage(
+            content, usage = pinned.complete_with_usage(
                 _BASELINE_INSTRUCTION,
                 {"state": state, "questions": question_data(questions)},
                 filter_stage=True,

@@ -75,7 +75,7 @@ class ExtensionStore:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.executescript(_SCHEMA)
             with connection:
-                connection.execute("BEGIN")
+                connection.execute("BEGIN IMMEDIATE")
                 yield connection
 
     @contextmanager

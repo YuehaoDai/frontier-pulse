@@ -271,7 +271,7 @@
   background: var(--lab);
   color: var(--accent);
 }
-.baseline-pin { min-height: 26px; padding: 2px 7px; font-size: 11.5px; }
+.baseline-pin { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .baseline-pin[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--lab-selection); }
 .run-extras { display: grid; gap: 2px; color: var(--muted); font-size: 12px; }
 .inspector-links { margin-top: 8px; font-size: 12px; }
@@ -360,4 +360,7 @@ th[aria-sort] .matrix-sort { color: var(--accent); }
   .bar-row { grid-template-columns: 19px 28px minmax(0, 1.3fr) minmax(20px, .55fr) minmax(49px, max-content); gap: 4px; min-height: 42px; }
   .bar-brands { gap: 2px; }
   .bar-brands .brand-icon { width: 13px; height: 13px; }
+}
+@media (max-width: 479px) {
+  .baseline-pin { min-height: 44px; min-width: 44px; }
 }

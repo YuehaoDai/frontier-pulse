@@ -4,6 +4,7 @@ import type { View } from "../navigation.ts";
 import { categoryLabel, categoryLabels, extensionTypes } from "../taxonomy.ts";
 import { formatCost, formatScore } from "./chart.ts";
 import { action, empty, html, icon } from "./dom.ts";
+import { isDirectoryTool, releaseOrArticle } from "./ecosystem.ts";
 
 export type QuickJumpTarget =
   | { kind: "view"; view: View }
@@ -215,8 +216,16 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     const ecoSnapshot = state.modules.ecosystem.snapshot;
     if (ecoSnapshot) {
       const ecoCategories = categoryLabels(domain, "ecosystem");
+      const toolsById = new Map(ecoSnapshot.tools.map((tool) => [tool.id, tool]));
+      const eventsByTool = new Map<string, typeof ecoSnapshot.events>();
+      for (const event of ecoSnapshot.events) {
+        const list = eventsByTool.get(event.tool_id);
+        if (list) list.push(event);
+        else eventsByTool.set(event.tool_id, [event]);
+      }
       for (const tool of ecoSnapshot.tools) {
         const isHot = tool.verification_status === "verified_hot";
+        if (!isHot && !isDirectoryTool(tool, eventsByTool.get(tool.id) ?? [])) continue;
         entries.push({
           id: "tool-" + tool.id,
           section: "工具雷达",
@@ -232,15 +241,18 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
         });
       }
       for (const event of ecoSnapshot.events) {
-        if (event.signal_kind === "trending_surge") continue;
+        if (event.signal_kind === "trending_surge" || !releaseOrArticle(event)) continue;
+        const parent = toolsById.get(event.tool_id);
         entries.push({
           id: "event-" + event.id,
           section: "工具雷达",
           badge: event.kind === "release" ? "版本发布" : "官方动态",
           tone: "ecosystem",
           title: event.title,
-          meta: [event.version, event.summary.slice(0, 64)].filter(Boolean).join(" · "),
-          haystack: [event.title, event.version ?? "", event.summary].join(" ").toLocaleLowerCase(),
+          meta: [parent && parent.name !== event.title ? parent.name : null, event.version, event.summary.slice(0, 64)]
+            .filter(Boolean).join(" · "),
+          haystack: [event.title, parent?.name ?? "", event.version ?? "", event.summary, ...(event.highlights ?? [])]
+            .join(" ").toLocaleLowerCase(),
           priority: 38,
           target: { kind: "ecosystem", eventId: event.id, radarView: "official" },
         });
@@ -350,12 +362,6 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     render();
   });
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-      return;
-    }
     if (!matches.length) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -371,6 +377,12 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     }
   });
   sheet.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
     if (event.key !== "Tab") return;
     if (event.shiftKey && document.activeElement === input) {
       event.preventDefault();

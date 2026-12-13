@@ -245,7 +245,7 @@ def review_repositories(
         slug = signal.repository
         facts = {
             "repository": slug, "description": signal.summary[:400],
-            "readme": signal.readme[:_README_CHARS], "language": signal.language,
+            "readme": (signal.readme or "")[:_README_CHARS], "language": signal.language,
             "license": signal.license, "topics": signal.topics, "forks": signal.forks,
             "created_at": signal.created_at, "pushed_at": signal.pushed_at, "fork": signal.fork,
             "why_trending": repo.why_trending,
@@ -284,14 +284,19 @@ def review_repositories(
             responses = list(pool.map(lambda batch: _review_batch(llm, taxonomy, batch), batches))
 
     valid_categories = set(taxonomy)
+    canonical_by_fold = {slug.casefold(): slug for slug in uncached}
     for items in responses:
         for item in items[:_BATCH_SIZE]:
             raw_slug = item.get("repository") if isinstance(item, dict) else None
-            slug = raw_slug.strip().casefold() if isinstance(raw_slug, str) else None
-            if not slug or slug not in uncached:
+            folded = raw_slug.strip().casefold() if isinstance(raw_slug, str) else None
+            canonical = canonical_by_fold.get(folded) if folded else None
+            if not canonical or canonical not in uncached:
                 continue
-            result = _validated(item, valid_categories, uncached[slug]["why_trending"])
+            result = _validated(item, valid_categories, uncached[canonical]["why_trending"])
             if result is not None:
-                assessments[slug] = store.save_evaluation(keys[slug], result) if store else result
-                del uncached[slug]
+                assessments[canonical] = (
+                    store.save_evaluation(keys[canonical], result) if store else result
+                )
+                del uncached[canonical]
+                del canonical_by_fold[folded]
     return assessments

@@ -534,6 +534,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   }
 
   window.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
       event.preventDefault();
       if (quickSearch.isOpen()) quickSearch.close();

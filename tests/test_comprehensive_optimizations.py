@@ -39,7 +39,7 @@ from frontier_pulse.storage.sqlite_store import SQLiteStore
         ("https://api.anthropic.com/v1", "claude-fable-5-2", "claude-haiku-5-5"),
         (
             "https://generativelanguage.googleapis.com/v1beta/openai",
-            "gemini-4-neon",
+            "gemini-4-carbon",
             "gemini-4-hydrogen",
         ),
         (
@@ -225,14 +225,14 @@ def test_llm_failover_records_winning_model_and_aborts_on_401(monkeypatch):
     assert auth_calls == ["qwen4-max"]
 
 
-def test_dashscope_400_retries_with_enable_thinking_disabled():
+def test_dashscope_sends_enable_thinking_disabled_and_falls_back_if_rejected():
     seen_payloads = []
 
     def respond(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         seen_payloads.append(body)
-        if body.get("enable_thinking") is not False:
-            return httpx.Response(400, json={"error": "json_object requires enable_thinking=false"})
+        if "enable_thinking" in body:
+            return httpx.Response(400, json={"error": "third-party model rejects enable_thinking"})
         return httpx.Response(
             200, json={"choices": [{"message": {"content": '{"ok": true}'}}]}
         )
@@ -242,12 +242,152 @@ def test_dashscope_400_retries_with_enable_thinking_disabled():
             client,
             "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "fixture",
-            "qwen4-max",
+            "deepseek-v4.1-flash-1017",
         )
         assert json.loads(llm.complete("Output JSON", {}, filter_stage=False)) == {"ok": True}
     assert len(seen_payloads) == 2
-    assert "enable_thinking" not in seen_payloads[0]
-    assert seen_payloads[1]["enable_thinking"] is False
+    assert seen_payloads[0]["enable_thinking"] is False
+    assert "enable_thinking" not in seen_payloads[1]
+
+    # When reasoning_effort is explicitly requested on DashScope, initial call honors it
+    # and compat retry strips reasoning_effort while setting enable_thinking=False.
+    effort_payloads = []
+
+    def respond_effort(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        effort_payloads.append(body)
+        if "reasoning_effort" in body:
+            return httpx.Response(400, json={"error": "reasoning_effort unsupported"})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"ok": 2}'}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond_effort)) as client:
+        effort_llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "fixture",
+            "qwen4-max",
+            reasoning_effort="high",
+        )
+        assert json.loads(effort_llm.complete("Output JSON", {}, filter_stage=False)) == {"ok": 2}
+    assert len(effort_payloads) == 2
+    assert effort_payloads[0]["reasoning_effort"] == "high"
+    assert "enable_thinking" not in effort_payloads[0]
+    assert "reasoning_effort" not in effort_payloads[1]
+    assert effort_payloads[1]["enable_thinking"] is False
+
+
+def test_combined_reasoning_effort_max_tokens_and_json_mode_compat():
+    combined_payloads = []
+
+    def combined_respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        combined_payloads.append(body)
+        if "reasoning_effort" in body or "max_tokens" in body or "response_format" in body:
+            return httpx.Response(400, json={"error": "strict custom gateway"})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "```json\n{\"ok\": 3}\n```"}}]},
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(combined_respond)) as client:
+        llm = LLM(
+            client,
+            "https://llm.example.org/v1",
+            "fixture",
+            "gpt-6.3-astra",
+            reasoning_effort="high",
+        )
+        out = llm.complete("Output JSON", {}, filter_stage=False, max_tokens=256)
+        assert json.loads(out) == {"ok": 3}
+    assert combined_payloads[0]["reasoning_effort"] == "high"
+    assert combined_payloads[0]["max_tokens"] == 256
+    assert combined_payloads[-1]["max_completion_tokens"] == 256
+    assert "reasoning_effort" not in combined_payloads[-1]
+    assert "response_format" not in combined_payloads[-1]
+
+
+def test_eval_baseline_backend_pins_single_model_without_flagship_failover():
+    from frontier_pulse.decision import DecisionError
+    from frontier_pulse.pipeline.decision_eval_backends import BaselineBackend
+
+    attempted = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        attempted.append(json.loads(request.content)["model"])
+        return httpx.Response(503)
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "fixture",
+            "qwen4-max",
+            "qwen3.8-flash",
+            fallback_models=("qwen3.8-max", "deepseek-v4-pro"),
+        )
+        backend = BaselineBackend(llm, "qwen3.8-flash")
+        with pytest.raises(DecisionError, match="baseline_failure"):
+            backend.decide({"title": "Sample"}, {"q": Noul("Relevant?")})
+    assert attempted == ["qwen3.8-flash"]
+
+
+def test_review_repositories_handles_mixed_case_slugs_and_missing_readme():
+    from frontier_pulse.collectors.ecosystem.models import Signal
+    from frontier_pulse.pipeline.ecosystem_intel import (
+        Community,
+        HotRepository,
+        review_repositories,
+    )
+
+    cfg = load_config()
+    ev = Evidence(
+        source_id="github_trending",
+        source_url="https://github.com/MiniMax-AI/MFlashKV",
+        observed_at="2026-12-12T00:00:00Z",
+        published_at=None,
+        external_id="1",
+        kind="primary",
+    )
+    sig = Signal(
+        url="https://github.com/MiniMax-AI/MFlashKV",
+        name="MFlashKV",
+        title="MFlashKV",
+        summary="Fast KV cache compression engine for LLM serving",
+        repository="MiniMax-AI/MFlashKV",
+        stars=500,
+        stars_delta=120,
+        delta_window="day",
+        readme=None,
+        evidence=ev,
+    )
+    hot = HotRepository(sig, Community(), "local_runtime_sandbox")
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        reply = {
+            "items": [
+                {
+                    "repository": "MiniMax-AI/MFlashKV",
+                    "keep": True,
+                    "summary_zh": "面向高吞吐推理的 KV 缓存压缩引擎",
+                    "verdict": "适合在本地或集群推理工作流中复测显存收益",
+                    "why_trending": "ignored",
+                    "highlights": ["支持 KV 缓存压缩"],
+                    "category_id": "local_runtime_sandbox",
+                    "value_score": 91,
+                }
+            ]
+        }
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(reply)}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        llm = LLM(client, "https://llm.example.org/v1", "fixture", "model-a")
+        reviewed = review_repositories([hot], cfg.taxonomy.ecosystem_categories, llm, None)
+    assert reviewed["MiniMax-AI/MFlashKV"]["summary_zh"] == "面向高吞吐推理的 KV 缓存压缩引擎"
+    assert reviewed["MiniMax-AI/MFlashKV"]["value_score"] == 91
 
 
 def test_openai_max_completion_tokens_and_large_thinking_payload():
@@ -532,12 +672,25 @@ def test_terminal_bench_parses_top_level_flight_records_and_chunk_refs():
     assert board.rows[0].harness_name == "GitHub Copilot"
     assert board.rows[0].score == 71.21
 
-    # Also verify Flight chunk reference resolution when rows is serialized as "$29".
+    # Also verify Flight chunk reference resolution for chained/nested row and display refs.
+    nested_row = {
+        **row_obj,
+        "metadata": {
+            **row_obj["metadata"],
+            "agent_display": "$31",
+            "model_display": "$L32",
+        },
+    }
     ref_flight = (
         f"28:{json.dumps({'leaderboard': leaderboard_obj, 'rows': '$29'})}\n"
-        f"29:{json.dumps([row_obj])}\n"
+        f"29:{json.dumps(['$30'])}\n"
+        f"30:{json.dumps(nested_row)}\n"
+        f"31:{json.dumps({'label': 'GitHub Copilot'})}\n"
+        f"32:{json.dumps({'label': 'Copilot Fusion'})}\n"
     )
     ref_html = f"<script>self.__next_f.push({json.dumps([1, ref_flight])})</script>"
     ref_board = terminal_bench(StaticFetch(ref_html), "https://www.tbench.ai/")
     assert ref_board.version == "4.1.0"
     assert len(ref_board.rows) == 1
+    assert ref_board.rows[0].model_name == "Copilot Fusion"
+    assert ref_board.rows[0].harness_name == "GitHub Copilot"

@@ -34,7 +34,7 @@ function eventTiming(event: ToolEvent) {
   return { event, date: time(proof), observed: !proof.published_at };
 }
 
-function isDirectoryTool(tool: Tool, events: ToolEvent[]) {
+export function isDirectoryTool(tool: Tool, events: ToolEvent[]) {
   if (tool.verification_status) return tool.verification_status !== "community_signal";
   if (placeholders.test(tool.summary) || events.some((event) => event.signal_kind === "official_update")) return false;
   if (tool.relations.length) return true;
@@ -42,7 +42,7 @@ function isDirectoryTool(tool: Tool, events: ToolEvent[]) {
     !/^(?:hacker_news_algolia|ainews|smol_ai_news)$|_sitemap$/.test(source_id));
 }
 
-function releaseOrArticle(event: ToolEvent) {
+export function releaseOrArticle(event: ToolEvent) {
   return (isRelease(event) || isOfficial(event))
     && !placeholders.test(event.summary)
     && !prerelease.test(event.version ?? "")

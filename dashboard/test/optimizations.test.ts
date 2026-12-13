@@ -186,8 +186,14 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
     expect(element("[data-run-delta]").textContent).toContain("当前已钉住为对比基线");
 
     element('[data-select-run="pair-a"]').click();
-    expect(element("[data-run-delta]").textContent).toMatch(/对比基线差值 · 得分 [+-]\d+\.\d+/);
+    expect(element("[data-run-delta]").textContent).toMatch(/对比基线差值 · 得分 [+-]\d+\.\d+ pp/);
     expect(element("[data-run-delta]").textContent).toMatch(/费用 \d+\.\d+×/);
+
+    // Pin zero-cost PAIR-C as baseline and confirm additive cost delta against PAIR-A.
+    element('[data-select-run="pair-c"]').click();
+    element("[data-pin-baseline]").click();
+    element('[data-select-run="pair-a"]').click();
+    expect(element("[data-run-delta]").textContent).toContain("费用 +$3.00");
 
     // Filter matrix rows by instant search.
     const matrixSearch = element<HTMLInputElement>("#benchmark-search");
@@ -223,5 +229,123 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
     ecoSearch.value = "Ego Lite";
     ecoSearch.dispatchEvent(new Event("input", { bubbles: true }));
     expect(visible().querySelectorAll("[data-tool-card]")).toHaveLength(1);
+  });
+
+  it("excludes unrendered sitemap/community pseudo-tools from quick search and isolates Escape from pipeline cinema", async () => {
+    const sample: DashboardFixture = records();
+    const baseEco = sample.files.ecosystem as {
+      tools: Record<string, unknown>[];
+      events: Record<string, unknown>[];
+    };
+    const publisherEvidence = [{
+      source_id: "openai_sitemap",
+      source_url: "https://openai.com/index/gpt-6-3-astra/",
+      observed_at: generated,
+      published_at: generated,
+      external_id: "ev-1",
+      kind: "primary",
+    }];
+    sample.entry.source_health.push({
+      source_id: "openai_sitemap",
+      label: "OpenAI Sitemap",
+      source_url: "https://openai.com/sitemap.xml",
+      cadence: "daily",
+      status: "ok",
+      attempted_at: generated,
+      last_success_at: generated,
+      next_due_at: null,
+      issue: null,
+    });
+    sample.entry.modules.ecosystem.source_ids.push("openai_sitemap");
+    sample.files.ecosystem = {
+      ...baseEco,
+      tools: [
+        ...baseEco.tools,
+        {
+          id: "tool-openai-sitemap",
+          name: "OpenAI Updates and Research",
+          category_id: "agent_interaction_surfaces",
+          summary: "官方站点更新（Sitemap）",
+          upstream_url: "https://openai.com/news/",
+          evidence: publisherEvidence,
+          relations: [],
+        },
+        {
+          id: "tool-community-unverified",
+          name: "Unverified HN Rumor",
+          verification_status: "community_signal",
+          category_id: "agent_interaction_surfaces",
+          summary: "社区线索",
+          upstream_url: "https://example.com/rumor",
+          evidence: publisherEvidence,
+          relations: [],
+        },
+      ],
+      events: [
+        {
+          id: "evt-openai-official",
+          tool_id: "tool-openai-sitemap",
+          kind: "capability",
+          signal_kind: "official_update",
+          title: "GPT-6.3 Astra System Card",
+          summary: "公布推理、持久化代理模式与评测边界。",
+          version: null,
+          evidence: publisherEvidence,
+        },
+        {
+          id: "evt-sitemap-placeholder",
+          tool_id: "tool-openai-sitemap",
+          kind: "capability",
+          signal_kind: "official_update",
+          title: "Placeholder Sitemap Entry",
+          summary: "官方站点首次观察到该页面（Sitemap）",
+          version: null,
+          evidence: publisherEvidence,
+        },
+      ],
+    };
+
+    await start("?domain=ai#pipeline", sample);
+
+    // IME composition on digit keys must not switch tabs.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "1", isComposing: true, bubbles: true }));
+    expect(visible().id).toBe("view-pipeline");
+
+    // Enter Pipeline Cinema mode, open Quick Search, Tab to Close button, press Escape -> Cinema stays active!
+    element<HTMLButtonElement>(".pipeline-cinema-toggle").click();
+    expect(document.body.hasAttribute("data-pipeline-cinema")).toBe(true);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+    const modal = element("#quick-search");
+    expect(modal.hidden).toBe(false);
+    const closeBtn = element<HTMLButtonElement>("[data-quick-close]");
+    closeBtn.focus();
+    closeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(modal.hidden).toBe(true);
+    expect(document.body.hasAttribute("data-pipeline-cinema")).toBe(true);
+
+    // Exit cinema cleanly, then verify Quick Search skips unrendered pseudo-tools and lands on official event.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(document.body.hasAttribute("data-pipeline-cinema")).toBe(false);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    const input = element<HTMLInputElement>("#quick-search-input");
+
+    input.value = "Unverified HN Rumor";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(modal.querySelectorAll("[data-quick-index]")).toHaveLength(0);
+
+    input.value = "Placeholder Sitemap";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(modal.querySelectorAll("[data-quick-index]")).toHaveLength(0);
+
+    input.value = "OpenAI Updates";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const options = [...modal.querySelectorAll<HTMLElement>("[data-quick-index]")];
+    expect(options).toHaveLength(1);
+    expect(options[0].textContent).toContain("GPT-6.3 Astra System Card");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(visible().id).toBe("view-ecosystem");
+    expect(visible().querySelector('[data-tool-event="evt-openai-official"]')).not.toBeNull();
   });
 });

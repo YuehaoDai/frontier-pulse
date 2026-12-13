@@ -196,24 +196,66 @@ def cognition_frontiercode(fetch: Fetch, url: str) -> Board:
     return Board(board_version, public_url(response.url), rows)
 
 
-def _resolve_flight_ref(value: object, records: dict[str, object]) -> object:
+_MAX_FLIGHT_DEPTH = 12
+
+
+def _resolve_flight_shallow(
+    value: object,
+    records: dict[str, object],
+    *,
+    seen: frozenset[str] = frozenset(),
+) -> object:
+    while isinstance(value, str) and value.startswith("$") and len(seen) < _MAX_FLIGHT_DEPTH:
+        ref_id = value.removeprefix("$L").removeprefix("$")
+        if ref_id not in records or ref_id in seen:
+            break
+        seen = seen | {ref_id}
+        value = records[ref_id]
+    return value
+
+
+def _resolve_flight(
+    value: object,
+    records: dict[str, object],
+    *,
+    depth: int = 0,
+    seen: frozenset[str] = frozenset(),
+) -> object:
+    if depth >= _MAX_FLIGHT_DEPTH:
+        return value
     if isinstance(value, str) and value.startswith("$"):
         ref_id = value.removeprefix("$L").removeprefix("$")
-        if ref_id in records:
-            return records[ref_id]
+        if ref_id in records and ref_id not in seen:
+            return _resolve_flight(
+                records[ref_id],
+                records,
+                depth=depth + 1,
+                seen=seen | {ref_id},
+            )
+        return value
+    if isinstance(value, list):
+        return [
+            _resolve_flight(item, records, depth=depth + 1, seen=seen) for item in value
+        ]
+    if isinstance(value, dict):
+        return {
+            key: _resolve_flight(child, records, depth=depth + 1, seen=seen)
+            for key, child in value.items()
+        }
     return value
 
 
 def _terminal_payload(payload: str) -> tuple[str, dict, list]:
     records = flight_records(payload)
     for value in chain(json_properties(payload, "data"), records.values()):
-        data = obj(_resolve_flight_ref(value, records))
-        board = obj(_resolve_flight_ref(data.get("leaderboard"), records))
+        data = obj(_resolve_flight_shallow(value, records))
+        board = obj(_resolve_flight(data.get("leaderboard"), records))
         title = text(board.get("title")) or ""
         if re.fullmatch(r"Terminal-Bench\s+" + _DOTTED_VERSION, title, re.I):
             name = (text(board.get("name")) or "").replace("-", ".")
-            rows = _resolve_flight_ref(data.get("rows"), records)
-            if re.fullmatch(_DOTTED_VERSION, name) and isinstance(rows, list):
+            raw_rows = _resolve_flight_shallow(data.get("rows"), records)
+            if re.fullmatch(_DOTTED_VERSION, name) and isinstance(raw_rows, list):
+                rows = [_resolve_flight(row, records) for row in raw_rows]
                 return name, board, rows
     raise ParseError("Terminal-Bench leaderboard and version are missing from Flight data")
 

@@ -311,6 +311,8 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
         const wanted = target.eventId ?? target.toolId ?? "";
         const card = [...sections.get("ecosystem")!.querySelectorAll<HTMLElement>("[" + attr + "]")]
           .find((node) => node.getAttribute(attr) === wanted);
+        const details = card?.closest("details");
+        if (details) details.open = true;
         focusAndScroll(card ?? tabs.get("ecosystem"));
         break;
       }

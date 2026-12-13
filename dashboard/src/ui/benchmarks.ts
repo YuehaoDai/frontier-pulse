@@ -384,6 +384,22 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
 
     function renderMatrix() {
       const ordered = sort ? [...visibleRows].sort((a, b) => withinMatrix(a, b, sort!)) : visibleRows;
+      if (!ordered.length && ranked.length) {
+        const clear = action("清除筛选", () => {
+          choice.search = "";
+          matrixSearch.value = "";
+          if (choice.brand) filterBrand(null);
+          else {
+            updateVisibleRows();
+            renderMatrix();
+          }
+          matrixSearch.focus();
+        }, { class: "text-action", "data-clear-matrix-search": true });
+        tableBody.replaceChildren(
+          html("tr", { class: "matrix-empty" }, html("td", { colspan: 6 }, empty("没有匹配的对比运行", clear))),
+        );
+        return;
+      }
       tableBody.replaceChildren(...ordered.map(({ run }) => rows.get(run.subject_id)!.row));
     }
 

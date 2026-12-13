@@ -247,6 +247,9 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
       }
     }
 
+    for (const item of entries) {
+      item.haystack = [item.title, item.meta, item.badge, item.section, item.haystack].join(" ").toLocaleLowerCase();
+    }
     cachedSignature = signature;
     cachedEntries = entries;
     return entries;
@@ -365,6 +368,16 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     } else if (event.key === "Enter") {
       event.preventDefault();
       choose(activeIndex);
+    }
+  });
+  sheet.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    if (event.shiftKey && document.activeElement === input) {
+      event.preventDefault();
+      closeButton.focus();
+    } else if (!event.shiftKey && document.activeElement === closeButton) {
+      event.preventDefault();
+      input.focus();
     }
   });
   backdrop.addEventListener("click", (event) => {

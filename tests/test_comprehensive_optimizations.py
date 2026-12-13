@@ -35,17 +35,17 @@ from frontier_pulse.storage.sqlite_store import SQLiteStore
             "qwen4-max",
             "qwen3.8-flash",
         ),
-        ("https://api.openai.com/v1", "gpt-6.2-astra", "gpt-6.2-sol"),
+        ("https://api.openai.com/v1", "gpt-6.3-astra", "gpt-6.1-terra"),
         ("https://api.anthropic.com/v1", "claude-fable-5-2", "claude-haiku-5-5"),
         (
             "https://generativelanguage.googleapis.com/v1beta/openai",
             "gemini-4-neon",
-            "gemini-4-carbon",
+            "gemini-4-hydrogen",
         ),
         (
             "https://openrouter.ai/api/v1",
             "anthropic/claude-fable-5.2",
-            "google/gemini-4-carbon",
+            "google/gemini-4-hydrogen",
         ),
         ("https://api.deepseek.com/v1", "deepseek-v4-pro", "deepseek-v4.1-flash"),
         ("https://api.moonshot.cn/v1", "kimi-k3.1-pro", "kimi-k2.5"),
@@ -72,6 +72,8 @@ def test_configured_llm_selects_provider_flagship_and_fallbacks(
     with configured_llm(True) as fast_llm:
         assert fast_llm is not None
         assert fast_llm.model == expected_filter
+        assert expected_filter not in fast_llm.fallback_models
+        assert len(fast_llm.fallback_models) >= 1
 
     monkeypatch.setenv("LLM_FALLBACK_MODELS", "none")
     with configured_llm(True) as no_fallback:
@@ -88,6 +90,15 @@ def test_configured_llm_selects_provider_flagship_and_fallbacks(
             {"keep_ids": ["b"]},
         ),
         ("Here is the JSON:\n{\"keep_ids\":[\"c\"]}\nDone.", {"keep_ids": ["c"]}),
+        (
+            "```text\nnot-json {draft}\n```\n"
+            "Note {x} before fence:\n```json\n{\"keep_ids\":[\"d\"]}\n```",
+            {"keep_ids": ["d"]},
+        ),
+        (
+            "[1, 2, 3]\n{\"keep_ids\":[\"e\"]}\n<think>unclosed trailing thought",
+            {"keep_ids": ["e"]},
+        ),
     ],
 )
 def test_extract_json_text_handles_thinking_traces_and_code_fences(raw, expected):
@@ -239,6 +250,49 @@ def test_dashscope_400_retries_with_enable_thinking_disabled():
     assert seen_payloads[1]["enable_thinking"] is False
 
 
+def test_openai_max_completion_tokens_and_large_thinking_payload():
+    openai_payloads = []
+
+    def openai_respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        openai_payloads.append(body)
+        if "max_completion_tokens" in body:
+            return httpx.Response(400, json={"error": "legacy model requires max_tokens"})
+        long_thought = "<think>" + ("reasoning " * 8000) + "</think>\n{\"ok\": true}"
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": long_thought}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(openai_respond)) as client:
+        llm = LLM(client, "https://api.openai.com/v1", "fixture", "gpt-6.3-astra")
+        out = llm.complete("Output JSON", {}, filter_stage=False, max_tokens=512)
+        assert json.loads(out) == {"ok": True}
+    assert len(openai_payloads) == 2
+    assert openai_payloads[0]["max_completion_tokens"] == 512
+    assert "max_tokens" not in openai_payloads[0]
+    assert openai_payloads[1]["max_tokens"] == 512
+    assert "max_completion_tokens" not in openai_payloads[1]
+
+    proxy_payloads = []
+
+    def proxy_respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        proxy_payloads.append(body)
+        if "max_tokens" in body:
+            return httpx.Response(400, json={"error": "use max_completion_tokens"})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": "{\"ok\": 2}"}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(proxy_respond)) as client:
+        proxy_llm = LLM(client, "https://llm.example.org/v1", "fixture", "gpt-6.3-astra")
+        out2 = proxy_llm.complete("Output JSON", {}, filter_stage=False, max_tokens=256)
+        assert json.loads(out2) == {"ok": 2}
+    assert len(proxy_payloads) == 2
+    assert proxy_payloads[0]["max_tokens"] == 256
+    assert proxy_payloads[1]["max_completion_tokens"] == 256
+
+
 def test_normalize_executive_summary_heals_minor_punctuation_and_rejects_noise():
     assert (
         _normalize_executive_summary("第一句说明技术变化。第二句给出核验建议")
@@ -387,3 +441,103 @@ def test_parallel_extension_collection_fetches_skills_audits_once():
     assert tuple(row.source_id for row in results) == SOURCE_IDS
     assert all(row.status == "ok" for row in results)
     assert audit_calls == 1
+
+
+def test_smol_ai_news_supports_redesigned_news_issue_articles():
+    from frontier_pulse.collectors.ecosystem.discovery import collect_discovery
+
+    cfg = load_config()
+    source = next(row for row in cfg.sources.sources if row.id == "smol_ai_news")
+    edition = "https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "news.smol.ai":
+            return httpx.Response(302, headers={"location": "https://latent.space/news/"})
+        if str(request.url) == "https://latent.space/news/":
+            return httpx.Response(
+                200,
+                text=(
+                    '<article class="news-issue">'
+                    '<time datetime="2026-11-28T04:30:34.000Z">Nov 28</time>'
+                    '<div class="issue-copy"><h2>'
+                    '<a href="/p/ainews-template-substack-style-c0d3c3f9f64c1b07/">'
+                    "GPT-6.3 Astra release notes and benchmarks</a></h2></div>"
+                    '<div class="post-meta"><span>40 min read</span></div>'
+                    "</article>"
+                ),
+            )
+        if str(request.url) == edition:
+            return httpx.Response(
+                200,
+                text='<main><a href="https://github.com/MiniMax-AI/MFlashKV">MFlashKV</a></main>',
+            )
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(respond), follow_redirects=True) as client:
+        rows = collect_discovery(source, NOW, client, [], frozenset())
+
+    assert any(
+        row.url == edition and row.evidence.published_at == "2026-11-28T04:30:34Z"
+        for row in rows
+    )
+    assert any(row.repository == "minimax-ai/mflashkv" for row in rows)
+
+
+def test_terminal_bench_parses_top_level_flight_records_and_chunk_refs():
+    from frontier_pulse.collectors.benchmarks.adapters import terminal_bench
+
+    class StaticFetch:
+        def __init__(self, html: str) -> None:
+            self._html = html
+
+        def get(self, url: str):
+            return httpx.Response(200, text=self._html, request=httpx.Request("GET", url))
+
+    leaderboard_obj = {
+        "id": "947c0b13-1d0f-43e0-bd7b-7e5d8c16187a",
+        "name": "4-1-0",
+        "title": "Terminal-Bench 4.1",
+    }
+    row_obj = {
+        "id": "9ab09ca7",
+        "leaderboard_id": "947c0b13-1d0f-43e0-bd7b-7e5d8c16187a",
+        "rank": 1,
+        "status": "display",
+        "metadata": {
+            "date": "2026-11-17",
+            "agent_display": {"label": "GitHub Copilot"},
+            "model_display": {"label": "Copilot Fusion"},
+            "reasoning_effort": "max",
+        },
+        "metrics": {
+            "accuracy": 71.21,
+            "n_trials": 330,
+            "total_cost_usd": 1980.0,
+            "total_tokens": 11000,
+            "output_tokens": 1000,
+            "cached_input_tokens": 9000,
+            "avg_trial_duration_sec": 4233.6,
+        },
+    }
+    direct_flight = (
+        f"28:{json.dumps({'leaderboard': leaderboard_obj, 'rows': [row_obj]})}\n"
+    )
+    direct_html = (
+        f"<script>self.__next_f.push({json.dumps([1, direct_flight])})</script>"
+    )
+    board = terminal_bench(StaticFetch(direct_html), "https://www.tbench.ai/")
+    assert board.version == "4.1.0"
+    assert len(board.rows) == 1
+    assert board.rows[0].model_name == "Copilot Fusion"
+    assert board.rows[0].harness_name == "GitHub Copilot"
+    assert board.rows[0].score == 71.21
+
+    # Also verify Flight chunk reference resolution when rows is serialized as "$29".
+    ref_flight = (
+        f"28:{json.dumps({'leaderboard': leaderboard_obj, 'rows': '$29'})}\n"
+        f"29:{json.dumps([row_obj])}\n"
+    )
+    ref_html = f"<script>self.__next_f.push({json.dumps([1, ref_flight])})</script>"
+    ref_board = terminal_bench(StaticFetch(ref_html), "https://www.tbench.ai/")
+    assert ref_board.version == "4.1.0"
+    assert len(ref_board.rows) == 1

@@ -116,9 +116,11 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
     const input = element<HTMLInputElement>("#quick-search-input");
     expect(document.activeElement).toBe(input);
 
-    input.value = "mcp-tool";
+    input.value = "Benchmark Lab";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    // Should match the MCP extension card.
+    expect(modal.querySelectorAll("[data-quick-index]").length).toBeGreaterThan(0);
+
+    // Should also match the MCP extension card.
     input.value = "Fixture MCP";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     expect(modal.querySelectorAll("[data-quick-index]").length).toBeGreaterThan(0);
@@ -132,9 +134,15 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
     extSearch.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
     expect(modal.hidden).toBe(true);
 
-    // Ctrl+K toggles quick search even from inside an input, and Escape closes it.
+    // Ctrl+K toggles quick search even from inside an input, traps Tab focus inside the modal, and Escape closes it.
     extSearch.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
     expect(modal.hidden).toBe(false);
+    const closeBtn = element<HTMLButtonElement>("[data-quick-close]");
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(closeBtn);
+    closeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(input);
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(modal.hidden).toBe(true);
   });
@@ -189,6 +197,15 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
       .map((row) => row.dataset.rankingId);
     expect(visibleIds).toEqual(["pair-d"]);
     expect(element("[data-matrix-count]").textContent).toBe("1 / 5 条");
+
+    // Zero-match search shows an explicit empty state with a clear-filter recovery action.
+    matrixSearch.value = "no-such-model-xyz";
+    matrixSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(visible().querySelectorAll("[data-ranking-id]")).toHaveLength(0);
+    expect(visible().textContent).toContain("没有匹配的对比运行");
+    element("[data-clear-matrix-search]").click();
+    expect(matrixSearch.value).toBe("");
+    expect(visible().querySelectorAll("[data-ranking-id]")).toHaveLength(5);
   });
 
   it("filters extensions by security status and filters Tool Radar by instant search", async () => {

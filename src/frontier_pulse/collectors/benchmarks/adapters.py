@@ -2,6 +2,7 @@
 
 import json
 import re
+from itertools import chain
 from urllib.parse import urljoin, urlsplit
 
 from .http import Fetch, public_url
@@ -11,6 +12,7 @@ from .parsing import (
     Markup,
     ParseError,
     effort_and_variant,
+    flight_records,
     fraction_as_percent,
     json_properties,
     list_property,
@@ -194,15 +196,25 @@ def cognition_frontiercode(fetch: Fetch, url: str) -> Board:
     return Board(board_version, public_url(response.url), rows)
 
 
+def _resolve_flight_ref(value: object, records: dict[str, object]) -> object:
+    if isinstance(value, str) and value.startswith("$"):
+        ref_id = value.removeprefix("$L").removeprefix("$")
+        if ref_id in records:
+            return records[ref_id]
+    return value
+
+
 def _terminal_payload(payload: str) -> tuple[str, dict, list]:
-    for value in json_properties(payload, "data"):
-        data = obj(value)
-        board = obj(data.get("leaderboard"))
+    records = flight_records(payload)
+    for value in chain(json_properties(payload, "data"), records.values()):
+        data = obj(_resolve_flight_ref(value, records))
+        board = obj(_resolve_flight_ref(data.get("leaderboard"), records))
         title = text(board.get("title")) or ""
         if re.fullmatch(r"Terminal-Bench\s+" + _DOTTED_VERSION, title, re.I):
             name = (text(board.get("name")) or "").replace("-", ".")
-            if re.fullmatch(_DOTTED_VERSION, name) and isinstance(data.get("rows"), list):
-                return name, board, data["rows"]
+            rows = _resolve_flight_ref(data.get("rows"), records)
+            if re.fullmatch(_DOTTED_VERSION, name) and isinstance(rows, list):
+                return name, board, rows
     raise ParseError("Terminal-Bench leaderboard and version are missing from Flight data")
 
 

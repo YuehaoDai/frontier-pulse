@@ -26,7 +26,10 @@ _DEFAULT_MAX_RETRIES = 2
 _RETRY_STATUS = frozenset({408, 429, 500, 502, 503, 504, 529})
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh", "max"})
 _THINK_BLOCK = re.compile(r"<think\b[^>]*>.*?</think>", re.I | re.S)
-_CODE_FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.I | re.S)
+_UNCLOSED_THINK = re.compile(r"<think\b[^>]*>.*\Z", re.I | re.S)
+_CODE_FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.I | re.S)
+_MAX_RAW_RESPONSE_CHARS = 512_000
+_MAX_JSON_CHARS = 64_000
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ class ProviderModelProfile:
     filter_model: str
     fallback_models: tuple[str, ...] = ()
     disable_thinking_param: bool = False
+    use_max_completion_tokens: bool = False
 
 
 PROVIDER_PROFILES: dict[str, ProviderModelProfile] = {
@@ -50,9 +54,10 @@ PROVIDER_PROFILES: dict[str, ProviderModelProfile] = {
         disable_thinking_param=True,
     ),
     "api.openai.com": ProviderModelProfile(
-        stage2_model="gpt-6.2-astra",
-        filter_model="gpt-6.2-sol",
-        fallback_models=("gpt-6-astra", "gpt-6.1-sol"),
+        stage2_model="gpt-6.3-astra",
+        filter_model="gpt-6.1-terra",
+        fallback_models=("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra"),
+        use_max_completion_tokens=True,
     ),
     "api.anthropic.com": ProviderModelProfile(
         stage2_model="claude-fable-5-2",
@@ -61,13 +66,14 @@ PROVIDER_PROFILES: dict[str, ProviderModelProfile] = {
     ),
     "generativelanguage.googleapis.com": ProviderModelProfile(
         stage2_model="gemini-4-neon",
-        filter_model="gemini-4-carbon",
-        fallback_models=("gemini-4-carbon",),
+        filter_model="gemini-4-hydrogen",
+        fallback_models=("gemini-4-carbon", "gemini-4-hydrogen"),
     ),
     "openrouter.ai": ProviderModelProfile(
         stage2_model="anthropic/claude-fable-5.2",
-        filter_model="google/gemini-4-carbon",
+        filter_model="google/gemini-4-hydrogen",
         fallback_models=(
+            "openai/gpt-6.3-astra",
             "google/gemini-4-neon",
             "openai/gpt-6.2-astra",
             "qwen/qwen4-max",
@@ -123,26 +129,41 @@ def provider_profile(base_url: str) -> ProviderModelProfile | None:
     return None
 
 
+def _extract_first_json_object(text: str) -> str | None:
+    decoder = json.JSONDecoder()
+    offset = 0
+    while (start := text.find("{", offset)) >= 0:
+        try:
+            parsed, end = decoder.raw_decode(text, start)
+        except ValueError:
+            offset = start + 1
+            continue
+        if isinstance(parsed, dict):
+            return text[start:end]
+        offset = start + 1
+    return None
+
+
 def extract_json_text(raw: str) -> str:
     text = raw.strip()
     if not text:
         return text
     if text.startswith("{"):
         try:
-            json.loads(text)
-            return text
+            if isinstance(json.loads(text), dict):
+                return text
         except ValueError:
             pass
-    cleaned = _THINK_BLOCK.sub("", text).strip()
-    if match := _CODE_FENCE.match(cleaned):
-        cleaned = match[1].strip()
-    start = cleaned.find("{")
-    if start >= 0:
-        try:
-            _, end = json.JSONDecoder().raw_decode(cleaned, start)
-            return cleaned[start:end]
-        except ValueError:
-            pass
+    cleaned = _THINK_BLOCK.sub("", text)
+    cleaned = _UNCLOSED_THINK.sub("", cleaned).strip()
+    if not cleaned:
+        return ""
+    for fence in _CODE_FENCE.finditer(cleaned):
+        fenced = fence[1].strip()
+        if found := _extract_first_json_object(fenced):
+            return found
+    if found := _extract_first_json_object(cleaned):
+        return found
     return cleaned
 
 
@@ -201,6 +222,7 @@ class LLM:
         json_mode: bool = True,
         disable_thinking: bool = False,
         include_effort: bool = True,
+        use_max_completion_tokens: bool = False,
     ) -> bytes:
         body: dict[str, object] = {
             "model": model_name,
@@ -212,7 +234,8 @@ class LLM:
         if json_mode:
             body["response_format"] = {"type": "json_object"}
         if max_tokens is not None:
-            body["max_tokens"] = max_tokens
+            token_key = "max_completion_tokens" if use_max_completion_tokens else "max_tokens"
+            body[token_key] = max_tokens
         if include_effort and self.reasoning_effort in _REASONING_EFFORTS:
             body["reasoning_effort"] = self.reasoning_effort
         if disable_thinking:
@@ -242,22 +265,36 @@ class LLM:
         max_tokens: int | None,
     ) -> tuple[str, object]:
         profile = provider_profile(self.base_url)
-        payload = self._build_payload(model_name, instruction, data, max_tokens=max_tokens)
+        completion_tokens = bool(profile and profile.use_max_completion_tokens)
+        payload = self._build_payload(
+            model_name,
+            instruction,
+            data,
+            max_tokens=max_tokens,
+            use_max_completion_tokens=completion_tokens,
+        )
         try:
             response = self._send_with_retry(endpoint, payload)
         except InferenceHTTPError as error:
-            if error.status_code in {400, 422} and (
-                (profile is not None and profile.disable_thinking_param)
-                or self.reasoning_effort is not None
-            ):
+            disable_thinking = bool(profile and profile.disable_thinking_param)
+            toggle_token_key = (
+                max_tokens is not None and not disable_thinking and self.reasoning_effort is None
+            )
+            needs_compat = (
+                disable_thinking or self.reasoning_effort is not None or toggle_token_key
+            )
+            if error.status_code in {400, 422} and needs_compat:
                 compat_payload = self._build_payload(
                     model_name,
                     instruction,
                     data,
                     max_tokens=max_tokens,
                     json_mode=True,
-                    disable_thinking=bool(profile and profile.disable_thinking_param),
+                    disable_thinking=disable_thinking,
                     include_effort=False,
+                    use_max_completion_tokens=(
+                        (not completion_tokens) if toggle_token_key else completion_tokens
+                    ),
                 )
                 response = self._send_with_retry(endpoint, compat_payload)
             else:
@@ -265,9 +302,11 @@ class LLM:
         try:
             body = response.json()
             content = _message_text(body["choices"][0]["message"])
-            if isinstance(content, str) and len(content) <= 64000:
-                cleaned = redact_inference_secrets(extract_json_text(content), self.api_key)
-                return cleaned, body.get("usage")
+            if isinstance(content, str) and len(content) <= _MAX_RAW_RESPONSE_CHARS:
+                extracted = extract_json_text(content)
+                if extracted and len(extracted) <= _MAX_JSON_CHARS:
+                    cleaned = redact_inference_secrets(extracted, self.api_key)
+                    return cleaned, body.get("usage")
         except (ValueError, KeyError, IndexError, TypeError, RecursionError):
             pass
         raise ValueError("invalid LLM JSON response")
@@ -335,7 +374,8 @@ def _parse_fallbacks(
         items = (part.strip() for part in cleaned.split(","))
         return tuple(dict.fromkeys(item for item in items if item and item != primary))
     if profile is not None:
-        return tuple(item for item in profile.fallback_models if item != primary)
+        pool = (*profile.fallback_models, profile.stage2_model, profile.filter_model)
+        return tuple(dict.fromkeys(item for item in pool if item and item != primary))
     return ()
 
 

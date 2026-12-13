@@ -403,7 +403,11 @@ def _news(source: Source, at: datetime, client, excluded: frozenset[str]) -> tup
     response = fetch(client, str(source.url))
     rows = {}
     for attrs, text in _ARTICLES.findall(response.body.decode("utf-8", errors="replace")):
-        if "post-card" not in attrs:
+        if (
+            "post-card" not in attrs
+            and "news-issue" not in attrs
+            and "/p/ainews-" not in text
+        ):
             continue
         card = Card(text)
         for href, title in card.links:

@@ -317,8 +317,9 @@
 .table td.num { white-space: nowrap; }
 .cell-label { display: none; }
 .matrix-table { min-width: 650px; font-size: 13px; }
-.matrix-table tbody tr:hover, .matrix-table tbody tr[data-selected="true"] { background: var(--lab-selection); }
-.matrix-table tbody tr { cursor: pointer; }
+.matrix-table tbody tr:not(.matrix-empty):hover, .matrix-table tbody tr[data-selected="true"] { background: var(--lab-selection); }
+.matrix-table tbody tr:not(.matrix-empty) { cursor: pointer; }
+.matrix-table tbody tr.matrix-empty td { padding: 14px 10px; }
 .matrix-table th:nth-child(3) { min-width: 130px; }
 .matrix-sort { display: inline-flex; align-items: center; gap: 2px; min-height: 26px; text-align: left; font-weight: 600; }
 .matrix-sort .icon { width: 14px; height: 14px; }

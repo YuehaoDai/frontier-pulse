@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from ..collectors.benchmarks import BenchmarkEntry, SourceFetchResult
+from . import sqlite_ro_uri
 
 _SCHEMA_VERSION = 1
 _SCHEMA = (
@@ -208,22 +209,45 @@ def _attempt_rows(
 class SQLiteStore:
     def __init__(self, path: Path) -> None:
         self.path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connection(write=True) as connection:
-            version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version == 0:
-                for statement in _SCHEMA:
-                    connection.execute(statement)
-                connection.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
-            elif version != _SCHEMA_VERSION:
-                raise ValueError(f"unsupported benchmark database schema version {version}")
+
+    @staticmethod
+    def _verify_version(connection: sqlite3.Connection, *, initialize: bool) -> bool:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0:
+            if not initialize:
+                return bool(
+                    connection.execute(
+                        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='runs'"
+                    ).fetchone()
+                )
+            for statement in _SCHEMA:
+                connection.execute(statement)
+            connection.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+            return True
+        if version != _SCHEMA_VERSION:
+            raise ValueError(f"unsupported benchmark database schema version {version}")
+        return True
 
     @contextmanager
-    def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self.path, timeout=15)) as connection, connection:
+    def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection | None]:
+        if not write:
+            if not self.path.is_file():
+                yield None
+                return
+            with closing(
+                sqlite3.connect(sqlite_ro_uri(self.path), uri=True, timeout=30)
+            ) as connection:
+                connection.row_factory = sqlite3.Row
+                has_tables = self._verify_version(connection, initialize=False)
+                yield connection if has_tables else None
+            return
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path, timeout=30)) as connection, connection:
             connection.row_factory = sqlite3.Row
             connection.execute("PRAGMA foreign_keys = ON")
-            connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            connection.execute("BEGIN IMMEDIATE")
+            self._verify_version(connection, initialize=True)
             yield connection
 
     def record_run(
@@ -243,6 +267,7 @@ class SQLiteStore:
         timestamp = _timestamp(observed_at)
         run_id = _run_id(domain, timestamp, attempts)
         with self._connection(write=True) as connection:
+            assert connection is not None
             inserted = connection.execute(
                 "INSERT INTO runs VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
                 (run_id, domain, timestamp),
@@ -281,11 +306,15 @@ class SQLiteStore:
         board_version: str | None = None,
     ) -> SourceFetchResult | None:
         with self._connection() as connection:
+            if connection is None:
+                return None
             rows = _attempt_rows(connection, domain, source_id, board_version=board_version)
             return _result(connection, rows[0]) if rows else None
 
     def latest_time(self, domain: str) -> datetime | None:
         with self._connection() as connection:
+            if connection is None:
+                return None
             value = connection.execute(
                 "SELECT MAX(observed_at) FROM runs WHERE domain = ?",
                 (domain,),
@@ -303,6 +332,8 @@ class SQLiteStore:
         board_version: str | None = None,
     ) -> SourceFetchResult | None:
         with self._connection() as connection:
+            if connection is None:
+                return None
             rows = _attempt_rows(
                 connection,
                 domain,
@@ -314,6 +345,57 @@ class SQLiteStore:
             )
             return _result(connection, rows[0]) if rows else None
 
+    def source_histories(
+        self,
+        domain: str,
+        source_ids: Sequence[str],
+        at: datetime,
+        *,
+        include_fallback_success: bool = False,
+    ) -> tuple[dict[str, SourceFetchResult], dict[str, SourceFetchResult]]:
+        if not source_ids:
+            return {}, {}
+        attempts: dict[str, SourceFetchResult] = {}
+        successes: dict[str, SourceFetchResult] = {}
+        with self._connection() as connection:
+            if connection is None:
+                return attempts, successes
+            for source_id in source_ids:
+                rows = _attempt_rows(connection, domain, source_id, at=at)
+                if not rows:
+                    continue
+                attempt = _result(connection, rows[0])
+                attempts[source_id] = attempt
+                if include_fallback_success:
+                    if attempt.status == "ok":
+                        successes[source_id] = attempt
+                    else:
+                        ok_rows = _attempt_rows(
+                            connection, domain, source_id, at=at, successful=True
+                        )
+                        if ok_rows:
+                            successes[source_id] = _result(connection, ok_rows[0])
+        return attempts, successes
+
+    def previous_histories(
+        self,
+        domain: str,
+        targets: Sequence[tuple[str, datetime]],
+    ) -> dict[str, SourceFetchResult]:
+        if not targets:
+            return {}
+        found: dict[str, SourceFetchResult] = {}
+        with self._connection() as connection:
+            if connection is None:
+                return found
+            for source_id, at in targets:
+                rows = _attempt_rows(
+                    connection, domain, source_id, at=at, before=True, successful=True
+                )
+                if rows:
+                    found[source_id] = _result(connection, rows[0])
+        return found
+
     def successful_snapshots(
         self,
         domain: str,
@@ -321,6 +403,8 @@ class SQLiteStore:
         board_version: str,
     ) -> tuple[SourceFetchResult | None, SourceFetchResult | None]:
         with self._connection() as connection:
+            if connection is None:
+                return None, None
             rows = _attempt_rows(
                 connection,
                 domain,
@@ -338,12 +422,13 @@ class SQLiteStore:
     def read_run(self, run_id: str | None = None) -> BenchmarkRun | None:
         """Read a coherent batch and its valid history in one SQLite read transaction."""
         with self._connection() as connection:
-            return self._read_run(connection, run_id)
+            return self._read_run(connection, run_id) if connection is not None else None
 
     @contextmanager
     def publication(self, run_id: str | None = None) -> Iterator[BenchmarkRun | None]:
         """Serialize report publication for processes sharing this database."""
         with self._connection(write=True) as connection:
+            assert connection is not None
             yield self._read_run(connection, run_id)
 
     @staticmethod

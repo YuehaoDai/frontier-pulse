@@ -4,7 +4,7 @@ import type { Extension, ExtensionRanking, Extensions } from "../data/module-sch
 import { categoryFilters, categoryKey, categoryLabel, categoryLabels, extensionTypes } from "../taxonomy.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
 import type { ViewContext } from "./context.ts";
-import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, summarize, timestamp, toggleGroup } from "./dom.ts";
+import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, matchesTokens, queryTokens, summarize, timestamp, toggleGroup } from "./dom.ts";
 
 const rankingLabels = { established: "热门扩展", rising: "本周黑马" } as const;
 const metricLabels = { stars: "星标", installs: "安装", downloads: "下载" };
@@ -20,12 +20,13 @@ export type ExtensionFilters = {
   ranking: ExtensionRanking["kind"];
   type: string;
   category: string;
+  security: string;
   search: string;
   page: number;
   target: string | null;
 };
 export const extensionFilters = (): ExtensionFilters => ({
-  ranking: "established", type: "all", category: "all", search: "", page: 1, target: null,
+  ranking: "established", type: "all", category: "all", security: "all", search: "", page: 1, target: null,
 });
 
 type Listing = { item: Extension; value: string | null; metric: string; rank: number | null;
@@ -135,6 +136,22 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
   const ids = snapshot?.extensions.flatMap((item) => item.category_ids) ?? [];
   const choices = categoryFilters(labels, ids, "全部赛道");
   if (snapshot && !Object.hasOwn(choices, filter.category)) filter.category = "all";
+  const securityChoices = {
+    all: "全部状态",
+    reviewed: "已复核",
+    needs_review: "待复核",
+    unreviewed: "未审计",
+    blocked: "已阻止",
+  };
+  if (!Object.hasOwn(securityChoices, filter.security)) filter.security = "all";
+  const searchIndex = new Map(
+    (snapshot?.extensions ?? []).map((item) => [
+      item.id,
+      [item.name, item.publisher, item.summary, extensionTypes[item.type],
+        ...item.category_ids, ...item.category_ids.map((id) => categoryLabel(labels, id))]
+        .join(" ").toLocaleLowerCase(),
+    ]),
+  );
 
   const search = html("input", { id: "extension-search", type: "search", placeholder: "搜索扩展名称、发布者或用途",
     "aria-label": "搜索扩展" });
@@ -173,10 +190,16 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     filter.category = value;
     resetPage();
   });
+  const securityFilter = toggleGroup("安全复核状态", "extension-security", securityChoices, filter.security, (value) => {
+    filter.security = value;
+    resetPage();
+  });
   search.addEventListener("input", () => { filter.search = search.value; resetPage(); });
 
   const bar = html("div", { class: "filters", "aria-label": "扩展筛选" },
-    html("div", { class: "filter-line" }, ranking.group),
+    html("div", { class: "filter-line" }, ranking.group,
+      html("div", { class: "filter-pair" },
+        html("span", { class: "filter-label", "aria-hidden": "true" }, "安全"), securityFilter.group)),
     html("div", { class: "filter-line" }, html("span", { class: "filter-label", "aria-hidden": "true" }, "形态"), type.group,
       html("label", { class: "control searchbox" }, icon("search"), search)),
     html("div", { class: "filter-line" }, html("span", { class: "filter-label", "aria-hidden": "true" }, "赛道"), category.group));
@@ -186,13 +209,12 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
   function render() {
     title.textContent = rankingLabels[filter.ranking];
     if (!snapshot) return;
-    const query = filter.search.trim().toLocaleLowerCase();
+    const tokens = queryTokens(filter.search);
     const items = snapshot.extensions.filter((item) =>
       (filter.type === "all" || filter.type === item.type) &&
+      (filter.security === "all" || filter.security === item.security.status) &&
       (filter.category === "all" || item.category_ids.some((id) => categoryKey(labels, id) === filter.category)) &&
-      [item.name, item.publisher, item.summary, extensionTypes[item.type],
-        ...item.category_ids, ...item.category_ids.map((id) => categoryLabel(labels, id))]
-        .join(" ").toLocaleLowerCase().includes(query));
+      matchesTokens(searchIndex.get(item.id), tokens));
     count.textContent = items.length + " 项";
     pager.hidden = true;
     if (!snapshot.extensions.length) {
@@ -201,9 +223,10 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
     }
     if (!items.length) {
       list.replaceChildren(empty("没有匹配结果", action("清除筛选", () => {
-        Object.assign(filter, { type: "all", category: "all", search: "" });
+        Object.assign(filter, { type: "all", category: "all", security: "all", search: "" });
         type.select(filter.type);
         category.select(filter.category);
+        securityFilter.select(filter.security);
         search.value = "";
         resetPage();
         search.focus();

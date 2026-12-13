@@ -8,8 +8,10 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from ..decision.rubrics import DIGEST_RUBRIC, EXTENSION_RUBRIC
 from ..public_data import contains_email, redact_description_fields
-from ..publication.validate import PublishError, check_public, require
+from ..publication.validate import PublishError, check_public, require, validation_pass
+from . import sqlite_ro_uri
 from .decision_cache import audit_decision_cache
 
 _SQLITE_METADATA_TABLES = {"sqlite_sequence", "sqlite_stat1", "sqlite_stat4"}
@@ -34,6 +36,9 @@ _HISTORY = (
 _KEEP_DAYS = 10
 _EXTENSION_KEEP_DAYS = 9
 _ECOSYSTEM_KEEP_DAYS = 14
+_MAX_ECOSYSTEM_INTEL_EVALS = 200
+_MAX_DIGEST_EVALS = 24
+_MAX_DECISION_CACHE_PER_RUBRIC = 2000
 _LEGACY_DESCRIPTIONS = {
     "benchmark_entries": ("raw_metadata",),
     "source_runs": ("error",),
@@ -46,7 +51,7 @@ _LEGACY_DESCRIPTIONS = {
 }
 
 
-def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set[str]:
+def _audit_schema(connection: sqlite3.Connection) -> tuple[set[str], set[str]]:
     require(
         connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)],
         "invalid SQLite archive",
@@ -76,31 +81,41 @@ def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set
     stored_tables = {name for name, _, kind, _ in schema if kind == "table"}
     tables = stored_tables - _SQLITE_METADATA_TABLES
     require(tables <= _STATE_TABLES, "unexpected SQLite state table")
+    return stored_tables, tables
+
+
+def _audit_rows(connection: sqlite3.Connection, stored_tables: set[str]) -> None:
+    with validation_pass():
+        for table in sorted(stored_tables):
+            with closing(connection.execute(f"SELECT * FROM {table}")) as cursor:
+                columns = [column[0] for column in cursor.description]
+                check_public(dict.fromkeys(columns))
+                for row in cursor:
+                    require(
+                        not any(isinstance(value, str) and contains_email(value) for value in row),
+                        "email address is forbidden in SQLite state",
+                    )
+                    if table == "decision_cache":
+                        require(
+                            not any(isinstance(value, bytes) for value in row),
+                            "unexpected binary state value",
+                        )
+                    else:
+                        check_public(
+                            {
+                                column: _state_value(column, value)
+                                for column, value in zip(columns, row, strict=True)
+                            }
+                        )
+            if table == "decision_cache":
+                audit_decision_cache(connection)
+
+
+def _audit(connection: sqlite3.Connection, *, clean_legacy: bool = False) -> set[str]:
+    stored_tables, tables = _audit_schema(connection)
     if clean_legacy:
         _clean_legacy_descriptions(connection, tables)
-    for table in sorted(stored_tables):
-        with closing(connection.execute(f"SELECT * FROM {table}")) as cursor:
-            columns = [column[0] for column in cursor.description]
-            check_public(dict.fromkeys(columns))
-            for row in cursor:
-                require(
-                    not any(isinstance(value, str) and contains_email(value) for value in row),
-                    "email address is forbidden in SQLite state",
-                )
-                if table == "decision_cache":
-                    require(
-                        not any(isinstance(value, bytes) for value in row),
-                        "unexpected binary state value",
-                    )
-                else:
-                    check_public(
-                        {
-                            column: _state_value(column, value)
-                            for column, value in zip(columns, row, strict=True)
-                        }
-                    )
-        if table == "decision_cache":
-            audit_decision_cache(connection)
+    _audit_rows(connection, stored_tables)
     return tables
 
 
@@ -109,8 +124,13 @@ def _clean_legacy_descriptions(connection: sqlite3.Connection, tables: set[str])
         if table not in tables:
             continue
         for column in columns:
+            updates: list[tuple[str, int]] = []
             with closing(connection.execute(f"SELECT rowid, {column} FROM {table}")) as cursor:
                 for rowid, raw in cursor:
+                    if isinstance(raw, str) and (
+                        "@" not in raw and "%40" not in raw and "%40" not in raw.lower()
+                    ):
+                        continue
                     value = _state_value(column, raw)
                     cleaned = redact_description_fields(value, column.removesuffix("_json"))
                     if cleaned != value:
@@ -124,10 +144,12 @@ def _clean_legacy_descriptions(connection: sqlite3.Connection, tables: set[str])
                                 separators=(",", ":"),
                             )
                         )
-                        connection.execute(
-                            f"UPDATE {table} SET {column} = ? WHERE rowid = ?",
-                            (serialized, rowid),
-                        )
+                        updates.append((serialized, rowid))
+            if updates:
+                connection.executemany(
+                    f"UPDATE {table} SET {column} = ? WHERE rowid = ?",
+                    updates,
+                )
 
 
 def _state_value(column: str, value: object) -> object:
@@ -256,6 +278,100 @@ def _prune(connection: sqlite3.Connection, tables: set[str]) -> None:
         )
         connection.execute("DROP TABLE discarded")
 
+    if "ecosystem_observations" in tables:
+        has_eco_runs = "ecosystem_runs" in tables
+        domains = [
+            row[0]
+            for row in connection.execute(
+                "SELECT DISTINCT domain FROM ecosystem_observations ORDER BY domain"
+            )
+        ]
+        for domain in domains:
+            latest_obs = None
+            if has_eco_runs:
+                latest_obs = connection.execute(
+                    "SELECT MAX(observed_at) FROM ecosystem_runs WHERE domain = ?",
+                    (domain,),
+                ).fetchone()[0]
+            if latest_obs is None:
+                latest_obs = connection.execute(
+                    "SELECT MAX(updated_at) FROM ecosystem_observations WHERE domain = ?",
+                    (domain,),
+                ).fetchone()[0]
+            if latest_obs is not None:
+                obs_cutoff = (
+                    datetime.fromisoformat(latest_obs) - timedelta(days=_ECOSYSTEM_KEEP_DAYS)
+                ).isoformat(timespec="microseconds")
+                connection.execute(
+                    "DELETE FROM ecosystem_observations WHERE domain = ? AND updated_at < ?",
+                    (domain, obs_cutoff),
+                )
+
+    if "digest_evaluations" in tables:
+        connection.execute(
+            "DELETE FROM digest_evaluations WHERE evaluation_id GLOB 'jev-evaluation-[0-9a-f]*'"
+        )
+        connection.execute(
+            """
+            DELETE FROM digest_evaluations
+            WHERE evaluation_id LIKE 'ecosystem-intel-%'
+              AND rowid NOT IN (
+                  SELECT rowid FROM digest_evaluations
+                  WHERE evaluation_id LIKE 'ecosystem-intel-%'
+                  ORDER BY rowid DESC LIMIT ?
+              )
+            """,
+            (_MAX_ECOSYSTEM_INTEL_EVALS,),
+        )
+        connection.execute(
+            """
+            DELETE FROM digest_evaluations
+            WHERE evaluation_id NOT LIKE 'ecosystem-intel-%'
+              AND rowid NOT IN (
+                  SELECT rowid FROM digest_evaluations
+                  WHERE evaluation_id NOT LIKE 'ecosystem-intel-%'
+                  ORDER BY rowid DESC LIMIT ?
+              )
+            """,
+            (_MAX_DIGEST_EVALS,),
+        )
+
+    if "decision_cache" in tables:
+        connection.execute(
+            """
+            DELETE FROM decision_cache
+            WHERE (rubric_version LIKE 'm2-category-v%' AND rubric_version != ?)
+               OR (rubric_version LIKE 'm3-stage-one-v%' AND rubric_version != ?)
+            """,
+            (EXTENSION_RUBRIC, DIGEST_RUBRIC),
+        )
+        connection.execute(
+            """
+            DELETE FROM decision_cache
+            WHERE decision_hash IN (
+                SELECT decision_hash FROM (
+                    SELECT decision_hash,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY rubric_version, model
+                               ORDER BY decision_hash
+                           ) AS rank_in_partition
+                    FROM decision_cache
+                )
+                WHERE rank_in_partition > ?
+            )
+            """,
+            (_MAX_DECISION_CACHE_PER_RUBRIC,),
+        )
+
+
+def _check_archive_header(conn: sqlite3.Connection) -> None:
+    require(
+        conn.execute("PRAGMA freelist_count").fetchone() == (0,),
+        "SQLite archive contains free pages",
+    )
+    mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+    require(mode.lower() == "delete", "SQLite archive must use DELETE journal mode")
+
 
 def archive_state(database: Path, destination: Path) -> None:
     require(database.is_file(), "SQLite state is missing")
@@ -266,30 +382,31 @@ def archive_state(database: Path, destination: Path) -> None:
         staging = Path(directory)
         archive = staging / "archive.sqlite3"
         with (
-            closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as source,
-            closing(sqlite3.connect(staging / "prepared.sqlite3")) as prepared,
+            closing(
+                sqlite3.connect(sqlite_ro_uri(database), uri=True, timeout=30)
+            ) as source,
+            closing(sqlite3.connect(staging / "prepared.sqlite3", timeout=30)) as prepared,
         ):
             source.backup(prepared)
             prepared.execute("PRAGMA journal_mode = DELETE")
             prepared.execute("PRAGMA foreign_keys = ON")
             prepared.execute("PRAGMA secure_delete = ON")
             with prepared:
-                tables = _audit(prepared, clean_legacy=True)
+                stored_tables, tables = _audit_schema(prepared)
                 _prune(prepared, tables)
+                _clean_legacy_descriptions(prepared, tables)
+                _audit_rows(prepared, stored_tables)
             # A fresh file keeps its header independent of writes made during preparation.
             prepared.execute("VACUUM INTO ?", (str(archive),))
-        validate_state(archive)
+        with closing(sqlite3.connect(sqlite_ro_uri(archive), uri=True, timeout=30)) as check_conn:
+            _audit_schema(check_conn)
+            _check_archive_header(check_conn)
         os.replace(archive, destination)
 
 
 def validate_state(database: Path) -> None:
     """Validate a stage artifact in read-only mode, with no redaction or repair."""
     require(database.is_file(), "SQLite state is missing")
-    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+    with closing(sqlite3.connect(sqlite_ro_uri(database), uri=True, timeout=30)) as conn:
         _audit(conn)
-        require(
-            conn.execute("PRAGMA freelist_count").fetchone() == (0,),
-            "SQLite archive contains free pages",
-        )
-        mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
-        require(mode.lower() == "delete", "SQLite archive must use DELETE journal mode")
+        _check_archive_header(conn)

@@ -229,8 +229,16 @@ function pointName(run: BenchmarkRun) {
   return run.model?.name ?? run.harness?.name ?? runName(run);
 }
 
+export type ParetoPlotPrefs = {
+  scale?: AxisScale | null;
+  scope?: "curated" | "all" | null;
+  effort?: "best" | "levels" | null;
+  onChange?: (prefs: { scale: AxisScale; scope: "curated" | "all"; effort: "best" | "levels" }) => void;
+};
+
 export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sources: SourceHealth[],
-  selected: string | null, choose: (id: string) => void, inspect: Inspect = () => {}) {
+  selected: string | null, choose: (id: string) => void, inspect: Inspect = () => {},
+  prefs: ParetoPlotPrefs = {}) {
   const { points, front, frontier, missingCost, missingScore } = data;
   const hasLog = points.some(({ cost }) => cost > 0);
   const groups = reasoningGroups(board, points);
@@ -239,9 +247,12 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
   const ranks = new Map(rankRuns(board).map((row) => [row.run.subject_id, row]));
   const brands = new Map(points.map((run) => [run, runBrand(run)]));
   const highScores = [...points].sort((a, b) => comparePlotRuns(board, a, b));
-  let scale: AxisScale = hasLog ? "log" : "linear";
-  let scope = board.runs.length > curatedLimit ? "curated" : "all";
-  let effort = "best";
+  const defaultScale: AxisScale = hasLog ? "log" : "linear";
+  let scale: AxisScale = prefs.scale && (prefs.scale === "linear" || hasLog) ? prefs.scale : defaultScale;
+  const defaultScope: "curated" | "all" = board.runs.length > curatedLimit ? "curated" : "all";
+  let scope: "curated" | "all" = prefs.scope ?? defaultScope;
+  let effort: "best" | "levels" = prefs.effort ?? "best";
+  const emitPrefs = () => prefs.onChange?.({ scale, scope, effort });
   let brand: string | null = null;
   let current = selected;
   let locked: string | null = null;
@@ -291,23 +302,29 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
 
   const scopeControl = toggleGroup("显示范围", "plot-scope", { curated: "精选前沿", all: "全部 " + points.length + " 条" },
     scope, (value) => {
-      if (scope === value && (value !== "all" || effort === "levels" || !groups.length)) return;
-      scope = value;
+      const next = value === "all" ? "all" : "curated";
+      if (scope === next && (next !== "all" || effort === "levels" || !groups.length)) return;
+      scope = next;
       if (scope === "all" && groups.length) {
         effort = "levels";
         effortControl.select(effort);
       }
+      emitPrefs();
       rebuild();
     });
   const effortControl = toggleGroup("推理档位", "plot-effort", { best: "各模型最佳", levels: "全部档位轨迹" },
     effort, (value) => {
-      if (effort === value) return;
-      effort = value;
+      const next = value === "levels" ? "levels" : "best";
+      if (effort === next) return;
+      effort = next;
+      emitPrefs();
       rebuild(effort === "levels");
     });
   const scaleControl = toggleGroup("费用横轴", "cost-scale", { log: "对数", linear: "线性" }, scale, (value) => {
-    if (scale === value) return;
-    scale = value === "log" ? "log" : "linear";
+    const next = value === "log" ? "log" : "linear";
+    if (scale === next) return;
+    scale = next;
+    emitPrefs();
     layout(true);
   });
   const toolbar = html("div", { class: "plot-controls" },
@@ -329,15 +346,19 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
     toolbar, points.length ? wrap : empty(), legend, points.length ? statusBar : null);
 
   function visibleRuns() {
+    const pinnedIds = new Set([current, locked].filter((id): id is string => Boolean(id)));
     const candidates = highScores.filter((run) => (!brand || brands.get(run)!.id === brand) &&
-      (effort === "levels" || !alternative.has(run)));
+      (effort === "levels" || !alternative.has(run) || pinnedIds.has(run.subject_id)));
     if (scope === "all") return candidates;
 
     const retained = new Set(candidates.slice(0, curatedHighScores));
     const providers = new Set<string>();
     for (const run of candidates) {
       const id = brands.get(run)!.id;
-      if (front.has(run.subject_id) || (!id.startsWith("unlisted-") && !providers.has(id))) retained.add(run);
+      if (pinnedIds.has(run.subject_id) || front.has(run.subject_id) ||
+          (!id.startsWith("unlisted-") && !providers.has(id))) {
+        retained.add(run);
+      }
       providers.add(id);
     }
     if (effort === "levels") {
@@ -683,6 +704,10 @@ export function paretoPlot(board: Cohort, data: ReturnType<typeof pareto>, sourc
   function select(id: string | null) {
     current = id;
     if (locked !== id) locked = null;
+    if (measured && id && !plotted.has(id) && points.some((run) => run.subject_id === id &&
+        (!brand || brands.get(run)!.id === brand))) {
+      rebuild();
+    }
     for (const [key, { node }] of plotted) node.setAttribute("aria-pressed", String(key === id));
     paintLock();
   }
@@ -764,7 +789,11 @@ export function scoreBars(board: Cohort, selected: string | null, choose: Inspec
     const lowerFirst = sort === "cost" || lower;
     const ordered = entries.filter(({ brand }) => provider === null || provider === brand.id)
       .sort((a, b) => (lowerFirst ? a.value - b.value : b.value - a.value));
-    const visible = scope === "all" ? ordered : ordered.slice(0, limit);
+    let visible = scope === "all" ? ordered : ordered.slice(0, limit);
+    if (current && !visible.some(({ run }) => run.subject_id === current)) {
+      const extra = ordered.find(({ run }) => run.subject_id === current);
+      if (extra) visible = [...visible, extra];
+    }
     count.textContent = "显示 " + visible.length + " / " + ordered.length + " 条";
     noScores.hidden = visible.length > 0;
     const unit = sort === "score" ? board.metric.label : sort === "cost" ? costUnit(board) :
@@ -797,6 +826,9 @@ export function scoreBars(board: Cohort, selected: string | null, choose: Inspec
 
   const select = (id: string | null) => {
     current = id;
+    if (id && !rows.querySelector(`[data-bar-run="${CSS.escape ? CSS.escape(id) : id}"]`)) {
+      draw();
+    }
     for (const button of rows.querySelectorAll<HTMLElement>("[data-bar-run]")) {
       button.setAttribute("aria-pressed", String(button.dataset.barRun === id));
     }

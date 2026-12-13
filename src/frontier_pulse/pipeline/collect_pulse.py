@@ -148,6 +148,11 @@ def collect_pulse(
     excluded = blocked_hosts(config)
     benchmark_db = SQLiteStore(database)
     categories = config.taxonomy.extension_categories
+    def _collect_and_classify_extensions() -> tuple:
+        fetched = collect_extensions(config, extensions, observed_at=at)
+        cleaned = tuple(_catalog(row, excluded) for row in fetched)
+        return classify_extension_results(categories, cleaned, decision) if cleaned else ()
+
     with public_client(excluded, None) as http, ThreadPoolExecutor(max_workers=3) as pool:
         bench_task = pool.submit(
             collect_benchmarks,
@@ -156,11 +161,7 @@ def collect_pulse(
             client=http,
             allow_unsupported=True,
         )
-        ext_task = (
-            pool.submit(collect_extensions, config, extensions, observed_at=at)
-            if extensions
-            else None
-        )
+        ext_task = pool.submit(_collect_and_classify_extensions) if extensions else None
         eco_task = pool.submit(
             collect_ecosystem,
             config,
@@ -173,9 +174,8 @@ def collect_pulse(
             for result in bench:
                 check_public(result.model_dump(mode="json"))
             benchmark_db.record_run(config.domain, at, bench)
-        ext = tuple(_catalog(row, excluded) for row in (ext_task.result() if ext_task else ()))
+        ext = ext_task.result() if ext_task else ()
         if ext:
-            ext = classify_extension_results(categories, ext, decision)
             for result in ext:
                 check_public(result.model_dump(mode="json"))
             ExtensionStore(database).save(config.domain, categories, ext)

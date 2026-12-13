@@ -167,16 +167,18 @@ class Session:
         if uri not in _RESOURCES:
             raise RPCError(-32002, "Resource not found.")
         try:
-            document = self.snapshots.manifest()
-            if uri != "pulse://manifest":
-                entry = self.snapshots.domain(document)
-                document = self.snapshots.module(entry, _RESOURCES[uri])
+            if uri == "pulse://manifest":
+                text = self.snapshots.manifest_json()
+            else:
+                manifest = self.snapshots.manifest(readonly=True)
+                entry = self.snapshots.domain(manifest)
+                text = self.snapshots.module_json(entry, _RESOURCES[uri])
         except ReadError as error:
             raise RPCError(-32002, str(error), error.as_dict()) from None
         except RecursionError:
             error = invalid_snapshot()
             raise RPCError(-32002, str(error), error.as_dict()) from None
-        return {"contents": [{"uri": uri, "mimeType": _JSON, "text": _json(document)}]}
+        return {"contents": [{"uri": uri, "mimeType": _JSON, "text": text}]}
 
 
 def serve(session: Session, stdin: BinaryIO, stdout: BinaryIO) -> None:

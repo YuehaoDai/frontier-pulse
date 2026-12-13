@@ -10,6 +10,7 @@ from pathlib import Path
 
 from ..collectors.ecosystem import source_entries
 from ..collectors.ecosystem.models import SourceResult
+from ..collectors.ecosystem.sitemap import SITEMAP_WINDOW
 from ..collectors.extensions.models import ExtensionSourceResult
 from ..config import Cadence, FrontierConfig, ModuleName
 from ..config.models import Repository, Sitemap, Source
@@ -17,6 +18,7 @@ from ..decision import DecisionService, DecisionStats, configured_jev
 from ..decision.rubrics import DIGEST_RUBRIC
 from ..public_data import (
     clean_text,
+    compact_json_bytes,
     json_bytes,
     public_url,
     redact_description_fields,
@@ -25,6 +27,7 @@ from ..public_data import (
 )
 from ..publication.schema import MODULES, DigestFile, Issue, IssueCode, Manifest
 from ..publication.validate import (
+    SnapshotCache,
     alias_path,
     archive_path,
     check_archive,
@@ -37,6 +40,7 @@ from ..publication.validate import (
     require,
     snapshot_path,
     target,
+    validation_pass,
 )
 from ..storage.decision_cache import DecisionCache
 from ..storage.ecosystem_store import EcosystemStore
@@ -141,17 +145,32 @@ def _status(attempt) -> tuple[str, IssueCode | None]:
 def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
     selected = _Selected([], [], [], [], False)
     day = day_key(utc_time(at), timezone)
-    for source in sorted(sources, key=lambda row: row.id):
+    ordered_sources = sorted(sources, key=lambda row: row.id)
+    batch_attempts, batch_successes = (
+        store.source_histories(
+            domain, [row.id for row in ordered_sources], at, include_fallback_success=True
+        )
+        if hasattr(store, "source_histories")
+        else (None, None)
+    )
+    for source in ordered_sources:
         name, raw_url, cadence = _descriptor(source)
         url = public_url(raw_url)
         require(url is not None, "configured source does not have a public HTTPS URL")
-        attempt = store.source_history(domain, source.id, at)
-        status, code = _status(attempt)
-        success = (
-            attempt
-            if status == "ok"
-            else (store.source_history(domain, source.id, at, successful=True) if attempt else None)
+        attempt = (
+            batch_attempts.get(source.id)
+            if batch_attempts is not None
+            else store.source_history(domain, source.id, at)
         )
+        status, code = _status(attempt)
+        if status == "ok":
+            success = attempt
+        elif attempt is None:
+            success = None
+        elif batch_successes is not None:
+            success = batch_successes.get(source.id)
+        else:
+            success = store.source_history(domain, source.id, at, successful=True)
         selected.ids.append(source.id)
         selected.health.append(
             {
@@ -187,29 +206,57 @@ def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
     return selected
 
 
-def _previous_events(config, stores, at, selected, distance) -> set[str]:
+def _previous_events(
+    config,
+    stores,
+    at,
+    selected,
+    distance,
+    *,
+    sitemap_history: Sequence[SourceResult] | None = None,
+) -> set[str]:
+    if not selected.current:
+        return set()
     earliest = min((row.observed_at for row in selected.current), default=at)
     earlier = earliest - timedelta(microseconds=1)
-    rows = [
-        result
-        for source_id in selected.ids
-        if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
-        and earlier - result.observed_at <= timedelta(days=7)
-    ]
+    if hasattr(stores.ecosystem, "source_histories"):
+        attempts, _ = stores.ecosystem.source_histories(config.domain, selected.ids, earlier)
+        rows = [
+            result
+            for source_id in selected.ids
+            if (result := attempts.get(source_id)) is not None
+            and earlier - result.observed_at <= timedelta(days=7)
+        ]
+    else:
+        rows = [
+            result
+            for source_id in selected.ids
+            if (result := stores.ecosystem.source_history(config.domain, source_id, earlier))
+            and earlier - result.observed_at <= timedelta(days=7)
+        ]
+    if not rows:
+        return set()
     content = build_ecosystem(
         config,
         rows,
         simhash_distance=distance,
         as_of=earlier,
         store=stores.ecosystem,
+        sitemap_history=sitemap_history,
+        event_ids_only=True,
     )
-    return {row["id"] for row in content["events"]}
+    return content["event_ids"]
 
 
 def _score_digest_candidates(config, at, candidates, stores, llm, decision) -> dict:
     preferences = config.preferences
     rows = [row.model_dump(mode="json") for row in candidates]
-    llm_config = (llm.base_url, llm.model, llm.filter_model) if llm else None
+    if llm and llm.reasoning_effort:
+        llm_config = (llm.base_url, llm.model, llm.filter_model, llm.reasoning_effort)
+    elif llm:
+        llm_config = (llm.base_url, llm.model, llm.filter_model)
+    else:
+        llm_config = None
     if decision is not None:
         categories = config.taxonomy.ecosystem_categories
         # The revised shortlist invalidates batch results while Jev answers remain reusable.
@@ -393,29 +440,48 @@ def _digest(
     *,
     editorial_history: DigestHistory,
     preserved_same_day: _SameDayDigest | None = None,
+    sitemap_history: Sequence[SourceResult] | None = None,
 ) -> tuple[dict, set[str]]:
-    prev = {
-        row.source_id: previous
-        for row in selections["benchmarks"].current
-        if (
-            previous := stores.benchmarks.source_history(
-                config.domain,
-                row.source_id,
-                row.observed_at,
-                successful=True,
-                before=True,
-            )
+    if hasattr(stores.benchmarks, "previous_histories"):
+        prev = stores.benchmarks.previous_histories(
+            config.domain,
+            [(row.source_id, row.observed_at) for row in selections["benchmarks"].current],
         )
-    }
+    else:
+        prev = {
+            row.source_id: previous
+            for row in selections["benchmarks"].current
+            if (
+                previous := stores.benchmarks.source_history(
+                    config.domain,
+                    row.source_id,
+                    row.observed_at,
+                    successful=True,
+                    before=True,
+                )
+            )
+        }
     previous_benchmarks, _ = build_benchmarks(config, list(prev.values()))
     sources = {row.source_id for selection in selections.values() for row in selection.current}
     for row in selections["benchmarks"].current:
         if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
             sources.discard(row.source_id)
+    prev_events = (
+        _previous_events(
+            config,
+            stores,
+            at,
+            selections["ecosystem"],
+            distance,
+            sitemap_history=sitemap_history,
+        )
+        if selections["ecosystem"].current and contents["ecosystem"]["events"]
+        else set()
+    )
     candidates, alerts = build_candidates(
         contents,
         previous_benchmarks,
-        _previous_events(config, stores, at, selections["ecosystem"], distance),
+        prev_events,
         sources,
         at,
         fallback=False,
@@ -646,60 +712,91 @@ def _stage_file(root: Path, path: str, content: bytes) -> None:
 
 
 def _validate(root: Path, overlay: dict[str, bytes]) -> tuple[Manifest, dict[str, Manifest]]:
-    def read(path: str) -> bytes:
-        return overlay[path] if path in overlay else read_file(root, path)
+    bytes_cache: dict[str, bytes] = {}
+    snapshot_cache: SnapshotCache = {}
+    digest_cache: dict[str, DigestFile] = {}
+    pipeline_bytes_cache: dict[str, bytes] = {}
 
-    manifest = check_archive(read)
-    for domain in manifest.domains:
-        reference = domain.modules["digest"]
-        if reference.path is None:
-            require(domain.pipeline_path is None, "pipeline telemetry requires a digest")
-            continue
-        day = day_key(reference.generated_at, domain.timezone)
-        latest, dated = _digest_paths(domain.domain, manifest.default_domain, day)
-        markdown = read(latest)
-        check_markdown(markdown)
-        require(markdown == read(dated), "briefing archive differs from latest Markdown")
-        if domain.pipeline_path is not None:
-            digest = model(DigestFile, read_json(read(reference.path)))
-            expected_path = snapshot_path(domain.domain, day, digest.snapshot_id, "pipeline")
-            require(domain.pipeline_path == expected_path, "invalid pipeline snapshot path")
-            expected = json_bytes(build_pipeline(digest))
-            alias = _pipeline_alias(domain.domain, manifest.default_domain)
-            require(
-                read(expected_path) == expected and read(alias) == expected,
-                "pipeline telemetry differs from its digest",
-            )
-    domains = {entry.domain for entry in manifest.domains}
-    paths = {path for path in overlay if path.startswith("archives/")}
-    base = target(root, "archives")
-    if base.is_dir():
-        for child in base.iterdir():
-            if child.is_dir() or child.is_symlink():
-                require(child.name in domains, "unknown archive domain")
-                paths.update(archive_paths(root, child.name))
-    archives = {}
-    for path in sorted(paths):
-        require(path.split("/")[1] in domains, "unknown archive domain")
-        archived = check_daily_archive(read, path)
-        entry = archived.domains[0]
-        if entry.pipeline_path is not None:
-            digest_ref = entry.modules["digest"]
-            require(digest_ref.path is not None, "pipeline telemetry requires a digest")
-            digest = model(DigestFile, read_json(read(digest_ref.path)))
-            expected_path = snapshot_path(
-                entry.domain,
-                digest.snapshot_date,
-                digest.snapshot_id,
-                "pipeline",
-            )
-            require(entry.pipeline_path == expected_path, "invalid pipeline snapshot path")
-            require(
-                read(expected_path) == json_bytes(build_pipeline(digest)),
-                "pipeline telemetry differs from its digest",
-            )
-        archives[path] = archived
-    return manifest, archives
+    def read(path: str) -> bytes:
+        if path in overlay:
+            return overlay[path]
+        cached = bytes_cache.get(path)
+        if cached is None:
+            cached = read_file(root, path)
+            bytes_cache[path] = cached
+        return cached
+
+    def load_digest(path: str) -> DigestFile:
+        cached = digest_cache.get(path)
+        if cached is not None:
+            return cached
+        for (snap_path, _, _), snap in snapshot_cache.items():
+            if snap_path == path and isinstance(snap, DigestFile):
+                digest_cache[path] = snap
+                return snap
+        parsed = model(DigestFile, read_json(read(path)))
+        digest_cache[path] = parsed
+        return parsed
+
+    def expected_pipeline_bytes(path: str, digest: DigestFile) -> bytes:
+        cached = pipeline_bytes_cache.get(path)
+        if cached is None:
+            cached = json_bytes(build_pipeline(digest))
+            pipeline_bytes_cache[path] = cached
+        return cached
+
+    with validation_pass():
+        manifest = check_archive(read, snapshot_cache=snapshot_cache)
+        for domain in manifest.domains:
+            reference = domain.modules["digest"]
+            if reference.path is None:
+                require(domain.pipeline_path is None, "pipeline telemetry requires a digest")
+                continue
+            day = day_key(reference.generated_at, domain.timezone)
+            latest, dated = _digest_paths(domain.domain, manifest.default_domain, day)
+            markdown = read(latest)
+            check_markdown(markdown)
+            require(markdown == read(dated), "briefing archive differs from latest Markdown")
+            if domain.pipeline_path is not None:
+                digest = load_digest(reference.path)
+                expected_path = snapshot_path(domain.domain, day, digest.snapshot_id, "pipeline")
+                require(domain.pipeline_path == expected_path, "invalid pipeline snapshot path")
+                expected = expected_pipeline_bytes(reference.path, digest)
+                alias = _pipeline_alias(domain.domain, manifest.default_domain)
+                require(
+                    read(expected_path) == expected and read(alias) == expected,
+                    "pipeline telemetry differs from its digest",
+                )
+        domains = {entry.domain for entry in manifest.domains}
+        paths = {path for path in overlay if path.startswith("archives/")}
+        base = target(root, "archives")
+        if base.is_dir():
+            for child in base.iterdir():
+                if child.is_dir() or child.is_symlink():
+                    require(child.name in domains, "unknown archive domain")
+                    paths.update(archive_paths(root, child.name))
+        archives = {}
+        for path in sorted(paths):
+            require(path.split("/")[1] in domains, "unknown archive domain")
+            archived = check_daily_archive(read, path, snapshot_cache=snapshot_cache)
+            entry = archived.domains[0]
+            if entry.pipeline_path is not None:
+                digest_ref = entry.modules["digest"]
+                require(digest_ref.path is not None, "pipeline telemetry requires a digest")
+                digest = load_digest(digest_ref.path)
+                expected_path = snapshot_path(
+                    entry.domain,
+                    digest.snapshot_date,
+                    digest.snapshot_id,
+                    "pipeline",
+                )
+                require(entry.pipeline_path == expected_path, "invalid pipeline snapshot path")
+                require(
+                    read(expected_path) == expected_pipeline_bytes(digest_ref.path, digest),
+                    "pipeline telemetry differs from its digest",
+                )
+            archives[path] = archived
+        return manifest, archives
 
 
 def validate_publish(root: Path) -> Manifest:
@@ -770,6 +867,7 @@ def apply_staged_publication(staged: Path, root: Path) -> None:
     if staged_state is not None:
         _stage_file(root, _STATE_PATH, staged_state.read_bytes())
     _write_publication(root, overlay)
+    _prune_unreferenced_snapshots(root, manifest, archives)
 
 
 def _fallback(previous, name, selection) -> dict:
@@ -836,12 +934,39 @@ def _domain(
     health = {row["source_id"]: row for selection in selected.values() for row in selection.health}
     bench, incomplete = build_benchmarks(config, selected["benchmarks"].results)
     selected["benchmarks"].incomplete |= incomplete
-    baselines = {
-        row.source_id: previous.items
-        for row in selected["extensions"].results
-        if (previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at))
-    }
+    if hasattr(stores.extensions, "week_baselines"):
+        baselines = {
+            source_id: previous.items
+            for source_id, previous in stores.extensions.week_baselines(
+                domain,
+                [(row.source_id, row.observed_at) for row in selected["extensions"].results],
+            ).items()
+        }
+    else:
+        baselines = {
+            row.source_id: previous.items
+            for row in selected["extensions"].results
+            if (
+                previous := stores.extensions.week_baseline(domain, row.source_id, row.observed_at)
+            )
+        }
     ext = build_extensions(config, selected["extensions"].results, baselines)
+    sitemap_ids = sorted(source.id for source in config.watchlist.sitemaps)
+    earliest_eco = min(
+        (row.observed_at for row in selected["ecosystem"].current),
+        default=at,
+    )
+    sitemap_history = (
+        stores.ecosystem.recent_signals(
+            domain,
+            sitemap_ids,
+            earliest_eco - SITEMAP_WINDOW - timedelta(microseconds=1),
+            at,
+            include_sitemaps=True,
+        )
+        if sitemap_ids and hasattr(stores.ecosystem, "recent_signals")
+        else None
+    )
     eco = build_ecosystem(
         config,
         selected["ecosystem"].results,
@@ -850,6 +975,7 @@ def _domain(
         store=stores.ecosystem,
         llm=llm,
         extensions=selected["extensions"].results,
+        sitemap_history=sitemap_history,
     )
     content = {"benchmarks": bench, "extensions": ext, "ecosystem": eco}
     digest = _Selected(
@@ -883,6 +1009,7 @@ def _domain(
             distance,
             editorial_history=editorial_history,
             preserved_same_day=preserved_same_day,
+            sitemap_history=sitemap_history,
         )
     selected["digest"] = digest
     batch_id = stable_id(
@@ -923,7 +1050,10 @@ def _domain(
             for path in _digest_paths(domain, default, day):
                 overlay[path] = markdown
         path = snapshot_path(domain, day, batch_id, name)
-        overlay[path] = overlay[alias] = json_bytes(payload)
+        serializer = (
+            compact_json_bytes if name in {"benchmarks", "extensions", "ecosystem"} else json_bytes
+        )
+        overlay[path] = overlay[alias] = serializer(payload)
         weekly_only = inputs.health and all(row["cadence"] == "weekly" for row in inputs.health)
         modules[name] = {
             "status": "partial" if inputs.incomplete else "fresh",
@@ -978,58 +1108,61 @@ def plan_publication(
         bool(configs) and len({cfg.domain for cfg in configs}) == len(configs),
         "publish requires distinct domain configurations",
     )
-    previous = (
-        check_archive(lambda path: read_file(root, path), verify_aliases=False)
-        if (root / "manifest.json").exists()
-        else None
-    )
-    default = configs[0].domain
-    stores = _Stores(SQLiteStore(database), ExtensionStore(database), EcosystemStore(database))
-    times = {cfg.domain: stores.times(cfg.domain) for cfg in configs}
-    known = [at for values in times.values() for at in values.values() if at is not None]
-    stamp = max(known) if known else datetime.now(UTC)
-    if previous:
-        require(
-            stamp >= datetime.fromisoformat(previous.generated_at),
-            "database predates the current published manifest",
+    with validation_pass():
+        previous = (
+            check_archive(lambda path: read_file(root, path), verify_aliases=False)
+            if (root / "manifest.json").exists()
+            else None
         )
-        require(
-            {row.domain for row in previous.domains} <= set(times),
-            "include the configuration for each previously published domain",
-        )
-        require(previous.default_domain == default, "keep the existing default domain first")
-    overlay = {}
-    published_at = utc_time(stamp)
-    with configured_llm(use_llm) as llm, configured_jev() as backend:
-        decision = DecisionService(backend, DecisionCache(database)) if backend else None
-        domains = [
-            _domain(
-                cfg,
-                times[cfg.domain],
-                max((at for at in times[cfg.domain].values() if at is not None), default=stamp),
-                published_at,
-                stores,
-                previous,
-                llm,
-                decision,
-                simhash_distance,
-                root,
-                default,
-                overlay,
+        default = configs[0].domain
+        stores = _Stores(SQLiteStore(database), ExtensionStore(database), EcosystemStore(database))
+        times = {cfg.domain: stores.times(cfg.domain) for cfg in configs}
+        known = [at for values in times.values() for at in values.values() if at is not None]
+        stamp = max(known) if known else datetime.now(UTC)
+        if previous:
+            require(
+                stamp >= datetime.fromisoformat(previous.generated_at),
+                "database predates the current published manifest",
             )
-            for cfg in sorted(configs, key=lambda row: row.domain)
-        ]
-        if decision is not None and on_decision_stats is not None:
-            on_decision_stats(decision.stats)
-    overlay["manifest.json"] = json_bytes(
-        {
-            "schema_version": 1,
-            "generated_at": published_at,
-            "default_domain": default,
-            "domains": domains,
-        }
-    )
-    return overlay
+            require(
+                {row.domain for row in previous.domains} <= set(times),
+                "include the configuration for each previously published domain",
+            )
+            require(previous.default_domain == default, "keep the existing default domain first")
+        overlay = {}
+        published_at = utc_time(stamp)
+        with configured_llm(use_llm) as llm, configured_jev() as backend:
+            decision = DecisionService(backend, DecisionCache(database)) if backend else None
+            domains = [
+                _domain(
+                    cfg,
+                    times[cfg.domain],
+                    max(
+                        (at for at in times[cfg.domain].values() if at is not None), default=stamp
+                    ),
+                    published_at,
+                    stores,
+                    previous,
+                    llm,
+                    decision,
+                    simhash_distance,
+                    root,
+                    default,
+                    overlay,
+                )
+                for cfg in sorted(configs, key=lambda row: row.domain)
+            ]
+            if decision is not None and on_decision_stats is not None:
+                on_decision_stats(decision.stats)
+        overlay["manifest.json"] = json_bytes(
+            {
+                "schema_version": 1,
+                "generated_at": published_at,
+                "default_domain": default,
+                "domains": domains,
+            }
+        )
+        return overlay
 
 
 def _check_destinations(root: Path, overlay: dict[str, bytes]) -> None:
@@ -1046,6 +1179,60 @@ def _write_publication(root: Path, overlay: dict[str, bytes]) -> None:
 
     for name in sorted(overlay, key=order):
         _stage_file(root, name, overlay[name])
+
+
+def _prune_unreferenced_snapshots(
+    root: Path,
+    manifest: Manifest,
+    archives: dict[str, Manifest],
+) -> None:
+    referenced = _referenced_files(manifest, archives)
+    retained_ids: set[str] = set()
+    for path in referenced:
+        parts = path.split("/")
+        if len(parts) == 5 and parts[0] == "snapshots":
+            retained_ids.add(parts[3])
+            if parts[4] == "digest.json":
+                digest_file = target(root, path)
+                if not digest_file.is_file():
+                    continue
+                raw = read_json(digest_file.read_bytes())
+                for item in raw.get("items", ()):
+                    if not isinstance(item, dict):
+                        continue
+                    related = item.get("related")
+                    if isinstance(related, dict) and isinstance(related.get("snapshot_id"), str):
+                        retained_ids.add(related["snapshot_id"])
+                    evolution = item.get("evolution")
+                    if isinstance(evolution, dict):
+                        prev = evolution.get("previous")
+                        if isinstance(prev, dict) and isinstance(prev.get("snapshot_id"), str):
+                            retained_ids.add(prev["snapshot_id"])
+                        for milestone in evolution.get("recent_milestones", ()):
+                            if isinstance(milestone, dict) and isinstance(
+                                milestone.get("snapshot_id"), str
+                            ):
+                                retained_ids.add(milestone["snapshot_id"])
+
+    for archive_manifest_path in sorted(archives):
+        parts = archive_manifest_path.split("/")
+        if len(parts) != 4 or parts[0] != "archives":
+            continue
+        domain, day = parts[1], parts[2]
+        day_dir = root / "snapshots" / domain / day
+        if not day_dir.is_dir() or day_dir.is_symlink():
+            continue
+        for batch_dir in sorted(day_dir.iterdir()):
+            if not batch_dir.is_dir() or batch_dir.is_symlink() or batch_dir.name in retained_ids:
+                continue
+            for child in sorted(batch_dir.iterdir()):
+                rel = child.relative_to(root).as_posix()
+                if child.is_file() and not child.is_symlink() and rel not in referenced:
+                    child.unlink(missing_ok=True)
+            try:
+                batch_dir.rmdir()
+            except OSError:
+                pass
 
 
 def publish(
@@ -1066,11 +1253,12 @@ def publish(
         simhash_distance=simhash_distance,
         on_decision_stats=on_decision_stats,
     )
-    manifest, _ = _validate(root, overlay)
+    manifest, archives = _validate(root, overlay)
     _check_destinations(root, overlay)
     require(
         all(target(root, name).resolve() != database.resolve() for name in overlay),
         "archive file collides with SQLite state",
     )
     _write_publication(root, overlay)
+    _prune_unreferenced_snapshots(root, manifest, archives)
     return manifest.model_dump()

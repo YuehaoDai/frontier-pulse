@@ -80,7 +80,8 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          enable-cache: false
+          enable-cache: true
+          cache-dependency-glob: code/uv.lock
 
       - name: Install locked project
         working-directory: code
@@ -93,8 +94,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
-          LLM_FILTER_MODEL: ${{ vars.LLM_FILTER_MODEL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL == 'deepseek-v4.1-flash-1017' && '' || vars.LLM_MODEL }}
+          LLM_FILTER_MODEL: ${{ vars.LLM_FILTER_MODEL == 'deepseek-v4.1-flash-1017' && '' || vars.LLM_FILTER_MODEL }}
+          LLM_PRESET: ${{ vars.LLM_PRESET }}
+          LLM_FALLBACK_MODELS: ${{ vars.LLM_FALLBACK_MODELS }}
+          LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           JEV_BASE_URL: ${{ vars.JEV_BASE_URL }}
@@ -109,7 +113,6 @@ jobs:
           fi
           uv run --locked frontier-pulse collect-pulse --cadence "$CADENCE" --db "$state"
           uv run --locked frontier-pulse publish --db "$state" --out-dir ../archive --llm
-          uv run --locked frontier-pulse validate-publish --out-dir ../archive
           uv run --locked frontier-pulse archive-state --db "$state" --out "$previous"
 
           stage="$RUNNER_TEMP/pulse-data"
@@ -125,6 +128,10 @@ jobs:
             fi
           done
           if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$(git diff --cached --name-only --diff-filter=AM)" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -207,7 +214,8 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          enable-cache: false
+          enable-cache: true
+          cache-dependency-glob: code/uv.lock
 
       - name: Validate staged data against its base revision
         working-directory: code

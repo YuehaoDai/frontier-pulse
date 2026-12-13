@@ -138,8 +138,12 @@ export function derivePipeline(state: DashboardState, now: number) {
     const freshness: ModuleFile["status"] = !snapshot ? "unavailable" : status === "stale" ||
       (descriptor && !state.isHistorical && isExpired(descriptor, now))
       ? "stale" : status === "partial" ? "partial" : "fresh";
+    const extTotal = module === "extensions" && extensions.snapshot?.brief_stats
+      ? extensions.snapshot.brief_stats.total_extensions
+      : null;
     return {
-      module, count: snapshot ? module === "ecosystem" ? ecosystem.snapshot!.tools.length : records[module].length : null,
+      module, count: snapshot ? module === "ecosystem" ? ecosystem.snapshot!.tools.length
+        : extTotal ?? records[module].length : null,
       status: freshness, health: snapshotHealth[freshness],
       pending: status === "loading", cached, issue, id: snapshot?.snapshot_id ?? null,
       time: snapshot?.generated_at ?? null, schema: snapshot?.schema_version ?? null,
@@ -153,7 +157,17 @@ export function derivePipeline(state: DashboardState, now: number) {
   const snapshotState = available.length === 0 ? "unavailable"
     : available.length !== modules.length || snapshots.some(({ status }) => status === "partial") ? "degraded"
       : snapshots.some(({ status }) => status === "stale") ? "stale" : "ok";
-  const evidence = evidenceFunnel(Object.values(records), available.length);
+  const rawEvidence = evidenceFunnel(Object.values(records), available.length);
+  const extBrief = extensions.snapshot?.brief_stats;
+  const evidence = rawEvidence && extBrief
+    ? {
+        ...funnel(
+          rawEvidence.observations + extBrief.extra_evidence_observations,
+          rawEvidence.retained + extBrief.extra_unique_evidence,
+        ),
+        modules: rawEvidence.modules,
+      }
+    : rawEvidence;
   const inputs = telemetry?.observations;
   const measured = inputs ? funnel(inputs.total, inputs.deduplicated) : null;
   const currentFunnel = measured ?? evidence;
@@ -171,10 +185,12 @@ export function derivePipeline(state: DashboardState, now: number) {
   const channels = routeKeys.map((key) => ({
     key, count: counts[key], share: decisions && routed ? decisions[key] / routed : null,
   }));
-  const reviews = extensions.snapshot?.extensions.reduce((counts, { security }) => {
-    counts[security.status] += 1;
-    return counts;
-  }, { unreviewed: 0, blocked: 0, needs_review: 0, reviewed: 0 }) ?? null;
+  const reviews = extensions.snapshot?.brief_stats
+    ? { ...extensions.snapshot.brief_stats.security_counts }
+    : extensions.snapshot?.extensions.reduce((counts, { security }) => {
+        counts[security.status] += 1;
+        return counts;
+      }, { unreviewed: 0, blocked: 0, needs_review: 0, reviewed: 0 }) ?? null;
   const rejections = telemetry?.rejections ?? null;
   const gateWarnings = (reviews && (reviews.blocked || reviews.unreviewed || reviews.needs_review)) ||
     rejections && Object.values(rejections).some((count) => count > 0);

@@ -2,8 +2,10 @@
 
 import json
 import re
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from threading import Lock
 from urllib.parse import quote, unquote, urljoin
 
 import httpx
@@ -149,22 +151,24 @@ def _parse_audits(body: str, origin: str) -> dict[str, tuple[AuditSignal, ...]]:
 def skills_leaderboard(
     catalog: Catalog,
     audit_cache: dict[str, tuple[dict[str, tuple[AuditSignal, ...]], str | None]],
+    audit_lock: Lock | None = None,
 ) -> list[ExtensionItem]:
     trending = catalog.source.id == "skills_sh_trending"
     props = _skill_props(catalog.get(), "trending" if trending else "all-time")
     audit_url = urljoin(catalog.endpoint, "/audits")
-    if audit_url not in audit_cache:
-        try:
-            audit_cache[audit_url] = (
-                _parse_audits(catalog.get(audit_url, auxiliary=True), catalog.endpoint),
-                None,
-            )
-        except (CatalogError, httpx.HTTPError) as error:
-            audit_cache[audit_url] = (
-                {},
-                f"skills.sh audit coverage unavailable ({source_error(error)})",
-            )
-    audits, audit_error = audit_cache[audit_url]
+    with audit_lock or nullcontext():
+        if audit_url not in audit_cache:
+            try:
+                audit_cache[audit_url] = (
+                    _parse_audits(catalog.get(audit_url, auxiliary=True), catalog.endpoint),
+                    None,
+                )
+            except (CatalogError, httpx.HTTPError) as error:
+                audit_cache[audit_url] = (
+                    {},
+                    f"skills.sh audit coverage unavailable ({source_error(error)})",
+                )
+        audits, audit_error = audit_cache[audit_url]
     if audit_error:
         catalog.warnings.append(audit_error)
     rows = props["initialSkills"]

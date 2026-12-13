@@ -62,6 +62,7 @@ const icons = {
   step: "m6 5 9 7-9 7Zm12 0v14",
   cinema: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
   cinemaExit: "M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5",
+  copy: "M9 9h10v11H9zM5 15H4V4h11v1",
 };
 
 export function icon(name: keyof typeof icons, className = "icon") {
@@ -112,9 +113,23 @@ export function empty(message = "当期暂无记录", actionButton?: HTMLButtonE
   return html("div", { class: "empty" }, html("p", {}, message), actionButton);
 }
 
-export function focusAndScroll(node: HTMLElement | null | undefined) {
+export function focusAndScroll(
+  node: HTMLElement | null | undefined,
+  block: ScrollLogicalPosition = "nearest",
+) {
   node?.focus({ preventScroll: true });
-  node?.scrollIntoView?.({ block: "nearest" });
+  node?.scrollIntoView?.({ block });
+}
+
+export function queryTokens(raw: string): string[] {
+  const trimmed = raw.trim().toLocaleLowerCase();
+  return trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
+}
+
+export function matchesTokens(haystack: string | undefined, tokens: string[]): boolean {
+  if (!tokens.length) return true;
+  if (!haystack) return false;
+  return tokens.every((token) => haystack.includes(token));
 }
 
 export function toggleGroup(label: string, data: string, options: Record<string, string>,

@@ -5,7 +5,11 @@ import ipaddress
 import json
 import os
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
+from functools import lru_cache
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 _TEXT_URL = re.compile(r"(?i)\b(?:https?|ssh|ftp|file|ws|wss)://[^\s<>()\[\]{}" + "'\"" + r"]+")
@@ -23,7 +27,10 @@ _SENSITIVE_QUERY = re.compile(
     r"(?i)(?:token|secret|credential|password|passwd|session|signature|api.?key|"
     r"private|pair|invite|(?:^|[_-])(?:auth|key|code|sig)(?:$|[_-])|^x-(?:amz|goog)-)"
 )
-_TRACKING_PARAMETERS = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src"}
+_URL_FORBIDDEN_CHARS = re.compile(r"[\s\x00-\x20\x7f\\]")
+_PATH_FORBIDDEN_CHARS = re.compile(r"[\x00-\x1f\x7f\\]")
+_UNSAFE_TEXT_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_TRACKING_PARAMETERS = frozenset({"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src"})
 _HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*\Z")
 _PRIVATE_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home.arpa", ".onion")
 _SECRET_ENV = (
@@ -33,6 +40,9 @@ _SECRET_ENV = (
     "PAGES_DISPATCH_TOKEN",
     "TYPESAFE_API_KEY",
     "OPENROUTER_API_KEY",
+)
+_CACHED_ENV_SECRETS: ContextVar[tuple[str, ...] | None] = ContextVar(
+    "frontier_pulse_cached_env_secrets", default=None
 )
 _EMAIL = re.compile(
     r"(?i)[\w.!#$%&'*+/=?^`{|}~-]+(?:@|%40)"
@@ -67,12 +77,36 @@ _DESCRIPTION_FIELDS = frozenset(
 )
 
 
+def _read_env_secrets() -> tuple[str, ...]:
+    return tuple(
+        secret
+        for key in _SECRET_ENV
+        if (secret := os.environ.get(key)) and len(secret) >= 8
+    )
+
+
+@contextmanager
+def cached_env_secrets() -> Iterator[tuple[str, ...]]:
+    existing = _CACHED_ENV_SECRETS.get()
+    if existing is not None:
+        yield existing
+        return
+    secrets = _read_env_secrets()
+    token = _CACHED_ENV_SECRETS.set(secrets)
+    try:
+        yield secrets
+    finally:
+        _CACHED_ENV_SECRETS.reset(token)
+
+
 def contains_email(value: str) -> bool:
-    return ("@" in value or "%40" in value) and _EMAIL.search(value) is not None
+    return ("@" in value or "%40" in value or "%40" in value.lower()) and (
+        _EMAIL.search(value) is not None
+    )
 
 
 def redact_emails(value: str) -> str:
-    if "@" in value or "%40" in value:
+    if "@" in value or "%40" in value or "%40" in value.lower():
         return _EMAIL.sub("[redacted-email]", value)
     return value
 
@@ -108,19 +142,32 @@ def json_bytes(value: object) -> bytes:
     return (text + "\n").encode("utf-8")
 
 
+def compact_json_bytes(value: object) -> bytes:
+    text = json.dumps(
+        value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
+    )
+    return (text + "\n").encode("utf-8")
+
+
 def stable_id(prefix: str, *parts: object) -> str:
     return f"{prefix}-{hashlib.sha256(json_bytes(parts)).hexdigest()[:24]}"
 
 
 def secret_text(value: str) -> bool:
-    decoded = unquote(value)
-    return bool(_SECRET.search(decoded)) or any(
-        len(secret) >= 8 and secret in decoded
-        for key in _SECRET_ENV
-        if (secret := os.environ.get(key))
-    )
+    if len(value) < 8:
+        return False
+    decoded = unquote(value) if "%" in value else value
+    if len(decoded) < 8:
+        return False
+    if _SECRET.search(decoded) is not None:
+        return True
+    secrets = _CACHED_ENV_SECRETS.get()
+    if secrets is None:
+        secrets = _read_env_secrets()
+    return any(secret in decoded for secret in secrets)
 
 
+@lru_cache(maxsize=4096)
 def public_host(host: str) -> bool:
     try:
         address = ipaddress.ip_address(host)
@@ -129,11 +176,9 @@ def public_host(host: str) -> bool:
     return address.is_global and not address.is_multicast
 
 
-def public_url(value: object) -> str | None:
-    """Canonicalize public addresses and preserve meaningful query parameters."""
-    if not isinstance(value, str) or len(value) > 2048:
-        return None
-    if re.search(r"[\s\x00-\x20\x7f\\]", value) or secret_text(value) or contains_email(value):
+@lru_cache(maxsize=65536)
+def _canonical_public_url(value: str) -> str | None:
+    if _URL_FORBIDDEN_CHARS.search(value) is not None or contains_email(value):
         return None
     try:
         parts = urlsplit(value)
@@ -145,32 +190,53 @@ def public_url(value: object) -> str | None:
             or parts.port not in (None, 443)
         ):
             return None
-        path = unquote(parts.path)
+        path = unquote(parts.path) if "%" in parts.path else parts.path
         if (
-            _PRIVATE_PATH.search(path)
-            or re.search(r"[\x00-\x1f\x7f\\]", path)
-            or set(path.split("/")) & {".", ".."}
+            _PRIVATE_PATH.search(path) is not None
+            or _PATH_FORBIDDEN_CHARS.search(path) is not None
+            or ("." in path and bool(set(path.split("/")) & {".", ".."}))
         ):
             return None
-        query = parse_qsl(parts.query, keep_blank_values=True, max_num_fields=50)
-        if any(_SENSITIVE_QUERY.search(key) for key, _ in query):
+        query = (
+            parse_qsl(parts.query, keep_blank_values=True, max_num_fields=50)
+            if parts.query
+            else []
+        )
+        if any(_SENSITIVE_QUERY.search(key) is not None for key, _ in query):
             return None
-        if _SENSITIVE_QUERY.search(unquote(parts.fragment)) and "=" in parts.fragment:
-            return None
+        if parts.fragment and "=" in parts.fragment:
+            frag = unquote(parts.fragment) if "%" in parts.fragment else parts.fragment
+            if _SENSITIVE_QUERY.search(frag) is not None:
+                return None
     except ValueError:
         return None
-    query = sorted(
-        (key, val)
-        for key, val in query
-        if not key.lower().startswith("utm_") and key.lower() not in _TRACKING_PARAMETERS
+    filtered_query = (
+        sorted(
+            (key, val)
+            for key, val in query
+            if not key.lower().startswith("utm_") and key.lower() not in _TRACKING_PARAMETERS
+        )
+        if query
+        else []
     )
     netloc = f"[{host}]" if ":" in host else host
-    return urlunsplit(("https", netloc, parts.path.rstrip("/") or "/", urlencode(query), ""))
+    return urlunsplit(
+        ("https", netloc, parts.path.rstrip("/") or "/", urlencode(filtered_query), "")
+    )
+
+
+def public_url(value: object) -> str | None:
+    """Canonicalize public addresses and preserve meaningful query parameters."""
+    if not isinstance(value, str) or len(value) > 2048 or secret_text(value):
+        return None
+    return _canonical_public_url(value)
 
 
 def safe_text(value: str) -> bool:
-    if secret_text(value) or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
+    if _UNSAFE_TEXT_CHARS.search(value) is not None or secret_text(value):
         return False
+    if "://" not in value:
+        return True
     return all(public_url(match.rstrip(".,;:!?>")) for match in _TEXT_URL.findall(value))
 
 

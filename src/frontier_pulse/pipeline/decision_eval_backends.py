@@ -1,6 +1,6 @@
 """Offline replay and OpenAI-compatible comparison of typed decisions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from pathlib import Path
 
@@ -9,6 +9,7 @@ import httpx
 from ..decision import DecisionError, DecisionResult, decision_key
 from ..decision.models import Questions, identifier, parse_result, question_data
 from ..decision.rubrics import DIGEST_RUBRIC, EXTENSION_RUBRIC, rule_injection_risk
+from ..inference_http import InferenceHTTPError
 from ..public_data import json_bytes
 from ..publication.validate import read_json, require
 from .llm import LLM
@@ -27,13 +28,28 @@ _BASELINE_INSTRUCTION = (
 class BaselineBackend:
     llm: LLM
     model: str
+    _pinned: LLM = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "_pinned",
+            replace(
+                self.llm,
+                model=self.model,
+                filter_model=self.model,
+                fallback_models=(),
+                filter_fallbacks=(),
+            ),
+        )
 
     def decide(self, state: dict, questions: Questions) -> DecisionResult:
         try:
-            content, usage = self.llm.complete_with_usage(
+            content, usage = self._pinned.complete_with_usage(
                 _BASELINE_INSTRUCTION,
                 {"state": state, "questions": question_data(questions)},
                 filter_stage=True,
+                max_tokens=1024,
             )
             return parse_result(
                 {
@@ -45,7 +61,24 @@ class BaselineBackend:
                 },
                 questions,
             )
-        except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError):
+        except InferenceHTTPError as error:
+            status = error.status_code
+            if error.transient or status in {408, 500, 502, 503, 504}:
+                kind = "network"
+            elif status == 429:
+                kind = "rate_limited"
+            elif status == 529:
+                kind = "overloaded"
+            elif status in {401, 403}:
+                kind = "authorization"
+            elif status in {400, 404, 422}:
+                kind = "invalid_request"
+            else:
+                kind = "invalid_request" if status is None else "http_error"
+            raise DecisionError(kind, status_code=status) from None
+        except (httpx.HTTPError, httpx.InvalidURL):
+            raise DecisionError("network") from None
+        except (ValueError, KeyError, IndexError, TypeError):
             raise DecisionError("baseline_failure") from None
 
 

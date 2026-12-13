@@ -234,6 +234,18 @@ def next_flight(document: str) -> str:
     return "".join(chunks)
 
 
+def flight_records(payload: str) -> dict[str, object]:
+    decoder = json.JSONDecoder()
+    records: dict[str, object] = {}
+    for match in re.finditer(r"^([0-9a-f]+):(?=[\[\{])", payload, re.I | re.M):
+        try:
+            value, _ = decoder.raw_decode(payload, match.end())
+        except json.JSONDecodeError:
+            continue
+        records[match[1]] = value
+    return records
+
+
 def json_properties(payload: str, property_name: str) -> Iterator[object]:
     decoder = json.JSONDecoder()
     for match in re.finditer(rf'"{re.escape(property_name)}"\s*:\s*(?=[\[\{{])', payload):

@@ -6,8 +6,8 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-from ..public_data import contains_email, public_url, safe_text
-from .local_files import ReadError, read_local, unsafe_path
+from ..public_data import cached_env_secrets, contains_email, public_url, safe_text
+from .local_files import ReadError, read_local, stat_local, unsafe_path
 
 MODULE_FIELDS = {
     "benchmarks": ("cohorts", "composites"),
@@ -86,21 +86,56 @@ def utc_time(value: object) -> datetime:
 
 def public_payload(value: object) -> None:
     """Apply the project's public data guard before a snapshot can leave the server."""
-    if isinstance(value, dict):
-        for key, child in value.items():
-            if _PRIVATE_KEY.search(key):
-                raise ReadError("unsafe_content", "A local snapshot contains private fields.")
-            public_payload(key)
-            public_payload(child)
-    elif isinstance(value, list):
-        for child in value:
-            public_payload(child)
-    elif isinstance(value, str) and (contains_email(value) or not safe_text(value)):
-        raise ReadError("unsafe_content", "A local snapshot contains private or unsafe text.")
+    with cached_env_secrets():
+        checked_keys: set[str] = set()
+        checked_strings: set[str] = set()
+        stack = [value]
+        while stack:
+            current = stack.pop()
+            if isinstance(current, dict):
+                for key, child in current.items():
+                    if key not in checked_keys:
+                        if _PRIVATE_KEY.search(key):
+                            raise ReadError(
+                                "unsafe_content", "A local snapshot contains private fields."
+                            )
+                        if contains_email(key) or not safe_text(key):
+                            raise ReadError(
+                                "unsafe_content",
+                                "A local snapshot contains private or unsafe text.",
+                            )
+                        checked_keys.add(key)
+                    if isinstance(child, str):
+                        if child not in checked_strings:
+                            if contains_email(child) or not safe_text(child):
+                                raise ReadError(
+                                    "unsafe_content",
+                                    "A local snapshot contains private or unsafe text.",
+                                )
+                            checked_strings.add(child)
+                    elif isinstance(child, (dict, list)):
+                        stack.append(child)
+            elif isinstance(current, list):
+                for child in current:
+                    if isinstance(child, str):
+                        if child not in checked_strings:
+                            if contains_email(child) or not safe_text(child):
+                                raise ReadError(
+                                    "unsafe_content",
+                                    "A local snapshot contains private or unsafe text.",
+                                )
+                            checked_strings.add(child)
+                    elif isinstance(child, (dict, list)):
+                        stack.append(child)
+            elif isinstance(current, str) and current not in checked_strings:
+                if contains_email(current) or not safe_text(current):
+                    raise ReadError(
+                        "unsafe_content", "A local snapshot contains private or unsafe text."
+                    )
+                checked_strings.add(current)
 
 
-def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
-    data = read_local(root, parts, _MAX_JSON_BYTES)
+def _decode_json_object(data: bytes) -> dict:
     try:
         value = decode_json(data)
     except (ValueError, RecursionError):
@@ -110,6 +145,10 @@ def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
     if type(value.get("schema_version")) is not int or value["schema_version"] != 1:
         raise ReadError("unsupported_schema", "Only schema_version 1 is supported.")
     return value
+
+
+def _json_at(root: Path, parts: tuple[str, ...]) -> dict:
+    return _decode_json_object(read_local(root, parts, _MAX_JSON_BYTES))
 
 
 def _snapshot_parts(path: object, domain: str, module: str, ref: dict) -> tuple[str, ...]:
@@ -185,12 +224,29 @@ def _public_extensions(data: dict) -> dict:
     return sanitized
 
 
+_MAX_CACHE_ENTRIES = 16
+type _FileSignature = tuple[int, int, int, int]
+
+
+def _serialize_compact(value: dict) -> str:
+    return json.dumps(value, allow_nan=False, separators=(",", ":"))
+
+
 class Snapshots:
     def __init__(self, root: Path):
         self.root = root
+        self._manifest_cache: tuple[_FileSignature, dict, str] | None = None
+        self._module_cache: dict[
+            tuple[str, str, str, str, str], tuple[_FileSignature, dict, str]
+        ] = {}
 
-    def manifest(self) -> dict:
-        result = _json_at(self.root, ("manifest.json",))
+    def _load_manifest_entry(self) -> tuple[dict, str]:
+        sig = stat_local(self.root, ("manifest.json",), _MAX_JSON_BYTES)
+        if self._manifest_cache is not None and self._manifest_cache[0] == sig:
+            return self._manifest_cache[1], self._manifest_cache[2]
+        raw = read_local(self.root, ("manifest.json",), _MAX_JSON_BYTES)
+        sig = stat_local(self.root, ("manifest.json",), _MAX_JSON_BYTES)
+        result = _decode_json_object(raw)
         utc_time(result.get("generated_at"))
         names = set()
         for entry in records(result, "domains"):
@@ -210,7 +266,16 @@ class Snapshots:
         if not isinstance(default, str) or default not in names:
             raise invalid_snapshot()
         public_payload(result)
-        return result
+        serialized = _serialize_compact(result)
+        self._manifest_cache = (sig, result, serialized)
+        return result, serialized
+
+    def manifest(self, *, readonly: bool = False) -> dict:
+        data, serialized = self._load_manifest_entry()
+        return data if readonly else json.loads(serialized)
+
+    def manifest_json(self) -> str:
+        return self._load_manifest_entry()[1]
 
     @staticmethod
     def domain(manifest: dict, domain: str | None = None) -> dict:
@@ -227,7 +292,7 @@ class Snapshots:
             raise invalid_snapshot()
         return ref
 
-    def module(self, entry: dict, module: str) -> dict:
+    def _load_module_entry(self, entry: dict, module: str) -> tuple[dict, str]:
         ref = self.reference(entry, module)
         if ref["status"] == "unavailable":
             raise ReadError("module_unavailable", "The manifest has no snapshot for this module.")
@@ -235,7 +300,20 @@ class Snapshots:
         generated_at = utc_time(ref.get("generated_at"))
         if utc_time(ref.get("stale_after")) < generated_at:
             raise invalid_snapshot()
-        data = _json_at(self.root, parts)
+        sig = stat_local(self.root, parts, _MAX_JSON_BYTES)
+        cache_key = (
+            entry["domain"],
+            module,
+            ref["snapshot_id"],
+            parts[2],
+            ref["generated_at"],
+        )
+        cached = self._module_cache.get(cache_key)
+        if cached is not None and cached[0] == sig:
+            return cached[1], cached[2]
+        raw = read_local(self.root, parts, _MAX_JSON_BYTES)
+        sig = stat_local(self.root, parts, _MAX_JSON_BYTES)
+        data = _decode_json_object(raw)
         if (
             data.get("domain"),
             data.get("snapshot_id"),
@@ -250,4 +328,15 @@ class Snapshots:
         if module == "extensions":
             data = _public_extensions(data)
         public_payload(data)
-        return data
+        serialized = _serialize_compact(data)
+        if len(self._module_cache) >= _MAX_CACHE_ENTRIES:
+            self._module_cache.pop(next(iter(self._module_cache)))
+        self._module_cache[cache_key] = (sig, data, serialized)
+        return data, serialized
+
+    def module(self, entry: dict, module: str, *, readonly: bool = False) -> dict:
+        data, serialized = self._load_module_entry(entry, module)
+        return data if readonly else json.loads(serialized)
+
+    def module_json(self, entry: dict, module: str) -> str:
+        return self._load_module_entry(entry, module)[1]

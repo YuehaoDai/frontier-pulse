@@ -52,11 +52,9 @@ def _eco_report(args: argparse.Namespace) -> None:
     require(args.db.is_file(), "ecosystem state is missing")
     at = store.latest_time(config.domain)
     require(at is not None, "no ecosystem observations for this domain")
-    results = [
-        row
-        for source in source_entries(config)
-        if (row := store.source_history(config.domain, source.id, at)) is not None
-    ]
+    entries = source_entries(config)
+    attempts, _ = store.source_histories(config.domain, [row.id for row in entries], at)
+    results = [attempts[source.id] for source in entries if source.id in attempts]
     report = build_ecosystem(config, results, simhash_distance=args.simhash_distance, store=store)
     _write_report(args.db, args.out, json_bytes(report))
 

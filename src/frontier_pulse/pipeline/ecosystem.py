@@ -359,14 +359,28 @@ def _new_sitemap_signals(
                 yield url, row, cold_start
 
 
-def _official_signals(config, results, store, at) -> list[Signal]:
+def _official_signals(
+    config,
+    results,
+    store,
+    at,
+    *,
+    sitemap_history: Sequence[SourceResult] | None = None,
+) -> list[Signal]:
     sources = {source.id: source for source in config.watchlist.sitemaps}
     start = at - SITEMAP_WINDOW
-    history = (
-        store.recent_signals(config.domain, sorted(sources), start, at, include_sitemaps=True)
-        if store
-        else ()
-    )
+    if sitemap_history is not None:
+        history = tuple(
+            row
+            for row in sitemap_history
+            if row.source_id in sources and start <= row.observed_at <= at
+        )
+    elif store:
+        history = store.recent_signals(
+            config.domain, sorted(sources), start, at, include_sitemaps=True
+        )
+    else:
+        history = ()
     attempts = (*results, *history)
     known_urls, earliest_baseline = _sitemap_baselines(attempts, at)
     articles = {}
@@ -450,16 +464,20 @@ def build_ecosystem(
     store: EcosystemStore | None = None,
     llm: LLM | None = None,
     extensions: Sequence[ExtensionSourceResult] = (),
+    sitemap_history: Sequence[SourceResult] | None = None,
+    event_ids_only: bool = False,
 ) -> dict:
     if not 0 <= simhash_distance <= 64:
         raise ValueError("SimHash distance must be between 0 and 64")
     at = as_of or max((row.observed_at for row in results), default=None)
     if at is None:
-        return {"tools": [], "events": []}
+        return {"event_ids": set()} if event_ids_only else {"tools": [], "events": []}
     publishers = {row.id for row in config.watchlist.sitemaps}
     watchlist = {row.id: row.repo.casefold() for row in config.watchlist.repositories}
-    extension_proof = _extensions_by_repo(extensions, at)
-    official_signals = _official_signals(config, results, store, at)
+    extension_proof = () if event_ids_only else _extensions_by_repo(extensions, at)
+    official_signals = _official_signals(
+        config, results, store, at, sitemap_history=sitemap_history
+    )
     official_urls = {public_url(row.url) for row in official_signals}
     excluded = blocked_hosts(config)
     signals = [
@@ -491,16 +509,73 @@ def build_ecosystem(
         )
         if hot:
             same_repo = [row for row in group if _repository(row) == hot.repository]
-            community = _community(same_repo, extension_proof.get(hot.repository, ()))
+            ext_evidence = () if event_ids_only else extension_proof.get(hot.repository, ())
+            community = _community(same_repo, ext_evidence)
             if gain_strength(hot) >= 1 or community.evidence:
-                hot_by_group[i] = HotRepository(hot, community, _category(config, [hot]))
+                cat = UNCATEGORIZED if event_ids_only else _category(config, [hot])
+                hot_by_group[i] = HotRepository(hot, community, cat)
 
     assessments = review_repositories(
         list(hot_by_group.values()),
         config.taxonomy.ecosystem_categories,
-        llm,
-        store,
+        None if event_ids_only else llm,
+        None if event_ids_only else store,
     )
+    if event_ids_only:
+        event_ids: set[str] = set()
+        for i, group in enumerate(groups):
+            official = [row for row in group if row.evidence.source_id in publishers]
+            verified = {}
+            for row in group:
+                if _verified_discovery(row) and _substantive(row):
+                    verified.setdefault(public_url(row.url), row)
+            repo = hot_by_group.get(i)
+            report = assessments.get(repo.signal.repository) if repo else None
+            release_rows = [
+                row
+                for row in group
+                if row.event_kind
+                and row.evidence.kind == "primary"
+                and row.evidence.source_id in watchlist
+                and watchlist[row.evidence.source_id] == _repository(row)
+                and not prerelease(row.version or "")
+                and _substantive(row)
+            ]
+            bundle = _release_bundle(release_rows) if release_rows else None
+            if report and not report["keep"]:
+                repo, report = None, None
+            canonical = (
+                repo.signal if repo else bundle[0] if bundle else next(iter(official), None)
+            ) or next(iter(verified.values()), None)
+            if canonical is None:
+                continue
+            tool_id = stable_id("tool", config.domain, _identity(canonical))
+            if bundle:
+                newest = bundle[0]
+                event_ids.add(
+                    stable_id(
+                        "event",
+                        tool_id,
+                        "release_highlight",
+                        newest.version or public_url(newest.url),
+                    )
+                )
+            if repo and report:
+                event_ids.add(stable_id("event", tool_id, "trending_surge"))
+            for row in official:
+                event_ids.add(
+                    stable_id(
+                        "event", tool_id, "official_update", row.version or public_url(row.url)
+                    )
+                )
+            for row in verified.values():
+                event_ids.add(
+                    stable_id(
+                        "event", tool_id, "community_buzz", row.version or public_url(row.url)
+                    )
+                )
+        return {"event_ids": event_ids}
+
     tools, events = [], []
     for i, group in enumerate(groups):
         official = [row for row in group if row.evidence.source_id in publishers]

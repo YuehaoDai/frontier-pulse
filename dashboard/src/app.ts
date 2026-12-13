@@ -14,6 +14,8 @@ import { action, focusAndScroll, html, icon, options, timestamp } from "./ui/dom
 import { ecosystem, toolFilters } from "./ui/ecosystem.ts";
 import { extensionFilters, extensions } from "./ui/extensions.ts";
 import { pipelinePulse, pipelineView } from "./ui/pipeline.ts";
+import { createQuickSearch } from "./ui/quick-search.ts";
+import type { QuickJumpTarget } from "./ui/quick-search.ts";
 
 const viewLabels = {
   briefing: ["总览", "brief"],
@@ -50,6 +52,9 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   let extension = extensionFilters();
   let tools = toolFilters();
   let viewDependencies: unknown[] = [];
+  let viewEditionScope = "";
+  let pendingExtensionFocus: string | null = null;
+  let lastVisibilityCheckAt = -Infinity;
   let disposeView: ((keepCinema?: boolean) => void) | undefined;
 
   const main = html("main", { id: "main-content", class: "shell main", tabindex: -1 });
@@ -83,6 +88,21 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   const refreshButton = action("", refresh, { id: "refresh-dashboard", class: "control icon-button",
     title: "刷新快照", "aria-label": "刷新快照" });
   refreshButton.append(icon("refresh"));
+  const quickSearch = createQuickSearch({
+    getState: () => state,
+    onSelect: (target) => handleQuickJump(target),
+    onOpen: () => {
+      if (state.modules.extensions.isBrief) void loader.ensureFullModule("extensions", receive);
+    },
+  });
+  const quickSearchButton = action("", () => quickSearch.open(quickSearchButton), {
+    id: "quick-search-open",
+    class: "control quick-trigger",
+    title: "全局检索 (Ctrl+K 或 /)",
+    "aria-label": "全局检索",
+  });
+  quickSearchButton.append(icon("search"), html("span", { class: "quick-trigger-label" }, "检索"),
+    html("kbd", { class: "mono quick-kbd", "aria-hidden": "true" }, "/"));
   const editionSwitch = html("select", { id: "edition-switch", class: "edition-date mono", "aria-label": "切换刊期" });
   editionSwitch.addEventListener("change", () => chooseEdition(editionSwitch.value));
   const editionStep = (offset: number, direction: "back" | "arrow", label: string) => {
@@ -108,7 +128,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     html("div", { class: "masthead-grid" }, metadata,
       html("div", { class: "brand" }, html("span", { class: "nameplate", lang: "en" }, "Frontier Pulse"),
         html("span", { class: "brand-caption" }, icon("pulse", "brand-mark"), "前沿内参")),
-      html("div", { class: "utility" }, html("label", { class: "domain" },
+      html("div", { class: "utility" }, quickSearchButton, html("label", { class: "domain" },
         html("span", { class: "muted small", "aria-hidden": "true" }, "领域"),
         domainSwitch), themeToggle, refreshButton)));
 
@@ -138,6 +158,13 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     main.append(section);
   }
   const navigation = html("nav", { class: "tab-bar", "aria-label": "看板导航" }, tabList);
+  function updateTabOverflow() {
+    const maxScroll = tabList.scrollWidth - tabList.clientWidth;
+    navigation.dataset.overflowLeft = String(tabList.scrollLeft > 2);
+    navigation.dataset.overflowRight = String(maxScroll > 2 && tabList.scrollLeft < maxScroll - 2);
+  }
+  tabList.addEventListener("scroll", updateTabOverflow, { passive: true, signal });
+  window.addEventListener("resize", updateTabOverflow, { passive: true, signal });
   const status = html("div", { class: "shell site-meta" });
   const domainNotice = html("p", { id: "domain-notice", class: "notice", role: "status", hidden: true });
   const networkNotice = html("div", { class: "notice", role: "status", hidden: true });
@@ -148,7 +175,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   status.append(domainNotice, networkNotice, archiveIssue, archiveBanner);
   const footer = html("footer", { class: "shell footer" });
   const live = html("div", { id: "action-status", class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
-  root.replaceChildren(skip, header, navigation, status, main, footer, live);
+  root.replaceChildren(skip, header, navigation, status, main, footer, quickSearch.element, live);
   main.addEventListener("click", (event) => {
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-edition-link]");
     if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -172,6 +199,15 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     else window.history.replaceState({ fromLatest }, "", url);
   }
 
+  const shouldDeferExtensions = () =>
+    active !== "extensions" && active !== "pipeline" && !quickSearch.isOpen();
+
+  function loadCurrentEdition() {
+    void loader.load(requestedDomain, receive, requestedDate, {
+      deferFullExtensions: shouldDeferExtensions(),
+    });
+  }
+
   function chooseEdition(date: string | null, item: string | null = null, linkedFromLatest = false) {
     const next = date === state.latestDate ? null : date;
     const changed = next !== requestedDate;
@@ -181,7 +217,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     fromLatest = linkedFromLatest;
     updateRoute("push");
     if (!item) scrollToTop();
-    if (changed) void loader.load(requestedDomain, receive, requestedDate);
+    if (changed) loadCurrentEdition();
     else {
       renderStatus();
       renderView();
@@ -233,9 +269,17 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       tab.tabIndex = selected ? 0 : -1;
       sections.get(name)!.hidden = !selected;
     }
+    if ((view === "extensions" || view === "pipeline") && state.modules.extensions.isBrief) {
+      void loader.ensureFullModule("extensions", receive);
+    }
     renderView();
     if (switched) scrollToTop();
-    if (focus) tabs.get(active)?.focus({ preventScroll: true });
+    const activeTab = tabs.get(active);
+    if (tabList.scrollWidth > tabList.clientWidth + 2) {
+      activeTab?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    }
+    updateTabOverflow();
+    if (focus) activeTab?.focus({ preventScroll: true });
   }
 
   function followPipelineLink(view: View) {
@@ -246,15 +290,89 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
   function applyBoard(id: string, run: string | null = null) {
     const cohort = state.modules.benchmarks.snapshot?.cohorts.find((item) => item.id === id);
     if (!cohort) return false;
-    Object.assign(board, { mode: "pareto", layer: cohort.layer, board: cohort.id, run, brand: null });
+    Object.assign(board, {
+      mode: "pareto", layer: cohort.layer, board: cohort.id, run, brand: null, baseline: null, search: "",
+    });
     viewDependencies = [];
     return true;
+  }
+
+  function focusBenchmarkRun(runId: string) {
+    const section = sections.get("benchmarks");
+    if (!section) return;
+    const escaped = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(runId) : runId;
+    const rowButton = section.querySelector<HTMLElement>(`[data-select-run="${escaped}"]`);
+    const inspector = section.querySelector<HTMLElement>(".run-inspector");
+    focusAndScroll(rowButton ?? inspector ?? tabs.get("benchmarks"), "center");
+  }
+
+  function focusExtensionCard(extensionId: string) {
+    const card = [...sections.get("extensions")!.querySelectorAll<HTMLElement>("[data-extension-card]")]
+      .find((node) => node.getAttribute("data-extension-card") === extensionId);
+    if (card) {
+      pendingExtensionFocus = null;
+      focusAndScroll(card, "center");
+      return true;
+    }
+    return false;
   }
 
   function openBoard(id: string, run: string | null = null) {
     if (!applyBoard(id, run)) return;
     requestedBoard = id;
-    selectView("benchmarks", true);
+    if (run) {
+      selectView("benchmarks", false);
+      focusBenchmarkRun(run);
+    } else {
+      selectView("benchmarks", true);
+    }
+  }
+
+  function handleQuickJump(target: QuickJumpTarget) {
+    switch (target.kind) {
+      case "view":
+        selectView(target.view, true);
+        break;
+      case "theme":
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+        break;
+      case "refresh":
+        refresh();
+        break;
+      case "briefing":
+        requestedItem = target.itemId;
+        targetPending = true;
+        selectView("briefing", false);
+        updateRoute("push");
+        focusReport();
+        break;
+      case "benchmark":
+        openBoard(target.cohortId, target.runId);
+        break;
+      case "extension": {
+        extension = { ...extensionFilters(), target: target.extensionId };
+        viewDependencies = [];
+        pendingExtensionFocus = target.extensionId;
+        selectView("extensions", false);
+        if (!focusExtensionCard(target.extensionId)) {
+          focusAndScroll(tabs.get("extensions"));
+        }
+        break;
+      }
+      case "ecosystem": {
+        tools = { ...toolFilters(), view: target.radarView, target: target.eventId ?? null };
+        viewDependencies = [];
+        selectView("ecosystem", false);
+        const attr = target.eventId ? "data-tool-event" : "data-tool-card";
+        const wanted = target.eventId ?? target.toolId ?? "";
+        const card = [...sections.get("ecosystem")!.querySelectorAll<HTMLElement>("[" + attr + "]")]
+          .find((node) => node.getAttribute(attr) === wanted);
+        const details = card?.closest("details");
+        if (details) details.open = true;
+        focusAndScroll(card ?? tabs.get("ecosystem"), "center");
+        break;
+      }
+    }
   }
 
   function openRelated(item: Digest["items"][number]) {
@@ -262,20 +380,39 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     const { record_id, cohort_id } = item.related;
     if (item.module === "benchmarks" && cohort_id) { openBoard(cohort_id, record_id); return; }
     const view = item.module === "extensions" ? "extensions" : "ecosystem";
-    if (view === "extensions") extension = { ...extensionFilters(), target: record_id };
-    else tools = { ...toolFilters(), target: record_id };
+    if (view === "extensions") {
+      extension = { ...extensionFilters(), target: record_id };
+      pendingExtensionFocus = record_id;
+    } else {
+      tools = { ...toolFilters(), target: record_id };
+    }
     viewDependencies = [];
-    selectView(view);
-    const field = view === "extensions" ? "data-extension-card" : "data-tool-event";
-    const node = [...sections.get(view)!.querySelectorAll<HTMLElement>("[" + field + "]")]
-      .find((element) => element.getAttribute(field) === record_id);
-    const details = view === "ecosystem" ? node?.closest("details") : null;
+    selectView(view, false);
+    if (view === "extensions") {
+      if (!focusExtensionCard(record_id)) focusAndScroll(tabs.get(view));
+      return;
+    }
+    const node = [...sections.get(view)!.querySelectorAll<HTMLElement>("[data-tool-event]")]
+      .find((element) => element.getAttribute("data-tool-event") === record_id);
+    const details = node?.closest("details");
     if (details) details.open = true;
-    focusAndScroll(node ?? tabs.get(view));
+    focusAndScroll(node ?? tabs.get(view), "center");
   }
 
   function renderView() {
     const domain = state.domain;
+    const domainId = domain?.domain ?? null;
+    const editionScope = state.selectedDate ?? "latest";
+    // Same-domain, same-edition background revalidation keeps active DOM controls & focus intact while busy.
+    if (
+      state.busy &&
+      viewDependencies.length > 0 &&
+      viewDependencies[0] === active &&
+      viewDependencies[1] === domainId &&
+      viewEditionScope === editionScope
+    ) {
+      return;
+    }
     const checkedAt = now();
     const deadlines = () => modules.map((module) => {
       const { descriptor } = state.modules[module];
@@ -283,22 +420,20 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     });
     let dependencies: unknown[];
     if (active === "pipeline") {
-      const domainId = domain?.domain ?? null;
-      // Revalidation of the same domain keeps the controls mounted while the new snapshot set loads.
-      if (state.busy && viewDependencies[0] === active && viewDependencies[1] === domainId) return;
       const files = modules.map((module) => {
-        const { status, snapshot, issue, cached } = state.modules[module];
-        return [status, snapshot?.snapshot_id, snapshot?.generated_at, issue, cached];
+        const { status, snapshot, issue, cached, isBrief } = state.modules[module];
+        return [status, snapshot?.snapshot_id, snapshot?.generated_at, issue, cached, Boolean(isBrief)];
       });
       dependencies = [active, domainId, JSON.stringify([domain, state.manifest?.generated_at, state.manifest?.publication,
         state.manifestCached, files, deadlines()])];
     } else {
-      dependencies = [active, domain, state.modules[active === "briefing" ? "digest" : active]];
+      dependencies = [active, domainId, domain, state.modules[active === "briefing" ? "digest" : active]];
       if (active === "briefing") dependencies.push(state.manifest, state.modules.benchmarks,
         state.modules.extensions, state.modules.ecosystem, state.latestDate, state.selectedDate, requestedItem, ...deadlines());
     }
     if (dependencies.length === viewDependencies.length && dependencies.every((item, i) => item === viewDependencies[i])) return;
     viewDependencies = dependencies;
+    viewEditionScope = editionScope;
     const section = sections.get(active)!;
     const focused = active === "pipeline" && section.contains(document.activeElement) ? document.activeElement : null;
     disposeView?.(active === "pipeline" && root.hasAttribute("data-pipeline-cinema"));
@@ -431,6 +566,13 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     if (active === "benchmarks" && requestedBoard && requestedBoard !== board.board) applyBoard(requestedBoard);
     renderStatus();
     renderView();
+    if (active === "extensions" && pendingExtensionFocus && !update.modules.extensions.isBrief) {
+      extension.target = pendingExtensionFocus;
+      viewDependencies = [];
+      renderView();
+      focusExtensionCard(pendingExtensionFocus);
+    }
+    quickSearch.refresh();
     if (!update.busy && fatalRetry) {
       fatalRetry = false;
       announce(update.archiveIssue ?? update.manifestIssue ?? "快照已重验证");
@@ -440,7 +582,16 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
 
   function refresh() {
     fatalRetry = true;
-    void loader.load(requestedDomain, receive, requestedDate);
+    loadCurrentEdition();
+  }
+
+  function revalidate() {
+    if (state.busy) return;
+    const stamp = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (stamp - lastVisibilityCheckAt < 15_000) return;
+    lastVisibilityCheckAt = stamp;
+    fatalRetry = false;
+    loadCurrentEdition();
   }
 
   function restoreRoute() {
@@ -458,17 +609,64 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       requestedDomain = route.domain;
       fallbackLabel = null;
       if (!requestedItem) scrollToTop();
-      void loader.load(requestedDomain, receive, requestedDate);
+      loadCurrentEdition();
     } else {
       renderStatus();
       focusReport();
     }
   }
 
+  function isEditableTarget(target: EventTarget | null) {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']"));
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (quickSearch.isOpen()) quickSearch.close();
+      else quickSearch.open();
+      return;
+    }
+    if (quickSearch.isOpen()) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        quickSearch.close();
+      }
+      return;
+    }
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
+      return;
+    }
+    if (event.key === "/") {
+      event.preventDefault();
+      quickSearch.open();
+      return;
+    }
+    if (event.key >= "1" && event.key <= "5") {
+      const nextView = views[Number(event.key) - 1];
+      if (nextView) {
+        event.preventDefault();
+        selectView(nextView, true);
+      }
+      return;
+    }
+    if ((event.key === "[" || event.key === "]") && state.archiveDates.length >= 2) {
+      const currentEdition = state.selectedDate ?? state.latestDate;
+      if (!currentEdition) return;
+      const offset = event.key === "[" ? -1 : 1;
+      const nextDate = state.archiveDates[state.archiveDates.indexOf(currentEdition) + offset];
+      if (nextDate) {
+        event.preventDefault();
+        chooseEdition(nextDate);
+      }
+    }
+  }, { signal });
   window.addEventListener("hashchange", restoreRoute, { signal });
   window.addEventListener("popstate", restoreRoute, { signal });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && requestedDate === null) refresh();
+    if (document.visibilityState === "visible" && requestedDate === null) revalidate();
   }, { signal });
   const clock = window.setInterval(() => {
     if (active === "pipeline" || active === "briefing") renderView();
@@ -480,7 +678,12 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     }
   }, 30_000);
   selectView(active, false, false);
-  void loader.load(requestedDomain, receive, requestedDate);
+  loadCurrentEdition();
 
-  return () => { lifetime.abort(); window.clearInterval(clock); disposeView?.(); };
+  return () => {
+    quickSearch.close(false);
+    lifetime.abort();
+    window.clearInterval(clock);
+    disposeView?.();
+  };
 }

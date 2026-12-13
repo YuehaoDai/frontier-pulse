@@ -15,6 +15,7 @@ from ..decision.models import canonical_state
 from ..public_data import clean_text, stable_id
 from ..publication.schema import EventKind, Id, Nonempty, Record
 from ..publication.validate import read_json, require
+from ..storage import sqlite_ro_uri
 from .ecosystem import build_ecosystem
 from .extension_analytics import analyze_extensions
 from .extension_classifier import extension_state
@@ -112,8 +113,8 @@ def fixture_corpus(path: Path, config: FrontierConfig) -> tuple[list[DecisionSam
 
 def sqlite_corpus(database: Path, config: FrontierConfig) -> tuple[list[DecisionSample], dict]:
     require(database.is_file(), "evaluation SQLite state is missing")
-    uri = database.resolve().as_uri() + "?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as db:
+    uri = sqlite_ro_uri(database)
+    with closing(sqlite3.connect(uri, uri=True, timeout=30)) as db:
         tables = dict.fromkeys(
             row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")
         )

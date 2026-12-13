@@ -229,11 +229,13 @@ def _legacy_filter(candidates, preferences: Preferences, llm: LLM) -> list[Candi
     payload = _payload(candidates, preferences)
     if hasattr(llm, "complete_detailed"):
         filtered = llm.complete_detailed(
-            _FILTER, payload, filter_stage=True, validator=validate_filter
+            _FILTER, payload, filter_stage=True, max_tokens=1024, validator=validate_filter
         ).parsed
         assert isinstance(filtered, list)
     else:
-        filtered = validate_filter(llm.complete(_FILTER, payload, filter_stage=True))
+        filtered = validate_filter(
+            llm.complete(_FILTER, payload, filter_stage=True, max_tokens=1024)
+        )
     passing_ids = set(filtered)
     return [row for row in candidates if row.id in passing_ids][: preferences.daily_limit]
 
@@ -305,11 +307,14 @@ def _rate(
     )
     if hasattr(llm, "complete_detailed"):
         completion = llm.complete_detailed(
-            _SCORE, payload, filter_stage=False, validator=validate_ratings
+            _SCORE, payload, filter_stage=False, max_tokens=8192, validator=validate_ratings
         )
         assert isinstance(completion.parsed, _Ratings)
         return completion.parsed, completion.model
-    return validate_ratings(llm.complete(_SCORE, payload, filter_stage=False)), llm.model
+    return (
+        validate_ratings(llm.complete(_SCORE, payload, filter_stage=False, max_tokens=8192)),
+        llm.model,
+    )
 
 
 def _delta_excerpt(value: str, limit: int) -> str:

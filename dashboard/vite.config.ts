@@ -30,7 +30,12 @@ function serveLiveData(): Plugin {
             ? "application/json; charset=utf-8"
             : "text/plain; charset=utf-8";
           res.setHeader("Content-Type", mime);
-          res.setHeader("Cache-Control", "no-store");
+          res.setHeader(
+            "Cache-Control",
+            relative.startsWith("snapshots/")
+              ? "public, max-age=31536000, immutable"
+              : "no-cache",
+          );
           res.end(readFileSync(target));
         } catch {
           next();

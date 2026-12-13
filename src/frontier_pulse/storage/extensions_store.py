@@ -11,6 +11,7 @@ from pathlib import Path
 
 from ..collectors.extensions.models import ExtensionItem, ExtensionSourceResult
 from ..config.models import Category
+from . import sqlite_ro_uri
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS extension_runs (
@@ -83,7 +84,7 @@ class ExtensionStore:
         if not self.database.is_file():
             yield None
             return
-        uri = self.database.resolve().as_uri() + "?mode=ro"
+        uri = sqlite_ro_uri(self.database)
         with closing(sqlite3.connect(uri, uri=True, timeout=30)) as connection:
             connection.row_factory = sqlite3.Row
             exists = connection.execute(

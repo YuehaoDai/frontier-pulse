@@ -30,20 +30,31 @@ type Entry = {
 type QuickSearchOptions = {
   getState: () => DashboardState;
   onSelect: (target: QuickJumpTarget) => void;
+  onOpen?: () => void;
 };
 
 const maxResults = 24;
 
-export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
+function isImeComposing(event: KeyboardEvent): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
+
+export function createQuickSearch({ getState, onSelect, onOpen }: QuickSearchOptions) {
   let cachedSignature = "";
   let cachedEntries: Entry[] = [];
   let matches: Entry[] = [];
+  let totalHits = 0;
   let activeIndex = 0;
   let opener: HTMLElement | null = null;
+  let inertRestores: Array<() => void> = [];
 
   const input = html("input", {
     id: "quick-search-input",
     type: "search",
+    role: "combobox",
+    "aria-autocomplete": "list",
+    "aria-haspopup": "listbox",
+    "aria-expanded": "false",
     placeholder: "搜索简报、模型榜单、Skills / MCP、工具或快捷指令…",
     "aria-label": "全局检索关键词",
     "aria-controls": "quick-search-results",
@@ -70,6 +81,7 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
   const sheet = html("div", {
     class: "quick-sheet",
     role: "dialog",
+    tabindex: -1,
     "aria-modal": "true",
     "aria-label": "全局情报检索",
   },
@@ -82,6 +94,28 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     hint);
   const backdrop = html("div", { id: "quick-search", class: "quick-backdrop", hidden: true }, sheet);
 
+  function setSiblingsInert(active: boolean) {
+    if (!active) {
+      for (const restore of inertRestores) restore();
+      inertRestores = [];
+      return;
+    }
+    if (inertRestores.length) return;
+    const parent = backdrop.parentElement;
+    if (!parent) return;
+    for (const child of Array.from(parent.children)) {
+      if (!(child instanceof HTMLElement) || child === backdrop || child.id === "action-status") continue;
+      const hadAttr = child.hasAttribute("inert");
+      const previous = Boolean(child.inert);
+      child.inert = true;
+      child.setAttribute("inert", "");
+      inertRestores.push(() => {
+        child.inert = previous;
+        if (!hadAttr) child.removeAttribute("inert");
+      });
+    }
+  }
+
   function buildEntries(state: DashboardState): Entry[] {
     const domain = state.domain?.domain ?? "";
     const signature = [
@@ -90,6 +124,8 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
       state.modules.digest.snapshot?.snapshot_id ?? "",
       state.modules.benchmarks.snapshot?.snapshot_id ?? "",
       state.modules.extensions.snapshot?.snapshot_id ?? "",
+      String(Boolean(state.modules.extensions.isBrief)),
+      String(state.modules.extensions.snapshot?.extensions.length ?? 0),
       state.modules.ecosystem.snapshot?.snapshot_id ?? "",
     ].join("|");
     if (signature === cachedSignature && cachedEntries.length) return cachedEntries;
@@ -175,13 +211,17 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
         });
         for (const run of cohort.runs) {
           const label = runName(run);
+          const hasEffortInLabel = Boolean(
+            run.effort && label.toLocaleLowerCase().includes("(" + run.effort.toLocaleLowerCase() + ")"),
+          );
+          const title = label + (run.effort && !hasEffortInLabel ? " (" + run.effort + ")" : "");
           const costPart = run.cost !== null ? " · " + formatCost(run.cost) : "";
           entries.push({
             id: "run-" + cohort.id + "-" + run.subject_id,
             section: "榜单实验室",
             badge: cohort.benchmark.name,
             tone: "benchmarks",
-            title: label + (run.effort ? " (" + run.effort + ")" : ""),
+            title,
             meta: formatScore(run.score, cohort) + costPart + (run.rank !== null ? " · #" + run.rank : ""),
             haystack: [label, run.model?.name ?? "", run.harness?.name ?? "", run.effort ?? "",
               run.variant ?? "", boardLabel].join(" ").toLocaleLowerCase(),
@@ -270,10 +310,10 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
   function rankMatches(query: string, entries: Entry[]) {
     const trimmed = query.trim().toLocaleLowerCase();
     if (!trimmed) {
-      // Show top curated briefing items + quick navigation commands when empty.
       const featured = entries.filter((item) => item.id.startsWith("brief-")).slice(0, 5);
       const commands = entries.filter((item) => item.id.startsWith("cmd-"));
-      return [...featured, ...commands];
+      const combined = [...featured, ...commands];
+      return { items: combined, total: combined.length };
     }
     const tokens = trimmed.split(/\s+/).filter(Boolean);
     const scored: { entry: Entry; score: number }[] = [];
@@ -285,7 +325,10 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
       scored.push({ entry, score: exactTitle + entry.priority });
     }
     scored.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "zh-CN"));
-    return scored.slice(0, maxResults).map(({ entry }) => entry);
+    return {
+      items: scored.slice(0, maxResults).map(({ entry }) => entry),
+      total: scored.length,
+    };
   }
 
   function updateSelection() {
@@ -304,17 +347,23 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
   function choose(index: number) {
     const chosen = matches[index];
     if (!chosen) return;
-    close(false);
+    const keepOpenerFocus = chosen.target.kind === "theme" || chosen.target.kind === "refresh";
+    close(keepOpenerFocus);
     onSelect(chosen.target);
   }
 
   function render() {
     const entries = buildEntries(getState());
-    matches = rankMatches(input.value, entries);
+    const ranked = rankMatches(input.value, entries);
+    matches = ranked.items;
+    totalHits = ranked.total;
     activeIndex = Math.min(activeIndex, Math.max(0, matches.length - 1));
-    count.textContent = input.value.trim() ? matches.length + " 项" : "推荐";
+    count.textContent = input.value.trim()
+      ? (totalHits > matches.length ? matches.length + " / " + totalHits + " 项" : totalHits + " 项")
+      : "推荐";
     emptyBox.hidden = matches.length > 0;
     list.hidden = matches.length === 0;
+    input.setAttribute("aria-expanded", String(!backdrop.hidden && matches.length > 0));
     const fragment = document.createDocumentFragment();
     for (const [index, entry] of matches.entries()) {
       const option = html("li", {
@@ -341,10 +390,23 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     updateSelection();
   }
 
+  function resolveFallbackFocus(): HTMLElement | null {
+    if (opener && opener.isConnected && opener !== document.body && opener !== document.documentElement) {
+      return opener;
+    }
+    return document.getElementById("quick-search-open");
+  }
+
   function open(trigger?: HTMLElement | null) {
-    opener = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const activeEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const candidate = trigger ?? activeEl;
+    opener = candidate && candidate !== document.body && candidate !== document.documentElement
+      ? candidate
+      : document.getElementById("quick-search-open");
     backdrop.hidden = false;
+    setSiblingsInert(true);
     activeIndex = 0;
+    onOpen?.();
     render();
     input.focus();
     input.select();
@@ -353,8 +415,11 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
   function close(restoreFocus = true) {
     if (backdrop.hidden) return;
     backdrop.hidden = true;
-    if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
+    input.setAttribute("aria-expanded", "false");
+    setSiblingsInert(false);
+    const target = restoreFocus ? resolveFallbackFocus() : null;
     opener = null;
+    target?.focus({ preventScroll: true });
   }
 
   input.addEventListener("input", () => {
@@ -362,6 +427,7 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     render();
   });
   input.addEventListener("keydown", (event) => {
+    if (isImeComposing(event)) return;
     if (!matches.length) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -377,6 +443,7 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
     }
   });
   sheet.addEventListener("keydown", (event) => {
+    if (isImeComposing(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -384,10 +451,13 @@ export function createQuickSearch({ getState, onSelect }: QuickSearchOptions) {
       return;
     }
     if (event.key !== "Tab") return;
-    if (event.shiftKey && document.activeElement === input) {
-      event.preventDefault();
-      closeButton.focus();
-    } else if (!event.shiftKey && document.activeElement === closeButton) {
+    const activeEl = document.activeElement;
+    if (event.shiftKey) {
+      if (activeEl === input || activeEl === sheet || !sheet.contains(activeEl)) {
+        event.preventDefault();
+        closeButton.focus();
+      }
+    } else if (activeEl === closeButton || activeEl === sheet || !sheet.contains(activeEl)) {
       event.preventDefault();
       input.focus();
     }

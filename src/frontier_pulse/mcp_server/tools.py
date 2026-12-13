@@ -399,9 +399,9 @@ def run_tool(tool: Tool, snapshots: Snapshots, arsenal: Path, arguments: dict) -
     domain = arguments.pop("domain", None)
     if tool.module is None:
         return tool.query(arsenal, domain=domain, **arguments)
-    manifest = snapshots.manifest()
+    manifest = snapshots.manifest(readonly=True)
     entry = snapshots.domain(manifest, domain)
-    data = snapshots.module(entry, tool.module)
+    data = snapshots.module(entry, tool.module, readonly=True)
     ref = snapshots.reference(entry, tool.module)
     if tool.module == "digest":
         arguments["entry"] = entry

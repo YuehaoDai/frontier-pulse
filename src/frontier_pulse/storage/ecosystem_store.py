@@ -2,13 +2,14 @@
 
 import json
 import sqlite3
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
 from ..collectors.ecosystem.models import Observation, SourceResult
 from ..public_data import stable_id
+from . import sqlite_ro_uri
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS ecosystem_runs (
@@ -62,7 +63,7 @@ class EcosystemStore:
         if not self.path.is_file():
             yield None
             return
-        uri = self.path.resolve().as_uri() + "?mode=ro"
+        uri = sqlite_ro_uri(self.path)
         with closing(sqlite3.connect(uri, uri=True, timeout=30)) as connection:
             connection.row_factory = sqlite3.Row
             exists = connection.execute(
@@ -279,17 +280,32 @@ class EcosystemStore:
     def read_evaluation(self, key: str) -> dict | None:
         return self.read_evaluations((key,)).get(key)
 
-    def save_evaluation(self, key: str, result: dict) -> dict:
+    def save_evaluations(self, entries: Mapping[str, dict]) -> dict[str, dict]:
+        if not entries:
+            return {}
+        ordered_keys = tuple(entries)
+        saved: dict[str, dict] = {}
         with self._connect(write=True) as db:
-            db.execute(
+            db.executemany(
                 "INSERT INTO digest_evaluations VALUES (?, ?) ON CONFLICT DO NOTHING",
-                (key, json.dumps(result, ensure_ascii=False, allow_nan=False)),
+                (
+                    (key, json.dumps(result, ensure_ascii=False, allow_nan=False))
+                    for key, result in entries.items()
+                ),
             )
-            row = db.execute(
-                "SELECT result_json FROM digest_evaluations WHERE evaluation_id = ?",
-                (key,),
-            ).fetchone()
-        return json.loads(row[0])
+            for index in range(0, len(ordered_keys), 400):
+                chunk = ordered_keys[index : index + 400]
+                placeholders = ", ".join("?" for _ in chunk)
+                for eval_id, raw in db.execute(
+                    f"SELECT evaluation_id, result_json FROM digest_evaluations "
+                    f"WHERE evaluation_id IN ({placeholders})",
+                    chunk,
+                ):
+                    saved[eval_id] = json.loads(raw)
+        return saved
+
+    def save_evaluation(self, key: str, result: dict) -> dict:
+        return self.save_evaluations({key: result})[key]
 
 
 def _stamp(at: datetime) -> str:

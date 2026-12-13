@@ -113,9 +113,23 @@ export function empty(message = "当期暂无记录", actionButton?: HTMLButtonE
   return html("div", { class: "empty" }, html("p", {}, message), actionButton);
 }
 
-export function focusAndScroll(node: HTMLElement | null | undefined) {
+export function focusAndScroll(
+  node: HTMLElement | null | undefined,
+  block: ScrollLogicalPosition = "nearest",
+) {
   node?.focus({ preventScroll: true });
-  node?.scrollIntoView?.({ block: "nearest" });
+  node?.scrollIntoView?.({ block });
+}
+
+export function queryTokens(raw: string): string[] {
+  const trimmed = raw.trim().toLocaleLowerCase();
+  return trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
+}
+
+export function matchesTokens(haystack: string | undefined, tokens: string[]): boolean {
+  if (!tokens.length) return true;
+  if (!haystack) return false;
+  return tokens.every((token) => haystack.includes(token));
 }
 
 export function toggleGroup(label: string, data: string, options: Record<string, string>,

@@ -3,14 +3,17 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { modules, parseManifest, parseSnapshot } from "../src/data/contract.ts";
-import type { Manifest } from "../src/data/contract.ts";
+import type { DomainEntry, Manifest, Module, SnapshotMap } from "../src/data/contract.ts";
 import { digestPipeline } from "../src/data/digest-pipeline.ts";
+import type { Digest, Evidence, Extension, Extensions } from "../src/data/module-schemas.ts";
 import { dateInZone, dateKey, domainId } from "../src/data/primitives.ts";
 import { publicHttps } from "../src/data/security.ts";
 
 const publicData = fileURLToPath(new URL("../public/data", import.meta.url));
 const archiveIndex = "archive-index.json";
+const compactModules = new Set<Module>(["benchmarks", "extensions", "ecosystem"]);
 type DataFiles = Map<string, Buffer>;
+type LoadedEntry = { bytes: Buffer; value: unknown; compactBytes?: Buffer };
 
 async function localFile(root: string, relative: string) {
   let target = root;
@@ -48,56 +51,235 @@ async function directories(directory: string): Promise<string[]> {
   }
 }
 
-async function gather(root: string) {
+function evidenceKey(entry: Evidence): string | null {
+  if (entry.source_url === null && !entry.external_id) return null;
+  return JSON.stringify([entry.source_id, entry.source_url, entry.external_id]);
+}
+
+function buildExtensionsBrief(
+  rawValue: Record<string, unknown>,
+  snapshot: Extensions,
+  domain: DomainEntry,
+  relatedIds: Set<string>,
+): Buffer {
+  const popularity = (a: Extension, b: Extension) =>
+    Number(Boolean(b.popularity_metric)) - Number(Boolean(a.popularity_metric)) ||
+    (b.popularity_score ?? 0) - (a.popularity_score ?? 0) ||
+    a.name.localeCompare(b.name, "zh-CN");
+
+  const keepIds = new Set<string>(relatedIds);
+  const skillMcp = snapshot.extensions
+    .filter((item) => item.type === "skill" || item.type === "mcp")
+    .sort(popularity);
+  for (const item of skillMcp.slice(0, 12)) keepIds.add(item.id);
+  for (const group of snapshot.ranking_groups) {
+    if (group.kind !== "established") continue;
+    for (const entry of group.entries.slice(0, 8)) keepIds.add(entry.extension_id);
+  }
+  for (const item of snapshot.extensions) {
+    if (keepIds.size >= 24) break;
+    if (item.security.status === "blocked" || item.security.status === "unreviewed") {
+      keepIds.add(item.id);
+    }
+  }
+
+  const rawExtensions = Array.isArray(rawValue.extensions)
+    ? (rawValue.extensions as Record<string, unknown>[])
+    : [];
+  const rawById = new Map<string, Record<string, unknown>>();
+  for (const row of rawExtensions) {
+    if (row && typeof row.id === "string") rawById.set(row.id, row);
+  }
+  const selectedRaw = snapshot.extensions
+    .filter((item) => keepIds.has(item.id))
+    .map((item) => rawById.get(item.id))
+    .filter((item): item is Record<string, unknown> => Boolean(item));
+
+  const retainedEvidenceKeys = new Set<string>();
+  const omittedEvidenceKeys = new Set<string>();
+  let extraObservations = 0;
+  let extraUnkeyed = 0;
+  const securityCounts = { unreviewed: 0, blocked: 0, needs_review: 0, reviewed: 0 };
+
+  for (const item of snapshot.extensions) {
+    securityCounts[item.security.status] += 1;
+    const retained = keepIds.has(item.id);
+    for (const entry of item.evidence) {
+      const key = evidenceKey(entry);
+      if (retained) {
+        if (key !== null) retainedEvidenceKeys.add(key);
+      } else {
+        extraObservations += 1;
+        if (key === null) extraUnkeyed += 1;
+        else omittedEvidenceKeys.add(key);
+      }
+    }
+  }
+  let extraUnique = extraUnkeyed;
+  for (const key of omittedEvidenceKeys) {
+    if (!retainedEvidenceKeys.has(key)) extraUnique += 1;
+  }
+
+  const rawGroups = Array.isArray(rawValue.ranking_groups)
+    ? (rawValue.ranking_groups as Record<string, unknown>[])
+    : [];
+  const filteredGroups: Record<string, unknown>[] = [];
+  for (const group of snapshot.ranking_groups) {
+    if (group.kind !== "established") continue;
+    const rawGroup = rawGroups.find((candidate) => candidate.id === group.id);
+    if (!rawGroup) continue;
+    const keptEntries = group.entries.filter((entry) => keepIds.has(entry.extension_id));
+    if (!keptEntries.length) continue;
+    let prevValue: number | null = null;
+    let prevRank = 1;
+    const reindexed = keptEntries.map((entry, idx) => {
+      const rank = prevValue !== null && entry.value === prevValue ? prevRank : idx + 1;
+      prevValue = entry.value;
+      prevRank = rank;
+      return { extension_id: entry.extension_id, value: entry.value, rank };
+    });
+    filteredGroups.push({ ...rawGroup, entries: reindexed });
+  }
+
+  const briefObject = {
+    schema_version: snapshot.schema_version,
+    domain: snapshot.domain,
+    snapshot_id: snapshot.snapshot_id,
+    snapshot_date: snapshot.snapshot_date,
+    generated_at: snapshot.generated_at,
+    extensions: selectedRaw,
+    ranking_groups: filteredGroups,
+    brief_stats: {
+      total_extensions: snapshot.extensions.length,
+      extra_evidence_observations: extraObservations,
+      extra_unique_evidence: extraUnique,
+      security_counts: securityCounts,
+    },
+  };
+  parseSnapshot("extensions", briefObject, domain);
+  return Buffer.from(JSON.stringify(briefObject) + "\n");
+}
+
+async function gather(root: string, compactForStage = false) {
   const assets: DataFiles = new Map();
+  const loaded = new Map<string, LoadedEntry>();
+  const validatedSnapshots = new Map<string, SnapshotMap[Module]>();
+  const generatedBriefs = new Set<string>();
   const paths = new Set<string>();
-  const load = async (relative: string) => {
-    const bytes = assets.get(relative) ?? await localFile(root, relative);
+
+  const load = async (relative: string): Promise<LoadedEntry> => {
+    const existing = loaded.get(relative);
+    if (existing) return existing;
+    const bytes = await localFile(root, relative);
     const value = json(bytes, relative);
     validateLinks(value, relative);
+    const entry: LoadedEntry = { bytes, value };
+    loaded.set(relative, entry);
     assets.set(relative, bytes);
-    return { bytes, value };
+    return entry;
+  };
+
+  const compactBuffer = (entry: LoadedEntry): Buffer => {
+    if (!entry.compactBytes) {
+      entry.compactBytes = Buffer.from(JSON.stringify(entry.value) + "\n");
+    }
+    return entry.compactBytes;
   };
 
   async function attachSnapshots(manifest: Manifest, aliases: boolean) {
     for (const domain of manifest.domains) {
       const prefix = domain.domain === manifest.default_domain ? "" : "domains/" + domain.domain + "/";
       if (domain.pipeline_path && !domain.modules.digest?.path) throw new Error("流水线遥测缺少对应简报");
+
+      let digestSnapshot: Digest | null = null;
+      const loadedModules = new Map<Module, { descriptorPath: string; entry: LoadedEntry; snapshot: SnapshotMap[Module] }>();
+
       for (const module of modules) {
         const descriptor = domain.modules[module];
         if (!descriptor) throw new Error(domain.domain + " 的 " + module + " 描述符无效");
         if (!descriptor.path) continue;
-        const { bytes, value } = await load(descriptor.path);
-        const snapshot = parseSnapshot(module, value, domain);
-        if (module === "digest" && "digest_id" in snapshot && domain.pipeline_path) {
-          const path = descriptor.path.replace(/\/digest\.json$/, "/pipeline.json");
-          if (domain.pipeline_path !== path) throw new Error("流水线遥测路径与简报不匹配");
-          const telemetry = await load(path);
-          if (!isDeepStrictEqual(telemetry.value, digestPipeline(snapshot))) {
-            throw new Error("流水线遥测与简报统计不一致");
-          }
-          if (aliases) {
-            const alias = prefix + "pipeline.json";
-            if (!(await localFile(root, alias)).equals(telemetry.bytes)) {
-              throw new Error(alias + " 与流水线快照的字节不一致");
+        const fileEntry = await load(descriptor.path);
+        const snapKey = [module, domain.domain, domain.timezone, descriptor.path, descriptor.generated_at].join("|");
+        let snapshot = validatedSnapshots.get(snapKey);
+        if (!snapshot) {
+          snapshot = parseSnapshot(module, fileEntry.value, domain);
+          if (
+            module === "extensions" &&
+            "extensions" in snapshot &&
+            fileEntry.value &&
+            typeof fileEntry.value === "object" &&
+            "extensions" in fileEntry.value &&
+            Array.isArray(fileEntry.value.extensions)
+          ) {
+            const rawExtensions = fileEntry.value.extensions;
+            if (snapshot.extensions.some((entry, index) => rawExtensions[index].install !== null && !entry.install)) {
+              throw new Error(descriptor.path + " 含未经校验的安装命令");
             }
-            assets.set(alias, telemetry.bytes);
           }
+          validatedSnapshots.set(snapKey, snapshot);
         }
-        if (module === "extensions" && "extensions" in snapshot && value && typeof value === "object" &&
-            "extensions" in value && Array.isArray(value.extensions)) {
-          const rawExtensions = value.extensions;
-          if (snapshot.extensions.some((entry, index) => rawExtensions[index].install !== null && !entry.install)) {
-            throw new Error(descriptor.path + " 含未经校验的安装命令");
+        if (module === "digest" && "digest_id" in snapshot) {
+          digestSnapshot = snapshot;
+          if (domain.pipeline_path) {
+            const path = descriptor.path.replace(/\/digest\.json$/, "/pipeline.json");
+            if (domain.pipeline_path !== path) throw new Error("流水线遥测路径与简报不匹配");
+            const telemetry = await load(path);
+            if (!isDeepStrictEqual(telemetry.value, digestPipeline(snapshot))) {
+              throw new Error("流水线遥测与简报统计不一致");
+            }
+            if (aliases) {
+              const alias = prefix + "pipeline.json";
+              if (!(await localFile(root, alias)).equals(telemetry.bytes)) {
+                throw new Error(alias + " 与流水线快照的字节不一致");
+              }
+              assets.set(alias, telemetry.bytes);
+            }
           }
         }
         paths.add(descriptor.path);
+        const outputBytes = compactForStage && compactModules.has(module)
+          ? compactBuffer(fileEntry)
+          : fileEntry.bytes;
+        assets.set(descriptor.path, outputBytes);
         if (aliases) {
           const alias = prefix + module + "/latest.json";
-          if (!(await localFile(root, alias)).equals(bytes)) {
+          if (!(await localFile(root, alias)).equals(fileEntry.bytes)) {
             throw new Error(alias + " 与清单引用快照的字节不一致");
           }
-          assets.set(alias, bytes);
+          assets.set(alias, outputBytes);
+        }
+        loadedModules.set(module, { descriptorPath: descriptor.path, entry: fileEntry, snapshot });
+      }
+
+      if (compactForStage) {
+        const extLoaded = loadedModules.get("extensions");
+        if (
+          extLoaded &&
+          "extensions" in extLoaded.snapshot &&
+          extLoaded.entry.value &&
+          typeof extLoaded.entry.value === "object"
+        ) {
+          const briefPath = extLoaded.descriptorPath.replace(/\/extensions\.json$/, "/extensions-brief.json");
+          if (briefPath !== extLoaded.descriptorPath && !generatedBriefs.has(briefPath)) {
+            const relatedExtIds = new Set<string>();
+            if (digestSnapshot) {
+              for (const item of digestSnapshot.items) {
+                if (item.module === "extensions" && item.related) {
+                  relatedExtIds.add(item.related.record_id);
+                }
+              }
+            }
+            assets.set(
+              briefPath,
+              buildExtensionsBrief(
+                extLoaded.entry.value as Record<string, unknown>,
+                extLoaded.snapshot,
+                domain,
+                relatedExtIds,
+              ),
+            );
+            generatedBriefs.add(briefPath);
+          }
         }
       }
     }
@@ -127,7 +309,7 @@ async function gather(root: string) {
 }
 
 export async function inspectData(root: string) {
-  const { assets, domainCount, snapshotCount } = await gather(root);
+  const { assets, domainCount, snapshotCount } = await gather(root, false);
   const index = json(await localFile(root, archiveIndex), archiveIndex);
   if (!isDeepStrictEqual(index, json(assets.get(archiveIndex)!, archiveIndex))) {
     throw new Error("历史索引与发布数据不一致");
@@ -147,7 +329,7 @@ export async function stageData(source: string, destination: string) {
     if (!missing(error)) throw error;
     return { bootstrap: true, ...await inspectData(destination) };
   }
-  const { assets, domainCount, snapshotCount } = await gather(source);
+  const { assets, domainCount, snapshotCount } = await gather(source, true);
   const target = resolve(destination);
   const parent = dirname(target);
   await mkdir(parent, { recursive: true });

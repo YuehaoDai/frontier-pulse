@@ -348,4 +348,228 @@ describe("global quick search, keyboard shortcuts, and UX enhancements", () => {
     expect(visible().id).toBe("view-ecosystem");
     expect(visible().querySelector('[data-tool-event="evt-openai-official"]')).not.toBeNull();
   });
+
+  it("defers full extensions.json on #briefing via extensions-brief.json and upgrades on demand", async () => {
+    const sample: DashboardFixture = records();
+    const fullExt = sample.files.extensions as {
+      schema_version: number;
+      domain: string;
+      snapshot_id: string;
+      snapshot_date: string;
+      generated_at: string;
+      extensions: Array<Record<string, unknown>>;
+      ranking_groups: unknown[];
+    };
+    const manyExtensions = Array.from({ length: 120 }, (_, idx) => ({
+      ...fullExt.extensions[0],
+      id: "bulk-skill-" + idx,
+      name: "Bulk Skill " + idx,
+      type: idx % 2 === 0 ? "skill" : "mcp",
+      popularity_score: 200 - idx,
+      has_verified_metric: true,
+      popularity_metric: { kind: "stars", value: 500 - idx, source_id: "upstream" },
+    }));
+    sample.files.extensions = { ...fullExt, extensions: manyExtensions, ranking_groups: [] };
+    const briefPayload = {
+      ...fullExt,
+      extensions: manyExtensions.slice(0, 8),
+      ranking_groups: [],
+      brief_stats: {
+        total_extensions: 120,
+        extra_evidence_observations: 112,
+        extra_unique_evidence: 0,
+        security_counts: { unreviewed: 0, blocked: 0, needs_review: 120, reviewed: 0 },
+      },
+    };
+    const extPath = sample.entry.modules.extensions.path;
+    const briefPath = extPath.replace(/\/extensions\.json$/, "/extensions-brief.json");
+
+    window.history.replaceState(null, "", "/?domain=ai#briefing");
+    const fetched: Array<{ path: string; cache?: RequestCache }> = [];
+    dispose = mountDashboard({
+      root: document.body,
+      base: new URL("/project/data/", location.href),
+      now: () => Date.parse(generated),
+      fetcher: async (req, init) => {
+        const urlPath = new URL(req).pathname;
+        fetched.push({ path: urlPath, cache: init?.cache });
+        if (urlPath === "/project/data/manifest.json") return Response.json(sample.manifest);
+        if (urlPath.endsWith("/archive-index.json")) {
+          return Response.json({ schema_version: 1, domains: { ai: [] } });
+        }
+        if (urlPath.endsWith(briefPath)) return Response.json(briefPayload);
+        for (const key of modules) {
+          if (urlPath.endsWith(sample.entry.modules[key].path)) return Response.json(sample.files[key]);
+        }
+        return new Response(null, { status: 404 });
+      },
+    });
+    await vi.waitFor(() => expect(element("#main-content").getAttribute("aria-busy")).toBe("false"));
+
+    // First paint on #briefing fetched extensions-brief.json (with force-cache) and NOT full extensions.json!
+    expect(fetched.some((r) => r.path.endsWith(briefPath) && r.cache === "force-cache")).toBe(true);
+    expect(fetched.some((r) => r.path.endsWith(extPath))).toBe(false);
+    expect(fetched.find((r) => r.path.endsWith("/manifest.json"))?.cache).toBe("no-cache");
+    expect(visible().querySelectorAll(".skill-list li")).toHaveLength(6);
+
+    // Navigating to #extensions upgrades seamlessly to full 120 items.
+    element("#tab-extensions").click();
+    await vi.waitFor(() => expect(element("#extension-count").textContent).toBe("120 项"));
+    expect(fetched.some((r) => r.path.endsWith(extPath))).toBe(true);
+  });
+
+  it("caps localStorage quota usage and evicts stale snapshot keys on QuotaExceededError without losing theme", async () => {
+    const { writeStored } = await import("../src/data/storage.ts");
+    const store = new Map<string, string>();
+    let failFirstSnapshotWrite = true;
+    const mockStorage: Storage = {
+      get length() { return store.size; },
+      key: (i) => [...store.keys()][i] ?? null,
+      getItem: (k) => store.get(k) ?? null,
+      removeItem: (k) => { store.delete(k); },
+      clear: () => { store.clear(); },
+      setItem: (k, v) => {
+        if (k.startsWith("frontier-pulse.snapshot.v1.") && failFirstSnapshotWrite) {
+          failFirstSnapshotWrite = false;
+          throw new DOMException("QuotaExceededError", "QuotaExceededError");
+        }
+        store.set(k, v);
+      },
+    };
+    store.set("frontier-pulse.theme.v1", '"dark"');
+    store.set("frontier-pulse.snapshot.v1.ai.digest", '{"stale":true}');
+    store.set("frontier-pulse.snapshot.v1.ai.extensions", '{"old":true}');
+
+    // Quota failure evicts old snapshot entries, preserves theme, and succeeds on retry.
+    expect(writeStored(mockStorage, "frontier-pulse.snapshot.v1.ai.digest", { fresh: true })).toBe(true);
+    expect(store.get("frontier-pulse.theme.v1")).toBe('"dark"');
+    expect(store.get("frontier-pulse.snapshot.v1.ai.digest")).toBe('{"fresh":true}');
+    expect(store.has("frontier-pulse.snapshot.v1.ai.extensions")).toBe(false);
+
+    // Oversized item (> 512K chars) removes stale key rather than leaving stale data trapped.
+    const huge = "x".repeat(600_000);
+    expect(writeStored(mockStorage, "frontier-pulse.snapshot.v1.ai.digest", huge)).toBe(false);
+    expect(store.has("frontier-pulse.snapshot.v1.ai.digest")).toBe(false);
+  });
+
+  it("preserves DOM state, focus, open details, sort, and scale across visibilitychange revalidation", async () => {
+    await start("?domain=ai#benchmarks");
+    // Sort by cost, switch scale to linear, focus search input with multi-token query.
+    element('[data-sort-runs="cost"]').click();
+    element('[data-cost-scale="linear"]').click();
+    const searchInput = element<HTMLInputElement>("#benchmark-search");
+    searchInput.focus();
+    searchInput.value = "PAIR-B";
+    searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(document.activeElement).toBe(searchInput);
+
+    // Clear live status, trigger visibilitychange -> must NOT announce "快照已重验证" or destroy DOM!
+    element("#action-status").textContent = "";
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(element("#main-content").getAttribute("aria-busy")).toBe("false"));
+
+    expect(document.activeElement).toBe(searchInput);
+    expect(searchInput.value).toBe("PAIR-B");
+    expect(element("#action-status").textContent).toBe("");
+    expect(element('[data-cost-scale="linear"]').getAttribute("aria-pressed")).toBe("true");
+    expect(element('th[aria-sort]')?.getAttribute("aria-sort")).toBe("ascending");
+  });
+
+  it("deduplicates effort in Quick Search, plots non-curated selected runs, supports multi-token search, ARIA combobox, Tab trap, and semantic baseline badges", async () => {
+    const sample: DashboardFixture = records();
+    const bench = sample.files.benchmarks as { cohorts: Array<Record<string, unknown>> };
+    const baseCohort = bench.cohorts[0] as {
+      id: string;
+      runs: Array<Record<string, unknown>>;
+    };
+    const templateRun = baseCohort.runs[0];
+    const extraRuns = Array.from({ length: 30 }, (_, idx) => ({
+      ...templateRun,
+      subject_id: "deep-run-" + idx,
+      display_name: idx === 28
+        ? "Beam 1.0 × Devin CLI (high)"
+        : idx === 29
+          ? "Claude Sonnet 5.5"
+          : "Model " + idx,
+      model: {
+        id: "m-" + idx,
+        name: idx === 29 ? "Claude Sonnet 5.5" : "Model " + idx,
+        version: "1",
+      },
+      harness: { id: "h-" + idx, name: idx === 28 ? "Devin CLI" : "Codex", version: "1" },
+      effort: idx === 28 ? "high" : idx === 29 ? "xhigh" : "medium",
+      rank: idx + 1,
+      score: 95 - idx,
+      cost: 1 + idx * 0.5,
+    }));
+    baseCohort.runs = extraRuns;
+
+    await start("?domain=ai#briefing", sample);
+    const trigger = element<HTMLButtonElement>("#quick-search-open");
+    trigger.click();
+
+    const input = element<HTMLInputElement>("#quick-search-input");
+    expect(input.getAttribute("role")).toBe("combobox");
+    expect(input.getAttribute("aria-autocomplete")).toBe("list");
+    expect(input.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect((element("#main-content") as HTMLElement).inert).toBe(true);
+
+    // Tab when .quick-sheet itself is focused must stay trapped inside modal.
+    const sheet = element<HTMLElement>(".quick-sheet");
+    sheet.focus();
+    sheet.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(input);
+
+    // IME keyCode 229 on Enter must not prematurely trigger selection.
+    const composingEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    Object.defineProperty(composingEnter, "keyCode", { value: 229 });
+    input.focus();
+    input.dispatchEvent(composingEnter);
+    expect(element("#quick-search").hidden).toBe(false);
+
+    // Total hit count shows "24 / N 项" when > 24 items match.
+    input.value = "Model";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(element("[data-quick-count]").textContent).toMatch(/^24 \/ \d+ 项$/);
+
+    // No duplicated "(high) (high)" when display_name already contains "(high)".
+    input.value = "Beam 1.0";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const beamTitle = element(".quick-title").textContent ?? "";
+    expect(beamTitle).toContain("Beam 1.0 × Devin CLI (high)");
+    expect(beamTitle).not.toContain("(high) (high)");
+
+    // Selecting non-curated rank #29 run jumps to benchmarks, plots it on scatter, and focuses its row button!
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(visible().id).toBe("view-benchmarks");
+    expect((element("#main-content") as HTMLElement).inert).toBe(false);
+    expect(visible().querySelector('[data-run-point="deep-run-28"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(document.activeElement).toBe(element('[data-select-run="deep-run-28"]'));
+
+    // Multi-token search "Claude xhigh" matches across model name + effort.
+    const matrixSearch = element<HTMLInputElement>("#benchmark-search");
+    matrixSearch.value = "Claude xhigh";
+    matrixSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    const matchedIds = [...visible().querySelectorAll<HTMLElement>("[data-ranking-id]")].map((r) => r.dataset.rankingId);
+    expect(matchedIds).toEqual(["deep-run-29"]);
+    matrixSearch.value = "";
+    matrixSearch.dispatchEvent(new Event("input", { bubbles: true }));
+
+    // Pinning baseline highlights row with data-baseline + "基线" badge and renders semantic delta tones.
+    element('[data-pin-baseline="deep-run-28"]').click();
+    const baseRow = element('[data-ranking-id="deep-run-28"]');
+    expect(baseRow.hasAttribute("data-baseline")).toBe(true);
+    expect(baseRow.querySelector<HTMLElement>("[data-baseline-badge]")?.hidden).toBe(false);
+    element('[data-select-run="deep-run-0"]').click();
+    const tones = [...visible().querySelectorAll<HTMLElement>("[data-delta-tone]")].map((n) => n.dataset.deltaTone);
+    expect(tones).toContain("better");
+
+    // Theme command from Quick Search restores focus to trigger instead of dropping to BODY.
+    trigger.click();
+    input.value = "切换深色";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(document.activeElement).toBe(trigger);
+  });
 });

@@ -4,7 +4,7 @@ import type { Extension, ExtensionRanking, Extensions } from "../data/module-sch
 import { categoryFilters, categoryKey, categoryLabel, categoryLabels, extensionTypes } from "../taxonomy.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
 import type { ViewContext } from "./context.ts";
-import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, summarize, timestamp, toggleGroup } from "./dom.ts";
+import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, matchesTokens, queryTokens, summarize, timestamp, toggleGroup } from "./dom.ts";
 
 const rankingLabels = { established: "热门扩展", rising: "本周黑马" } as const;
 const metricLabels = { stars: "星标", installs: "安装", downloads: "下载" };
@@ -209,12 +209,12 @@ export function extensions(context: ViewContext, filter: ExtensionFilters) {
   function render() {
     title.textContent = rankingLabels[filter.ranking];
     if (!snapshot) return;
-    const query = filter.search.trim().toLocaleLowerCase();
+    const tokens = queryTokens(filter.search);
     const items = snapshot.extensions.filter((item) =>
       (filter.type === "all" || filter.type === item.type) &&
       (filter.security === "all" || filter.security === item.security.status) &&
       (filter.category === "all" || item.category_ids.some((id) => categoryKey(labels, id) === filter.category)) &&
-      (!query || (searchIndex.get(item.id)?.includes(query) ?? false)));
+      matchesTokens(searchIndex.get(item.id), tokens));
     count.textContent = items.length + " 项";
     pager.hidden = true;
     if (!snapshot.extensions.length) {

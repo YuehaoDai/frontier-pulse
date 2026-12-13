@@ -218,6 +218,21 @@ def _open_file(path: Path) -> int:
         return os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
 
 
+def stat_local(root: Path, parts: tuple[str, ...], max_bytes: int) -> tuple[int, int, int, int]:
+    try:
+        path = checked_path(root, parts)
+        status = path.lstat()
+        if not stat.S_ISREG(status.st_mode):
+            raise unsafe_path()
+        if status.st_size > max_bytes:
+            raise ReadError("file_too_large", "A local file exceeds the read limit.")
+        return (status.st_mtime_ns, status.st_ctime_ns, status.st_size, status.st_ino)
+    except FileNotFoundError:
+        raise ReadError("file_missing", "A local file is missing.") from None
+    except OSError:
+        raise ReadError("file_unreadable", "A local file could not be read.") from None
+
+
 def read_local(root: Path, parts: tuple[str, ...], max_bytes: int) -> bytes:
     try:
         path = checked_path(root, parts)

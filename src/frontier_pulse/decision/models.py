@@ -17,6 +17,7 @@ class DecisionError(ValueError):
 
     def __init__(self, kind: str = "invalid_response", *, status_code: int | None = None) -> None:
         self.kind = kind
+        self.status_code = status_code
         super().__init__(f"Upstream HTTP {status_code}" if status_code is not None else kind)
 
 

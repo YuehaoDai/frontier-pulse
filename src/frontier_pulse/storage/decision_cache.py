@@ -10,6 +10,7 @@ from pathlib import Path
 from ..decision.models import DecisionResult, NoulAnswer, Questions, identifier, parse_answers
 from ..public_data import json_bytes
 from ..publication.validate import PublishError, check_public, read_json, require
+from . import sqlite_ro_uri
 
 _COLUMNS = ("decision_hash", "result_json", "model", "rubric_version", "input_tokens", "cost_usd")
 _CHUNK_SIZE = 400
@@ -47,7 +48,7 @@ class DecisionCache:
         if not unique or not self.database.is_file():
             return {}
         with closing(
-            sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
+            sqlite3.connect(sqlite_ro_uri(self.database), uri=True, timeout=30)
         ) as db:
             if not db.execute(
                 "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='decision_cache'"
@@ -89,26 +90,29 @@ class DecisionCache:
             return {}
         self.database.parent.mkdir(parents=True, exist_ok=True)
         saved: dict[str, DecisionResult] = {}
-        with closing(sqlite3.connect(self.database, timeout=30)) as db, db:
+        with closing(sqlite3.connect(self.database, timeout=30)) as db:
             db.execute(_SCHEMA)
-            for key, model, rubric, questions, result, cost in entries:
-                inserted = db.execute(
-                    "INSERT INTO decision_cache VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
-                    (
-                        key,
-                        json_bytes(result.answer_data()).decode(),
-                        model,
-                        rubric,
-                        result.input_tokens,
-                        cost,
-                    ),
-                )
-                if inserted.rowcount:
-                    saved[key] = result
-                else:
-                    previous = self._read(db, key, questions)
-                    assert previous is not None
-                    saved[key] = previous
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                for key, model, rubric, questions, result, cost in entries:
+                    inserted = db.execute(
+                        "INSERT INTO decision_cache VALUES (?, ?, ?, ?, ?, ?) "
+                        "ON CONFLICT DO NOTHING",
+                        (
+                            key,
+                            json_bytes(result.answer_data()).decode(),
+                            model,
+                            rubric,
+                            result.input_tokens,
+                            cost,
+                        ),
+                    )
+                    if inserted.rowcount:
+                        saved[key] = result
+                    else:
+                        previous = self._read(db, key, questions)
+                        assert previous is not None
+                        saved[key] = previous
         return saved
 
     def save(

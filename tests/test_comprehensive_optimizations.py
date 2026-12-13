@@ -47,10 +47,12 @@ from frontier_pulse.storage.sqlite_store import SQLiteStore
             "anthropic/claude-fable-5.2",
             "google/gemini-4-hydrogen",
         ),
-        ("https://api.deepseek.com/v1", "deepseek-v4-pro", "deepseek-v4.1-flash"),
+        ("https://api.deepseek.com/v1", "deepseek-v4-pro", "deepseek-flash"),
         ("https://api.moonshot.cn/v1", "kimi-k3.1-pro", "kimi-k2.5"),
         ("https://open.bigmodel.cn/api/paas/v4", "glm-5.4", "glm-5.3-flash"),
+        ("https://api.z.ai/api/paas/v4", "glm-5.4", "glm-5.3-flash"),
         ("https://api.minimax.chat/v1", "MiniMax-M4", "MiniMax-M3.1-Flash"),
+        ("https://api.minimax.io/v1", "MiniMax-M4", "MiniMax-M3.1-Flash"),
     ],
 )
 def test_configured_llm_selects_provider_flagship_and_fallbacks(
@@ -67,13 +69,16 @@ def test_configured_llm_selects_provider_flagship_and_fallbacks(
         assert llm.filter_model == expected_filter
         assert expected_stage2 not in llm.fallback_models
         assert len(llm.fallback_models) >= 1
+        assert expected_stage2 not in llm.models_for(filter_stage=True)
 
     monkeypatch.setenv("LLM_PRESET", "fast")
     with configured_llm(True) as fast_llm:
         assert fast_llm is not None
         assert fast_llm.model == expected_filter
         assert expected_filter not in fast_llm.fallback_models
-        assert len(fast_llm.fallback_models) >= 1
+        assert expected_stage2 not in fast_llm.fallback_models
+        assert expected_stage2 not in fast_llm.models_for(filter_stage=False)
+        assert expected_stage2 not in fast_llm.models_for(filter_stage=True)
 
     monkeypatch.setenv("LLM_FALLBACK_MODELS", "none")
     with configured_llm(True) as no_fallback:
@@ -225,10 +230,42 @@ def test_llm_failover_records_winning_model_and_aborts_on_401(monkeypatch):
     assert auth_calls == ["qwen4-max"]
 
 
-def test_dashscope_sends_enable_thinking_disabled_and_falls_back_if_rejected():
+def test_dashscope_streams_stage2_reasoning_and_disables_thinking_on_filter_stage():
+    stage2_payloads = []
+
+    def respond_sse(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        stage2_payloads.append(body)
+        sse = (
+            'data: {"choices":[{"delta":{"reasoning_content":"Step 1: analyze facts"}}]}\n\n'
+            'data: {"choices":[{"delta":{"content":"{\\"ok\\":"}}]}\n\n'
+            'data: {"choices":[{"delta":{"content":" true}"}}],"usage":{"total_tokens":42}}\n\n'
+            "data: [DONE]\n\n"
+        )
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream; charset=utf-8"},
+            content=sse.encode("utf-8"),
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond_sse)) as client:
+        llm = LLM(
+            client,
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "fixture",
+            "qwen4-max",
+        )
+        content, usage = llm.complete_with_usage("Output JSON", {}, filter_stage=False)
+        assert json.loads(content) == {"ok": True}
+        assert usage == {"total_tokens": 42}
+    assert len(stage2_payloads) == 1
+    assert stage2_payloads[0]["stream"] is True
+    assert "enable_thinking" not in stage2_payloads[0]
+
+    # Stage 1 filter on DashScope uses fast non-streaming enable_thinking=False with fallback.
     seen_payloads = []
 
-    def respond(request: httpx.Request) -> httpx.Response:
+    def respond_filter(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         seen_payloads.append(body)
         if "enable_thinking" in body:
@@ -237,20 +274,21 @@ def test_dashscope_sends_enable_thinking_disabled_and_falls_back_if_rejected():
             200, json={"choices": [{"message": {"content": '{"ok": true}'}}]}
         )
 
-    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
-        llm = LLM(
+    with httpx.Client(transport=httpx.MockTransport(respond_filter)) as client:
+        filter_llm = LLM(
             client,
             "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "fixture",
+            "qwen4-max",
             "deepseek-v4.1-flash-1017",
         )
-        assert json.loads(llm.complete("Output JSON", {}, filter_stage=False)) == {"ok": True}
+        assert json.loads(filter_llm.complete("Output JSON", {}, filter_stage=True)) == {"ok": True}
     assert len(seen_payloads) == 2
     assert seen_payloads[0]["enable_thinking"] is False
+    assert "stream" not in seen_payloads[0]
     assert "enable_thinking" not in seen_payloads[1]
 
-    # When reasoning_effort is explicitly requested on DashScope, initial call honors it
-    # and compat retry strips reasoning_effort while setting enable_thinking=False.
+    # When reasoning_effort is requested on DashScope Stage 2, retry preserves streaming reasoning.
     effort_payloads = []
 
     def respond_effort(request: httpx.Request) -> httpx.Response:
@@ -267,15 +305,17 @@ def test_dashscope_sends_enable_thinking_disabled_and_falls_back_if_rejected():
             client,
             "https://dashscope.aliyuncs.com/compatible-mode/v1",
             "fixture",
-            "qwen4-max",
+            "glm-5.4",
             reasoning_effort="high",
         )
         assert json.loads(effort_llm.complete("Output JSON", {}, filter_stage=False)) == {"ok": 2}
     assert len(effort_payloads) == 2
     assert effort_payloads[0]["reasoning_effort"] == "high"
+    assert effort_payloads[0]["stream"] is True
     assert "enable_thinking" not in effort_payloads[0]
     assert "reasoning_effort" not in effort_payloads[1]
-    assert effort_payloads[1]["enable_thinking"] is False
+    assert effort_payloads[1]["stream"] is True
+    assert "enable_thinking" not in effort_payloads[1]
 
 
 def test_combined_reasoning_effort_max_tokens_and_json_mode_compat():
@@ -308,7 +348,9 @@ def test_combined_reasoning_effort_max_tokens_and_json_mode_compat():
     assert "response_format" not in combined_payloads[-1]
 
 
-def test_eval_baseline_backend_pins_single_model_without_flagship_failover():
+def test_eval_baseline_backend_pins_single_model_and_preserves_http_status_for_circuit_breaker(
+    tmp_path,
+):
     from frontier_pulse.decision import DecisionError
     from frontier_pulse.pipeline.decision_eval_backends import BaselineBackend
 
@@ -328,9 +370,36 @@ def test_eval_baseline_backend_pins_single_model_without_flagship_failover():
             fallback_models=("qwen3.8-max", "deepseek-v4-pro"),
         )
         backend = BaselineBackend(llm, "qwen3.8-flash")
-        with pytest.raises(DecisionError, match="baseline_failure"):
+        with pytest.raises(DecisionError, match="Upstream HTTP 503") as err:
             backend.decide({"title": "Sample"}, {"q": Noul("Relevant?")})
+        assert err.value.kind == "network"
+        assert err.value.status_code == 503
     assert attempted == ["qwen3.8-flash"]
+
+    # Verify DecisionService circuit-breaks immediately on 404 from BaselineBackend.
+    calls_404 = 0
+
+    def respond_404(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls_404
+        calls_404 += 1
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(respond_404)) as client:
+        llm_404 = LLM(client, "https://api.openai.com/v1", "fixture", "gpt-6.3-astra")
+        svc = DecisionService(
+            BaselineBackend(llm_404, "missing-model"),
+            DecisionCache(tmp_path / "cb.sqlite3"),
+        )
+        out = svc.evaluate_many(
+            [(f"k{i}", {"title": f"Item {i}"}) for i in range(6)],
+            {"q": Noul("Relevant?")},
+            "rubric-v1",
+            max_workers=1,
+        )
+    assert calls_404 == 1
+    assert svc.stats.failures == 1
+    assert svc.stats.unavailable_skips == 5
+    assert all(val is None for val in out.values())
 
 
 def test_review_repositories_handles_mixed_case_slugs_and_missing_readme():
@@ -513,9 +582,15 @@ def test_evaluate_many_batches_cache_respects_budget_and_runs_concurrently(tmp_p
 
 
 def test_read_only_stores_never_create_or_mutate_partial_databases(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
     absent = tmp_path / "missing.sqlite3"
+    bench_absent = SQLiteStore(absent)
     eco = EcosystemStore(absent)
     ext = ExtensionStore(absent)
+    assert bench_absent.latest_time("ai") is None
+    assert bench_absent.source_histories("ai", ["swe_bench_verified"], NOW) == ({}, {})
     assert eco.latest_time("ai") is None
     assert eco.observations("ai") == []
     assert eco.source_histories("ai", ["openai_sitemap"], NOW) == ({}, {})
@@ -526,8 +601,10 @@ def test_read_only_stores_never_create_or_mutate_partial_databases(tmp_path):
     assert not absent.exists()
 
     bench_only = tmp_path / "bench_only.sqlite3"
-    SQLiteStore(bench_only)
+    with closing(sqlite3.connect(bench_only)) as conn, conn:
+        conn.execute("CREATE TABLE dummy (id INTEGER PRIMARY KEY)")
     digest_before = sha256(bench_only.read_bytes()).hexdigest()
+    assert SQLiteStore(bench_only).latest_time("ai") is None
     assert EcosystemStore(bench_only).latest_time("ai") is None
     assert ExtensionStore(bench_only).latest_time("ai") is None
     assert sha256(bench_only.read_bytes()).hexdigest() == digest_before
@@ -694,3 +771,495 @@ def test_terminal_bench_parses_top_level_flight_records_and_chunk_refs():
     assert len(ref_board.rows) == 1
     assert ref_board.rows[0].model_name == "Copilot Fusion"
     assert ref_board.rows[0].harness_name == "GitHub Copilot"
+
+
+def test_windows_extended_path_sqlite_ro_uri_works_across_all_read_only_call_sites(tmp_path):
+    import os
+    from pathlib import Path
+
+    from frontier_pulse.pipeline.decision_corpus import sqlite_corpus
+    from frontier_pulse.storage import sqlite_ro_uri
+    from frontier_pulse.storage.state_archive import archive_state, validate_state
+
+    config = load_config()
+    db = tmp_path / "extended.sqlite3"
+    seed_batch(db, config, NOW, ok=True)
+    cache = DecisionCache(db)
+    questions = {"q": Noul("Relevant?")}
+    from frontier_pulse.decision.models import DecisionResult, NoulAnswer
+
+    cache.save(
+        "0" * 64,
+        "jev-latest",
+        "m3-stage-one-v2",
+        questions,
+        DecisionResult({"q": NoulAnswer(0.8)}, 10, 0),
+        0.0001,
+    )
+
+    uri_plain = sqlite_ro_uri(db)
+    assert uri_plain.endswith("?mode=ro")
+    assert "%3F" not in uri_plain.split("?")[0]
+
+    extended = Path("\\\\?\\" + str(db.resolve())) if os.name == "nt" else db
+    uri_ext = sqlite_ro_uri(extended)
+    assert uri_ext.endswith("?mode=ro")
+    assert "%3F" not in uri_ext.split("?")[0]
+
+    assert SQLiteStore(extended).latest_time("ai") == NOW
+    assert EcosystemStore(extended).latest_time("ai") == NOW
+    assert ExtensionStore(extended).latest_time("ai") == NOW
+    assert DecisionCache(extended).read_raw_many(["0" * 64]) != {}
+    assert len(sqlite_corpus(extended, config)[0]) >= 1
+    archived = tmp_path / "archived.sqlite3"
+    archive_state(extended, archived)
+    validate_state(Path("\\\\?\\" + str(archived.resolve())) if os.name == "nt" else archived)
+
+
+def test_llm_circuit_breaker_compat_memory_anthropic_zhipu_and_primary_validator_retry():
+    # 1. Anthropic omits json_object on the first try.
+    anthropic_payloads = []
+
+    def anthropic_respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        anthropic_payloads.append(body)
+        if "response_format" in body:
+            return httpx.Response(400)
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"ok": "anthropic"}'}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(anthropic_respond)) as client:
+        ant = LLM(client, "https://api.anthropic.com/v1", "fixture", "claude-fable-5-2")
+        assert json.loads(ant.complete("JSON", {}, filter_stage=False)) == {"ok": "anthropic"}
+    assert len(anthropic_payloads) == 1
+    assert "response_format" not in anthropic_payloads[0]
+
+    # 2. Zhipu (open.bigmodel.cn & api.z.ai) never forces enable_thinking=False and remembers
+    # working compat variant across calls when reasoning_effort is unsupported.
+    zhipu_payloads = []
+
+    def zhipu_respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        zhipu_payloads.append(body)
+        if "enable_thinking" in body or "reasoning_effort" in body:
+            return httpx.Response(400)
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"ok": "zhipu"}'}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(zhipu_respond)) as client:
+        zhipu = LLM(
+            client,
+            "https://open.bigmodel.cn/api/paas/v4",
+            "fixture",
+            "glm-5.4",
+            reasoning_effort="high",
+        )
+        assert json.loads(zhipu.complete("JSON", {}, filter_stage=False)) == {"ok": "zhipu"}
+        assert json.loads(zhipu.complete("JSON", {}, filter_stage=False)) == {"ok": "zhipu"}
+    assert len(zhipu_payloads) == 3  # 2 on first call (effort -> stripped), 1 on second call!
+    assert all("enable_thinking" not in p for p in zhipu_payloads)
+
+    # 3. Cross-call circuit breaker on 404/403 and primary flagship retry on validator ValueError.
+    call_log = []
+    primary_attempts = 0
+
+    def cb_respond(request: httpx.Request) -> httpx.Response:
+        nonlocal primary_attempts
+        model = json.loads(request.content)["model"]
+        call_log.append(model)
+        if model == "flagship-404":
+            return httpx.Response(404)
+        assert model == "flagship-backup"
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": '{"valid": true}'}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(cb_respond)) as client:
+        cb_llm = LLM(
+            client,
+            "https://api.openai.com/v1",
+            "fixture",
+            "flagship-404",
+            fallback_models=("flagship-backup",),
+            max_retries=2,
+        )
+        assert cb_llm.complete_detailed("JSON", {}, filter_stage=False).model == "flagship-backup"
+        # Second call must skip flagship-404 completely via cross-call circuit breaker!
+        assert cb_llm.complete_detailed("JSON", {}, filter_stage=False).model == "flagship-backup"
+    assert call_log == ["flagship-404", "flagship-backup", "flagship-backup"]
+
+    def retry_respond(_request: httpx.Request) -> httpx.Response:
+        nonlocal primary_attempts
+        primary_attempts += 1
+        payload = '{"bad": 1}' if primary_attempts == 1 else '{"good": 2}'
+        return httpx.Response(200, json={"choices": [{"message": {"content": payload}}]})
+
+    def strict_validator(raw: str) -> int:
+        parsed = json.loads(raw)
+        if "good" not in parsed:
+            raise ValueError("missing good field")
+        return parsed["good"]
+
+    with httpx.Client(transport=httpx.MockTransport(retry_respond)) as client:
+        retry_llm = LLM(
+            client,
+            "https://api.openai.com/v1",
+            "fixture",
+            "gpt-6.3-astra",
+            fallback_models=("gpt-6.2-astra",),
+            max_retries=2,
+        )
+        res = retry_llm.complete_detailed(
+            "JSON", {}, filter_stage=False, validator=strict_validator
+        )
+    assert res.model == "gpt-6.3-astra"
+    assert res.parsed == 2
+    assert primary_attempts == 2
+
+
+def test_review_repositories_handles_duplicate_slugs_validates_batches_and_isolates_effort_cache(
+    tmp_path,
+):
+    from frontier_pulse.collectors.ecosystem.models import Signal
+    from frontier_pulse.pipeline.ecosystem_intel import (
+        Community,
+        HotRepository,
+        review_repositories,
+    )
+
+    cfg = load_config()
+    store = EcosystemStore(tmp_path / "eco_intel.sqlite3")
+    repos = []
+    for idx in range(3):
+        slug = f"org/repo-{idx}"
+        ev = Evidence(
+            source_id="github_trending",
+            source_url=f"https://github.com/{slug}",
+            observed_at="2026-12-12T00:00:00Z",
+            published_at=None,
+            external_id=str(idx),
+            kind="primary",
+        )
+        sig = Signal(
+            url=f"https://github.com/{slug}",
+            name=f"repo-{idx}",
+            title=f"repo-{idx}",
+            summary=f"Agent framework {idx} for sandboxed execution",
+            repository=slug,
+            stars=800 + idx * 100,
+            stars_delta=150,
+            delta_window="day",
+            readme="# Overview\nSupports parallel tool execution and local sandboxing.",
+            evidence=ev,
+        )
+        repos.append(HotRepository(sig, Community(), "coding_agents"))
+
+    models_called = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        model = body["model"]
+        models_called.append(model)
+        if model == "broken-primary":
+            # Invalid batch reply (missing repos / invalid category) -> must fail over!
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {"items": [{"repository": "org/repo-0", "keep": "not-bool"}]}
+                                )
+                            }
+                        }
+                    ]
+                },
+            )
+        # Backup model emits a duplicate first item before the 3rd valid item (4 items total).
+        valid_items = [
+            {
+                "repository": f"org/repo-{i}",
+                "keep": True,
+                "summary_zh": f"核实说明 {i}",
+                "verdict": "可在隔离环境复测。",
+                "why_trending": "ignored",
+                "highlights": ["支持并行沙箱执行"],
+                "category_id": "coding_agents",
+                "value_score": 88,
+            }
+            for i in range(3)
+        ]
+        reply = {"items": [valid_items[0], *valid_items]}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(reply)}}]}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        llm = LLM(
+            client,
+            "https://llm.example.org/v1",
+            "fixture",
+            "broken-primary",
+            fallback_models=("working-backup",),
+            max_retries=0,
+        )
+        reviewed = review_repositories(repos, cfg.taxonomy.ecosystem_categories, llm, store)
+        assert [reviewed[f"org/repo-{i}"]["summary_zh"] for i in range(3)] == [
+            "核实说明 0",
+            "核实说明 1",
+            "核实说明 2",
+        ]
+        assert models_called == ["broken-primary", "working-backup"]
+
+        # Changing reasoning_effort must isolate cache keys rather than colliding with None effort.
+        llm_high = LLM(
+            client,
+            "https://llm.example.org/v1",
+            "fixture",
+            "working-backup",
+            reasoning_effort="high",
+            max_retries=0,
+        )
+        models_called.clear()
+        review_repositories(repos, cfg.taxonomy.ecosystem_categories, llm_high, store)
+        assert len(models_called) >= 1
+
+
+def test_archive_state_prunes_expired_observations_legacy_evaluations_and_old_rubrics(tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from datetime import timedelta
+
+    from frontier_pulse.collectors.ecosystem.models import Observation, Signal, SourceResult
+    from frontier_pulse.storage.state_archive import archive_state, validate_state
+
+    config = load_config()
+    db = tmp_path / "prunable.sqlite3"
+    seed_batch(db, config, NOW, ok=True)
+    eco = EcosystemStore(db)
+    old_time = NOW - timedelta(days=20)
+    ev = Evidence(
+        source_id="github_trending",
+        source_url="https://github.com/acme/old-repo",
+        observed_at="2026-11-01T00:00:00Z",
+        published_at=None,
+        external_id="1",
+        kind="primary",
+    )
+    sig = Signal(
+        url="https://github.com/acme/old-repo",
+        name="old-repo",
+        title="old-repo",
+        summary="Old repo",
+        repository="acme/old-repo",
+        stars=100,
+        evidence=ev,
+    )
+    eco.save(
+        "ai",
+        old_time,
+        (SourceResult(source_id="github_trending", observed_at=old_time, status="ok"),),
+        [
+            Observation(
+                source_id="github_trending",
+                identity="acme/old-repo",
+                signal=sig,
+                first_seen_at=old_time,
+                last_seen_at=old_time,
+            ),
+        ],
+    )
+    eco.save(
+        "ai",
+        NOW,
+        (SourceResult(source_id="github_trending", observed_at=NOW, status="ok"),),
+        [
+            Observation(
+                source_id="github_trending",
+                identity="acme/fresh-repo",
+                signal=sig.model_copy(update={"repository": "acme/fresh-repo"}),
+                first_seen_at=NOW,
+                last_seen_at=NOW,
+            ),
+        ],
+    )
+    eco.save_evaluation("jev-evaluation-0123456789abcdef", {"legacy": True})
+    eco.save_evaluation("jev-evaluation-v2-current", {"current": True})
+
+    cache = DecisionCache(db)
+    q = {"q": Noul("Relevant?")}
+    from frontier_pulse.decision.models import DecisionResult, NoulAnswer
+    from frontier_pulse.decision.rubrics import DIGEST_RUBRIC
+
+    cache.save(
+        "a" * 64,
+        "jev-latest",
+        "m2-category-v0",
+        q,
+        DecisionResult({"q": NoulAnswer(0.5)}, 5, 0),
+        0.0,
+    )
+    cache.save(
+        "b" * 64,
+        "jev-latest",
+        DIGEST_RUBRIC,
+        q,
+        DecisionResult({"q": NoulAnswer(0.9)}, 5, 0),
+        0.0,
+    )
+
+    out1 = tmp_path / "out1.sqlite3"
+    out2 = tmp_path / "out2.sqlite3"
+    archive_state(db, out1)
+    validate_state(out1)
+    archive_state(out1, out2)
+    assert out1.read_bytes() == out2.read_bytes()
+
+    with closing(sqlite3.connect(out1)) as conn:
+        obs_ids = [
+            row[0] for row in conn.execute("SELECT identity FROM ecosystem_observations").fetchall()
+        ]
+        eval_keys = [
+            row[0]
+            for row in conn.execute("SELECT evaluation_id FROM digest_evaluations").fetchall()
+        ]
+        rubrics = [
+            row[0] for row in conn.execute("SELECT rubric_version FROM decision_cache").fetchall()
+        ]
+    assert obs_ids == ["acme/fresh-repo"]
+    assert "jev-evaluation-0123456789abcdef" not in eval_keys
+    assert "jev-evaluation-v2-current" in eval_keys
+    assert rubrics == [DIGEST_RUBRIC]
+
+
+def test_publish_compacts_large_snapshots_and_prunes_superseded_same_day_batches(tmp_path):
+    from datetime import timedelta
+
+    from frontier_pulse.pipeline.publish import publish, validate_publish
+
+    config = load_config()
+    db, root = tmp_path / "state.db", tmp_path / "archive"
+    seed_batch(db, config, NOW, ok=True)
+    first = publish([config], db, root)
+    first_id = first["domains"][0]["modules"]["extensions"]["snapshot_id"]
+    ext_bytes = (root / "extensions/latest.json").read_bytes()
+    # Compact JSON has a single trailing newline and no multi-line indentation bloat.
+    assert ext_bytes.endswith(b"\n")
+    assert b'\n  "extensions"' not in ext_bytes
+
+    # Same-day later run produces a new snapshot_id and prunes the superseded batch directory
+    # unless referenced by preserved digest items.
+    later_same_day = NOW + timedelta(hours=3)
+    seed_batch(db, config, later_same_day, ok=True)
+    second = publish([config], db, root)
+    validate_publish(root)
+    second_id = second["domains"][0]["modules"]["extensions"]["snapshot_id"]
+    assert second_id != first_id
+
+    # Inject an explicitly unreferenced orphan batch directory under the finalized archive date.
+    day_dir = root / "snapshots/ai/2026-11-28"
+    orphan = day_dir / "pulse-unreferenced-orphan"
+    orphan.mkdir(parents=True)
+    (orphan / "extensions.json").write_bytes(ext_bytes)
+
+    seed_batch(db, config, later_same_day + timedelta(hours=1), ok=True)
+    publish([config], db, root)
+    validate_publish(root)
+    assert not orphan.exists()
+
+
+def test_openrouter_jev_accepts_1_14_and_tilde_latest_identifiers(monkeypatch):
+    from frontier_pulse.decision import configured_jev
+    from frontier_pulse.decision.models import identifier
+
+    assert identifier("typesafe/jev-1.13")
+    assert identifier("typesafe/jev-1.14")
+    assert identifier("~typesafe/jev-latest")
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fixture-router-key")
+    monkeypatch.setenv("JEV_OPENROUTER_MODEL", "~typesafe/jev-latest")
+    with configured_jev() as backend:
+        assert backend is not None
+        assert backend.model == "~typesafe/jev-latest"
+
+
+def test_decision_eval_cold_run_executes_concurrently_via_evaluate_many(tmp_path):
+    from frontier_pulse.decision import DecisionPricing
+    from frontier_pulse.decision.models import DecisionResult, parse_result
+    from frontier_pulse.pipeline.decision_corpus import DecisionSample
+    from frontier_pulse.pipeline.decision_eval import evaluate_backend
+
+    cfg = load_config()
+    lock = Lock()
+    active = 0
+    peak_active = 0
+
+    class ConcurrentBackend:
+        model = "jev-latest"
+
+        def decide(self, state: dict, questions) -> DecisionResult:
+            nonlocal active, peak_active
+            with lock:
+                active += 1
+                peak_active = max(peak_active, active)
+            time.sleep(0.025)
+            with lock:
+                active -= 1
+            first_cat = next(iter(questions["category"].criteria))
+            answers = {"category": {"type": "choice", "choice": first_cat, "confidence": 0.9}}
+            if "relevance" in questions:
+                answers.update(
+                    {
+                        "relevance": {"type": "noul", "noul": 0.8},
+                        "prompt_injection_risk": {"type": "noul", "noul": 0.05},
+                        "information_gain": {"type": "score", "score": 3, "confidence": 0.8},
+                        "importance": {"type": "score", "score": 3, "confidence": 0.8},
+                    }
+                )
+            return parse_result(
+                {"answers": answers, "usage": {"input_tokens": 20, "output_tokens": 0}},
+                questions,
+            )
+
+    samples = [
+        DecisionSample(
+            f"ext-{i}",
+            "extension",
+            {
+                "domain": "ai",
+                "name": f"Skill {i}",
+                "description": f"Tool {i}",
+                "publisher": "org",
+                "topics": [],
+            },
+        )
+        for i in range(4)
+    ] + [
+        DecisionSample(
+            f"eco-{i}",
+            "ecosystem",
+            {
+                "domain": "ai",
+                "title": f"Release {i}",
+                "summary": f"Notes {i}",
+                "change": "release",
+                "primary_sources": [],
+            },
+        )
+        for i in range(4)
+    ]
+    report = evaluate_backend(
+        samples,
+        cfg,
+        ConcurrentBackend(),
+        tmp_path / "eval_cache.sqlite3",
+        execution="live",
+        origin="live",
+        pricing=DecisionPricing(),
+    )
+    assert peak_active >= 2
+    assert report["cold"]["calls"] == 8
+    assert report["warm"]["cache_hit_rate"] == 1.0

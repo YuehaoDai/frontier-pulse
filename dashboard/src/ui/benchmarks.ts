@@ -6,17 +6,22 @@ import { benchmarkBrand, brandFor, brandIcon, brandStyle, runBrand } from "./bra
 import type { Brand } from "./brands.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
 import type { ViewContext } from "./context.ts";
-import { action, cell, dataTable, empty, evidenceLinks, externalLink, html, icon, options, panel, summarize, timestamp, toggleGroup } from "./dom.ts";
+import { action, cell, dataTable, empty, evidenceLinks, externalLink, html, icon, matchesTokens, options, panel, queryTokens, summarize, timestamp, toggleGroup } from "./dom.ts";
 
 const layers = { model: "Model", model_harness: "Model×Harness", harness: "Harness" } as const;
 const modes = { pareto: "能力 / 成本", percentiles: "多榜百分位" };
+export type SortKey = "rank" | "score" | "cost";
+export type Sort = { key: SortKey; ascending: boolean };
 export type BenchmarkChoice = {
   layer: Layer; mode: keyof typeof modes; board: string | null; run: string | null; composite: string | null;
   historyOpen: boolean; brand: string | null; baseline: string | null; search: string;
+  sort: Sort | null; chartView: "scatter" | "bars";
+  costScale: "log" | "linear" | null; plotScope: "curated" | "all" | null; plotEffort: "best" | "levels" | null;
 };
 export const benchmarkChoice = (): BenchmarkChoice => ({
   layer: "model_harness", mode: "pareto", board: null, run: null, composite: null,
   historyOpen: false, brand: null, baseline: null, search: "",
+  sort: null, chartView: "scatter", costScale: null, plotScope: null, plotEffort: null,
 });
 
 function rubric(board: Cohort, context: ViewContext) {
@@ -71,8 +76,6 @@ function compositePanel(snapshot: Benchmarks, choice: BenchmarkChoice, context: 
 
 type HistoryLoader = (signal: AbortSignal) => Promise<HistorySample[]>;
 type Ranked = ReturnType<typeof rankRuns>[number];
-type SortKey = "rank" | "score" | "cost";
-type Sort = { key: SortKey; ascending: boolean };
 
 function evidenceFor(run: BenchmarkRun) {
   return run.evidence.find((item) => item.kind === "primary") ?? run.evidence[0];
@@ -161,7 +164,10 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
 
   function changeBoard(board: Cohort) {
     if (choice.board !== board.id) {
-      Object.assign(choice, { board: board.id, run: null, brand: null, baseline: null, search: "" });
+      Object.assign(choice, {
+        board: board.id, run: null, brand: null, baseline: null, search: "",
+        sort: null, chartView: "scatter", costScale: null, plotScope: null, plotEffort: null,
+      });
     }
     Object.assign(choice, { layer: board.layer, mode: "pareto" });
     onBoardChange(board.id);
@@ -172,6 +178,7 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     if (Object.hasOwn(layers, value) && value !== choice.layer) {
       Object.assign(choice, {
         layer: value as Layer, board: null, run: null, brand: null, composite: null, baseline: null, search: "",
+        sort: null, chartView: "scatter", costScale: null, plotScope: null, plotEffort: null,
       });
       onBoardChange(null);
     }
@@ -216,7 +223,10 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const boards = snapshot?.cohorts.filter((item) => item.layer === choice.layer) ?? [];
     const board = boards.find((item) => item.id === choice.board) ?? boards[0];
     if (board?.id !== choice.board) {
-      Object.assign(choice, { board: board?.id ?? null, run: null, brand: null, baseline: null, search: "" });
+      Object.assign(choice, {
+        board: board?.id ?? null, run: null, brand: null, baseline: null, search: "",
+        sort: null, chartView: "scatter", costScale: null, plotScope: null, plotEffort: null,
+      });
     }
     options(select, boards.map((item) => [item.id, cohortName(item)]), choice.board);
     select.disabled = !board;
@@ -257,7 +267,11 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const details = html("div", { class: "run-summary" });
     const inspector = html("aside", { class: "run-inspector", "aria-labelledby": "comparison-point" },
       html("div", { class: "rule-head" }, html("h3", { id: "comparison-point" }, "当前比较点")), details);
-    const rows = new Map<string, { row: HTMLTableRowElement; button: HTMLButtonElement }>();
+    const rows = new Map<string, {
+      row: HTMLTableRowElement;
+      button: HTMLButtonElement;
+      baselineBadge: HTMLSpanElement;
+    }>();
     const tableBody = html("tbody", { role: "rowgroup" });
     const legend = brandLegend(ranked, filterBrand);
     const sortAttributes = new Map<SortKey, { head: HTMLTableCellElement; button: HTMLButtonElement }>();
@@ -269,34 +283,54 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     });
     matrixSearch.value = choice.search;
     const matrixCount = html("span", { class: "small muted mono", "data-matrix-count": true });
-    let sort: Sort | null = null;
+    let sort: Sort | null = choice.sort;
     let inspected: string | null | undefined;
     let activeHover: string | null = null;
     let visibleRows = ranked;
     const matchBrand = (run: BenchmarkRun) => !choice.brand || providers.get(run.subject_id)?.id === choice.brand;
-    const matchQuery = (run: BenchmarkRun, query: string) =>
-      !query || (searchIndex.get(run.subject_id)?.includes(query) ?? false);
+    const matchQuery = (run: BenchmarkRun, tokens: string[]) =>
+      matchesTokens(searchIndex.get(run.subject_id), tokens);
 
-    function formatDelta(run: BenchmarkRun, base: BenchmarkRun) {
-      const parts: string[] = [];
+    function syncBaselineRows() {
+      for (const [key, { row, baselineBadge }] of rows) {
+        const pinned = choice.baseline === key;
+        row.toggleAttribute("data-baseline", pinned);
+        baselineBadge.hidden = !pinned;
+      }
+    }
+
+    function buildDeltaChips(run: BenchmarkRun, base: BenchmarkRun): HTMLElement[] {
+      const chips: HTMLElement[] = [];
+      const makeChip = (text: string, state: "better" | "worse" | "neutral") => {
+        const cls = state === "better" ? "good" : state === "worse" ? "bad" : "muted";
+        return html("span", { class: "delta-chip " + cls, "data-delta-tone": state }, text);
+      };
       if (run.score !== null && base.score !== null) {
         const rawDiff = run.score - base.score;
         const sign = rawDiff > 0 ? "+" : "";
         const suffix = board.metric.unit === "percentage_points" ? " pp" : board.metric.unit === "seconds" ? " 秒" : " 分";
         const metricName = board.metric.better === "lower" ? board.metric.label : "得分";
-        parts.push(metricName + " " + sign + rawDiff.toFixed(2) + suffix);
+        const better = board.metric.better === "lower" ? rawDiff < -1e-9 : rawDiff > 1e-9;
+        const worse = board.metric.better === "lower" ? rawDiff > 1e-9 : rawDiff < -1e-9;
+        chips.push(makeChip(
+          metricName + " " + sign + rawDiff.toFixed(2) + suffix,
+          better ? "better" : worse ? "worse" : "neutral",
+        ));
       }
       if (run.cost !== null && base.cost !== null) {
+        const cheaper = run.cost < base.cost - 1e-9;
+        const pricier = run.cost > base.cost + 1e-9;
+        const state = cheaper ? "better" : pricier ? "worse" : "neutral";
         if (base.cost > 0) {
           const ratio = run.cost / base.cost;
           const pct = Math.round((1 - ratio) * 100);
           const note = pct > 0 ? "（省 " + pct + "%）" : pct < 0 ? "（+" + Math.abs(pct) + "%）" : "";
-          parts.push("费用 " + ratio.toFixed(2) + "×" + note);
+          chips.push(makeChip("费用 " + ratio.toFixed(2) + "×" + note, state));
         } else {
-          parts.push(run.cost === 0 ? "费用同为 $0.00" : "费用 +" + formatCost(run.cost));
+          chips.push(makeChip(run.cost === 0 ? "费用同为 $0.00" : "费用 +" + formatCost(run.cost), state));
         }
       }
-      return parts.join(" · ");
+      return chips;
     }
 
     function designation(run: BenchmarkRun) {
@@ -329,14 +363,28 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       ];
       const isBaseline = choice.baseline === run.subject_id;
       const baselineRun = choice.baseline ? byId.get(choice.baseline)?.run : undefined;
-      const deltaText = baselineRun && !isBaseline ? formatDelta(run, baselineRun) : "";
+      const deltaChips = baselineRun && !isBaseline ? buildDeltaChips(run, baselineRun) : [];
       const pinButton = action(isBaseline ? "取消对比基线" : "设为对比基线", () => {
         choice.baseline = isBaseline ? null : run.subject_id;
+        syncBaselineRows();
         context.announce(choice.baseline ? "已将 " + runName(run) + " 设为对比基线" : "已清除对比基线");
         inspectRun(activeHover, true);
       }, { class: "control baseline-pin", "data-pin-baseline": run.subject_id, "aria-pressed": String(isBaseline) });
-      const deltaBlock = baselineRun ? html("p", { class: "run-delta small mono", "data-run-delta": true },
-        isBaseline ? "当前已钉住为对比基线" : "对比基线差值 · " + (deltaText || "缺少同口径数值")) : null;
+      const deltaChildren: (Node | string)[] = [];
+      if (isBaseline) {
+        deltaChildren.push(html("span", { class: "delta-chip accent", "data-delta-tone": "baseline" }, "当前已钉住为对比基线"));
+      } else if (deltaChips.length) {
+        deltaChildren.push("对比基线差值 · ");
+        deltaChips.forEach((chip, idx) => {
+          if (idx > 0) deltaChildren.push(" · ");
+          deltaChildren.push(chip);
+        });
+      } else {
+        deltaChildren.push("对比基线差值 · 缺少同口径数值");
+      }
+      const deltaBlock = baselineRun
+        ? html("p", { class: "run-delta small mono", "data-run-delta": true }, ...deltaChildren)
+        : null;
       const links = evidenceLinks(run.evidence, sources);
       details.replaceChildren(
         html("h4", { id: "run-title", title: runName(run) }, primaryName),
@@ -366,9 +414,9 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     }
 
     function updateVisibleRows() {
-      const query = choice.search.trim().toLocaleLowerCase();
-      visibleRows = ranked.filter(({ run }) => matchBrand(run) && matchQuery(run, query));
-      matrixCount.textContent = query || choice.brand
+      const tokens = queryTokens(choice.search);
+      visibleRows = ranked.filter(({ run }) => matchBrand(run) && matchQuery(run, tokens));
+      matrixCount.textContent = tokens.length || choice.brand
         ? visibleRows.length + " / " + ranked.length + " 条"
         : "";
     }
@@ -414,13 +462,26 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       renderMatrix();
     });
 
-    const scatter = analysis.points.length ? paretoPlot(board, analysis, sources, choice.run, selectRun, inspectRun) : null;
+    const scatter = analysis.points.length
+      ? paretoPlot(board, analysis, sources, choice.run, selectRun, inspectRun, {
+          scale: choice.costScale,
+          scope: choice.plotScope,
+          effort: choice.plotEffort,
+          onChange: (next) => {
+            choice.costScale = next.scale;
+            choice.plotScope = next.scope;
+            choice.plotEffort = next.effort;
+          },
+        })
+      : null;
     const bars = scoreBars(board, choice.run, selectRun, inspectRun);
-    let plot = scatter ?? bars;
+    const initialChartView = scatter && choice.chartView === "bars" ? "bars" : "scatter";
+    let plot = scatter ? (initialChartView === "bars" ? bars : scatter) : bars;
     const plotSlot = html("div", { class: "plot-slot" }, plot.figure);
     const viewSwitch = scatter ? toggleGroup("图表视图", "chart-view", { scatter: "帕累托散点", bars: "品牌柱图" },
-      "scatter", (value) => {
-        const next = value === "bars" ? bars : scatter;
+      initialChartView, (value) => {
+        choice.chartView = value === "bars" ? "bars" : "scatter";
+        const next = choice.chartView === "bars" ? bars : scatter;
         if (plot === next) return;
         unmountPlot?.();
         plot = next;
@@ -436,17 +497,21 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
     const headers: [string, SortKey?][] = [
       ["名次", "rank"], ["模型 / Harness"], ["得分", "score"], ["费用 (USD)", "cost"], ["帕累托状态"], ["证据"],
     ];
+    function syncSortIndicators() {
+      for (const [column, { head, button }] of sortAttributes) {
+        const activeSort = sort?.key === column;
+        if (activeSort && sort) head.setAttribute("aria-sort", sort.ascending ? "ascending" : "descending");
+        else head.removeAttribute("aria-sort");
+        button.lastElementChild?.replaceWith(icon(activeSort && sort ? (sort.ascending ? "sortUp" : "sortDown") : "sort"));
+      }
+    }
     const tableHead = html("thead", {}, html("tr", {}, ...headers.map(([label, key]) => {
       const head = html("th", { scope: "col" });
       if (key) {
         const button = action("", () => {
           sort = { key, ascending: sort?.key === key ? !sort.ascending : key !== "score" || board.metric.better === "lower" };
-          for (const [column, { head, button }] of sortAttributes) {
-            const active = column === key;
-            if (active) head.setAttribute("aria-sort", sort.ascending ? "ascending" : "descending");
-            else head.removeAttribute("aria-sort");
-            button.lastElementChild?.replaceWith(icon(active ? (sort.ascending ? "sortUp" : "sortDown") : "sort"));
-          }
+          choice.sort = sort;
+          syncSortIndicators();
           renderMatrix();
         }, { class: "matrix-sort", "data-sort-runs": key, "aria-label": "按" + label + "排序" });
         button.append(label, icon("sort"));
@@ -455,6 +520,7 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       } else head.append(label);
       return head;
     })));
+    syncSortIndicators();
 
     for (const { run, rank, calculated } of ranked) {
       const name = run.model?.name ?? run.harness?.name ?? runName(run);
@@ -462,10 +528,11 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       const button = action("", () => selectRun(run.subject_id), { class: "matrix-select", "data-select-run": run.subject_id,
         "aria-label": "选择运行 " + runName(run), title: runName(run) });
       button.append(brandIcon(brand), name);
+      const baselineBadge = html("span", { class: "baseline-tag mono", "data-baseline-badge": true, hidden: true }, "基线");
       const proof = evidenceFor(run);
       const row = html("tr", { role: "row", "data-ranking-id": run.subject_id, style: brandStyle(brand) },
         cell("名次", rank === null ? "—" : String(rank) + (calculated ? "*" : ""), true),
-        cell("模型 / Harness", html("div", { class: "matrix-entity" }, button,
+        cell("模型 / Harness", html("div", { class: "matrix-entity" }, button, baselineBadge,
           harnessMark(run), run.effort ? html("span", { class: "effort-tag mono" }, run.effort) : null)),
         cell("得分", html("span", { class: "matrix-score", title: run.score?.toString() },
           scoreTrack(ratio(run.score)), html("span", { class: "mono" }, formatScore(run.score, board)))),
@@ -479,8 +546,9 @@ export function benchmarks(context: ViewContext, choice: BenchmarkChoice, histor
       row.addEventListener("click", (event) => {
         if (!(event.target instanceof Element) || !event.target.closest("button, a")) selectRun(run.subject_id);
       });
-      rows.set(run.subject_id, { row, button });
+      rows.set(run.subject_id, { row, button, baselineBadge });
     }
+    syncBaselineRows();
 
     const matrix = html("section", { class: "matrix", "aria-labelledby": "matrix-title" },
       html("header", { class: "rule-head matrix-head" },

@@ -3,14 +3,16 @@
 import json
 import math
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import ValidationError
 
-from ..public_data import contains_email, public_url, safe_text
+from ..public_data import cached_env_secrets, contains_email, public_url, safe_text
 from .schema import (
     MODULES,
     BenchmarksFile,
@@ -32,7 +34,28 @@ _PRIVATE_FIELD = re.compile(
     r"(?i)(?:^|[_-])(?:prompts?|password|credentials?|secret|api[_-]?key|"
     r"access[_-]?token|authorization|systemPrompt|userPrompt)(?:$|[_-])"
 )
+_SIMPLE_KEY = re.compile(r"[\w.-]+\Z")
+_ARCHIVE_REL_PATH = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\Z")
 _MARKDOWN_LINK = re.compile(r"(?<!\\)\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
+_MAX_VALIDATION_SET = 262_144
+_VALIDATION_PASS: ContextVar[tuple[set[str], set[str]] | None] = ContextVar(
+    "frontier_pulse_validation_pass", default=None
+)
+
+
+@contextmanager
+def validation_pass() -> Iterator[tuple[set[str], set[str]]]:
+    existing = _VALIDATION_PASS.get()
+    if existing is not None:
+        yield existing
+        return
+    with cached_env_secrets():
+        caches: tuple[set[str], set[str]] = (set(), set())
+        token = _VALIDATION_PASS.set(caches)
+        try:
+            yield caches
+        finally:
+            _VALIDATION_PASS.reset(token)
 
 
 class PublishError(ValueError):
@@ -50,20 +73,59 @@ def unique(values: Iterable[object], label: str) -> None:
 
 
 def check_public(value: object) -> None:
-    if isinstance(value, dict):
-        for key, child in value.items():
-            require(isinstance(key, str), "invalid object key")
-            require(not contains_email(key), "email address is forbidden in public data")
-            require(safe_text(key), "private or unsafe object key")
-            if re.fullmatch(r"[\w.-]+", key):
-                require(not _PRIVATE_FIELD.search(key), "private or forbidden field")
-            check_public(child)
-    elif isinstance(value, (tuple, list)):
-        for child in value:
-            check_public(child)
-    elif isinstance(value, str):
-        require(not contains_email(value), "email address is forbidden in public data")
-        require(safe_text(value), "unsafe text or non-public address")
+    caches = _VALIDATION_PASS.get()
+    if caches is None:
+        with validation_pass() as fresh_caches:
+            _check_public_with_caches(value, fresh_caches[0], fresh_caches[1])
+        return
+    _check_public_with_caches(value, caches[0], caches[1])
+
+
+def _check_public_with_caches(
+    root_value: object, checked_keys: set[str], checked_strings: set[str]
+) -> None:
+    if len(checked_keys) > _MAX_VALIDATION_SET:
+        checked_keys.clear()
+    if len(checked_strings) > _MAX_VALIDATION_SET:
+        checked_strings.clear()
+    stack = [root_value]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, dict):
+            for key, child in current.items():
+                require(isinstance(key, str), "invalid object key")
+                if key not in checked_keys:
+                    require(not contains_email(key), "email address is forbidden in public data")
+                    require(safe_text(key), "private or unsafe object key")
+                    if _SIMPLE_KEY.fullmatch(key) is not None:
+                        require(_PRIVATE_FIELD.search(key) is None, "private or forbidden field")
+                    checked_keys.add(key)
+                if isinstance(child, str):
+                    if child not in checked_strings:
+                        require(
+                            not contains_email(child),
+                            "email address is forbidden in public data",
+                        )
+                        require(safe_text(child), "unsafe text or non-public address")
+                        checked_strings.add(child)
+                elif isinstance(child, (dict, list, tuple)):
+                    stack.append(child)
+        elif isinstance(current, (tuple, list)):
+            for child in current:
+                if isinstance(child, str):
+                    if child not in checked_strings:
+                        require(
+                            not contains_email(child),
+                            "email address is forbidden in public data",
+                        )
+                        require(safe_text(child), "unsafe text or non-public address")
+                        checked_strings.add(child)
+                elif isinstance(child, (dict, list, tuple)):
+                    stack.append(child)
+        elif isinstance(current, str) and current not in checked_strings:
+            require(not contains_email(current), "email address is forbidden in public data")
+            require(safe_text(current), "unsafe text or non-public address")
+            checked_strings.add(current)
 
 
 def model[T: Record](cls: type[T], value: object) -> T:
@@ -107,7 +169,7 @@ def read_json(data: bytes) -> dict:
 def target(root: Path, path: str) -> Path:
     parts = PurePosixPath(path)
     require(
-        bool(re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", path))
+        _ARCHIVE_REL_PATH.fullmatch(path) is not None
         and all(part not in {".", ".."} for part in path.split("/")),
         "unsafe archive path",
     )
@@ -332,6 +394,9 @@ def _digest(file: DigestFile, sources: set[str]) -> None:
 _CHECKS = dict(zip(MODULES, (_benchmark, _extensions, _ecosystem, _digest), strict=True))
 
 
+SnapshotCache = dict[tuple[str, str, frozenset[str]], Snapshot]
+
+
 def _referenced_snapshot(
     read: Callable[[str], bytes],
     entry: DomainEntry,
@@ -341,14 +406,26 @@ def _referenced_snapshot(
     sources: set[str],
     *,
     verify_alias: bool,
+    snapshot_cache: SnapshotCache | None = None,
 ) -> Snapshot:
     day = day_key(reference.generated_at, entry.timezone)
     path = snapshot_path(entry.domain, day, reference.snapshot_id, name)
     require(reference.path == path, "module must reference its own immutable snapshot path")
-    original = read(path)
-    if verify_alias:
-        require(original == read(alias_path(entry.domain, default, name)), "latest alias differs")
-    snapshot = read_snapshot(read_json(original), path, entry.timezone, sources)
+    cache_key = (path, entry.timezone, frozenset(sources))
+    if snapshot_cache is not None and cache_key in snapshot_cache and not verify_alias:
+        snapshot = snapshot_cache[cache_key]
+    else:
+        original = read(path)
+        if verify_alias:
+            require(
+                original == read(alias_path(entry.domain, default, name)), "latest alias differs"
+            )
+        if snapshot_cache is not None and cache_key in snapshot_cache:
+            snapshot = snapshot_cache[cache_key]
+        else:
+            snapshot = read_snapshot(read_json(original), path, entry.timezone, sources)
+            if snapshot_cache is not None:
+                snapshot_cache[cache_key] = snapshot
     require(
         snapshot.generated_at == reference.generated_at,
         "module identity does not match manifest",
@@ -386,52 +463,65 @@ def check_archive(
     *,
     verify_aliases: bool = True,
     manifest_path: str = "manifest.json",
+    snapshot_cache: SnapshotCache | None = None,
 ) -> Manifest:
-    manifest = model(Manifest, read_json(read(manifest_path)))
-    unique((entry.domain for entry in manifest.domains), "domains")
-    require(
-        manifest.default_domain in {entry.domain for entry in manifest.domains},
-        "manifest default domain is absent",
-    )
-    for entry in manifest.domains:
-        day_key(manifest.generated_at, entry.timezone)
-        unique((row.source_id for row in entry.source_health), "sources")
-        sources = {row.source_id for row in entry.source_health}
-        require(set(entry.modules) == set(MODULES), "manifest must describe all four modules")
-        snapshots = {}
-        for name, ref in entry.modules.items():
-            unique(ref.source_ids, "module sources")
-            require(set(ref.source_ids) <= sources, "unknown module source")
-            if ref.path is None:
-                continue
-            require(
-                datetime.fromisoformat(ref.generated_at)
-                <= datetime.fromisoformat(manifest.generated_at),
-                "future module",
-            )
-            snapshots[name] = _referenced_snapshot(
-                read,
-                entry,
-                manifest.default_domain,
-                name,
-                ref,
-                sources,
-                verify_alias=verify_aliases,
-            )
-        _related(snapshots)
-        active = [ref for ref in entry.modules.values() if ref.status in {"fresh", "partial"}]
+    with validation_pass():
+        manifest = model(Manifest, read_json(read(manifest_path)))
+        unique((entry.domain for entry in manifest.domains), "domains")
         require(
-            len({(ref.snapshot_id, ref.generated_at) for ref in active}) <= 1,
-            "current modules must share one batch identity",
+            manifest.default_domain in {entry.domain for entry in manifest.domains},
+            "manifest default domain is absent",
         )
-    return manifest
+        for entry in manifest.domains:
+            day_key(manifest.generated_at, entry.timezone)
+            unique((row.source_id for row in entry.source_health), "sources")
+            sources = {row.source_id for row in entry.source_health}
+            require(
+                set(entry.modules) == set(MODULES), "manifest must describe all four modules"
+            )
+            snapshots = {}
+            for name, ref in entry.modules.items():
+                unique(ref.source_ids, "module sources")
+                require(set(ref.source_ids) <= sources, "unknown module source")
+                if ref.path is None:
+                    continue
+                require(
+                    datetime.fromisoformat(ref.generated_at)
+                    <= datetime.fromisoformat(manifest.generated_at),
+                    "future module",
+                )
+                snapshots[name] = _referenced_snapshot(
+                    read,
+                    entry,
+                    manifest.default_domain,
+                    name,
+                    ref,
+                    sources,
+                    verify_alias=verify_aliases,
+                    snapshot_cache=snapshot_cache,
+                )
+            _related(snapshots)
+            active = [ref for ref in entry.modules.values() if ref.status in {"fresh", "partial"}]
+            require(
+                len({(ref.snapshot_id, ref.generated_at) for ref in active}) <= 1,
+                "current modules must share one batch identity",
+            )
+        return manifest
 
 
-def check_daily_archive(read: Callable[[str], bytes], path: str) -> Manifest:
-    manifest = check_archive(read, verify_aliases=False, manifest_path=path)
+def check_daily_archive(
+    read: Callable[[str], bytes],
+    path: str,
+    *,
+    snapshot_cache: SnapshotCache | None = None,
+) -> Manifest:
+    manifest = check_archive(
+        read, verify_aliases=False, manifest_path=path, snapshot_cache=snapshot_cache
+    )
     entry = manifest.domains[0]
     require(
-        len(manifest.domains) == 1 and manifest.default_domain == entry.domain
+        len(manifest.domains) == 1
+        and manifest.default_domain == entry.domain
         and archive_path(entry.domain, day_key(manifest.generated_at, entry.timezone)) == path,
         "archive domain or date does not match its path",
     )

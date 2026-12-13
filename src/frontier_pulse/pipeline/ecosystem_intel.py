@@ -209,17 +209,56 @@ def _parse_reply(raw: str) -> list:
     return items
 
 
-def _review_batch(llm: LLM, taxonomy: dict[str, str], batch: list[dict]) -> list:
+def _validate_batch_reply(
+    raw: str,
+    batch: list[dict],
+    valid_categories: set[str],
+) -> dict[str, dict]:
+    items = _parse_reply(raw)
+    expected_by_fold = {
+        row["repository"].casefold(): row
+        for row in batch
+        if isinstance(row.get("repository"), str)
+    }
+    validated: dict[str, tuple[str, dict]] = {}
+    for item in items:
+        raw_slug = item.get("repository") if isinstance(item, dict) else None
+        folded = raw_slug.strip().casefold() if isinstance(raw_slug, str) else None
+        if not folded or folded not in expected_by_fold or folded in validated:
+            continue
+        target_row = expected_by_fold[folded]
+        canonical = target_row["repository"]
+        result = _validated(item, valid_categories, target_row["why_trending"])
+        if result is not None:
+            validated[folded] = (canonical, result)
+    if len(validated) != len(expected_by_fold):
+        raise ValueError("incomplete or invalid repository review batch")
+    return {canonical: result for canonical, result in validated.values()}
+
+
+def _review_batch(
+    llm: LLM,
+    taxonomy: dict[str, str],
+    batch: list[dict],
+    valid_categories: set[str],
+) -> dict[str, dict]:
     payload = {"categories": taxonomy, "items": batch}
+
+    def validator(raw: str) -> dict[str, dict]:
+        return _validate_batch_reply(raw, batch, valid_categories)
+
     try:
         if hasattr(llm, "complete_detailed"):
             parsed = llm.complete_detailed(
-                _PROMPT, payload, filter_stage=False, validator=_parse_reply
+                _PROMPT,
+                payload,
+                filter_stage=False,
+                validator=validator,
             ).parsed
-            return parsed if isinstance(parsed, list) else []
-        return _parse_reply(llm.complete(_PROMPT, payload, filter_stage=False))
+            return parsed if isinstance(parsed, dict) else {}
+        return validator(llm.complete(_PROMPT, payload, filter_stage=False))
     except (httpx.HTTPError, ValueError, RecursionError):
-        return []
+        return {}
 
 
 def review_repositories(
@@ -240,6 +279,7 @@ def review_repositories(
                           repo.signal.repository),
     )
     candidates_by_slug: dict[str, tuple[dict, str]] = {}
+    effort = getattr(llm, "reasoning_effort", None)
     for repo in ranked[:_LLM_LIMIT]:
         signal = repo.signal
         slug = signal.repository
@@ -251,7 +291,12 @@ def review_repositories(
             "why_trending": repo.why_trending,
             "community_sources": [proof.source_url for proof in repo.community.evidence],
         }
-        key = stable_id("ecosystem-intel", _PROMPT, llm.base_url, llm.model, taxonomy, facts)
+        key_parts: tuple[object, ...] = (
+            ("ecosystem-intel", _PROMPT, llm.base_url, llm.model, effort, taxonomy, facts)
+            if effort
+            else ("ecosystem-intel", _PROMPT, llm.base_url, llm.model, taxonomy, facts)
+        )
+        key = stable_id(*key_parts)
         candidates_by_slug[slug] = (facts, key)
 
     cached_map: dict[str, dict] = {}
@@ -275,28 +320,39 @@ def review_repositories(
     if not uncached:
         return assessments
 
+    valid_categories = set(taxonomy)
     rows = list(uncached.values())
     batches = [rows[i : i + _BATCH_SIZE] for i in range(0, len(rows), _BATCH_SIZE)]
     if len(batches) == 1:
-        responses = [_review_batch(llm, taxonomy, batches[0])]
+        responses = [_review_batch(llm, taxonomy, batches[0], valid_categories)]
     else:
         with ThreadPoolExecutor(max_workers=min(_BATCH_WORKERS, len(batches))) as pool:
-            responses = list(pool.map(lambda batch: _review_batch(llm, taxonomy, batch), batches))
-
-    valid_categories = set(taxonomy)
-    canonical_by_fold = {slug.casefold(): slug for slug in uncached}
-    for items in responses:
-        for item in items[:_BATCH_SIZE]:
-            raw_slug = item.get("repository") if isinstance(item, dict) else None
-            folded = raw_slug.strip().casefold() if isinstance(raw_slug, str) else None
-            canonical = canonical_by_fold.get(folded) if folded else None
-            if not canonical or canonical not in uncached:
-                continue
-            result = _validated(item, valid_categories, uncached[canonical]["why_trending"])
-            if result is not None:
-                assessments[canonical] = (
-                    store.save_evaluation(keys[canonical], result) if store else result
+            responses = list(
+                pool.map(
+                    lambda batch: _review_batch(llm, taxonomy, batch, valid_categories),
+                    batches,
                 )
-                del uncached[canonical]
-                del canonical_by_fold[folded]
+            )
+
+    to_save: dict[str, dict] = {}
+    slug_by_key: dict[str, str] = {}
+    for batch_results in responses:
+        for canonical, result in batch_results.items():
+            if canonical not in uncached:
+                continue
+            assessments[canonical] = result
+            if store is not None:
+                cache_key = keys[canonical]
+                to_save[cache_key] = result
+                slug_by_key[cache_key] = canonical
+            del uncached[canonical]
+
+    if store is not None and to_save:
+        if hasattr(store, "save_evaluations"):
+            saved_map = store.save_evaluations(to_save)
+            for cache_key, saved_value in saved_map.items():
+                assessments[slug_by_key[cache_key]] = saved_value
+        else:
+            for cache_key, value in to_save.items():
+                assessments[slug_by_key[cache_key]] = store.save_evaluation(cache_key, value)
     return assessments

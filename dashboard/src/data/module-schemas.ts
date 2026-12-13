@@ -136,9 +136,22 @@ const ranking = z.object({
   }
 });
 
+const extensionBriefStats = z.object({
+  total_extensions: count,
+  extra_evidence_observations: count,
+  extra_unique_evidence: count,
+  security_counts: z.object({
+    unreviewed: count,
+    blocked: count,
+    needs_review: count,
+    reviewed: count,
+  }),
+});
+
 export const extensionsSchema = snapshot.extend({
   extensions: z.array(extension).refine((items) => distinct(items, (item) => item.id)),
   ranking_groups: z.array(ranking).refine((items) => distinct(items, (item) => item.id)),
+  brief_stats: extensionBriefStats.nullish(),
 }).superRefine(({ extensions, ranking_groups }, ctx) => {
   const ids = new Set(extensions.map((item) => item.id));
   if (ranking_groups.some((group) => group.entries.some((item) => !ids.has(item.extension_id)))) {

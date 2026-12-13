@@ -127,11 +127,22 @@ def evaluate_backend(
         "ecosystem": (DIGEST_RUBRIC, digest_questions(config.taxonomy.ecosystem_categories)),
     }
     service = DecisionService(backend, DecisionCache(cache), pricing=pricing)
-    predictions, responses = [], {}
+    responses: dict[str, dict] = {}
+    cold_by_index: dict[int, object] = {}
     start = perf_counter()
-    for sample in samples:
+    for kind in KINDS:
+        kind_items = [
+            (index, sample.state)
+            for index, sample in enumerate(samples)
+            if sample.kind == kind
+        ]
+        if kind_items:
+            version, questions = rubrics[kind]
+            cold_by_index.update(service.evaluate_many(kind_items, questions, version))
+    predictions: list[Prediction] = []
+    for index, sample in enumerate(samples):
         version, questions = rubrics[sample.kind]
-        result = service.evaluate(sample.state, questions, version)
+        result = cold_by_index.get(index)
         if result is None:
             predictions.append(Prediction())
             continue

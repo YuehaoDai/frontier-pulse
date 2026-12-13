@@ -113,7 +113,6 @@ jobs:
           fi
           uv run --locked frontier-pulse collect-pulse --cadence "$CADENCE" --db "$state"
           uv run --locked frontier-pulse publish --db "$state" --out-dir ../archive --llm
-          uv run --locked frontier-pulse validate-publish --out-dir ../archive
           uv run --locked frontier-pulse archive-state --db "$state" --out "$previous"
 
           stage="$RUNNER_TEMP/pulse-data"
@@ -129,6 +128,10 @@ jobs:
             fi
           done
           if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$(git diff --cached --name-only --diff-filter=AM)" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

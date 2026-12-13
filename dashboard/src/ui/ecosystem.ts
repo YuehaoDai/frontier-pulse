@@ -5,7 +5,7 @@ import type { Ecosystem, Tool } from "../data/module-schemas.ts";
 import { categoryFilters, categoryKey, categoryLabel, categoryLabels, statuses } from "../taxonomy.ts";
 import { hero, moduleNotice, unavailable } from "./context.ts";
 import type { ViewContext } from "./context.ts";
-import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, options, summarize, toggleGroup } from "./dom.ts";
+import { action, empty, evidenceLinks, externalLink, focusAndScroll, html, icon, matchesTokens, options, queryTokens, summarize, toggleGroup } from "./dom.ts";
 
 const views = { trending: "热点异动", official: "官方与版本", directory: "工具名录" } as const;
 type RadarView = keyof typeof views;
@@ -231,10 +231,10 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
   }
 
   function renderOfficial() {
-    const query = filter.search.trim().toLocaleLowerCase();
+    const tokens = queryTokens(filter.search);
     const events = snapshotEvents.filter((event) =>
       (event === target || releaseOrArticle(event)) &&
-      (!query || (eventSearchIndex.get(event.id)?.includes(query) ?? false)))
+      matchesTokens(eventSearchIndex.get(event.id), tokens))
       .map(eventTiming).sort((a, b) =>
         Date.parse(b.date) - Date.parse(a.date) || a.event.id.localeCompare(b.event.id));
     const releaseRepos = new Set<string>();
@@ -245,7 +245,7 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
     });
     const articles = events.filter(({ event }) => !isRelease(event));
     count.textContent = releases.length + articles.length + " 条";
-    if (query && !releases.length && !articles.length) {
+    if (tokens.length && !releases.length && !articles.length) {
       content.replaceChildren(empty("没有匹配的官方文章或版本更新", clearSearch()));
       return;
     }
@@ -279,11 +279,11 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
   }
 
   function renderDirectory() {
-    const query = filter.search.trim().toLocaleLowerCase();
+    const tokens = queryTokens(filter.search);
     const selected = directory.filter((tool) =>
       (filter.category === "all" || categoryKey(labels, tool.category_id) === filter.category) &&
       (filter.status === "all" || arsenal.get(domain, tool.id) === filter.status) &&
-      (!query || (toolSearchIndex.get(tool.id)?.includes(query) ?? false)));
+      matchesTokens(toolSearchIndex.get(tool.id), tokens));
     count.textContent = selected.length + " 项";
     if (!directory.length) tools.replaceChildren(empty());
     else if (!selected.length) tools.replaceChildren(empty("没有匹配的工具", action("清除筛选", () => {
@@ -298,7 +298,7 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
   }
 
   function render() {
-    const query = filter.search.trim().toLocaleLowerCase();
+    const tokens = queryTokens(filter.search);
     switch (filter.view) {
       case "official": renderOfficial(); break;
       case "directory":
@@ -309,12 +309,12 @@ export function ecosystem(context: ViewContext, filter: ToolFilters, arsenal: Ar
         renderDirectory();
         break;
       case "trending": {
-        const filteredHot = query
-          ? hotTools.filter((tool) => toolSearchIndex.get(tool.id)?.includes(query) ?? false)
+        const filteredHot = tokens.length
+          ? hotTools.filter((tool) => matchesTokens(toolSearchIndex.get(tool.id), tokens))
           : hotTools;
         count.textContent = filteredHot.length + " 个仓库";
         if (filteredHot.length) content.replaceChildren(...filteredHot.map(hotRow));
-        else if (query && hotTools.length) content.replaceChildren(empty("没有匹配的热点仓库", clearSearch()));
+        else if (tokens.length && hotTools.length) content.replaceChildren(empty("没有匹配的热点仓库", clearSearch()));
         else {
           content.replaceChildren(empty("当期暂无记录｜暂无已核实热点", action("查看官方与版本", () => {
             selectView("official");

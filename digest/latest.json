@@ -3,358 +3,202 @@
   "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 29,
+    "evaluated": 23,
     "fallback": 0,
     "injection_blocked": 0,
-    "irrelevant": 9,
-    "stage2_candidates": 6,
-    "stage2_evaluated": 6
+    "irrelevant": 10,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
   },
-  "digest_id": "digest-b36978755bef59960e2b161e",
+  "digest_id": "digest-057b4e8c10360fb49da7177f",
   "domain": "ai",
-  "executive_summary": "当日重点集中在 Agent 工程基础设施：context-mode 把工具输出转存到沙箱和 SQLite FTS5 索引，只向 Coding Agent 回传检索结果，以降低上下文占用；Hindsight 提供长期记忆原语，Ponytail 用 YAGNI 约束生成代码；Pydantic AI v2.81.0 则把工具异常回传给模型。vLLM v0.35.0 公布了 1709 次提交、571 名贡献者（含 193 名新贡献者）的变更规模，但未给出性能与安全指标；Phonon TTS 扩展至 15 种语言，也缺少质量、许可与延迟细节。共同影响是 Agent 工作流更强调上下文、记忆和错误可见性，但当前证据多来自仓库或博客标题，采用与升级前仍需做基准、权限和数据隔离验证。",
-  "generated_at": "2026-12-13T14:30:21.510611Z",
+  "executive_summary": "当日线索集中在两端：一边是能力侧的新旗舰模型与行业落地（OpenAI GPT‑6.3 Astra 及其在马自达汽车设计仿真中的应用），一边是把 Agent 接入工程化流程的开源框架与评测工具（hyperframes 的确定性 MP4 渲染与 MCP 接入、recall-eval 的 Agent 记忆评测）。另一条独立线索是治理与透明度：Anthropic 更新 8 月风险报告中失准与自动化 AI 研发两类灾难性风险评估，OpenAI 公布单次查询的水耗与电耗估算。多数条目仅基于标题级材料且未经审计，指标、基线与复现条件普遍缺失，采用前需回到一手文档核对。",
+  "generated_at": "2026-12-14T15:45:42.271717Z",
   "items": [
     {
-      "category_id": "open_source_frameworks",
+      "category_id": "safety_alignment",
       "evidence": [
         {
-          "external_id": "478690825",
+          "external_id": "https://www.anthropic.com/news/risk-report-updates",
           "kind": "primary",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": "2026-12-11T18:51:02Z",
-          "source_id": "pydantic_ai_repo",
-          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.81.0"
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-10T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/risk-report-updates"
         }
       ],
       "evolution": {
-        "delta_note": "相较上次 v2.80.0 的 CVE-2026-148247 修复，本版新增工具异常回传与 WorkspaceUnavailableError 透传，属于错误可见性变更，而非同一安全问题的延续。",
-        "history_count": 5,
+        "delta_note": "相较此前对多智能体集体行动失败模式的分析文章，本条是对 2026 年 8 月风险报告的两次评估更新，覆盖失准与自动化 AI 研发两类灾难性风险，但材料未给出风险等级或阈值的具体变化。",
+        "history_count": 7,
         "previous": {
-          "date": "2026-12-09",
-          "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v1.107.12",
-          "item_id": "digest-item-520e9f59037c667515e393ad",
-          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-          "summary": "GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai",
-          "title": "Pydantic AI v1.107.12 / v2.80.0：修复 CVE-2026-148247，客户端文件 URL 可借应用凭据读取供应商存储文件"
+          "date": "2026-12-10",
+          "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
+          "item_id": "digest-item-e55a31fd633e7116b2f030ad",
+          "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+          "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
+          "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-09",
-            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v1.107.12",
-            "item_id": "digest-item-520e9f59037c667515e393ad",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai",
-            "title": "Pydantic AI v1.107.12 / v2.80.0：修复 CVE-2026-148247，客户端文件 URL 可借应用凭据读取供应商存储文件"
+            "date": "2026-12-10",
+            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
+            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
+            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
+          },
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
+            "item_id": "digest-item-a069a4882c5e854d49554a93",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
+            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+            "item_id": "digest-item-d43d6484e9feb6c37340390a",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Anthropic 站点材料显示其参与发布关于向后量子密码迁移的联合声明；未给迁移时间表、适用协议、算法清单或合规要求。有条件判断：对使用 Anthropic 平台或自建 AI 基础设施的团队，应把它视为需要核对 TLS、密钥交换与长期存档数据迁移计划的信号，但声明本身尚不足以证明具体系统已完成迁移。",
+            "title": "Anthropic 参与向后量子密码迁移联合声明"
           },
           {
             "date": "2026-12-06",
-            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0",
-            "item_id": "digest-item-a78b3badc3256acd09cb1f81",
+            "evidence_url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+            "item_id": "digest-item-0e14891269ede468e1abddd2",
             "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
-            "summary": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
-            "title": "Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小"
+            "summary": "材料显示 Jared Kaplan 分享 Anthropic 的预训练损失曲线，并讨论用 loss 为前沿 AI 能力进展定速的优势与缺陷。材料未给出曲线数据、评测任务、阈值设定和外部验证，因此目前只能视为方法论讨论，不能据此得出可操作的能力门槛。",
+            "title": "Anthropic：Jared Kaplan 分享预训练损失曲线，讨论用损失为前沿 AI 定速的利弊"
           },
           {
             "date": "2026-12-04",
-            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0",
-            "item_id": "digest-item-42f336687ad9cec804c45e27",
+            "evidence_url": "https://www.anthropic.com/research/honeytokens",
+            "item_id": "digest-item-9c4553b77e637b64fe17e6cd",
             "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
-            "summary": "Pydantic AI v2.78.0 允许在 for_run 之前附加由 capability 函数提供的 workspace，使 for_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出",
-            "title": "Pydantic AI v2.78.0：for_run 前可注入 workspace 并通过 ctx.workspace 读取"
-          },
-          {
-            "date": "2026-12-02",
-            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0",
-            "item_id": "digest-item-d52bf4434817b3e6255aa53c",
-            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
-            "summary": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容",
-            "title": "Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端"
+            "summary": "Anthropic 发文说明如何把蜜罐 token 与推理钩子结合，用于检测并阻断超出授权范围或逃出沙箱的 Agent。方法是布置诱饵凭据吸引越权访问，再在推理阶段挂钩拦截可疑行为，属于检测加阻断的组合，而非单纯事后审计。材料未给出检出率、误报率、钩子引入的延迟开销与测试环境配置，因此实际防护强度仍需在自有 Agent 栈上验证。",
+            "title": "Anthropic：用蜜罐 token 配合推理钩子约束越权或越出沙箱的 Agent"
           }
         ],
-        "stage": "major_release",
-        "stage_label": "重大版本",
-        "subject_key": "repo.pydantic-pydantic-ai",
-        "subject_label": "pydantic/pydantic-ai"
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
       },
-      "id": "digest-item-eef02bf9d7a85a8f7afd89c6",
+      "id": "digest-item-129547bda3a9d0b420fc9dd8",
       "module": "ecosystem",
       "rank": 1,
       "related": {
         "cohort_id": null,
-        "record_id": "event-2d9afc4a5f625ec61b97f05e",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
+        "record_id": "event-cfaf25a42503954cc8435b6c",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
       },
-      "score": 68.3,
+      "score": 63.55,
       "scores": {
-        "authority": 82.0,
-        "novelty": 55.0,
-        "safety": 58.0,
-        "utility": 78.0,
-        "value": 72.0
+        "authority": 65.0,
+        "novelty": 60.0,
+        "safety": 82.0,
+        "utility": 55.0,
+        "value": 65.0
       },
-      "summary": "Pydantic AI v2.81.0 在 Pax 的 stock agent 中引入 ReportToolErrors，用于把工具异常报告给模型，并让 harness 的 ReportToolErrors 透传 WorkspaceUnavailableError。材料未说明异常内容是否会暴露敏感信息、重试策略或对成功率和延迟的影响；实用判断是错误可见性提升，但需在权限与日志脱敏条件下验证。",
-      "summary_zh": "Pydantic AI v2.81.0 在 Pax 的 stock agent 中引入 ReportToolErrors，用于把工具异常报告给模型，并让 harness 的 ReportToolErrors 透传 WorkspaceUnavailableError。材料未说明异常内容是否会暴露敏感信息、重试策略或对成功率和延迟的影响；实用判断是错误可见性提升，但需在权限与日志脱敏条件下验证。",
-      "title": "v2.81.0 (2026-12-11)",
-      "title_zh": "Pydantic AI v2.81.0：新增 ReportToolErrors，将工具异常回传给模型",
-      "why_it_matters": "构建工具调用型 Agent 的开发者会受影响；升级前应检查异常消息脱敏、工作区不可用时的恢复路径和现有错误处理兼容性。"
-    },
-    {
-      "category_id": "open_source_frameworks",
-      "evidence": [
-        {
-          "external_id": "473604175",
-          "kind": "primary",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": "2026-12-08T11:07:57Z",
-          "source_id": "vllm_repo",
-          "source_url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "major_release",
-        "stage_label": "重大版本",
-        "subject_key": "repo.vllm-project-vllm",
-        "subject_label": "vllm-project/vllm"
-      },
-      "id": "digest-item-97708e98b4991910773c2b77",
-      "module": "ecosystem",
-      "rank": 2,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-f84bf92dd51439bffcfc0460",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
-      },
-      "score": 66.45,
-      "scores": {
-        "authority": 82.0,
-        "novelty": 52.0,
-        "safety": 45.0,
-        "utility": 82.0,
-        "value": 72.0
-      },
-      "summary": "vLLM 发布 v0.35.0，发布材料给出的关键指标是 1709 次提交、571 名贡献者，其中 193 名为新贡献者。材料未提供吞吐、延迟、显存占用、模型兼容性或安全修复细节；实用判断是变更规模可核实，但升级收益需按实际模型、GPU 和负载做回归基准。",
-      "summary_zh": "vLLM 发布 v0.35.0，发布材料给出的关键指标是 1709 次提交、571 名贡献者，其中 193 名为新贡献者。材料未提供吞吐、延迟、显存占用、模型兼容性或安全修复细节；实用判断是变更规模可核实，但升级收益需按实际模型、GPU 和负载做回归基准。",
-      "title": "v0.35.0",
-      "title_zh": "vLLM v0.35.0：1709 次提交、571 名贡献者（193 名新贡献者）",
-      "why_it_matters": "运行自托管推理服务的团队需要评估升级；在采用前应核对目标模型支持、API 兼容性、性能回归和回滚方案。"
-    },
-    {
-      "category_id": "mcp_skills",
-      "evidence": [
-        {
-          "external_id": "mksglu/context-mode",
-          "kind": "primary",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/mksglu/context-mode"
-        },
-        {
-          "external_id": "mksglu/context-mode",
-          "kind": "discovery",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        },
-        {
-          "external_id": "mksglu/context-mode",
-          "kind": "discovery",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        },
-        {
-          "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": null,
-          "source_id": "mcp_toplist",
-          "source_url": "https://mcptoplist.com/server/glama%2Fmksglu%2Fcontext-mode"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.mksglu-context-mode",
-        "subject_label": "mksglu/context-mode"
-      },
-      "id": "digest-item-277bad60233a0e909cc7620b",
-      "module": "ecosystem",
-      "rank": 3,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-2bcc54292c45a50b7f71be0d",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
-      },
-      "score": 62.4,
-      "scores": {
-        "authority": 35.0,
-        "novelty": 72.0,
-        "safety": 38.0,
-        "utility": 82.0,
-        "value": 76.0
-      },
-      "summary": "该本地插件把工具输出转存到沙箱并建立 SQLite FTS5 索引，只把检索结果回传给 Coding Agent，目标是降低上下文占用，并称兼容 Claude Code、Codex 等 11 种 Agent。材料未给出压缩率、检索准确率、延迟、索引体积或权限模型；在缺少这些指标前，适合先在隔离仓库验证召回质量与敏感输出处理。",
-      "summary_zh": "该本地插件把工具输出转存到沙箱并建立 SQLite FTS5 索引，只把检索结果回传给 Coding Agent，目标是降低上下文占用，并称兼容 Claude Code、Codex 等 11 种 Agent。材料未给出压缩率、检索准确率、延迟、索引体积或权限模型；在缺少这些指标前，适合先在隔离仓库验证召回质量与敏感输出处理。",
-      "title": "mksglu/context-mode 的 GitHub 热点异动",
-      "title_zh": "context-mode：将工具输出转存沙箱与 SQLite FTS5，向 Coding Agent 仅回传检索结果",
-      "why_it_matters": "使用 Coding Agent 处理长日志、构建输出或大型代码库的团队会关注其上下文成本；采用前需核对支持版本、沙箱边界、索引落盘位置与清理策略。"
-    },
-    {
-      "category_id": "open_source_frameworks",
-      "evidence": [
-        {
-          "external_id": "hindsightai/hindsight",
-          "kind": "primary",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/hindsightai/hindsight"
-        },
-        {
-          "external_id": "hindsightai/hindsight",
-          "kind": "discovery",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.hindsightai-hindsight",
-        "subject_label": "hindsightai/hindsight"
-      },
-      "id": "digest-item-2f8f136f361b3b70397cad33",
-      "module": "ecosystem",
-      "rank": 4,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-e26ac5ee1069c5d1ff49bfa1",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
-      },
-      "score": 56.7,
-      "scores": {
-        "authority": 32.0,
-        "novelty": 66.0,
-        "safety": 30.0,
-        "utility": 76.0,
-        "value": 70.0
-      },
-      "summary": "该项目面向 Agent 长期记忆，提供 retain、recall、reflect 等记忆原语，并支持服务端、嵌入式、LLM Wrapper、MCP 与 Coding Agent 集成。材料未给出召回准确率、延迟、存储成本、租户隔离或遗忘/删除机制；在有条件的使用场景中，可先评估其对跨会话任务的增益，再决定是否接入生产。",
-      "summary_zh": "该项目面向 Agent 长期记忆，提供 retain、recall、reflect 等记忆原语，并支持服务端、嵌入式、LLM Wrapper、MCP 与 Coding Agent 集成。材料未给出召回准确率、延迟、存储成本、租户隔离或遗忘/删除机制；在有条件的使用场景中，可先评估其对跨会话任务的增益，再决定是否接入生产。",
-      "title": "hindsightai/hindsight 的 GitHub 热点异动",
-      "title_zh": "Hindsight：提供 retain/recall/reflect 原语的 Agent 长期记忆系统",
-      "why_it_matters": "需要跨会话保留项目上下文的 Agent 开发者会受影响；上线前应验证记忆污染、权限隔离、数据删除与可审计性。"
-    },
-    {
-      "category_id": "mcp_skills",
-      "evidence": [
-        {
-          "external_id": "dietrichgebert/ponytail",
-          "kind": "primary",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/DietrichGebert/ponytail"
-        },
-        {
-          "external_id": "dietrichgebert/ponytail",
-          "kind": "discovery",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        },
-        {
-          "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-07T10:33:16.261402Z",
-          "published_at": null,
-          "source_id": "skills_sh_leaderboard",
-          "source_url": "https://www.skills.sh/dietrichgebert/ponytail/ponytail"
-        },
-        {
-          "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-13T14:30:21.510611Z",
-          "published_at": null,
-          "source_id": "skills_sh_trending",
-          "source_url": "https://www.skills.sh/dietrichgebert/ponytail/ponytail"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.dietrichgebert-ponytail",
-        "subject_label": "DietrichGebert/ponytail"
-      },
-      "id": "digest-item-214a984e650efb579148fc08",
-      "module": "ecosystem",
-      "rank": 5,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-e0133ffc80147570d1f9607d",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
-      },
-      "score": 53.7,
-      "scores": {
-        "authority": 30.0,
-        "novelty": 62.0,
-        "safety": 30.0,
-        "utility": 72.0,
-        "value": 66.0
-      },
-      "summary": "该项目提供面向 Coding Agent 的“极简资深开发者”技能，以 YAGNI 风格约束减少生成代码量、耗时与 token 消耗，并强调为风险逻辑补测试。材料未给出代码量、耗时或 token 的实测降幅，也未说明测试覆盖率影响；有条件采用时应以同一任务集对比正确率、返工率和测试通过率。",
-      "summary_zh": "该项目提供面向 Coding Agent 的“极简资深开发者”技能，以 YAGNI 风格约束减少生成代码量、耗时与 token 消耗，并强调为风险逻辑补测试。材料未给出代码量、耗时或 token 的实测降幅，也未说明测试覆盖率影响；有条件采用时应以同一任务集对比正确率、返工率和测试通过率。",
-      "title": "DietrichGebert/ponytail 的 GitHub 热点异动",
-      "title_zh": "Ponytail：用 YAGNI 约束减少 Coding Agent 生成代码量",
-      "why_it_matters": "使用 Coding Agent 做功能开发的团队可借此控制过度生成；采用前需验证其是否牺牲必要抽象、错误处理和测试覆盖。"
+      "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与方法细节前，不能据此判断风险水平升降。",
+      "summary_zh": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与方法细节前，不能据此判断风险水平升降。",
+      "title": "Updating the alignment and AI R&D risk assessments from our August Risk Report",
+      "title_zh": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估",
+      "why_it_matters": "影响安全与合规团队、模型发布评审者以及采购方的风险尽调，决策点是是否把厂商自评的更新节奏纳入供应商评估。需要验证的条件包括：两份更新是否改变了此前的风险等级与缓解措施要求、评估是否覆盖最新模型版本、方法与阈值是否足以被外部复核。"
     },
     {
       "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://huggingface.co/blog/phonon-15-languages",
+          "external_id": "https://openai.com/index/introducing-gpt-6-3-astra",
           "kind": "primary",
-          "observed_at": "2026-12-11T16:29:12.061980Z",
-          "published_at": "2026-12-10T00:00:00.788000Z",
-          "source_id": "huggingface_blog_sitemap",
-          "source_url": "https://huggingface.co/blog/phonon-15-languages"
+          "observed_at": "2026-12-12T15:39:16.761701Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-gpt-6-3-astra"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-12 报道「Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
-        "history_count": 4,
+        "delta_note": "相较上次 GPT‑6 的蛋白质设计能力展示，本条仅能核实到新一代旗舰型号 GPT‑6.3 Astra 的发布与定位，材料未提供可与上次对比的基准或成本数据。",
+        "history_count": 2,
         "previous": {
-          "date": "2026-12-12",
-          "evidence_url": "https://huggingface.co/blog/hf-s3ream",
-          "item_id": "digest-item-de87fc34910862a19333a5e9",
-          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-          "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
-          "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          "date": "2026-11-29",
+          "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+          "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+          "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+          "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
         },
         "recent_milestones": [
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-110d5d0069fbe02d70542f0e",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 61.0,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 70.0,
+        "safety": 45.0,
+        "utility": 65.0,
+        "value": 60.0
+      },
+      "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据此调整生产模型的选型。",
+      "summary_zh": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据此调整生产模型的选型。",
+      "title": "Introducing GPT‑6.3 Astra",
+      "title_zh": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号",
+      "why_it_matters": "影响所有依赖旗舰模型做高难度推理与代码任务的团队，决策点是是否值得在自有评测上重跑并评估迁移成本。需要验证的条件包括：与现有模型在同一任务集与采样设置下的能力差异、单任务成本与耗时、限流与可用性，以及是否改变了数据使用与安全策略。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/ssh-post-quantum",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-08T00:00:00.784000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/ssh-post-quantum"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-13 报道「Hugging Face Phonon TTS 扩展至 15 种语言」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-13",
+          "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+          "item_id": "digest-item-f1761f504e898a7069e62a4a",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+          "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
           {
             "date": "2026-12-12",
             "evidence_url": "https://huggingface.co/blog/hf-s3ream",
@@ -385,35 +229,607 @@
         "subject_key": "publisher.huggingface_blog_sitemap",
         "subject_label": "huggingface.co"
       },
-      "id": "digest-item-f1761f504e898a7069e62a4a",
+      "id": "digest-item-7340d410af7bcd664b49539c",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-01af0747ea4f5c541eb6a090",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 58.05,
+      "scores": {
+        "authority": 50.0,
+        "novelty": 60.0,
+        "safety": 72.0,
+        "utility": 55.0,
+        "value": 55.0
+      },
+      "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支持对应算法并保留回退路径。",
+      "summary_zh": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支持对应算法并保留回退路径。",
+      "title": "Post-quantum SSH on the Hub",
+      "title_zh": "Hugging Face Hub 支持后量子 SSH",
+      "why_it_matters": "影响使用 SSH 拉取模型与数据集、维护 CI 凭据和部署密钥的工程与安全团队，决策点是何时切换到后量子算法以及如何避免旧客户端中断。需要验证的条件包括：算法套件与 OpenSSH 等客户端版本要求、是否与现有密钥类型共存、CI 与镜像构建链路的兼容性。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+          "kind": "primary",
+          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-12 报道「OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测」，本期记录「New research estimates the energy, water and emissions used to answer ChatGPT and Codex queries.…」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-12",
+          "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+          "item_id": "digest-item-2e72fddf370f24de59982195",
+          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+          "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+          "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+            "item_id": "digest-item-2e72fddf370f24de59982195",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+            "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          },
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://openai.com/index/expanding-ai-access-california-government",
+            "item_id": "digest-item-41c159e96a8b660c58f9a2a7",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "OpenAI 面向符合条件的加州州与地方机构提供 ChatGPT Enterprise：每用户免月度平台费，使用量按 50% 折扣计费，机构需申请报价。材料未给出适用期限、资格细则、用量计费口径与数据处理条款；公共机构在采购前应核算总拥有成本并核对数据合规要求。",
+            "title": "OpenAI 面向加州符合条件的州与地方机构：ChatGPT Enterprise 免每用户月度平台费、用量五折"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-a4ee903e04257f40edb8e93b",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-249efff2ac9440675a67df20",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 58.0,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 55.0,
+        "safety": 60.0,
+        "utility": 60.0,
+        "value": 65.0
+      },
+      "summary": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对外披露数据。",
+      "summary_zh": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对外披露数据。",
+      "title": "How much water and electricity does AI use?",
+      "title_zh": "OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算",
+      "why_it_matters": "影响企业 IT 采购、可持续性报告与合规团队的决策，尤其是需要量化生成式 AI 环境足迹的组织。需要验证的条件包括：是否区分训练与推理摊销、电网碳强度取值、查询长度分布假设，以及方法说明中明确列出的局限是否覆盖任务类型差异。"
+    },
+    {
+      "category_id": "benchmarks_evaluation",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/recall-eval",
+          "kind": "primary",
+          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "published_at": "2026-12-09T00:00:00.785000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/recall-eval"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-13 报道「Hugging Face Phonon TTS 扩展至 15 种语言」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-13",
+          "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+          "item_id": "digest-item-f1761f504e898a7069e62a4a",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+          "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-cd5d1d9e5f5c4eb082de1a5a",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f8e7660d3174fd3f4af332f9",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 55.75,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 60.0,
+        "safety": 50.0,
+        "utility": 65.0,
+        "value": 60.0
+      },
+      "summary": "该博客提出 recall-eval，用于回答「你的 Agent 记忆能否找到答案」这一问题，即把 Agent 长期记忆的检索能力单独拿出来评测，而不是只看最终任务成功率。材料未给出任务集规模、记忆写入与检索的接口约定、评分指标（如命中率或召回）、基线系统与复现命令。有条件判断：这类评测填补了记忆模块缺乏独立度量的空白，但在拿到任务集与评分标准前，不能据此比较不同记忆方案的优劣。",
+      "summary_zh": "该博客提出 recall-eval，用于回答「你的 Agent 记忆能否找到答案」这一问题，即把 Agent 长期记忆的检索能力单独拿出来评测，而不是只看最终任务成功率。材料未给出任务集规模、记忆写入与检索的接口约定、评分指标（如命中率或召回）、基线系统与复现命令。有条件判断：这类评测填补了记忆模块缺乏独立度量的空白，但在拿到任务集与评分标准前，不能据此比较不同记忆方案的优劣。",
+      "title": "Can Your Agent's Memory Find the Answer? Introducing recall-eval",
+      "title_zh": "Hugging Face 博客介绍 recall-eval：评测 Agent 记忆能否真正找到答案",
+      "why_it_matters": "影响构建长会话 Agent 与知识记忆层的团队，决策点是把记忆检索从端到端成功率中拆出来单独度量，从而定位失败发生在写入还是召回。需要验证的条件包括：评测任务是否贴近自有业务分布、是否覆盖多跳与时间敏感查询、指标定义是否可复现。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/allenai/specter3",
+          "kind": "primary",
+          "observed_at": "2026-12-09T12:52:42.603611Z",
+          "published_at": "2026-12-08T20:06:21.322000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/allenai/specter3"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-13 报道「Hugging Face Phonon TTS 扩展至 15 种语言」，本期记录「A Blog post by Ai2 on Hugging Face」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-13",
+          "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+          "item_id": "digest-item-f1761f504e898a7069e62a4a",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+          "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-88d71963481860fa35b96b8e",
       "module": "ecosystem",
       "rank": 6,
       "related": {
         "cohort_id": null,
-        "record_id": "event-f4cc7aa36c40aeca8d8859b0",
-        "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b"
+        "record_id": "event-0f6a06a04bbb95855af23280",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
       },
-      "score": 52.2,
+      "score": 55.0,
       "scores": {
-        "authority": 55.0,
-        "novelty": 55.0,
-        "safety": 28.0,
+        "authority": 45.0,
+        "novelty": 60.0,
+        "safety": 50.0,
         "utility": 60.0,
         "value": 55.0
       },
-      "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
-      "summary_zh": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
-      "title": "Phonon TTS now speaks 15 languages",
-      "title_zh": "Hugging Face Phonon TTS 扩展至 15 种语言",
-      "why_it_matters": "多语种语音应用开发者会关注其覆盖范围；选型前需验证目标语言、发音质量、延迟、许可证与数据处理位置。"
+      "summary": "Ai2 在 Hugging Face 发布博客介绍 SPECTER3，定位为用于科学文献检索与专利检索的嵌入模型。材料只有标题与来源，未给出向量维度、训练数据构成、检索评测数据集与召回指标、与前一版本或其他嵌入模型的对比、许可证与推理成本。有条件判断：属于科学文本检索方向的明确更新线索，但在缺少检索基准对比前，无法判断其在专利检索这一差异化场景中的实际增益。",
+      "summary_zh": "Ai2 在 Hugging Face 发布博客介绍 SPECTER3，定位为用于科学文献检索与专利检索的嵌入模型。材料只有标题与来源，未给出向量维度、训练数据构成、检索评测数据集与召回指标、与前一版本或其他嵌入模型的对比、许可证与推理成本。有条件判断：属于科学文本检索方向的明确更新线索，但在缺少检索基准对比前，无法判断其在专利检索这一差异化场景中的实际增益。",
+      "title": "SPECTER3: Embeddings for scientific search and patent retrieval",
+      "title_zh": "Ai2 发布 SPECTER3：面向科学检索与专利检索的嵌入模型",
+      "why_it_matters": "影响科研检索、专利检索与文献推荐类产品的算法选型，决策点是用自建查询集复现召回效果后再替换现有嵌入。需要验证的条件包括：目标语料（论文全文、专利权利要求）上的召回与排序指标、向量维度带来的存储成本、许可证与商用限制。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "heygen-com/hyperframes",
+          "kind": "primary",
+          "observed_at": "2026-12-14T15:45:42.271717Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/heygen-com/hyperframes"
+        },
+        {
+          "external_id": "heygen-com/hyperframes",
+          "kind": "discovery",
+          "observed_at": "2026-12-14T15:45:42.271717Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-07T10:33:16.261402Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/heygen-com/hyperframes/embedded-captions"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-14T15:45:42.271717Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/heygen-com/hyperframes/agent-wrapped"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.heygen-com-hyperframes",
+        "subject_label": "heygen-com/hyperframes"
+      },
+      "id": "digest-item-68a1215e5d355ed0214e7c2d",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-dd7b0aa9f98e078a388e6482",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 54.4,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 65.0,
+        "safety": 38.0,
+        "utility": 68.0,
+        "value": 62.0
+      },
+      "summary": "该开源视频编辑框架的核心机制是把 HTML/CSS/JS 以及可定位（seekable）的动画渲染成确定性 MP4，即同一输入应产生一致的逐帧输出；交付形态同时包含命令行界面，以及面向 Claude Code、Codex、Cursor 的 Agent Skills 与 MCP 接入。材料未给出渲染分辨率、帧率、单帧耗时、依赖的浏览器渲染引擎、许可证、MCP 所需权限与网络访问范围，也没有可复现的渲染样例对比，因此只能确认能力方向，无法判断确定性与吞吐是否达到生产可用。有条件判断：适合需要「代码即视频模板」的渲染管线做早期验证，但在引入 MCP 前应自行审计权限与敏感数据处理路径。",
+      "summary_zh": "该开源视频编辑框架的核心机制是把 HTML/CSS/JS 以及可定位（seekable）的动画渲染成确定性 MP4，即同一输入应产生一致的逐帧输出；交付形态同时包含命令行界面，以及面向 Claude Code、Codex、Cursor 的 Agent Skills 与 MCP 接入。材料未给出渲染分辨率、帧率、单帧耗时、依赖的浏览器渲染引擎、许可证、MCP 所需权限与网络访问范围，也没有可复现的渲染样例对比，因此只能确认能力方向，无法判断确定性与吞吐是否达到生产可用。有条件判断：适合需要「代码即视频模板」的渲染管线做早期验证，但在引入 MCP 前应自行审计权限与敏感数据处理路径。",
+      "title": "heygen-com/hyperframes 的 GitHub 热点异动",
+      "title_zh": "heygen-com/hyperframes 登上 GitHub 热点：把 HTML/CSS/JS 与可定位动画渲染为确定性 MP4，并给出 CLI 与 Agent Skills/MCP 接入",
+      "why_it_matters": "影响需要用代码生成视频的工程与内容团队，以及给编码 Agent 配置 MCP 工具的开发者：它把视频渲染纳入 Agent 可调用的工具链，决策点是是否将其接入现有 CI 与模板仓库。需验证的条件包括：跨机器与跨版本的输出是否逐帧一致、长动画渲染的稳定性、许可证是否允许商用，以及 MCP 服务端的权限边界。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-10T15:05:52.374000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/allenai/google-cloud-neurips"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-13 报道「Hugging Face Phonon TTS 扩展至 15 种语言」，本期记录「A Blog post by Ai2 on Hugging Face」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-13",
+          "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+          "item_id": "digest-item-f1761f504e898a7069e62a4a",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+          "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-1d59accd3889ef3be40f2a95",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f73e91699d4ed27de1fbfb8e",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 50.75,
+      "scores": {
+        "authority": 50.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 50.0,
+        "value": 50.0
+      },
+      "summary": "Ai2 在 Hugging Face 发布博客，介绍使用 Google Cloud TPU 训练下一代 Olmo 开放模型。材料未给出模型参数规模、训练 token 数、TPU 型号与切片规模、训练时长、吞吐或 MFU 等效率指标，也未说明数据配比与许可证。有条件判断：这是开放模型在非 GPU 加速器上训练的可追踪线索，对关注训练栈可移植性的团队有参考价值，但在缺少规模与效率数据前无法评估成本优劣。",
+      "summary_zh": "Ai2 在 Hugging Face 发布博客，介绍使用 Google Cloud TPU 训练下一代 Olmo 开放模型。材料未给出模型参数规模、训练 token 数、TPU 型号与切片规模、训练时长、吞吐或 MFU 等效率指标，也未说明数据配比与许可证。有条件判断：这是开放模型在非 GPU 加速器上训练的可追踪线索，对关注训练栈可移植性的团队有参考价值，但在缺少规模与效率数据前无法评估成本优劣。",
+      "title": "Training the next Olmo with Google Cloud TPUs",
+      "title_zh": "Ai2 用 Google Cloud TPU 训练下一代 Olmo 模型",
+      "why_it_matters": "影响自研模型团队与基础设施选型者，决策点是训练栈是否值得为 TPU 做可移植性投入。需要验证的条件包括：训练效率与单位 token 成本对比、框架与并行策略细节、模型权重与数据许可证、可复现的训练配置。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/mazda-openai-automotive-design-astra",
+          "kind": "primary",
+          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/mazda-openai-automotive-design-astra"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-12 报道「OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测」，本期记录「Mazda and OpenAI explore AI agents for automotive design, using simulations to test crash…」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-12",
+          "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+          "item_id": "digest-item-2e72fddf370f24de59982195",
+          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+          "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+          "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+            "item_id": "digest-item-2e72fddf370f24de59982195",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+            "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          },
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://openai.com/index/expanding-ai-access-california-government",
+            "item_id": "digest-item-41c159e96a8b660c58f9a2a7",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "OpenAI 面向符合条件的加州州与地方机构提供 ChatGPT Enterprise：每用户免月度平台费，使用量按 50% 折扣计费，机构需申请报价。材料未给出适用期限、资格细则、用量计费口径与数据处理条款；公共机构在采购前应核算总拥有成本并核对数据合规要求。",
+            "title": "OpenAI 面向加州符合条件的州与地方机构：ChatGPT Enterprise 免每用户月度平台费、用量五折"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-930b8b650d2f72050bacf502",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-34a9a00fa9786a6462b248e1",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 50.25,
+      "scores": {
+        "authority": 50.0,
+        "novelty": 55.0,
+        "safety": 50.0,
+        "utility": 45.0,
+        "value": 50.0
+      },
+      "summary": "OpenAI 发文介绍马自达与其合作，用 AI Agent 结合仿真来测试碰撞相关部件、改进空气动力学，并为后续研究提供输入，所用模型为 Astra。材料未给出仿真工具链、任务数量、与既有 CAE 流程相比的精度或耗时对比、人工复核环节与结论采纳情况。有条件判断：这是通用模型进入汽车工程仿真流程的案例信号，但在缺少精度对照与人工审核流程说明前，不能推断其已替代或加速既有仿真环节。",
+      "summary_zh": "OpenAI 发文介绍马自达与其合作，用 AI Agent 结合仿真来测试碰撞相关部件、改进空气动力学，并为后续研究提供输入，所用模型为 Astra。材料未给出仿真工具链、任务数量、与既有 CAE 流程相比的精度或耗时对比、人工复核环节与结论采纳情况。有条件判断：这是通用模型进入汽车工程仿真流程的案例信号，但在缺少精度对照与人工审核流程说明前，不能推断其已替代或加速既有仿真环节。",
+      "title": "How Mazda and OpenAI are rethinking automotive design with Astra",
+      "title_zh": "马自达与 OpenAI 用 Astra 探索汽车设计：以仿真测试碰撞部件并改进空气动力学",
+      "why_it_matters": "影响汽车与制造业的仿真、CAE 与设计团队，决策点是把模型放在仿真流程的哪一环（假设生成、参数搜索还是结果初筛）。需要验证的条件包括：与物理仿真或风洞/碰撞试验结果的一致性、工程师复核成本、数据保密与模型访问方式。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/qvac/transcribepsy2",
+          "kind": "primary",
+          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "published_at": "2026-12-10T09:18:08.973000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/qvac/transcribepsy2"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-13 报道「Hugging Face Phonon TTS 扩展至 15 种语言」，本期记录「A Blog post by QVAC on Hugging Face」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-13",
+          "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+          "item_id": "digest-item-f1761f504e898a7069e62a4a",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+          "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-ab830a2ac520217da868cebe",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-865ff911baf75085b15eaa0b",
+        "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7"
+      },
+      "score": 42.5,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 50.0,
+        "safety": 40.0,
+        "utility": 48.0,
+        "value": 45.0
+      },
+      "summary": "Hugging Face 博客标题显示 QVAC 推出 TranscribePsy2，描述为「更准确的多语言语音识别，从手机到 GPU」，即在移动端与 GPU 两类部署目标上提供语音转写能力。除标题外，材料未给出支持语言清单、词错率等准确率指标及其测试集与基线、模型规模、推理延迟、许可证与音频样例。有条件判断：可将其列为多语种 ASR 的候选方案，但在缺少逐语言 WER 与端侧延迟数据前，不足以支撑替换现有识别管线的决策。",
+      "summary_zh": "Hugging Face 博客标题显示 QVAC 推出 TranscribePsy2，描述为「更准确的多语言语音识别，从手机到 GPU」，即在移动端与 GPU 两类部署目标上提供语音转写能力。除标题外，材料未给出支持语言清单、词错率等准确率指标及其测试集与基线、模型规模、推理延迟、许可证与音频样例。有条件判断：可将其列为多语种 ASR 的候选方案，但在缺少逐语言 WER 与端侧延迟数据前，不足以支撑替换现有识别管线的决策。",
+      "title": "QVAC TranscribePsy2: More Accurate Multilingual Speech Recognition, from Phone to GPU",
+      "title_zh": "QVAC 发布 TranscribePsy2：宣称更准确的多语言语音识别，覆盖手机端到 GPU",
+      "why_it_matters": "影响需要多语种转写的产品团队和端侧部署工程师，决策点是能否用同一模型同时覆盖手机与服务器。需要验证的条件包括目标语言在噪声与口音场景下的实测准确率、端侧内存与功耗占用、模型许可证，以及是否提供可复现的评测脚本。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-13",
-  "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+  "snapshot_date": "2026-12-14",
+  "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

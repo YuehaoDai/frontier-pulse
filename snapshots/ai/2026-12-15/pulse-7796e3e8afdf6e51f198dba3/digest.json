@@ -1,0 +1,312 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 14,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 10,
+    "stage2_candidates": 4,
+    "stage2_evaluated": 4
+  },
+  "digest_id": "digest-c0950af7e1f5abfe3459448b",
+  "domain": "ai",
+  "executive_summary": "当日最实质的线索是 AI Now Institute 对 Clipboard Health 算法化工资报价的实证研究，指出同一机构、几乎同一时间的同一班次存在不同报价，但样本量与差异幅度未在材料中给出。其余三条均为厂商博客或仓库发布入口：NVIDIA 介绍 Nemotron 背后的开放数据、IBM Research 介绍 CUGA Agent 的监听—行动—回报闭环、Gemini CLI 发布 v0.73.0，均缺少可核验的机制细节与指标。共同影响是：方向值得跟踪，但在补齐原始报告、数据许可与变更日志前不宜作为决策依据。",
+  "generated_at": "2026-12-14T16:23:54.061879Z",
+  "items": [
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://ainowinstitute.org/publications/research/same-gig-different-pay",
+          "kind": "primary",
+          "observed_at": "2026-12-14T16:23:54.061879Z",
+          "published_at": "2026-12-14T12:00:00Z",
+          "source_id": "hacker_news_algolia",
+          "source_url": "https://ainowinstitute.org/publications/research/same-gig-different-pay"
+        },
+        {
+          "external_id": "50891230",
+          "kind": "discovery",
+          "observed_at": "2026-12-14T16:23:54.061879Z",
+          "published_at": "2026-12-14T15:22:01Z",
+          "source_id": "hacker_news_algolia",
+          "source_url": "https://news.ycombinator.com/item?id=50891230"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "tool.tool-d990d1f4e1b0cae6e90af64c",
+        "subject_label": "ainowinstitute.org"
+      },
+      "id": "digest-item-a323c522aacb78f0ff29107b",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-bd6d1399bad19896d3e86407",
+        "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3"
+      },
+      "score": 64.8,
+      "scores": {
+        "authority": 70.0,
+        "novelty": 72.0,
+        "safety": 45.0,
+        "utility": 65.0,
+        "value": 62.0
+      },
+      "summary": "AI Now Institute 于 2026 年 12 月 14 日发布研究报告，称美国大型零工护理平台 Clipboard Health 对同一机构、几乎同一时间的同一班次向不同医护给出不同工资报价，并通过算法生成这些差异化报价。材料未给出样本量、报价差异幅度、涉及岗位或地区范围，也未披露所用算法的具体机制与数据来源。有条件判断：该研究对平台定价透明度与算法审计有参考价值，但引用前需核对原始 PDF 的取样方法与时间窗口。",
+      "summary_zh": "AI Now Institute 于 2026 年 12 月 14 日发布研究报告，称美国大型零工护理平台 Clipboard Health 对同一机构、几乎同一时间的同一班次向不同医护给出不同工资报价，并通过算法生成这些差异化报价。材料未给出样本量、报价差异幅度、涉及岗位或地区范围，也未披露所用算法的具体机制与数据来源。有条件判断：该研究对平台定价透明度与算法审计有参考价值，但引用前需核对原始 PDF 的取样方法与时间窗口。",
+      "title": "Same Gig, Different Pay: How Algorithmic Wage Experiments Destabilize Nursing - AI Now Institute",
+      "title_zh": "AI Now Institute：同一班次不同薪酬——算法化工资实验如何冲击护理用工",
+      "why_it_matters": "直接影响零工护理从业者的议价与收入公平判断，也涉及平台定价合规与算法审计的监管讨论。采用前需验证报告的数据来源、统计口径与平台回应，避免把个案描述当作普遍结论。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+          "kind": "primary",
+          "observed_at": "2026-12-11T16:29:12.061980Z",
+          "published_at": "2026-12-10T19:15:09.430000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-14 报道「Hugging Face Hub 支持后量子 SSH」，本期记录「A Blog post by NVIDIA on Hugging Face」。",
+        "history_count": 6,
+        "previous": {
+          "date": "2026-12-14",
+          "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+          "item_id": "digest-item-7340d410af7bcd664b49539c",
+          "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+          "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+          "title": "Hugging Face Hub 支持后量子 SSH"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          },
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-fac5f96d43f7e16c606e33b8",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-3a5cde1b89fe4f8edaa68d82",
+        "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3"
+      },
+      "score": 46.35,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 42.0,
+        "safety": 40.0,
+        "utility": 45.0,
+        "value": 45.0
+      },
+      "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+      "summary_zh": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+      "title": "The Open Data Behind Nemotron Models",
+      "title_zh": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据",
+      "why_it_matters": "影响希望复现或审计 Nemotron 训练数据的团队，以及需要判断商用许可边界的使用方。需先确认数据是否真正可下载、许可是否允许商用，以及是否附带可复核的处理说明。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
+          "kind": "primary",
+          "observed_at": "2026-12-10T15:26:37.609251Z",
+          "published_at": "2026-12-09T17:04:49.669000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-14 报道「Hugging Face Hub 支持后量子 SSH」，本期记录「A Blog post by IBM Research on Hugging Face」。",
+        "history_count": 6,
+        "previous": {
+          "date": "2026-12-14",
+          "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+          "item_id": "digest-item-7340d410af7bcd664b49539c",
+          "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+          "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+          "title": "Hugging Face Hub 支持后量子 SSH"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          },
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://huggingface.co/blog/hf-s3ream",
+            "item_id": "digest-item-de87fc34910862a19333a5e9",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Hugging Face 博客标题显示 Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制。材料未给出吞吐量、费用、一致性语义、断点续传、访问控制或失败恢复机制。实用判断：该能力面向大规模数据集迁移，但在缺少性能与计费细节前，不能评估其相对现有传输工具的成本和可靠性。",
+            "title": "Hugging Face Buckets 支持从 Amazon S3 进行 PB 级流式复制"
+          },
+          {
+            "date": "2026-12-07",
+            "evidence_url": "https://huggingface.co/blog/qwen4",
+            "item_id": "digest-item-ff9b5bef5823f97bb6fcc108",
+            "snapshot_id": "pulse-21299d7b055506f62ff52b30",
+            "summary": "Hugging Face 博客标题显示 Qwen 4 以端侧前沿智能为定位；材料未给模型规模、量化等级、设备内存需求、延迟、评测分数或权重许可。有条件判断：它可能推动端侧模型能力上限，但在设备实测与许可信息公布前，不能据此评估其相对现有端侧模型的成本或精度优势。",
+            "title": "Qwen 4：主打端侧前沿智能的新版本亮相"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3",
+            "item_id": "digest-item-a91e1885d86cfff42c929d95",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Ai2 在 Hugging Face 发布 Molmo 3，主题是把 3D 理解与 grounding 引入开源视觉语言模型，即让模型不仅能描述画面，还能在三维空间中定位对象与关系。材料仅有博客标题与主题，未给出模型规模、权重许可、训练数据构成，也未提供 3D 定位的评测集与量化结果。有条件判断：对机器人、空间推理与具身场景有潜在价值，但在权重与评测细节公布",
+            "title": "Ai2 发布 Molmo 3：为开源视觉语言模型加入 3D 理解与空间定位"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-bf29f0e31809b8ce15183bf1",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-f2f1a097749a9a2b27469ccd",
+        "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3"
+      },
+      "score": 41.2,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 40.0,
+        "safety": 30.0,
+        "utility": 38.0,
+        "value": 32.0
+      },
+      "summary": "IBM Research 在 Hugging Face 发布博客，介绍名为 CUGA 的 Agent 方案，标题强调其可监听输入、执行动作并向用户回报结果。材料未给出架构细节、所用模型、任务评测指标、延迟或成本数据，也未说明是否开放代码与权重。有条件判断：该方向对应长时运行 Agent 的可观测性与人机交接需求，但在缺少可复现实现与评测前无法评估其实用增益。",
+      "summary_zh": "IBM Research 在 Hugging Face 发布博客，介绍名为 CUGA 的 Agent 方案，标题强调其可监听输入、执行动作并向用户回报结果。材料未给出架构细节、所用模型、任务评测指标、延迟或成本数据，也未说明是否开放代码与权重。有条件判断：该方向对应长时运行 Agent 的可观测性与人机交接需求，但在缺少可复现实现与评测前无法评估其实用增益。",
+      "title": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
+      "title_zh": "IBM Research 在 Hugging Face 博客介绍 CUGA：能监听、行动并回报的 Agent",
+      "why_it_matters": "影响构建长时运行、需要状态回报与人工接管的 Agent 系统的团队。若后续公开实现，应重点验证回报机制的可靠性、失败重试策略与敏感数据在监听环节的处理方式。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "474432267",
+          "kind": "primary",
+          "observed_at": "2026-12-14T16:23:54.061879Z",
+          "published_at": "2026-12-08T22:45:44Z",
+          "source_id": "gemini_cli_repo",
+          "source_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.google-gemini-gemini-cli",
+        "subject_label": "google-gemini/gemini-cli"
+      },
+      "id": "digest-item-890f88ee9495843561c696d3",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-303087ba7e692fcbe3cd7852",
+        "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3"
+      },
+      "score": 31.5,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 20.0,
+        "safety": 30.0,
+        "utility": 30.0,
+        "value": 25.0
+      },
+      "summary": "Gemini CLI 仓库出现 v0.73.0 发布条目，但提供的材料仅为标注 v0.71.0 的变更日志摘要，未列出具体变更条目、兼容性影响、性能数据或权限相关调整，版本号与日志内容存在不一致。有条件判断：需以仓库实际 changelog 为准，确认是否包含影响配置兼容性、默认权限或命令行为的改动，再决定是否升级。",
+      "summary_zh": "Gemini CLI 仓库出现 v0.73.0 发布条目，但提供的材料仅为标注 v0.71.0 的变更日志摘要，未列出具体变更条目、兼容性影响、性能数据或权限相关调整，版本号与日志内容存在不一致。有条件判断：需以仓库实际 changelog 为准，确认是否包含影响配置兼容性、默认权限或命令行为的改动，再决定是否升级。",
+      "title": "Release v0.73.0",
+      "title_zh": "Gemini CLI 仓库发布 v0.73.0（材料中的变更日志标注为 v0.71.0）",
+      "why_it_matters": "影响已集成 Gemini CLI 的开发者与 CI 流水线，尤其是固定版本或依赖默认配置的自动化脚本。升级前应比对真实变更条目，核实是否存在破坏性变更。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-15",
+  "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

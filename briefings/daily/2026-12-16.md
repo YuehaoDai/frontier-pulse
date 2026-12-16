@@ -1,16 +1,26 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-16 · 2026-12-15T20:23:34.917505Z
+ai · 2026-12-16 · 2026-12-16T12:29:40.712539Z
 
 研判模式 jev_plus_llm
 
-初筛 19 条 · 注入拦截 0 条 · 低相关 5 条 · 规则降级 0 条
+初筛 32 条 · 注入拦截 0 条 · 低相关 15 条 · 规则降级 0 条
 
 ## 当日总评
 
-当日最实质的推进在性价比前沿：DeepSeek V4.1 Flash 1214 (max) 的 LiveBench 同口径得分由 70.26 升至 72.56，单任务成本由 USD 0.136882 降至 USD 0.10949。openpilot 1.0 与 Skydive 分别把端到端驾驶模型和桌面操作代理推向真实设备，但材料未给出评测口径与权限边界，需按待复核处理。Anthropic 经济指数改为月度发布并新增 Undercurrents 报告，为观察 AI 对劳动生产率与职业任务的影响提供了更连续的观测口径。
+本期收录 10 条更新。头条包括「DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.98」、「Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快」、「Anthropic 经济指数改为月度发布，12 月版数据覆盖至 2026 年 10 月」。
 
-## 1. Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快
+## 1. DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.9892，单任务成本 USD 0.763844→0.434193
+
+Artificial Analysis Coding Agents 同口径记录显示，DeepSeek V4.1 Flash 1214 搭配 DeepSeek Harness (max) 的得分由 47.4552 升至 48.9892，单任务成本由 USD 0.763844 降至 USD 0.434193，按所给两值计算约降 43%。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；有条件判断是性价比方向确有改善，但只能在同口径重跑后才能作为采购与选型依据。（66.55 分）
+
+影响 Agent 编码方案的选型与预算决策：成本接近腰斩而得分小幅上升，会改变高频调用场景的单位经济性。需先核验任务集版本、取样时间与运行配置一致，并注意该条目未审计、缺少耗时数据。
+
+演进脉络 · 2026-12-12 [GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841](<https://artificialanalysis.ai/agents/coding-agents>) · 2026-12-12 报道「GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD…」，本期记录「Artificial Analysis Coding Agents 同口径得分 47.4552 → 48.9892，任务成本 USD 0.763844 → 0.434193」。
+
+[artificial\_analysis\_coding\_agents](<https://artificialanalysis.ai/agents/coding-agents>) · [artificial\_analysis\_coding\_agents](<https://artificialanalysis.ai/agents/coding-agents>)
+
+## 2. Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快
 
 Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证据，不能据此作因果推断或人力规划的唯一依据。（63.00 分）
 
@@ -20,7 +30,7 @@ Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高
 
 [anthropic\_sitemap](<https://www.anthropic.com/research/economic-index-december-2026-report>)
 
-## 2. Anthropic 经济指数改为月度发布，12 月版数据覆盖至 2026 年 10 月
+## 3. Anthropic 经济指数改为月度发布，12 月版数据覆盖至 2026 年 10 月
 
 Anthropic 宣布把经济指数数据改为按月发布，以便研究者、政策制定者与公众持续追踪 AI 使用方式的变化，本次发布覆盖截至 2026 年 10 月的数据。材料未给出本月度版本的具体指标、样本规模、分类口径与统计方法，也未说明与上期数据的差异。有条件判断：发布频率提升本身对趋势监测有实际价值，但要在补齐指标口径与抽样方法后才能用于跨期比较。（63.00 分）
 
@@ -30,7 +40,7 @@ Anthropic 宣布把经济指数数据改为按月发布，以便研究者、政�
 
 [anthropic\_sitemap](<https://www.anthropic.com/research/economic-index-data-release-december-2026>)
 
-## 3. DeepSeek V4.1 Flash 1214 (max)：LiveBench 同口径得分 70.26→72.56，单任务成本降至 USD 0.10949
+## 4. DeepSeek V4.1 Flash 1214 (max)：LiveBench 同口径得分 70.26→72.56，单任务成本降至 USD 0.10949
 
 LiveBench 同口径记录显示，DeepSeek V4.1 Flash 1214 (max) 得分从 70.26 升至 72.56，单任务成本从 USD 0.136882 降至 USD 0.10949，即分数提高约 2.3 分、成本下降约 20%，方向与「能力升、成本降」的帕累托前沿一致。证据边界较明显：材料未给出取样日期、题目数量、子类分布与运行次数，也未说明 max 档的解码与采样设置，且该条未通过审计。有条件判断：可作为同口径横向比价与容量规划的参考，但在补齐上述元数据前不宜当作稳定的能力结论引用。注：上次里程碑记录的主体为 Muse Ember 1.1，与本条非同一模型，无法据以核实本条相较上次更新的实质推进。（61.20 分）
 
@@ -40,45 +50,25 @@ LiveBench 同口径记录显示，DeepSeek V4.1 Flash 1214 (max) 得分从 70.26
 
 [livebench](<https://livebench.ai/data/20261106/table.csv>) · [livebench](<https://livebench.ai/data/20261106/table.csv>)
 
-## 4. openpilot 1.0 发布：单一端到端驾驶模型统一控制转向、油门与刹车
+## 5. DeepSeek 发布 V4.1-Flash-1214，官方 API 文档页面同步更新
 
-在 openpilot alpha 发布十年后，项目方推出 openpilot 1.0，核心变化是用一个端到端驾驶模型同时输出转向、油门与刹车，取代此前按功能拆分的控制路径。材料只给出这一架构层面的描述，未提供支持的车型列表、道路里程、接管率或任何安全评测数据，也未说明与 0.x 版本的兼容性影响。有条件判断：架构收敛可降低多模块拼接的标定负担，但涉及行车安全，须以可复现的接管率与失效场景测试作为采用前提。（57.25 分）
+DeepSeek 官方 API 文档页面宣布 DeepSeek-V4.1-Flash-1214 上线，标题强调更强的自主性与更低操作负担。材料未给出上下文长度、定价、限流、工具调用与结构化输出等参数，也未附评测数值；同批候选中另一条未审计的第三方榜单记录记录了同名型号搭配 DeepSeek Harness (max) 的得分与单任务成本，可作交叉线索但不可替代官方口径。有条件判断是可用于尝鲜接入，生产前需以官方文档核对配额与计费。（56.55 分）
 
-影响愿意在真实道路上使用辅助驾驶的车主与做车载集成的开发者：从多模块到单模型的切换会改变调试、日志回放与责任界定方式。采用前需核对支持车型、功能启用条件及是否有第三方接管的量化数据。
+影响 API 选型与成本预估：Flash 档位通常用于高频、低延迟调用。接入前需确认上下文长度、限流与价格是否变化，并注意当前材料缺少官方评测，无法据此判断能力提升幅度。
 
-[hacker\_news\_algolia](<https://blog.comma.ai/openpilot1.0>) · [hacker\_news\_algolia](<https://news.ycombinator.com/item?id=50909348>)
+[deepseek\_news\_sitemap](<https://api-docs.deepseek.com/news/news261214>)
 
-## 5. Diffusers.js 发布：在浏览器内本地运行图像、视频与音乐生成
+## 6. Codex CLI 0.178.0：新会话默认使用 GPT-6.3 Astra，支持线程内试用而不改默认
 
-仅从标题可知，Diffusers.js 定位为在浏览器中本地完成图像、视频与音乐生成。材料未提供模型清单、量化与显存/内存占用、首次下载体积、推理时延、所用推理后端（WebGPU 或 WASM）以及许可条款，也没有任何质量评测或与服务器端方案的对比。有条件判断：若确实在本地完成推理，则对隐私敏感与离线场景有价值，但当前只能作为线索，需核对原文确认支持的模型与浏览器兼容范围。（57.25 分）
+Codex CLI 0.178.0 将未显式配置模型时的新会话默认模型改为 GPT-6.3 Astra，适用于符合条件的个人消费者与商业账户；用户可通过 Try in this thread 在当前线程试用其他模型而不改动已保存的默认值。材料未说明符合条件账户的判定方式、回退模型与企业级策略覆盖规则；有条件判断是这降低了默认模型迁移的操作成本，但账户资格与组织策略优先级仍需验证。（55.25 分）
 
-影响需要在浏览器内做隐私敏感生成或离线演示的前端与产品团队：本地推理可避免上传素材，但代价通常是体积与时延。落地前需实测模型下载量、首次加载耗时与目标浏览器支持情况。
+影响使用 Codex CLI 的开发团队：默认模型变更会直接改变日常输出风格与成本，线程内试用则允许低成本对比。上线前需确认账户是否在符合条件范围内、组织策略是否被本地默认覆盖，以及切换后如何审计实际调用模型。
 
-演进脉络 · 2026-12-15 [NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据](<https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models>) · 2026-12-15 报道「NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。
+演进脉络 · 2026-12-09 [Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON](<https://github.com/openai/codex/releases/tag/rust-v0.175.0>) · 相较 0.175.0 的 codex exec --cloud（脚本发起云端任务并流式输出 JSON），0.178.0 可核实的变化是默认模型改为 GPT-6.3 Astra 并提供线程内试用开关，属默认配置层面而非云端执行路径。
 
-[huggingface\_blog\_sitemap](<https://huggingface.co/blog/diffusersjs>)
+[codex\_repo](<https://github.com/openai/codex/releases/tag/rust-v0.178.0>)
 
-## 6. OpenAI 推出 Skydive：让 ChatGPT 实时查看并操作 Mac
-
-OpenAI 发布 Skydive，宣称能让 ChatGPT 实时看到并操作 Mac，用户可用键入或语音指令引导其执行任务。材料未说明支持的 macOS 版本、权限模型（屏幕录制、辅助功能、文件访问）、敏感数据如何处理、是否需要逐次确认，以及操作可回滚与审计的机制。有条件判断：桌面级代理对重复性 GUI 任务有直接价值，但在缺少权限最小化与操作日志说明前，只适合在隔离账号或非敏感环境中试用。（57.10 分）
-
-影响把桌面操作委派给代理的个人用户与 IT 管理员：一旦代理获得屏幕与输入控制权，数据外流面与误操作风险同时扩大。上线前需确认权限授予粒度、敏感数据处理方式以及是否存在可审计的操作记录。
-
-演进脉络 · 2026-12-14 [OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算](<https://openai.com/index/how-much-water-and-electricity-does-ai-use>) · 2026-12-14 报道「OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算」，本期记录「Skydive lets ChatGPT see and operate your Mac in real time. Give it typed or voice instructions and…」。
-
-[openai\_sitemap](<https://openai.com/index/meet-skydive>)
-
-## 7. NVIDIA Kumo-Labs 发布表格语言预测模型，将表格上下文学习引入 LLM
-
-NVIDIA 在 Hugging Face 发布博客，介绍 Kumo-Labs 的表格语言预测模型，方向是把表格数据的上下文学习（in-context learning）接入 LLM。材料仅提供标题与来源，未说明模型规模、训练数据来源、支持的表结构与列类型、基准数据集上的指标，也未给出与梯度提升树等表格基线的对比或许可条款。有条件判断：若确实减少表格任务的逐数据集训练与特征工程，对分析型工作流有实际价值，当前只能作为线索，需核对原文的评测设置。（55.75 分）
-
-影响做结构化数据分析与预测建模的数据团队：表格任务长期由树模型主导，LLM 路线能否替代取决于在真实表上的精度与成本。评估时需确认其基线选择、缺失值与类别特征的预处理口径。
-
-演进脉络 · 2026-12-15 [NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据](<https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models>) · 2026-12-15 报道「NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据」，本期记录「A Blog post by NVIDIA on Hugging Face」。
-
-[huggingface\_blog\_sitemap](<https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model>)
-
-## 8. Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂
+## 7. Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂
 
 Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本机器人部署有参考价值，但需成功率与安全停机机制的量化数据支撑。（55.10 分）
 
@@ -88,24 +78,34 @@ Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统�
 
 [huggingface\_blog\_sitemap](<https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm>)
 
-## 9. Phonon 开源三个文本转语音模型，体积 12 MB 至 22 MB
+## 8. Skydive：让 ChatGPT 实时查看并操作 Mac 桌面
 
-标题信息显示，Phonon 开源了三个文本转语音模型，体积分别落在 12 MB 到 22 MB 区间，属于可在端侧或边缘设备部署的小尺寸量级。材料未给出参数量、采样率、支持的语种与音色数量、主观自然度评分（如 MOS）、推理时延与许可条款，也未说明三个模型之间的能力取舍。有条件判断：12–22 MB 的体积对资源受限部署有实际意义，但需核对许可证与音质基线后再决定是否替换现有 TTS。（54.95 分）
+据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。（54.75 分）
 
-影响端侧应用、嵌入式与离线语音产品的选型：模型体积直接决定安装包大小与内存占用。采用前需验证许可证是否允许商用、支持语种是否覆盖目标市场，以及是否有可复现的音质对比。
+影响桌面操作类任务的分工：把点击、输入与跨应用流程交给模型执行，人退到监督位置。需要先确认高权限授予范围、逐操作确认与可回滚机制，并评估屏幕内容进入模型的合规风险。
+
+演进脉络 · 2026-12-14 [OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算](<https://openai.com/index/how-much-water-and-electricity-does-ai-use>) · 2026-12-14 报道「OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算」，本期记录「Skydive lets ChatGPT see and operate your Mac in real time. Give it typed or voice instructions and…」。
+
+[openai\_sitemap](<https://openai.com/index/meet-skydive>)
+
+## 9. vercel-labs/skills v1.11.0 引入分层 YAML 配置与 skills config（#2980、#3040）
+
+vercel-labs/skills v1.11.0 增加分层 YAML 配置：既可在全局 ~/.config/skills/config.yaml 配置默认值，也可在项目内用 ./skills.config.yaml 覆盖，并附带 JSON Schema 与 loadConfig() API。条目未经审计，材料未说明合并优先级、Schema 校验失败时的回退行为以及是否支持环境变量注入密钥；有条件判断是这为多项目技能集治理提供了可版本化的配置面，但权限与敏感字段处理仍需核对。（53.50 分）
+
+面向需要统一管理多仓库技能集合的团队与平台工程师，把默认配置从命令行参数转为可提交的配置文件和 API 调用。落地前需验证项目级文件是否覆盖全局、是否会被带入 CI，以及配置中是否存放凭据。
+
+[vercel\_skills\_repo](<https://github.com/vercel-labs/skills/releases/tag/v1.11.0>)
+
+## 10. Diffusers.js：在浏览器本地生成图像、视频与音乐
+
+据给定来源标题，Diffusers.js 面向浏览器内的本地图像、视频与音乐生成。材料除标题与来源外未提供支持模型清单、参数量与显存或内存占用、推理后端（如 WebGPU）、生成耗时、许可条款与浏览器兼容范围；有条件判断是本地推理可减少素材上传，但在这些口径缺位前无法评估可用性与成本。（50.50 分）
+
+影响需要处理敏感素材的创作者与前端团队：本地生成可降低上传环节的数据暴露面。落地前需核对模型许可、浏览器与硬件要求，以及首次下载体积对用户体验的影响。
 
 演进脉络 · 2026-12-15 [NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据](<https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models>) · 2026-12-15 报道「NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。
 
-[huggingface\_blog\_sitemap](<https://huggingface.co/blog/phonon-small>)
-
-## 10. DeepSeek-V4.1-Flash-1214 更新 API 文档：强调更高自主性、更少人工投入
-
-DeepSeek 在 API 文档中上线 V4.1-Flash-1214，标题口径为「更多自主性、更少投入」，指向代理式或多步任务的自动化程度提升。材料未给出上下文长度、定价、吞吐与时延、工具调用与结构化输出能力，也未附任何评测分数或与上一版本的行为差异说明。有条件判断：这是与同一模型 LiveBench 同口径记录相互印证的发布线索，但版本能力声明需以可复现任务上的通过率和成本数据确认后再用于选型。（51.85 分）
-
-影响通过 API 接入 DeepSeek 的应用开发者：版本迭代可能改变提示词行为与工具调用格式，需要回归测试。升级前应核对定价、上下文上限与是否存在破坏性变更。
-
-[deepseek\_news\_sitemap](<https://api-docs.deepseek.com/news/news261214>)
+[huggingface\_blog\_sitemap](<https://huggingface.co/blog/diffusersjs>)
 
 ## 关键异动
 
-- **DeepSeek V4.1 Flash 1214 (max) · 性价比突破** LiveBench 同口径得分 70.26 → 72.56，任务成本 USD 0.136882 → 0.10949。 基线 LiveBench · 2.0/2026-11-06 · 前次观测 2026-12-14T16:23:54.061879Z
+- **DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max) · 性价比突破** Artificial Analysis Coding Agents 同口径得分 47.4552 → 48.9892，任务成本 USD 0.763844 → 0.434193。 基线 Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-15T20:23:34.917505Z

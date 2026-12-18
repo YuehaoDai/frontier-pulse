@@ -1,0 +1,228 @@
+{
+  "alerts": [],
+  "analysis_mode": "jev_plus_llm",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 12,
+    "fallback": 0,
+    "injection_blocked": 0,
+    "irrelevant": 2,
+    "stage2_candidates": 3,
+    "stage2_evaluated": 3
+  },
+  "digest_id": "digest-24ced5e9ccca71a675e2d7f2",
+  "domain": "ai",
+  "executive_summary": "当日最实质的变化集中在协议一致性与 Agent 工作流两处：MCP 官方 Swift SDK 升为 Tier 1，并声称在两个计分规范版本上取得 100% 一致性通过率；Claude Code v2.1.352 让 /code-review 通过 --stack 一次覆盖分支栈、按分支归组发现并按 PR 投递评论。Ai2 关于在 vLLM 中为 Molmo 3 增加分割与无文本指代的博客仅有标题级信息，缺少指标与版本边界，暂不足以作为部署依据。三者共同指向生态集成继续深化，但除官方分级与仓库变更外，多数结论仍需自行复现验证。",
+  "generated_at": "2026-12-18T06:41:23.330091Z",
+  "items": [
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "486557951",
+          "kind": "primary",
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-17T18:35:15Z",
+          "source_id": "claude_code_repo",
+          "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.352"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 v2.1.336 由企业控制台下发 hooks 与状态栏配置，本次转向评审流程，新增 --stack 与 --comment，把发现按分支归组并投递到各自 PR。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-04",
+          "evidence_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.336",
+          "item_id": "digest-item-83cfaf431a1df4c5c8be38c0",
+          "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+          "summary": "Claude Code v2.1.336 在组织级托管设置中新增 hooks 与状态栏配置，这些设置来自 Anthropic Enterprise Admin Console，并包含控制台中已保存的 hooks。这意味着管理员可以集中定义客户端行为，而不依赖开发者本机配置。材料未说明设置冲突时的优先级、下发生效时延与回滚方式，因此对现有自定义 hooks 的",
+          "title": "Claude Code v2.1.336：企业控制台可下发 hooks 与状态栏设置"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.336",
+            "item_id": "digest-item-83cfaf431a1df4c5c8be38c0",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Claude Code v2.1.336 在组织级托管设置中新增 hooks 与状态栏配置，这些设置来自 Anthropic Enterprise Admin Console，并包含控制台中已保存的 hooks。这意味着管理员可以集中定义客户端行为，而不依赖开发者本机配置。材料未说明设置冲突时的优先级、下发生效时延与回滚方式，因此对现有自定义 hooks 的",
+            "title": "Claude Code v2.1.336：企业控制台可下发 hooks 与状态栏设置"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "repo.anthropics-claude-code",
+        "subject_label": "Claude Code"
+      },
+      "id": "digest-item-bb5b3496ca4942203b9ee7df",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5504c761755d4e678caa7021",
+        "snapshot_id": "pulse-507daf72387f935cf86b11c2"
+      },
+      "score": 62.4,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 55.0,
+        "safety": 58.0,
+        "utility": 72.0,
+        "value": 68.0
+      },
+      "summary": "Claude Code v2.1.352 为 /code-review 增加 --stack 参数，可在一次运行中评审某个分支以及它所堆叠依赖的分支，并把评审发现按分支分组；配合 --comment 使用时，每条发现会投递到其所属分支对应的 pull request。材料未说明堆叠深度上限、单次评审的规模与耗时，也未说明并发或失败时的行为。有条件判断：对采用 stacked PR 流程的团队，这可减少逐分支重复触发评审的次数；但需先确认 --comment 在私有仓库与权限受限 token 下的行为。",
+      "summary_zh": "Claude Code v2.1.352 为 /code-review 增加 --stack 参数，可在一次运行中评审某个分支以及它所堆叠依赖的分支，并把评审发现按分支分组；配合 --comment 使用时，每条发现会投递到其所属分支对应的 pull request。材料未说明堆叠深度上限、单次评审的规模与耗时，也未说明并发或失败时的行为。有条件判断：对采用 stacked PR 流程的团队，这可减少逐分支重复触发评审的次数；但需先确认 --comment 在私有仓库与权限受限 token 下的行为。",
+      "title": "v2.1.352",
+      "title_zh": "Claude Code v2.1.352：/code-review 新增 --stack，一次评审堆叠分支并按分支归组发现",
+      "why_it_matters": "受影响的是使用 stacked branches 的评审者与 Agent 自动化配置者：评审粒度从单分支变为分支栈，直接影响 CI 触发次数、评论归属与人工复核顺序。需要验证的条件包括 --stack 的深度与数量限制、与既有 review 规则和 hooks 的叠加效果，以及多分支同时推送时评论被投到错误 PR 的风险。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1",
+          "kind": "primary",
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-17T09:00:00Z",
+          "source_id": "mcp_blog_sitemap",
+          "source_url": "https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "product.mcp",
+        "subject_label": "MCP"
+      },
+      "id": "digest-item-2c83c238d88a98e7e744880a",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-1efb9c8cc5f4a85ab42acd09",
+        "snapshot_id": "pulse-507daf72387f935cf86b11c2"
+      },
+      "score": 56.85,
+      "scores": {
+        "authority": 50.0,
+        "novelty": 62.0,
+        "safety": 55.0,
+        "utility": 58.0,
+        "value": 55.0
+      },
+      "summary": "MCP 官方 Swift SDK 在该项目的 SDK 分级体系中升为 Tier 1，声称完整支持 2026-07-28 版 MCP 规范，并在两个计分规范版本上取得 100% 一致性（conformance）通过率。分级结论与通过率均出自 MCP 官方博客，材料未给出测试项清单、运行环境与复现方式。有条件判断：对在 Swift/iOS 栈上构建 MCP 客户端或服务端的团队，Tier 1 身份与一致性通过率可作为选型参考；但上线前仍应自行核对该 SDK 发布版本与项目所用规范版本的对应关系。",
+      "summary_zh": "MCP 官方 Swift SDK 在该项目的 SDK 分级体系中升为 Tier 1，声称完整支持 2026-07-28 版 MCP 规范，并在两个计分规范版本上取得 100% 一致性（conformance）通过率。分级结论与通过率均出自 MCP 官方博客，材料未给出测试项清单、运行环境与复现方式。有条件判断：对在 Swift/iOS 栈上构建 MCP 客户端或服务端的团队，Tier 1 身份与一致性通过率可作为选型参考；但上线前仍应自行核对该 SDK 发布版本与项目所用规范版本的对应关系。",
+      "title": "The Official Swift SDK for MCP Reaches Tier 1",
+      "title_zh": "MCP 官方 Swift SDK 升为 Tier 1：完整支持 2026-07-28 规范，两个计分规范版本一致性通过率 100%",
+      "why_it_matters": "受影响的是 Swift 生态的 Agent 与工具集成开发者：分级提升意味着该 SDK 有望获得与其他 Tier 1 SDK 同等的规范跟进预期，从而影响客户端选型与跨语言互操作决策。需要验证的条件包括通过率所对应的具体测试套件、确切的 SDK 发布版本号，以及测试是否覆盖鉴权与敏感数据处理的边界场景。"
+    },
+    {
+      "category_id": "open_source_frameworks",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "kind": "primary",
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-17T19:24:18.643000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/allenai/molmo3-vllm"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-17 报道「Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致」，本期记录「A Blog post by Ai2 on Hugging Face」。",
+        "history_count": 9,
+        "previous": {
+          "date": "2026-12-17",
+          "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+          "item_id": "digest-item-250d05edbb84b8b603a73676",
+          "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+          "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+          "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          },
+          {
+            "date": "2026-12-13",
+            "evidence_url": "https://huggingface.co/blog/phonon-15-languages",
+            "item_id": "digest-item-f1761f504e898a7069e62a4a",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Hugging Face 博客标题显示 Phonon TTS 现已支持 15 种语言。材料未列出具体语言、语音质量指标、模型规模、推理延迟、许可证或可试听样本；在缺少这些细节前，只能确认语言覆盖范围扩大，是否适合多语种生产仍需逐语言评测。",
+            "title": "Hugging Face Phonon TTS 扩展至 15 种语言"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-92f3ee4e7c360009a6c7af7c",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-36d80142104ab0ce070f5f6e",
+        "snapshot_id": "pulse-507daf72387f935cf86b11c2"
+      },
+      "score": 44.2,
+      "scores": {
+        "authority": 35.0,
+        "novelty": 55.0,
+        "safety": 35.0,
+        "utility": 45.0,
+        "value": 42.0
+      },
+      "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出，这条线索值得跟进；但在缺少基准与版本说明的情况下，需先自行确认模型权重、显存需求与返回结构是否符合下游解析。",
+      "summary_zh": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出，这条线索值得跟进；但在缺少基准与版本说明的情况下，需先自行确认模型权重、显存需求与返回结构是否符合下游解析。",
+      "title": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+      "title_zh": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力",
+      "why_it_matters": "受影响的是用 vLLM 自托管多模态模型的服务团队：分割与指代属于结构化输出，会改变后处理链路与前端标注方式，也影响单卡可承载的并发规模。需要验证的是对应 vLLM 版本与补丁、pointing 输出的坐标或掩码表示，以及高并发下的实测成本与失败模式。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-18",
+  "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 12,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 6,
+    "stage2_evaluated": 6
+  },
+  "digest_id": "digest-c616875423f9a036a0d5d531",
+  "domain": "ai",
+  "executive_summary": "当日最实质的进展集中在推理效率与实时多模态：OpenAI 称其模型在 28 小时内为 Etched 芯片生成并优化 Kimi-K3 kernel，达到估计性能上限的 97%，同时把全双工视频接入 ChatGPT 与 OpenAI API。Anthropic 一侧转向治理与验证，公开限制下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升，同时推进 FlashProve 的证明器提速与浮点证明方向。加上 20.7 万条 Claude 科研会话的使用分析，可见竞争焦点正从单一模型分数转向推理成本、实时交互与可审计的安全约束。",
+  "generated_at": "2026-12-19T06:21:18.694051Z",
+  "items": [
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/faster-inference-with-etched",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/faster-inference-with-etched"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-16 报道「Skydive：让 ChatGPT 实时查看并操作 Mac 桌面」，本期记录「OpenAI models sped up inference on Etched chips. In 28 hours, they built and optimized a Kimi-K3…」。",
+        "history_count": 7,
+        "previous": {
+          "date": "2026-12-16",
+          "evidence_url": "https://openai.com/index/meet-skydive",
+          "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
+          "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+          "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
+          "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://openai.com/index/meet-skydive",
+            "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
+            "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+            "item_id": "digest-item-a4ee903e04257f40edb8e93b",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对",
+            "title": "OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+            "item_id": "digest-item-2e72fddf370f24de59982195",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+            "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          },
+          {
+            "date": "2026-12-06",
+            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+            "item_id": "digest-item-433c1ee66829fac138cee87f",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
+            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-f07ce55fe13d12c550d3e544",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-21160b5b8c9ca5f282864103",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 66.75,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 78.0,
+        "safety": 55.0,
+        "utility": 66.0,
+        "value": 66.0
+      },
+      "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限而非相对既有实现，需在同精度、同基线下复测才能判断实际收益。",
+      "summary_zh": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限而非相对既有实现，需在同精度、同基线下复测才能判断实际收益。",
+      "title": "From better models to faster inference with Etched",
+      "title_zh": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%",
+      "why_it_matters": "受影响的是自研推理栈与加速器适配团队，决策点在于是否把内核生成纳入硬件适配流程以压缩上线周期。采纳前需确认「估计性能上限」的定义、精度与正确性验证方式，以及生成的 kernel 在长期维护中的可读性。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/introducing-gpt-live-1-2",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/introducing-gpt-live-1-2"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-14 报道「OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号」，本期记录「GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-14",
+          "evidence_url": "https://openai.com/index/introducing-gpt-6-3-astra",
+          "item_id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
+          "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+          "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据",
+          "title": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/introducing-gpt-6-3-astra",
+            "item_id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据",
+            "title": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号"
+          },
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-d97df83e46a3d8b8ed531231",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-ef6c55adefa99e403a991a68",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 64.1,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 74.0,
+        "safety": 40.0,
+        "utility": 70.0,
+        "value": 64.0
+      },
+      "summary": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留存与权限范围再投入使用。",
+      "summary_zh": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留存与权限范围再投入使用。",
+      "title": "Introducing GPT-Live-1.2 with full-duplex video",
+      "title_zh": "OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频",
+      "why_it_matters": "受影响的是构建实时视觉助手、远程协作与现场引导类应用的开发者，决策点在于是否把双向视频从实验特性升级为生产依赖。上线前需实测延迟与打断行为，并厘清视频帧的存储、跨境传输与访问审计。"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/progress-on-flashprove",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": "2026-12-17T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/progress-on-flashprove"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「FlashProve is our open-source research prototype for proving that an AI provider's…」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-17",
+          "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+          "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+          "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+          "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+          "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+            "item_id": "digest-item-3a054725b8de25cb0daa9627",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
+            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
+            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
+            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
+          },
+          {
+            "date": "2026-12-10",
+            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
+            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
+            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
+          },
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
+            "item_id": "digest-item-a069a4882c5e854d49554a93",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
+            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-987621c4d47f4eb1a178187c",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-7401b292c9ff1d9992ce5b7a",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 62.4,
+      "scores": {
+        "authority": 58.0,
+        "novelty": 76.0,
+        "safety": 70.0,
+        "utility": 48.0,
+        "value": 55.0
+      },
+      "summary": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否由声明模型作答，但当前作为研究原型尚不足以作为合规或采购证据。",
+      "summary_zh": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否由声明模型作答，但当前作为研究原型尚不足以作为合规或采购证据。",
+      "title": "Progress on FlashProve: New features and improved efficiency",
+      "title_zh": "FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索",
+      "why_it_matters": "对需要核验推理服务是否被替换或降级的采购方、合规与模型托管团队有直接价值，可用作第三方模型一致性验证的候选手段。采用前需确认证明开销、对浮点推理的覆盖程度，以及证明本身能否被独立复现。"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": "2026-12-18T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        },
+        {
+          "external_id": "50960304",
+          "kind": "discovery",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": "2026-12-19T01:45:19Z",
+          "source_id": "hacker_news_algolia",
+          "source_url": "https://news.ycombinator.com/item?id=50960304"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「Our Responsible Scaling Officer, Sam McCandlish, explains why Anthropic will block…」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-17",
+          "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+          "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+          "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+          "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+          "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+            "item_id": "digest-item-3a054725b8de25cb0daa9627",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
+            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
+            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
+            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
+          },
+          {
+            "date": "2026-12-10",
+            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
+            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
+            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
+          },
+          {
+            "date": "2026-12-08",
+            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
+            "item_id": "digest-item-a069a4882c5e854d49554a93",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
+            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-f86e973e465d1d7a5c72454c",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-82d16c5ca7d172a9fcc0aeeb",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 61.6,
+      "scores": {
+        "authority": 62.0,
+        "novelty": 64.0,
+        "safety": 80.0,
+        "utility": 50.0,
+        "value": 55.0
+      },
+      "summary": "Anthropic 的 Responsible Scaling Officer Sam McCandlish 解释，公司将阻止针对下一代 Opus 模型的预训练研究，并放缓 Claude 在 LLM 研发相关能力上的提升速度。材料仅给出方向性表态，未说明触发阈值、评估方法、生效时间、限制的具体操作范围与外部审计安排。有条件判断：这是把 R&D 自动化明确纳入前沿安全约束的公开承诺，但约束力取决于后续评估报告与可核查的执行记录。",
+      "summary_zh": "Anthropic 的 Responsible Scaling Officer Sam McCandlish 解释，公司将阻止针对下一代 Opus 模型的预训练研究，并放缓 Claude 在 LLM 研发相关能力上的提升速度。材料仅给出方向性表态，未说明触发阈值、评估方法、生效时间、限制的具体操作范围与外部审计安排。有条件判断：这是把 R&D 自动化明确纳入前沿安全约束的公开承诺，但约束力取决于后续评估报告与可核查的执行记录。",
+      "title": "Expanding our safeguards on AI research",
+      "title_zh": "Anthropic 扩大 AI 研究保障：将阻止下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升",
+      "why_it_matters": "受影响的是依赖前沿模型做机器学习研究自动化的团队，以及需要判断供应商安全承诺可信度的采购与合规方。需要跟踪的具体条件是限制的判定标准、是否公开评估结果，以及是否允许第三方复核。"
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "488673470",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": "2026-12-19T02:06:01Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.getpaseo-paseo",
+        "subject_label": "getpaseo/paseo"
+      },
+      "id": "digest-item-2eba645200644ab7d38433d7",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-754d2a67a3bcf9290b4c7d01",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 60.6,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 62.0,
+        "safety": 50.0,
+        "utility": 70.0,
+        "value": 60.0
+      },
+      "summary": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境前需验证归档恢复的可复现性与多用户权限边界。",
+      "summary_zh": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境前需验证归档恢复的可复现性与多用户权限边界。",
+      "title": "Paseo v0.22.0",
+      "title_zh": "Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复",
+      "why_it_matters": "受影响的是需要临时试验又不愿污染仓库的开发者与 Agent 运维者，决策点在于是否把无仓库任务纳入既有工作区调度。应先确认归档工作区的数据保留策略、恢复一致性以及团队共享时的可见性控制。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/working-papers/2026-05",
+          "kind": "primary",
+          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "published_at": "2026-12-16T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/working-papers/2026-05"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-12 报道「Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体」，本期记录「A study of 207,000 Claude research sessions and a survey of 528 scientists shows how AI use varies…」。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-12",
+          "evidence_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+          "item_id": "digest-item-bc6bf9a59bae6e06ef56921f",
+          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+          "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现",
+          "title": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+            "item_id": "digest-item-bc6bf9a59bae6e06ef56921f",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现",
+            "title": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.claude",
+        "subject_label": "Claude"
+      },
+      "id": "digest-item-e8699c81e79b5ce52c3f1b48",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-94a02d7c59257b8d0c343c27",
+        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+      },
+      "score": 58.25,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 54.0,
+        "safety": 55.0,
+        "utility": 64.0,
+        "value": 58.0
+      },
+      "summary": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
+      "summary_zh": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
+      "title": "AI for Scientific Discovery: How Researchers Use Claude",
+      "title_zh": "Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家",
+      "why_it_matters": "对科研机构的工具采购、领域支持优先级与培训设计有参考价值，也提示哪些任务类型已被高频使用。使用前需核对抽样偏差、自报告数据的可靠性，以及「加速发现」是否有独立复现证据。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-19",
+  "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

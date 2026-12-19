@@ -1,39 +1,69 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-18 · 2026-12-18T06:41:23.330091Z
+ai · 2026-12-19 · 2026-12-19T06:21:18.694051Z
 
-研判模式 jev_plus_llm
+研判模式 llm_two_stage
 
-初筛 12 条 · 注入拦截 0 条 · 低相关 2 条 · 规则降级 0 条
+初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 12 条
 
 ## 当日总评
 
-当日最实质的变化集中在协议一致性与 Agent 工作流两处：MCP 官方 Swift SDK 升为 Tier 1，并声称在两个计分规范版本上取得 100% 一致性通过率；Claude Code v2.1.352 让 /code-review 通过 --stack 一次覆盖分支栈、按分支归组发现并按 PR 投递评论。Ai2 关于在 vLLM 中为 Molmo 3 增加分割与无文本指代的博客仅有标题级信息，缺少指标与版本边界，暂不足以作为部署依据。三者共同指向生态集成继续深化，但除官方分级与仓库变更外，多数结论仍需自行复现验证。
+当日最实质的进展集中在推理效率与实时多模态：OpenAI 称其模型在 28 小时内为 Etched 芯片生成并优化 Kimi-K3 kernel，达到估计性能上限的 97%，同时把全双工视频接入 ChatGPT 与 OpenAI API。Anthropic 一侧转向治理与验证，公开限制下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升，同时推进 FlashProve 的证明器提速与浮点证明方向。加上 20.7 万条 Claude 科研会话的使用分析，可见竞争焦点正从单一模型分数转向推理成本、实时交互与可审计的安全约束。
 
-## 1. Claude Code v2.1.352：/code-review 新增 --stack，一次评审堆叠分支并按分支归组发现
+## 1. OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%
 
-Claude Code v2.1.352 为 /code-review 增加 --stack 参数，可在一次运行中评审某个分支以及它所堆叠依赖的分支，并把评审发现按分支分组；配合 --comment 使用时，每条发现会投递到其所属分支对应的 pull request。材料未说明堆叠深度上限、单次评审的规模与耗时，也未说明并发或失败时的行为。有条件判断：对采用 stacked PR 流程的团队，这可减少逐分支重复触发评审的次数；但需先确认 --comment 在私有仓库与权限受限 token 下的行为。（62.40 分）
+OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限而非相对既有实现，需在同精度、同基线下复测才能判断实际收益。（66.75 分）
 
-受影响的是使用 stacked branches 的评审者与 Agent 自动化配置者：评审粒度从单分支变为分支栈，直接影响 CI 触发次数、评论归属与人工复核顺序。需要验证的条件包括 --stack 的深度与数量限制、与既有 review 规则和 hooks 的叠加效果，以及多分支同时推送时评论被投到错误 PR 的风险。
+受影响的是自研推理栈与加速器适配团队，决策点在于是否把内核生成纳入硬件适配流程以压缩上线周期。采纳前需确认「估计性能上限」的定义、精度与正确性验证方式，以及生成的 kernel 在长期维护中的可读性。
 
-演进脉络 · 2026-12-04 [Claude Code v2.1.336：企业控制台可下发 hooks 与状态栏设置](<https://github.com/anthropics/claude-code/releases/tag/v2.1.336>) · 相较 v2.1.336 由企业控制台下发 hooks 与状态栏配置，本次转向评审流程，新增 --stack 与 --comment，把发现按分支归组并投递到各自 PR。
+演进脉络 · 2026-12-16 [Skydive：让 ChatGPT 实时查看并操作 Mac 桌面](<https://openai.com/index/meet-skydive>) · 2026-12-16 报道「Skydive：让 ChatGPT 实时查看并操作 Mac 桌面」，本期记录「OpenAI models sped up inference on Etched chips. In 28 hours, they built and optimized a Kimi-K3…」。
 
-[claude\_code\_repo](<https://github.com/anthropics/claude-code/releases/tag/v2.1.352>)
+[openai\_sitemap](<https://openai.com/index/faster-inference-with-etched>)
 
-## 2. MCP 官方 Swift SDK 升为 Tier 1：完整支持 2026-07-28 规范，两个计分规范版本一致性通过率 100%
+## 2. OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频
 
-MCP 官方 Swift SDK 在该项目的 SDK 分级体系中升为 Tier 1，声称完整支持 2026-07-28 版 MCP 规范，并在两个计分规范版本上取得 100% 一致性（conformance）通过率。分级结论与通过率均出自 MCP 官方博客，材料未给出测试项清单、运行环境与复现方式。有条件判断：对在 Swift/iOS 栈上构建 MCP 客户端或服务端的团队，Tier 1 身份与一致性通过率可作为选型参考；但上线前仍应自行核对该 SDK 发布版本与项目所用规范版本的对应关系。（56.85 分）
+GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留存与权限范围再投入使用。（64.10 分）
 
-受影响的是 Swift 生态的 Agent 与工具集成开发者：分级提升意味着该 SDK 有望获得与其他 Tier 1 SDK 同等的规范跟进预期，从而影响客户端选型与跨语言互操作决策。需要验证的条件包括通过率所对应的具体测试套件、确切的 SDK 发布版本号，以及测试是否覆盖鉴权与敏感数据处理的边界场景。
+受影响的是构建实时视觉助手、远程协作与现场引导类应用的开发者，决策点在于是否把双向视频从实验特性升级为生产依赖。上线前需实测延迟与打断行为，并厘清视频帧的存储、跨境传输与访问审计。
 
-[mcp\_blog\_sitemap](<https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1>)
+演进脉络 · 2026-12-14 [OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号](<https://openai.com/index/introducing-gpt-6-3-astra>) · 2026-12-14 报道「OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号」，本期记录「GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share…」。
 
-## 3. Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力
+[openai\_sitemap](<https://openai.com/index/introducing-gpt-live-1-2>)
 
-Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出，这条线索值得跟进；但在缺少基准与版本说明的情况下，需先自行确认模型权重、显存需求与返回结构是否符合下游解析。（44.20 分）
+## 3. FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索
 
-受影响的是用 vLLM 自托管多模态模型的服务团队：分割与指代属于结构化输出，会改变后处理链路与前端标注方式，也影响单卡可承载的并发规模。需要验证的是对应 vLLM 版本与补丁、pointing 输出的坐标或掩码表示，以及高并发下的实测成本与失败模式。
+Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否由声明模型作答，但当前作为研究原型尚不足以作为合规或采购证据。（62.40 分）
 
-演进脉络 · 2026-12-17 [Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致](<https://huggingface.co/blog/tokenizers-v1-release>) · 2026-12-17 报道「Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致」，本期记录「A Blog post by Ai2 on Hugging Face」。
+对需要核验推理服务是否被替换或降级的采购方、合规与模型托管团队有直接价值，可用作第三方模型一致性验证的候选手段。采用前需确认证明开销、对浮点推理的覆盖程度，以及证明本身能否被独立复现。
 
-[huggingface\_blog\_sitemap](<https://huggingface.co/blog/allenai/molmo3-vllm>)
+演进脉络 · 2026-12-17 [Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围](<https://www.anthropic.com/news/model-hardware-standard-arm>) · 2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「FlashProve is our open-source research prototype for proving that an AI provider's…」。
+
+[anthropic\_sitemap](<https://www.anthropic.com/research/progress-on-flashprove>)
+
+## 4. Anthropic 扩大 AI 研究保障：将阻止下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升
+
+Anthropic 的 Responsible Scaling Officer Sam McCandlish 解释，公司将阻止针对下一代 Opus 模型的预训练研究，并放缓 Claude 在 LLM 研发相关能力上的提升速度。材料仅给出方向性表态，未说明触发阈值、评估方法、生效时间、限制的具体操作范围与外部审计安排。有条件判断：这是把 R&amp;D 自动化明确纳入前沿安全约束的公开承诺，但约束力取决于后续评估报告与可核查的执行记录。（61.60 分）
+
+受影响的是依赖前沿模型做机器学习研究自动化的团队，以及需要判断供应商安全承诺可信度的采购与合规方。需要跟踪的具体条件是限制的判定标准、是否公开评估结果，以及是否允许第三方复核。
+
+演进脉络 · 2026-12-17 [Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围](<https://www.anthropic.com/news/model-hardware-standard-arm>) · 2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「Our Responsible Scaling Officer, Sam McCandlish, explains why Anthropic will block…」。
+
+[anthropic\_sitemap](<https://www.anthropic.com/news/expanding-safeguards-ai-research>) · [hacker\_news\_algolia](<https://news.ycombinator.com/item?id=50960304>)
+
+## 5. Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复
+
+Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境前需验证归档恢复的可复现性与多用户权限边界。（60.60 分）
+
+受影响的是需要临时试验又不愿污染仓库的开发者与 Agent 运维者，决策点在于是否把无仓库任务纳入既有工作区调度。应先确认归档工作区的数据保留策略、恢复一致性以及团队共享时的可见性控制。
+
+[paseo\_repo](<https://github.com/getpaseo/paseo/releases/tag/v0.22.0>)
+
+## 6. Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家
+
+Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。（58.25 分）
+
+对科研机构的工具采购、领域支持优先级与培训设计有参考价值，也提示哪些任务类型已被高频使用。使用前需核对抽样偏差、自报告数据的可靠性，以及「加速发现」是否有独立复现证据。
+
+演进脉络 · 2026-12-12 [Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体](<https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data>) · 2026-12-12 报道「Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体」，本期记录「A study of 207,000 Claude research sessions and a survey of 528 scientists shows how AI use varies…」。
+
+[anthropic\_sitemap](<https://www.anthropic.com/research/working-papers/2026-05>)

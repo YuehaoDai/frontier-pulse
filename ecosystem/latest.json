@@ -27,7 +27,7 @@
         {
           "external_id": "487007755",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-17T20:49:21Z",
           "source_id": "gemini_cli_repo",
           "source_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1"
@@ -251,7 +251,7 @@
         {
           "external_id": "mattpocock/skills",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mattpocock/skills"
@@ -259,7 +259,7 @@
         {
           "external_id": "mattpocock/skills",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -274,18 +274,44 @@
         }
       ],
       "highlights": [
-        "小型可组合、与具体模型无关的工程流程技能集",
-        "支持插件自动更新与 skills.sh 拷贝两种分发方式，文件可手工改写",
-        "作者明确以保留工程师控制权、避免流程黑盒为目标"
+        "以小型、可组合的 agent skills 替代重型流程框架对开发过程的接管",
+        "提供插件安装与复制文件两种接入方式，便于按 Agent 二选一",
+        "声称技能可跨模型使用并可由使用者改造"
       ],
       "id": "event-20323f5964215374500ca511",
       "kind": "capability",
-      "metrics_summary": "★ 352,271 · 今日 +1,243 · Forks 29,872",
+      "metrics_summary": "★ 353,235 · 今日 +1,170 · Forks 29,941",
       "signal_kind": "trending_surge",
-      "summary": "从作者 .agents 目录抽取的一组小型、可组合、与模型无关的 Agent 技能文件，通过 skills.sh 或插件安装到项目，用于约束日常真实工程流程而非全流程托管。",
+      "summary": "提供面向真实工程流程的模块化 Agent skills 集合，可按插件安装或复制到项目中，并声称跨模型可组合使用。",
       "title": "mattpocock/skills 的 GitHub 热点异动",
       "tool_id": "tool-23bd5bfe7d8e59f303c4ce6a",
       "version": null
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "488923813",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T09:09:59Z",
+          "source_id": "ollama_repo",
+          "source_url": "https://github.com/ollama/ollama/releases/tag/v0.40.25"
+        }
+      ],
+      "highlights": [
+        "mlxrunner: draft the next block behind a lone verification",
+        "mlxrunner: add NemoChonk (Mistral 5) with quantized trunk import",
+        "cmd: skip opening a browser for signin on headless Linux"
+      ],
+      "id": "event-20f245d4598871b135913291",
+      "kind": "release",
+      "metrics_summary": "合并同周 2 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "mlxrunner: draft the next block behind a lone verification",
+      "title": "v0.40.25",
+      "tool_id": "tool-133bc1f23c2eb356a969f8fa",
+      "version": "v0.40.25"
     },
     {
       "category_id": "industry_updates",
@@ -348,12 +374,12 @@
       "version": null
     },
     {
-      "category_id": "agent_interaction_surfaces",
+      "category_id": "open_source_frameworks",
       "evidence": [
         {
           "external_id": "langbot-app/langbot",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/langbot-app/LangBot"
@@ -361,22 +387,22 @@
         {
           "external_id": "langbot-app/langbot",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "统一接入 Slack、Discord、Telegram、微信、QQ、飞书、钉钉等多聊天平台",
-        "可基于社区或内部文档回答提问，用于社区答疑和团队例行请求",
-        "描述列出 Workflow、Knowledge、Plugins，并集成 DeepSeek、Dify、n8n、Coze、Ollama 等"
+        "接入 Slack、Discord、Telegram、WeChat、QQ、Lark 等聊天平台",
+        "提供 Workflow、Agent、Knowledge、Plugins 能力，可用文档回答社区或内部问题",
+        "支持自托管或在线使用，并提供扩展市场"
       ],
       "id": "event-2b35fbafcd89c30564116477",
       "kind": "capability",
-      "metrics_summary": "★ 25,891 · 本周 +3,197 · Forks 2,414",
+      "metrics_summary": "★ 26,132 · 本周 +2,531 · Forks 2,439",
       "signal_kind": "trending_surge",
-      "summary": "LangBot 用统一框架把 Agent、知识库、插件和工作流接入 Slack、Discord、Telegram、微信、飞书、钉钉、QQ 等聊天平台，减少多 IM 重复开发和社区/团队答疑成本。",
+      "summary": "开源多平台 AI 聊天机器人平台，把 Agent、工作流、知识库和插件接入 Slack、Discord、Telegram、微信、飞书等聊天应用。",
       "title": "langbot-app/LangBot 的 GitHub 热点异动",
       "tool_id": "tool-6635f722a92769b3c414e921",
       "version": null
@@ -407,7 +433,7 @@
         {
           "external_id": "mksglu/context-mode",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mksglu/context-mode"
@@ -415,7 +441,7 @@
         {
           "external_id": "mksglu/context-mode",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -430,15 +456,15 @@
         }
       ],
       "highlights": [
-        "将工具输出写入沙箱与 SQLite FTS5 索引，仅在需要时检索回填，README 自述可减少约 99% 的上下文字节",
-        "以插件/MCP 形式适配 Claude Code、Codex、Pi、OpenCode、Gemini CLI、Copilot CLI 等 11 种编码 Agent",
-        "本地运行、零遥测，通过 npm 分发，并含 Claude Code hooks / skills 相关主题标签"
+        "将工具输出移到 Agent 上下文窗口之外，按需检索回填",
+        "用 SQLite FTS5 做全文搜索以降低上下文数据量",
+        "兼容 Claude Code、Codex、Gemini CLI、Copilot CLI 等 11 种编码 Agent"
       ],
       "id": "event-2bcc54292c45a50b7f71be0d",
       "kind": "capability",
-      "metrics_summary": "★ 42,601 · 本周 +6,346 · Forks 2,805",
+      "metrics_summary": "★ 42,966 · 本周 +5,515 · Forks 2,833",
       "signal_kind": "trending_surge",
-      "summary": "面向 Claude Code、Codex 等 11 种编码 Agent 的本地插件，把工具输出移出上下文窗口、写入沙箱与 SQLite FTS5 索引，需要时再检索回填。",
+      "summary": "把工具输出从编码 Agent 的上下文窗口中移出，存入本地沙箱并结合 SQLite FTS5 全文检索按需回取，兼容多款编码 Agent。",
       "title": "mksglu/context-mode 的 GitHub 热点异动",
       "tool_id": "tool-c96f146da08a472aa4b856cc",
       "version": null
@@ -704,6 +730,40 @@
       "version": null
     },
     {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/Leonxlnx/cinetic"
+        },
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "discovery",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "highlights": [
+        "为 Codex 和 Claude Code 提供 Cinetic Studio Skill 与 Remotion 套件",
+        "覆盖脚本撰写、动画制作、音乐剪辑与导出检查的短片制作流程",
+        "输出成片及可继续修改的代码工程"
+      ],
+      "id": "event-5621e628625b3e2b099eb11e",
+      "kind": "capability",
+      "metrics_summary": "★ 5,616 · 今日 +1,319 · Forks 365",
+      "signal_kind": "trending_surge",
+      "summary": "面向编码 Agent 的动态设计 Skill：按 brief 生成脚本、用 Remotion 动画化素材并配乐导出，同时交付可继续修改的代码。",
+      "title": "Leonxlnx/cinetic 的 GitHub 热点异动",
+      "tool_id": "tool-c6dce764d685de826152d2fc",
+      "version": null
+    },
+    {
       "category_id": "industry_updates",
       "evidence": [
         {
@@ -729,7 +789,7 @@
         {
           "external_id": "477836625",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-11T07:49:12Z",
           "source_id": "dify_repo",
           "source_url": "https://github.com/langgenius/dify/releases/tag/1.21.0"
@@ -788,6 +848,32 @@
       "title": "Anthropic Economic Index data release: December 2026",
       "tool_id": "tool-a8af333fedc3b13b438cd721",
       "version": null
+    },
+    {
+      "category_id": "engineering_architecture",
+      "evidence": [
+        {
+          "external_id": "489325060",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T18:36:50Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.1"
+        }
+      ],
+      "highlights": [
+        "Fixed the Antigravity provider connection closing, which interrupted every Antigravity agent, when resuming a session with nested subagents",
+        "Fixed the Antigravity provider connection closing when a subagent is closed while its own subagent is still being discovered",
+        "Fixed Markdown text in iOS and Android chat messages briefly rendering blank when messages first appear"
+      ],
+      "id": "event-5e282feae4f67e49a3570b5f",
+      "kind": "release",
+      "metrics_summary": null,
+      "signal_kind": "release_highlight",
+      "summary": "Fixed the Antigravity provider connection closing, which interrupted every Antigravity agent, when resuming a session with nested subagents",
+      "title": "Paseo v0.22.1",
+      "tool_id": "tool-95365c73a19a24d6d3894072",
+      "version": "v0.22.1"
     },
     {
       "category_id": "industry_updates",
@@ -873,61 +959,9 @@
       "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "485490632",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-16T21:33:34Z",
-          "source_id": "pydantic_ai_repo",
-          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.82.0"
-        }
-      ],
-      "highlights": [
-        "Store InstructionDeltaPart's authority as a source, with authority derived from it",
-        "Add ModelProfile.announcement_omits_quoted_content to leave \"or quoted content\" out of the announcement",
-        "Spell a decision-model rubric explicitly with Rubric() and UseAsRubric, and deprecate inferring one from whole numbers"
-      ],
-      "id": "event-7456e594676f2ac93b94877a",
-      "kind": "release",
-      "metrics_summary": null,
-      "signal_kind": "release_highlight",
-      "summary": "Store InstructionDeltaPart's authority as a source, with authority derived from it",
-      "title": "v2.82.0 (2026-12-16)",
-      "tool_id": "tool-aed8202dbbef9cdebc2afaba",
-      "version": "v2.82.0"
-    },
-    {
-      "category_id": "engineering_architecture",
-      "evidence": [
-        {
-          "external_id": "488673470",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T02:06:01Z",
-          "source_id": "paseo_repo",
-          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0"
-        }
-      ],
-      "highlights": [
-        "Workspaces without a project: Start a task without picking a repository, and find, pin, archive, or restore standalone workspaces under No project in the sidebar.",
-        "External MCP server: Connect external MCP clients and cloud apps to Paseo's tools using per-app tokens or OAuth sign-in approved from your connected devices.",
-        "Safer archive checks: Paseo checks for uncommitted changes, running agents, and plugin warnings before archiving a workspace or removing a project, and cleans up Paseo-managed folders cleanly."
-      ],
-      "id": "event-754d2a67a3bcf9290b4c7d01",
-      "kind": "release",
-      "metrics_summary": null,
-      "signal_kind": "release_highlight",
-      "summary": "Workspaces without a project: Start a task without picking a repository, and find, pin, archive, or restore standalone workspaces under No project in the sidebar.",
-      "title": "Paseo v0.22.0",
-      "tool_id": "tool-95365c73a19a24d6d3894072",
-      "version": "v0.22.0"
-    },
-    {
-      "category_id": "industry_updates",
-      "evidence": [
-        {
           "external_id": "488229345",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-18T17:17:32Z",
           "source_id": "open_webui_repo",
           "source_url": "https://github.com/open-webui/open-webui/releases/tag/v0.14.3"
@@ -993,7 +1027,7 @@
         {
           "external_id": "openai/plugins",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/openai/plugins"
@@ -1001,30 +1035,22 @@
         {
           "external_id": "openai/plugins",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        },
-        {
-          "external_id": "openai/plugins",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "定义 .codex-plugin/plugin.json 清单与 plugins/ 目录结构",
-        "支持 skills、.app.json、.mcp.json、agents、commands、hooks 等插件面",
-        "提供默认 marketplace 与 API key 用户 marketplace 配置"
+        "插件使用 .codex-plugin/plugin.json 清单",
+        "可包含 skills/、.app.json、.mcp.json、plugin-level agents/、commands/、hooks.json 等配套面",
+        "提供 .agents/plugins/marketplace.json 默认市场结构"
       ],
       "id": "event-7daf3c3793f976d56f4eee80",
       "kind": "capability",
-      "metrics_summary": "★ 12,090 · 今日 +1,136 · Forks 1,418",
+      "metrics_summary": "★ 12,310 · 本周 +3,634 · Forks 1,444",
       "signal_kind": "trending_surge",
-      "summary": "OpenAI Codex 插件示例集，展示 plugin.json、skills、MCP、agents/commands/hooks 与 marketplace 的组织方式。",
+      "summary": "OpenAI Codex 插件示例与 marketplace 结构集合，展示 plugin.json 及 skills、agents、commands、hooks、MCP 等配套文件组织方式。",
       "title": "openai/plugins 的 GitHub 热点异动",
       "tool_id": "tool-6581487a73deedd0851ca8ac",
       "version": null
@@ -1059,14 +1085,6 @@
           "published_at": "2026-12-18T00:00:00Z",
           "source_id": "anthropic_sitemap",
           "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
-        },
-        {
-          "external_id": "50960304",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:45:19Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50960304"
         }
       ],
       "id": "event-82d16c5ca7d172a9fcc0aeeb",
@@ -1118,40 +1136,6 @@
       "version": null
     },
     {
-      "category_id": "local_runtime_sandbox",
-      "evidence": [
-        {
-          "external_id": "jesdga95/basalt",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/jesdga95/basalt"
-        },
-        {
-          "external_id": "jesdga95/basalt",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "highlights": [
-        "支持 Blackwell sm_120 及 DGX Spark/GB10 的 sm_121 平台",
-        "MoE 专家可放入系统 RAM，并可选扩展到更多 GPU",
-        "服务端兼容 OpenAI 与 Anthropic API"
-      ],
-      "id": "event-85eac7b36c5bbc958e61e96f",
-      "kind": "capability",
-      "metrics_summary": "★ 8,366 · 本周 +2,300 · Forks 1,357",
-      "signal_kind": "trending_surge",
-      "summary": "面向 NVIDIA Blackwell 的本地 LLM 推理引擎，支持将 MoE 专家卸载到系统内存，并提供 OpenAI/Anthropic 兼容 API。",
-      "title": "jesdga95/basalt 的 GitHub 热点异动",
-      "tool_id": "tool-0e5d9490ee117ddadf8d6b35",
-      "version": null
-    },
-    {
       "category_id": "industry_updates",
       "evidence": [
         {
@@ -1197,7 +1181,7 @@
         {
           "external_id": "bittersecurity/decepticon",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/BitterSecurity/Decepticon"
@@ -1205,51 +1189,25 @@
         {
           "external_id": "bittersecurity/decepticon",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "终端 CLI 与 Docker Compose 栈构成的完整 OSS 安装形态",
-        "基于 LangGraph 的 Agent 运行时，并规划迁移至自研 Quantum Agent 运行时与 Rust 实现",
-        "面向红队/渗透测试场景，覆盖侦察与自主利用测试等主题"
+        "自主红队与漏洞利用测试流程",
+        "终端 CLI 加 Docker Compose 可部署栈",
+        "基于 LangGraph 的 Agent 运行时"
       ],
       "id": "event-8b2ddc9485308c5d9b1d591a",
       "kind": "capability",
-      "metrics_summary": "★ 20,115 · 本周 +8,898 · Forks 3,381",
+      "metrics_summary": "★ 20,677 · 本周 +9,188 · Forks 3,461",
       "signal_kind": "trending_surge",
-      "summary": "面向红队的自主渗透测试 Agent，提供终端 CLI 与 Docker Compose 编排栈，运行时基于 LangGraph，并规划迁移到 Rust 与自研 Quantum Agent 运行时。",
+      "summary": "面向红队的自主渗透与漏洞利用测试 Agent，提供终端 CLI 和 Docker Compose 部署栈，运行时基于 Python LangGraph，并在推进 Rust 迁移。",
       "title": "BitterSecurity/Decepticon 的 GitHub 热点异动",
       "tool_id": "tool-559435e0c18a4b88e445f9d1",
       "version": null
-    },
-    {
-      "category_id": "industry_updates",
-      "evidence": [
-        {
-          "external_id": "487072293",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-17T22:05:01Z",
-          "source_id": "ollama_repo",
-          "source_url": "https://github.com/ollama/ollama/releases/tag/v0.40.24"
-        }
-      ],
-      "highlights": [
-        "Ai2's molmoweb2 is now supported locally in Ollama. It is a family of open browser agents, in 2B, 4B, 9B and 27B sizes, that complete tasks on websites by reading screenshots.",
-        "Note: MolmoWeb2 is a browser agent and runs through Ai2's Chrome extension. Setup steps are on the model page.",
-        "Clef 2 now runs on Windows and Linux"
-      ],
-      "id": "event-8e501c9c80a5752f9cfdf754",
-      "kind": "release",
-      "metrics_summary": "合并同周 1 个小补丁",
-      "signal_kind": "release_highlight",
-      "summary": "Ai2's molmoweb2 is now supported locally in Ollama. It is a family of open browser agents, in 2B, 4B, 9B and 27B sizes, that complete tasks on websites by reading screenshots.",
-      "title": "v0.40.24",
-      "tool_id": "tool-133bc1f23c2eb356a969f8fa",
-      "version": "v0.40.24"
     },
     {
       "category_id": "industry_updates",
@@ -1415,34 +1373,6 @@
       "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "https://dev.meta.ai/models/muse-video",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:23:13Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://dev.meta.ai/models/muse-video"
-        },
-        {
-          "external_id": "50960160",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:23:13Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50960160"
-        }
-      ],
-      "id": "event-ad04d6f59b1d82a1f90728f1",
-      "kind": "capability",
-      "signal_kind": "community_buzz",
-      "summary": "Turn your ideas, images and footage into finished scenes. Generate something new or rework existing clips, with precise control over the people, products, motion and sound in every shot.",
-      "title": "Muse Video 2 | Meta",
-      "tool_id": "tool-e2cac10d60f540c7197c5590",
-      "version": null
-    },
-    {
-      "category_id": "industry_updates",
-      "evidence": [
-        {
           "external_id": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
           "kind": "primary",
           "observed_at": "2026-12-15T20:23:34.917505Z",
@@ -1460,12 +1390,38 @@
       "version": null
     },
     {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "489108525",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T13:25:09Z",
+          "source_id": "pydantic_ai_repo",
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.83.0"
+        }
+      ],
+      "highlights": [
+        "Record Guardrails spans through the shared telemetry helpers and name the deciding guard",
+        "Name Pax as the coding agent in the version check's User-Agent",
+        "Append ManagedPrompt changes via InstructionPart(on_change='append') and document the literal form"
+      ],
+      "id": "event-b1bc9a832cb0d17f63349d19",
+      "kind": "release",
+      "metrics_summary": null,
+      "signal_kind": "release_highlight",
+      "summary": "Record Guardrails spans through the shared telemetry helpers and name the deciding guard",
+      "title": "v2.83.0 (2026-12-19)",
+      "tool_id": "tool-aed8202dbbef9cdebc2afaba",
+      "version": "v2.83.0"
+    },
+    {
       "category_id": "open_source_frameworks",
       "evidence": [
         {
           "external_id": "469786259",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-04T22:25:32Z",
           "source_id": "sglang_repo",
           "source_url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0"
@@ -1571,7 +1527,7 @@
         {
           "external_id": "487135826",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-17T22:51:58Z",
           "source_id": "codex_repo",
           "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
@@ -1637,7 +1593,7 @@
         {
           "external_id": "stablyai/orca",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/stablyai/orca"
@@ -1645,7 +1601,7 @@
         {
           "external_id": "stablyai/orca",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -1660,15 +1616,15 @@
         }
       ],
       "highlights": [
-        "在 Chat UI 与原始 CLI 之间切换会话且不丢上下文",
-        "主 Agent 拆分子任务并在独立 workspace 中派出 worker Agent，汇总结果",
-        "支持 Remote Orca Server、SSH 与移动端远程接入自有订阅的 Agent"
+        "可用自己的 Claude Code/Codex 等订阅运行一组 bot，并支持桌面、移动与远程 runtime",
+        "同一会话可在 Chat UI 与原始 CLI 间切换且保留上下文",
+        "支持将大任务拆分给独立工作区中的 worker agents 并回收结果"
       ],
       "id": "event-c7a96445f0e3c061eedf70a7",
       "kind": "capability",
-      "metrics_summary": "★ 194,988 · 本周 +19,242 · Forks 12,612",
+      "metrics_summary": "★ 197,248 · 本周 +19,157 · Forks 12,772",
       "signal_kind": "trending_surge",
-      "summary": "TypeScript 编写的 Agent IDE：把 Claude Code、Codex 等 CLI Agent 接入统一 Chat/终端界面，支持对话与原始 CLI 之间无损切换、由一个 Agent 拆分任务并为子 Agent 分配独立工作区并行执行，并提供远程 Orca Server、SSH 和移动端接入。",
+      "summary": "基于自有 Claude Code/Codex 订阅运行多机器人，并在桌面、移动与远程运行时装中提供聊天/终端切换、任务拆分和子 Agent 工作区编排。",
       "title": "stablyai/orca 的 GitHub 热点异动",
       "tool_id": "tool-23fa625ac964c5d319ddfcd2",
       "version": null
@@ -1699,7 +1655,7 @@
         {
           "external_id": "481152170",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-14T05:32:03Z",
           "source_id": "vercel_skills_repo",
           "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.11.0"
@@ -1765,7 +1721,7 @@
         {
           "external_id": "magnitudedev/magnitude",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/magnitudedev/magnitude"
@@ -1773,59 +1729,25 @@
         {
           "external_id": "magnitudedev/magnitude",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "按 GPU / RAM / SSD 分层卸载模型的推理引擎，覆盖 Apple Silicon、NVIDIA、AMD、Intel 与纯 CPU",
-        "提供 macOS、Windows、Linux（x64/ARM64）安装包，以及 CLI-only 与 Docker 部署方式",
-        "一键接入 Pi、OpenCode、Hermes、Codex 等既有 Agent"
+        "将模型分布到 GPU、内存和 SSD，降低本地运行大模型的门槛",
+        "覆盖 Apple Silicon、NVIDIA、AMD、Intel 和纯 CPU 多种硬件",
+        "一键接入 Pi、OpenCode、Hermes、Codex 等 Agent，并提供 CLI/Docker 部署"
       ],
       "id": "event-d4b6cede145dba3e43fac8cd",
       "kind": "capability",
-      "metrics_summary": "★ 22,457 · 本周 +4,978 · Forks 1,862",
+      "metrics_summary": "★ 23,046 · 本周 +4,755 · Forks 1,921",
       "signal_kind": "trending_surge",
-      "summary": "用 Rust 编写的开源推理引擎，把模型分摊到 GPU、内存与 SSD 上，让开放模型能在普通 Mac/PC 上运行，并可一键接入已有 Agent。",
+      "summary": "跨 GPU、RAM、SSD 分层承载模型权重的本地推理引擎，支持 Apple Silicon、NVIDIA、AMD、Intel 与纯 CPU，并可接入既有 Agent。",
       "title": "magnitudedev/magnitude 的 GitHub 热点异动",
       "tool_id": "tool-30910d8a29b31aa9ebf7d1ae",
       "version": null
-    },
-    {
-      "category_id": "mcp_skills",
-      "evidence": [
-        {
-          "external_id": "487912693",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T13:10:46Z",
-          "source_id": "mcp_registry_repo",
-          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.37"
-        },
-        {
-          "external_id": "488605445",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T23:43:05Z",
-          "source_id": "mcp_registry_repo",
-          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38"
-        }
-      ],
-      "highlights": [
-        "Promote registry v1.8.37 in moderation preview mode",
-        "Verify hosted MCP alternatives in the signed registry sweep",
-        "Forward aggregate sweep traffic to the coverage dashboard"
-      ],
-      "id": "event-d59d92b81876ba61f8c4c13d",
-      "kind": "release",
-      "metrics_summary": "合并同周 11 个小补丁",
-      "signal_kind": "release_highlight",
-      "summary": "Promote registry v1.8.37 in moderation preview mode",
-      "title": "v1.8.38",
-      "tool_id": "tool-98f81a098dfb3c701c6eadc1",
-      "version": "v1.8.38"
     },
     {
       "category_id": "coding_agents",
@@ -1833,7 +1755,7 @@
         {
           "external_id": "488229910",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-18T20:34:55Z",
           "source_id": "claude_code_repo",
           "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353"
@@ -1874,12 +1796,12 @@
       "version": null
     },
     {
-      "category_id": "open_source_frameworks",
+      "category_id": "agent_workspace_orchestration",
       "evidence": [
         {
           "external_id": "nousresearch/hermes-agent",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/NousResearch/hermes-agent"
@@ -1887,22 +1809,22 @@
         {
           "external_id": "nousresearch/hermes-agent",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
       "highlights": [
-        "内置学习闭环：从经验创建并改进 skills、检索历史对话、跨会话构建用户模型",
-        "完整 TUI：多行编辑、斜杠命令补全、历史、打断重定向、流式工具输出",
-        "可切换 Nous Portal、OpenRouter、OpenAI、自定义端点等模型后端"
+        "从交互经验生成并迭代 Skills，检索历史会话并维护跨会话用户模型",
+        "提供全功能 TUI、多行编辑、斜杠命令补全、流式工具输出与中断重定向",
+        "可切换 Nous Portal、OpenRouter、OpenAI 或自定义端点，并接入 Telegram、Discord、Slack、WhatsApp、Signal"
       ],
       "id": "event-d9d962e6c924597daa83b80e",
       "kind": "capability",
-      "metrics_summary": "★ 274,344 · 本周 +3,924 · Forks 62,687",
+      "metrics_summary": "★ 274,653 · 本周 +3,944 · Forks 62,751",
       "signal_kind": "trending_surge",
-      "summary": "Hermes Agent 是 Nous Research 的通用自改进 Agent，内置技能学习、历史检索和跨会话用户建模，并提供终端 TUI、多消息平台入口和可切换模型后端。",
+      "summary": "可自托管的通用 AI Agent，内置经验转 Skill、跨会话记忆与自我改进循环，并提供 TUI 和多消息平台入口。",
       "title": "NousResearch/hermes-agent 的 GitHub 热点异动",
       "tool_id": "tool-36e0d19054ee50cdaf632381",
       "version": null
@@ -1988,12 +1910,88 @@
       "version": null
     },
     {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "dietrichgebert/ponytail",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/DietrichGebert/ponytail"
+        },
+        {
+          "external_id": "dietrichgebert/ponytail",
+          "kind": "discovery",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-14T16:23:54.061879Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/dietrichgebert/ponytail/ponytail"
+        }
+      ],
+      "highlights": [
+        "提供可安装到 Claude Code 等 Agent 的 skill/插件，引导最小实现",
+        "README 声称在 39 个任务、FastAPI+React 真实仓库与 Opus 5.5 上做 5 次重复对比",
+        "声称代码量 -53%、时间 -41%、成本 -26%、token -45%，且 98% 风险逻辑带测试"
+      ],
+      "id": "event-e0133ffc80147570d1f9607d",
+      "kind": "capability",
+      "metrics_summary": "★ 216,778 · 本周 +6,668 · Forks 12,763",
+      "signal_kind": "trending_surge",
+      "summary": "一个 Claude Code/agent skill，用 YAGNI 风格约束让编码 Agent 少写代码，并声称在基准中降低代码量、耗时、成本和 token 消耗。",
+      "title": "DietrichGebert/ponytail 的 GitHub 热点异动",
+      "tool_id": "tool-fc99991295a0f0eab1c657a1",
+      "version": null
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "489138970",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T14:07:12Z",
+          "source_id": "mcp_registry_repo",
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.40"
+        },
+        {
+          "external_id": "489315898",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T17:58:44Z",
+          "source_id": "mcp_registry_repo",
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41"
+        }
+      ],
+      "highlights": [
+        "Promote registry v1.8.40 with website setup checks in preview mode",
+        "Flag website setup references to known malware for manual review",
+        "Promote registry v1.8.39 with explicit sweep approvals"
+      ],
+      "id": "event-e0cd86ba4b036eb66c8218f8",
+      "kind": "release",
+      "metrics_summary": "合并同周 14 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "Promote registry v1.8.40 with website setup checks in preview mode",
+      "title": "v1.8.41",
+      "tool_id": "tool-98f81a098dfb3c701c6eadc1",
+      "version": "v1.8.41"
+    },
+    {
       "category_id": "industry_updates",
       "evidence": [
         {
           "external_id": "485200350",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-16T17:34:38Z",
           "source_id": "cline_repo",
           "source_url": "https://github.com/cline/cline/releases/tag/v4.1.29"
@@ -2001,7 +1999,7 @@
         {
           "external_id": "485449547",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-16T20:55:44Z",
           "source_id": "cline_repo",
           "source_url": "https://github.com/cline/cline/releases/tag/v4.1.30"
@@ -2022,48 +2020,6 @@
       "version": "v4.1.30"
     },
     {
-      "category_id": "vertical_agents",
-      "evidence": [
-        {
-          "external_id": "koala73/worldmonitor",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/koala73/worldmonitor"
-        },
-        {
-          "external_id": "koala73/worldmonitor",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        },
-        {
-          "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-14T16:23:54.061879Z",
-          "published_at": null,
-          "source_id": "mcp_toplist",
-          "source_url": "https://mcptoplist.com/server/app.worldmonitor%2Fmcp"
-        }
-      ],
-      "highlights": [
-        "提供 MCP server 与 REST API，可把地缘/航运/市场态势注入 Agent 上下文",
-        "统一地图聚合新闻、冲突、海事、航空、市场、网络与气候多图层",
-        "AGPL-3.0 可自托管，付费层主要提供 AI 分析师与更高 MCP 调用限额"
-      ],
-      "id": "event-e70a079929d10872b54566fe",
-      "kind": "capability",
-      "metrics_summary": "★ 95,632 · 本周 +2,963 · Forks 14,638",
-      "signal_kind": "trending_surge",
-      "summary": "实时全球情报仪表盘，聚合新闻/OSINT 与冲突、航运咽喉、航空、市场、网络等图层，同时提供 REST API 与 MCP server 供 Agent 读取，可 AGPL-3.0 自托管。",
-      "title": "koala73/worldmonitor 的 GitHub 热点异动",
-      "tool_id": "tool-48f16d375f61d937cd93ac67",
-      "version": null
-    },
-    {
       "category_id": "industry_updates",
       "evidence": [
         {
@@ -2082,32 +2038,6 @@
       "title": "Introducing GPT-Live-1.2 with full-duplex video",
       "tool_id": "tool-61b90a287914a387a75276fb",
       "version": null
-    },
-    {
-      "category_id": "coding_agents",
-      "evidence": [
-        {
-          "external_id": "487795243",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T11:30:33Z",
-          "source_id": "opencode_repo",
-          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.4"
-        }
-      ],
-      "highlights": [
-        "Sessions sidebar is back and consolidated: Set it up your way: stick with top Tabs, or flip to the sidebar for a clean, ungrouped list of open tabs in your own order (or all recent sessions). Want more structure? Group open tabs by project, add shared sections, or group Recent by status (Unread, Running, Recent) with Hide — all optional.",
-        "Broader browser support on Web: OpenCode Web now works on Safari and iOS 17.4+, Firefox 112+, and Chrome/Edge 114+, bringing the web app to more desktop and mobile browsers. The unsupported-browser notice is also localized across all 62 locales.",
-        "Unified model picker by default: Desktop now opens Favorites, Recent, and the model catalog together by default, retiring the experimental Model favorites toggle while preserving your saved favorites and order. Rows show effort beside the model, hover reveals clipped labels and offer expiry dates, and Free appears once."
-      ],
-      "id": "event-efe3e16996a4b0e8cff13a78",
-      "kind": "release",
-      "metrics_summary": "合并同周 2 个小补丁",
-      "signal_kind": "release_highlight",
-      "summary": "Sessions sidebar is back and consolidated: Set it up your way: stick with top Tabs, or flip to the sidebar for a clean, ungrouped list of open tabs in your own order (or all recent sessions). Want more structure? Group open tabs by project, add shared sections, or group Recent by status (Unread, Running, Recent) with Hide — all optional.",
-      "title": "v2.6.4",
-      "tool_id": "tool-32b767b9e2358a58ab2e2a19",
-      "version": "v2.6.4"
     },
     {
       "category_id": "industry_updates",
@@ -2190,12 +2120,38 @@
       "version": null
     },
     {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "489459868",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T21:22:27Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.5"
+        }
+      ],
+      "highlights": [
+        "Configurable Prompt Shortcuts: In Settings › Shortcuts › Prompt, you can rebind all five send and newline actions, including using Mod+Enter to send and Enter for a newline.",
+        "Project Sidebar Actions: Hover a project group’s header to start a session in that project, or right-click it for bulk actions such as marking sessions read, hiding them, or closing tabs.",
+        "Full-Width File Previews: Use the new Full width toolbar button in rendered Markdown and HTML previews to fill the file panel; your choice persists across restarts."
+      ],
+      "id": "event-f7d3f4f699bc88a8e17c3a5b",
+      "kind": "release",
+      "metrics_summary": "合并同周 3 个小补丁",
+      "signal_kind": "release_highlight",
+      "summary": "Configurable Prompt Shortcuts: In Settings › Shortcuts › Prompt, you can rebind all five send and newline actions, including using Mod+Enter to send and Enter for a newline.",
+      "title": "v2.6.5",
+      "tool_id": "tool-32b767b9e2358a58ab2e2a19",
+      "version": "v2.6.5"
+    },
+    {
       "category_id": "industry_updates",
       "evidence": [
         {
           "external_id": "473604175",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-08T11:07:57Z",
           "source_id": "vllm_repo",
           "source_url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
@@ -2234,46 +2190,12 @@
       "title": "Can Your Agent's Memory Find the Answer? Introducing recall-eval",
       "tool_id": "tool-b488e5da5cdaed84ffd4928b",
       "version": null
-    },
-    {
-      "category_id": "mcp_skills",
-      "evidence": [
-        {
-          "external_id": "google-gemini/gemini-skills",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/google-gemini/gemini-skills"
-        },
-        {
-          "external_id": "google-gemini/gemini-skills",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        }
-      ],
-      "highlights": [
-        "提供面向 Gemini API、SDK 与模型/Agent 交互的技能集合",
-        "以轻量上下文注入方式弥补模型训练后的知识缺口",
-        "README 自述可提升 Agent 生成正确 API 代码的比例：Gemini 3 Flash 87%、Gemini 3.1 Pro 96%"
-      ],
-      "id": "event-fbfb3fbac0cc25a9477c01ea",
-      "kind": "capability",
-      "metrics_summary": "★ 6,676 · 今日 +718 · Forks 685",
-      "signal_kind": "trending_surge",
-      "summary": "Gemini API/SDK 技能库，通过轻量技能为 Agent 补充最新 API 用法与最佳实践。",
-      "title": "google-gemini/gemini-skills 的 GitHub 热点异动",
-      "tool_id": "tool-93055a3bdadb813fb2eddec1",
-      "version": null
     }
   ],
-  "generated_at": "2026-12-19T06:21:18.694051Z",
+  "generated_at": "2026-12-20T06:28:33.131933Z",
   "schema_version": 1,
-  "snapshot_date": "2026-12-19",
-  "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+  "snapshot_date": "2026-12-20",
+  "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
   "tools": [
     {
       "category_id": "open_source_frameworks",
@@ -2281,7 +2203,7 @@
         {
           "external_id": "469786259",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-04T22:25:32Z",
           "source_id": "sglang_repo",
           "source_url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0"
@@ -2323,72 +2245,21 @@
     },
     {
       "category_id": "local_runtime_sandbox",
-      "delta_window": "week",
       "evidence": [
         {
-          "external_id": "jesdga95/basalt",
+          "external_id": "488923813",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/jesdga95/basalt"
-        },
-        {
-          "external_id": "jesdga95/basalt",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        }
-      ],
-      "forks": 1357,
-      "highlights": [
-        "支持 Blackwell sm_120 及 DGX Spark/GB10 的 sm_121 平台",
-        "MoE 专家可放入系统 RAM，并可选扩展到更多 GPU",
-        "服务端兼容 OpenAI 与 Anthropic API"
-      ],
-      "id": "tool-0e5d9490ee117ddadf8d6b35",
-      "language": "C++",
-      "license": "MIT",
-      "momentum_score": 67.3,
-      "name": "jesdga95/basalt",
-      "pushed_at": "2026-12-19T06:16:57Z",
-      "relations": [],
-      "repository": "jesdga95/basalt",
-      "stars": 8366,
-      "stars_delta": 2300,
-      "summary": "面向 NVIDIA Blackwell 的本地 LLM 推理引擎，支持将 MoE 专家卸载到系统内存，并提供 OpenAI/Anthropic 兼容 API。",
-      "topics": [
-        "blackwell",
-        "cuda",
-        "llm-inference",
-        "local-llm",
-        "moe",
-        "nvidia"
-      ],
-      "upstream_url": "https://github.com/jesdga95/basalt",
-      "verdict": "有明确工程用途：可在 Blackwell 本机或多卡环境服务大模型并兼容主流 API；但仅覆盖 Blackwell，硬件约束强，README 仍在征集测试算力。",
-      "verification_status": "verified_hot",
-      "why_trending": "总星标 8,366 · 本周 +2,300 ★"
-    },
-    {
-      "category_id": "local_runtime_sandbox",
-      "evidence": [
-        {
-          "external_id": "487072293",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-17T22:05:01Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T09:09:59Z",
           "source_id": "ollama_repo",
-          "source_url": "https://github.com/ollama/ollama/releases/tag/v0.40.24"
+          "source_url": "https://github.com/ollama/ollama/releases/tag/v0.40.25"
         }
       ],
       "id": "tool-133bc1f23c2eb356a969f8fa",
       "name": "ollama/ollama",
       "relations": [],
       "repository": "ollama/ollama",
-      "summary": "Ai2's molmoweb2 is now supported locally in Ollama. It is a family of open browser agents, in 2B, 4B, 9B and 27B sizes, that complete tasks on websites by reading screenshots.",
+      "summary": "mlxrunner: draft the next block behind a lone verification",
       "upstream_url": "https://github.com/ollama/ollama",
       "verification_status": "official_release"
     },
@@ -2399,7 +2270,7 @@
         {
           "external_id": "mattpocock/skills",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mattpocock/skills"
@@ -2407,7 +2278,7 @@
         {
           "external_id": "mattpocock/skills",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -2421,28 +2292,28 @@
           "source_url": "https://www.skills.sh/mattpocock/skills/ask-matt"
         }
       ],
-      "forks": 29872,
+      "forks": 29941,
       "highlights": [
-        "小型可组合、与具体模型无关的工程流程技能集",
-        "支持插件自动更新与 skills.sh 拷贝两种分发方式，文件可手工改写",
-        "作者明确以保留工程师控制权、避免流程黑盒为目标"
+        "以小型、可组合的 agent skills 替代重型流程框架对开发过程的接管",
+        "提供插件安装与复制文件两种接入方式，便于按 Agent 二选一",
+        "声称技能可跨模型使用并可由使用者改造"
       ],
       "id": "tool-23bd5bfe7d8e59f303c4ce6a",
       "language": "Shell",
       "license": "MIT",
-      "momentum_score": 71.2,
+      "momentum_score": 72.4,
       "name": "mattpocock/skills",
-      "pushed_at": "2026-12-18T14:01:40Z",
+      "pushed_at": "2026-12-19T13:36:11Z",
       "relations": [],
       "repository": "mattpocock/skills",
-      "stars": 352271,
-      "stars_delta": 1243,
-      "summary": "从作者 .agents 目录抽取的一组小型、可组合、与模型无关的 Agent 技能文件，通过 skills.sh 或插件安装到项目，用于约束日常真实工程流程而非全流程托管。",
+      "stars": 353235,
+      "stars_delta": 1170,
+      "summary": "提供面向真实工程流程的模块化 Agent skills 集合，可按插件安装或复制到项目中，并声称跨模型可组合使用。",
       "topics": [],
       "upstream_url": "https://github.com/mattpocock/skills",
-      "verdict": "定位清晰：针对 GSD/BMAD/Spec-Kit 这类“接管流程”的重型方案，反其道提供小而可改的指令层资产，安装方式简单（插件自更新或复制文件），对想保留控制权的团队有实用价值；但本质是可编辑的提示/流程文件集合，不含运行时代码与验证机制，效果强依赖所用模型与项目约定，README 未提供任何效果度量，并存在同时装两种方式导致技能重复的已知坑。",
+      "verdict": "定位为轻量、可改造的 Agent 技能包，针对重型流程框架夺走控制权、过程 bug 难排查的问题；但当前证据只有 README 概述，未列出具体技能、触发条件、权限边界或评测，工程价值需看实际技能内容。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 352,271 · 今日 +1,243 ★ · 扩展榜收录同一仓库"
+      "why_trending": "总星标 353,235 · 今日 +1,170 ★ · 扩展榜收录同一仓库"
     },
     {
       "category_id": "agent_workspace_orchestration",
@@ -2451,7 +2322,7 @@
         {
           "external_id": "stablyai/orca",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/stablyai/orca"
@@ -2459,7 +2330,7 @@
         {
           "external_id": "stablyai/orca",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -2473,23 +2344,23 @@
           "source_url": "https://www.skills.sh/stablyai/orca/computer-use"
         }
       ],
-      "forks": 12612,
+      "forks": 12772,
       "highlights": [
-        "在 Chat UI 与原始 CLI 之间切换会话且不丢上下文",
-        "主 Agent 拆分子任务并在独立 workspace 中派出 worker Agent，汇总结果",
-        "支持 Remote Orca Server、SSH 与移动端远程接入自有订阅的 Agent"
+        "可用自己的 Claude Code/Codex 等订阅运行一组 bot，并支持桌面、移动与远程 runtime",
+        "同一会话可在 Chat UI 与原始 CLI 间切换且保留上下文",
+        "支持将大任务拆分给独立工作区中的 worker agents 并回收结果"
       ],
       "id": "tool-23fa625ac964c5d319ddfcd2",
       "language": "TypeScript",
       "license": "MIT",
-      "momentum_score": 78.4,
+      "momentum_score": 79.9,
       "name": "stablyai/orca",
-      "pushed_at": "2026-12-19T06:20:58Z",
+      "pushed_at": "2026-12-20T06:28:31Z",
       "relations": [],
       "repository": "stablyai/orca",
-      "stars": 194988,
-      "stars_delta": 19242,
-      "summary": "TypeScript 编写的 Agent IDE：把 Claude Code、Codex 等 CLI Agent 接入统一 Chat/终端界面，支持对话与原始 CLI 之间无损切换、由一个 Agent 拆分任务并为子 Agent 分配独立工作区并行执行，并提供远程 Orca Server、SSH 和移动端接入。",
+      "stars": 197248,
+      "stars_delta": 19157,
+      "summary": "基于自有 Claude Code/Codex 订阅运行多机器人，并在桌面、移动与远程运行时装中提供聊天/终端切换、任务拆分和子 Agent 工作区编排。",
       "topics": [
         "ade",
         "agent-ide",
@@ -2513,9 +2384,9 @@
         "yc-backed"
       ],
       "upstream_url": "https://github.com/stablyai/orca",
-      "verdict": "方向明确的多 Agent 工作区产品，功能点（Chat/CLI 双模式、worktree 隔离的 worker 编排、远程运行时、Slack/Linear/GitHub 触发）都指向真实工程痛点，即多会话上下文管理与多 Agent 并行调度；但目前只能确认功能描述，README 未给出编排调度、冲突合并、多 Agent 结果汇总的正确性验证或性能数据，成熟度需自行实测。",
+      "verdict": "这是面向 Agent 工作区与编排的实质工具，覆盖多端入口、Slack/Linear/GitHub 触发和远程/SSH 运行；但 README 以功能宣称和营销链接为主，缺少权限隔离、失败恢复与多 Agent 冲突处理的细节，需实测。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 194,988 · 本周 +19,242 ★ · 扩展榜收录同一仓库"
+      "why_trending": "总星标 197,248 · 本周 +19,157 ★ · 扩展榜收录同一仓库"
     },
     {
       "category_id": "local_runtime_sandbox",
@@ -2524,7 +2395,7 @@
         {
           "external_id": "magnitudedev/magnitude",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/magnitudedev/magnitude"
@@ -2532,63 +2403,63 @@
         {
           "external_id": "magnitudedev/magnitude",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 1862,
+      "forks": 1921,
       "highlights": [
-        "按 GPU / RAM / SSD 分层卸载模型的推理引擎，覆盖 Apple Silicon、NVIDIA、AMD、Intel 与纯 CPU",
-        "提供 macOS、Windows、Linux（x64/ARM64）安装包，以及 CLI-only 与 Docker 部署方式",
-        "一键接入 Pi、OpenCode、Hermes、Codex 等既有 Agent"
+        "将模型分布到 GPU、内存和 SSD，降低本地运行大模型的门槛",
+        "覆盖 Apple Silicon、NVIDIA、AMD、Intel 和纯 CPU 多种硬件",
+        "一键接入 Pi、OpenCode、Hermes、Codex 等 Agent，并提供 CLI/Docker 部署"
       ],
       "id": "tool-30910d8a29b31aa9ebf7d1ae",
       "language": "Rust",
       "license": "Apache-2.0",
-      "momentum_score": 68.7,
+      "momentum_score": 71.5,
       "name": "magnitudedev/magnitude",
-      "pushed_at": "2026-12-19T05:15:59Z",
+      "pushed_at": "2026-12-20T06:17:21Z",
       "relations": [],
       "repository": "magnitudedev/magnitude",
-      "stars": 22457,
-      "stars_delta": 4978,
-      "summary": "用 Rust 编写的开源推理引擎，把模型分摊到 GPU、内存与 SSD 上，让开放模型能在普通 Mac/PC 上运行，并可一键接入已有 Agent。",
+      "stars": 23046,
+      "stars_delta": 4755,
+      "summary": "跨 GPU、RAM、SSD 分层承载模型权重的本地推理引擎，支持 Apple Silicon、NVIDIA、AMD、Intel 与纯 CPU，并可接入既有 Agent。",
       "topics": [],
       "upstream_url": "https://github.com/magnitudedev/magnitude",
-      "verdict": "异构内存分层卸载是本地跑大模型的真实瓶颈，该项目以 Rust 实现并覆盖 Apple Silicon、NVIDIA、AMD、Intel 与纯 CPU，还打通了 Pi、OpenCode、Codex 等 Agent 的接入路径，属于有工程价值的基础设施；但提供的 README 片段主要是安装与版本更新说明，不含架构细节或吞吐/内存基准，且明确提示 0.3.21/0.3.22 的内置升级失效，仓库也没有 topics 元数据，性能与稳定性需实测。",
+      "verdict": "针对消费级设备显存不足的明确工程痛点，以异构内存和 SSD 卸载扩大可运行模型范围，并提供桌面端与 CLI/Docker 形态；README 未给出吞吐、延迟和量化支持等关键基准，实际体验仍需验证。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 22,457 · 本周 +4,978 ★"
+      "why_trending": "总星标 23,046 · 本周 +4,755 ★"
     },
     {
       "category_id": "coding_agents",
       "evidence": [
         {
-          "external_id": "487795243",
+          "external_id": "489459868",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T11:30:33Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T21:22:27Z",
           "source_id": "opencode_repo",
-          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.4"
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.6.5"
         }
       ],
       "id": "tool-32b767b9e2358a58ab2e2a19",
       "name": "anomalyco/opencode",
       "relations": [],
       "repository": "anomalyco/opencode",
-      "summary": "Sessions sidebar is back and consolidated: Set it up your way: stick with top Tabs, or flip to the sidebar for a clean, ungrouped list of open tabs in your own order (or all recent sessions). Want more structure? Group open tabs by project, add shared sections, or group Recent by status (Unread, Running, Recent) with Hide — all optional.",
+      "summary": "Configurable Prompt Shortcuts: In Settings › Shortcuts › Prompt, you can rebind all five send and newline actions, including using Mod+Enter to send and Enter for a newline.",
       "upstream_url": "https://github.com/anomalyco/opencode",
       "verification_status": "official_release"
     },
     {
-      "category_id": "open_source_frameworks",
+      "category_id": "agent_workspace_orchestration",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "nousresearch/hermes-agent",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/NousResearch/hermes-agent"
@@ -2596,29 +2467,29 @@
         {
           "external_id": "nousresearch/hermes-agent",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 62687,
+      "forks": 62751,
       "highlights": [
-        "内置学习闭环：从经验创建并改进 skills、检索历史对话、跨会话构建用户模型",
-        "完整 TUI：多行编辑、斜杠命令补全、历史、打断重定向、流式工具输出",
-        "可切换 Nous Portal、OpenRouter、OpenAI、自定义端点等模型后端"
+        "从交互经验生成并迭代 Skills，检索历史会话并维护跨会话用户模型",
+        "提供全功能 TUI、多行编辑、斜杠命令补全、流式工具输出与中断重定向",
+        "可切换 Nous Portal、OpenRouter、OpenAI 或自定义端点，并接入 Telegram、Discord、Slack、WhatsApp、Signal"
       ],
       "id": "tool-36e0d19054ee50cdaf632381",
       "language": "Python",
       "license": null,
-      "momentum_score": 71.3,
+      "momentum_score": 69.8,
       "name": "NousResearch/hermes-agent",
-      "pushed_at": "2026-12-19T06:21:20Z",
+      "pushed_at": "2026-12-20T06:27:57Z",
       "relations": [],
       "repository": "nousresearch/hermes-agent",
-      "stars": 274344,
-      "stars_delta": 3924,
-      "summary": "Hermes Agent 是 Nous Research 的通用自改进 Agent，内置技能学习、历史检索和跨会话用户建模，并提供终端 TUI、多消息平台入口和可切换模型后端。",
+      "stars": 274653,
+      "stars_delta": 3944,
+      "summary": "可自托管的通用 AI Agent，内置经验转 Skill、跨会话记忆与自我改进循环，并提供 TUI 和多消息平台入口。",
       "topics": [
         "ai",
         "ai-agent",
@@ -2635,9 +2506,9 @@
         "openai"
       ],
       "upstream_url": "https://github.com/nousresearch/hermes-agent",
-      "verdict": "适合希望把长期运行 Agent 部署到云端并从聊天工具远程操作的开发者；自改进与记忆机制有明确产品化设计，但输入未给出独立评测，且仓库缺少许可证信息，采用前需核实效果与合规边界。",
+      "verdict": "把技能沉淀、历史检索、用户画像和模型路由整合进可持续运行的 Agent，支持 VPS、GPU 集群或 Serverless 部署及多模型切换，工程完整度指向较高；但“自我改进”效果、学习循环可靠性和多通道运维成本缺少可复现证据。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 274,344 · 本周 +3,924 ★"
+      "why_trending": "总星标 274,653 · 本周 +3,944 ★"
     },
     {
       "category_id": "agent_workspace_orchestration",
@@ -2645,7 +2516,7 @@
         {
           "external_id": "477836625",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-11T07:49:12Z",
           "source_id": "dify_repo",
           "source_url": "https://github.com/langgenius/dify/releases/tag/1.21.0"
@@ -2665,7 +2536,7 @@
         {
           "external_id": "487007755",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-17T20:49:21Z",
           "source_id": "gemini_cli_repo",
           "source_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1"
@@ -2680,78 +2551,12 @@
       "verification_status": "official_release"
     },
     {
-      "category_id": "vertical_agents",
-      "delta_window": "week",
-      "evidence": [
-        {
-          "external_id": "koala73/worldmonitor",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/koala73/worldmonitor"
-        },
-        {
-          "external_id": "koala73/worldmonitor",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
-        },
-        {
-          "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-14T16:23:54.061879Z",
-          "published_at": null,
-          "source_id": "mcp_toplist",
-          "source_url": "https://mcptoplist.com/server/app.worldmonitor%2Fmcp"
-        }
-      ],
-      "forks": 14638,
-      "highlights": [
-        "提供 MCP server 与 REST API，可把地缘/航运/市场态势注入 Agent 上下文",
-        "统一地图聚合新闻、冲突、海事、航空、市场、网络与气候多图层",
-        "AGPL-3.0 可自托管，付费层主要提供 AI 分析师与更高 MCP 调用限额"
-      ],
-      "id": "tool-48f16d375f61d937cd93ac67",
-      "language": "TypeScript",
-      "license": "AGPL-3.0",
-      "momentum_score": 68.4,
-      "name": "koala73/worldmonitor",
-      "pushed_at": "2026-12-18T23:44:21Z",
-      "relations": [],
-      "repository": "koala73/worldmonitor",
-      "stars": 95632,
-      "stars_delta": 2963,
-      "summary": "实时全球情报仪表盘，聚合新闻/OSINT 与冲突、航运咽喉、航空、市场、网络等图层，同时提供 REST API 与 MCP server 供 Agent 读取，可 AGPL-3.0 自托管。",
-      "topics": [
-        "agent",
-        "ai",
-        "dashboard",
-        "gemini-cli-extension",
-        "geopolitics",
-        "mcp",
-        "mcp-server",
-        "monitoring",
-        "news",
-        "opensource",
-        "osint",
-        "palantir",
-        "situation"
-      ],
-      "upstream_url": "https://github.com/koala73/worldmonitor",
-      "verdict": "对 Agent 侧的实际价值是数据接入面：MCP server + REST API 把地缘政治与航运/市场态势作为结构化上下文提供给模型，且支持自托管绕开托管版限额。但核心内容是外部数据聚合与可视化展示，属垂直领域应用而非通用工程基建；AI 分析、定时摘要与更高 MCP 限额属付费层，README 未说明数据源延迟、准确性与授权细节，接入前需评估数据质量。",
-      "verification_status": "verified_hot",
-      "why_trending": "总星标 95,632 · 本周 +2,963 ★ · 扩展榜收录同一仓库"
-    },
-    {
       "category_id": "mcp_skills",
       "evidence": [
         {
           "external_id": "481152170",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-14T05:32:03Z",
           "source_id": "vercel_skills_repo",
           "source_url": "https://github.com/vercel-labs/skills/releases/tag/v1.11.0"
@@ -2790,7 +2595,7 @@
         {
           "external_id": "bittersecurity/decepticon",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/BitterSecurity/Decepticon"
@@ -2798,29 +2603,29 @@
         {
           "external_id": "bittersecurity/decepticon",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 3381,
+      "forks": 3461,
       "highlights": [
-        "终端 CLI 与 Docker Compose 栈构成的完整 OSS 安装形态",
-        "基于 LangGraph 的 Agent 运行时，并规划迁移至自研 Quantum Agent 运行时与 Rust 实现",
-        "面向红队/渗透测试场景，覆盖侦察与自主利用测试等主题"
+        "自主红队与漏洞利用测试流程",
+        "终端 CLI 加 Docker Compose 可部署栈",
+        "基于 LangGraph 的 Agent 运行时"
       ],
       "id": "tool-559435e0c18a4b88e445f9d1",
       "language": "Python",
       "license": "Apache-2.0",
-      "momentum_score": 69.3,
+      "momentum_score": 71.1,
       "name": "BitterSecurity/Decepticon",
-      "pushed_at": "2026-12-19T01:18:29Z",
+      "pushed_at": "2026-12-20T05:26:22Z",
       "relations": [],
       "repository": "bittersecurity/decepticon",
-      "stars": 20115,
-      "stars_delta": 8898,
-      "summary": "面向红队的自主渗透测试 Agent，提供终端 CLI 与 Docker Compose 编排栈，运行时基于 LangGraph，并规划迁移到 Rust 与自研 Quantum Agent 运行时。",
+      "stars": 20677,
+      "stars_delta": 9188,
+      "summary": "面向红队的自主渗透与漏洞利用测试 Agent，提供终端 CLI 和 Docker Compose 部署栈，运行时基于 Python LangGraph，并在推进 Rust 迁移。",
       "topics": [
         "agent",
         "ai",
@@ -2836,9 +2641,9 @@
         "pentesting"
       ],
       "upstream_url": "https://github.com/bittersecurity/decepticon",
-      "verdict": "垂直 Agent 中少见的完整可安装形态：CLI 加 Compose 栈加状态化 Agent 运行时，适合安全团队做自动化侦察与利用验证，属于有实质工程内容的项目；但当前同时维护 Python LangGraph 与 Rust 预览两条运行时，桌面端尚未发布、路线图多项未交付，README 片段缺少效果与成功率数据，实际能力边界与授权合规风险需自行验证后再落地。",
+      "verdict": "已有可安装的 CLI 与 Compose 栈，属于垂直安全 Agent 的实质实现；但桌面应用未发布，Rust 运行时仍是可选源码预览，默认栈仍用 Python LangGraph，README 未给出独立效果评测，生产可用性需谨慎验证。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 20,115 · 本周 +8,898 ★"
+      "why_trending": "总星标 20,677 · 本周 +9,188 ★"
     },
     {
       "category_id": "frontier_models",
@@ -3036,12 +2841,12 @@
     },
     {
       "category_id": "mcp_skills",
-      "delta_window": "day",
+      "delta_window": "week",
       "evidence": [
         {
           "external_id": "openai/plugins",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/openai/plugins"
@@ -3049,51 +2854,43 @@
         {
           "external_id": "openai/plugins",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        },
-        {
-          "external_id": "openai/plugins",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 1418,
+      "forks": 1444,
       "highlights": [
-        "定义 .codex-plugin/plugin.json 清单与 plugins/ 目录结构",
-        "支持 skills、.app.json、.mcp.json、agents、commands、hooks 等插件面",
-        "提供默认 marketplace 与 API key 用户 marketplace 配置"
+        "插件使用 .codex-plugin/plugin.json 清单",
+        "可包含 skills/、.app.json、.mcp.json、plugin-level agents/、commands/、hooks.json 等配套面",
+        "提供 .agents/plugins/marketplace.json 默认市场结构"
       ],
       "id": "tool-6581487a73deedd0851ca8ac",
       "language": "JavaScript",
       "license": null,
-      "momentum_score": 68.3,
+      "momentum_score": 66.9,
       "name": "openai/plugins",
       "pushed_at": "2026-12-18T00:03:26Z",
       "relations": [],
       "repository": "openai/plugins",
-      "stars": 12090,
-      "stars_delta": 1136,
-      "summary": "OpenAI Codex 插件示例集，展示 plugin.json、skills、MCP、agents/commands/hooks 与 marketplace 的组织方式。",
+      "stars": 12310,
+      "stars_delta": 3634,
+      "summary": "OpenAI Codex 插件示例与 marketplace 结构集合，展示 plugin.json 及 skills、agents、commands、hooks、MCP 等配套文件组织方式。",
       "topics": [],
       "upstream_url": "https://github.com/openai/plugins",
-      "verdict": "可作为 Codex 插件与 marketplace 的工程参考，包含多个可操作示例；但主体是示例集合，需结合 Codex 运行环境使用。",
+      "verdict": "对理解 Codex 插件打包、分发和 MCP/Skills 配套面有参考价值；但仓库定位是示例集合而非可独立部署的运行时，且缺少许可证信息，复用前需确认授权与各示例的完整度。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 12,090 · 今日 +1,136 ★"
+      "why_trending": "总星标 12,310 · 本周 +3,634 ★"
     },
     {
-      "category_id": "agent_interaction_surfaces",
+      "category_id": "open_source_frameworks",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "langbot-app/langbot",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/langbot-app/LangBot"
@@ -3101,29 +2898,29 @@
         {
           "external_id": "langbot-app/langbot",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
         }
       ],
-      "forks": 2414,
+      "forks": 2439,
       "highlights": [
-        "统一接入 Slack、Discord、Telegram、微信、QQ、飞书、钉钉等多聊天平台",
-        "可基于社区或内部文档回答提问，用于社区答疑和团队例行请求",
-        "描述列出 Workflow、Knowledge、Plugins，并集成 DeepSeek、Dify、n8n、Coze、Ollama 等"
+        "接入 Slack、Discord、Telegram、WeChat、QQ、Lark 等聊天平台",
+        "提供 Workflow、Agent、Knowledge、Plugins 能力，可用文档回答社区或内部问题",
+        "支持自托管或在线使用，并提供扩展市场"
       ],
       "id": "tool-6635f722a92769b3c414e921",
       "language": "Python",
       "license": "Apache-2.0",
-      "momentum_score": 67.8,
+      "momentum_score": 67.6,
       "name": "langbot-app/LangBot",
-      "pushed_at": "2026-12-19T06:18:19Z",
+      "pushed_at": "2026-12-20T01:54:59Z",
       "relations": [],
       "repository": "langbot-app/langbot",
-      "stars": 25891,
-      "stars_delta": 3197,
-      "summary": "LangBot 用统一框架把 Agent、知识库、插件和工作流接入 Slack、Discord、Telegram、微信、飞书、钉钉、QQ 等聊天平台，减少多 IM 重复开发和社区/团队答疑成本。",
+      "stars": 26132,
+      "stars_delta": 2531,
+      "summary": "开源多平台 AI 聊天机器人平台，把 Agent、工作流、知识库和插件接入 Slack、Discord、Telegram、微信、飞书等聊天应用。",
       "topics": [
         "agent",
         "coze",
@@ -3147,9 +2944,9 @@
         "wechat"
       ],
       "upstream_url": "https://github.com/langbot-app/langbot",
-      "verdict": "适合需要跨聊天平台部署 AI 助手并接内部或社区文档的团队；自托管与在线模式降低接入门槛，但输入未提供渠道稳定性、权限隔离和运维复杂度的实测证据，需自行验证。",
+      "verdict": "具备实际工程价值：覆盖多 IM 平台接入、知识问答、工作流与插件扩展，适合社区运营、内部助手和客服场景；但输入未展示部署架构、权限隔离和生产稳定性细节，多平台接入仍需自行验证各平台 API 与运维成本。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 25,891 · 本周 +3,197 ★"
+      "why_trending": "总星标 26,132 · 本周 +2,531 ★"
     },
     {
       "category_id": "agent_interaction_surfaces",
@@ -3157,7 +2954,7 @@
         {
           "external_id": "488229345",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-18T17:17:32Z",
           "source_id": "open_webui_repo",
           "source_url": "https://github.com/open-webui/open-webui/releases/tag/v0.14.3"
@@ -3190,70 +2987,22 @@
       "upstream_url": "https://blog.modelcontextprotocol.io/"
     },
     {
-      "category_id": "mcp_skills",
-      "delta_window": "day",
-      "evidence": [
-        {
-          "external_id": "google-gemini/gemini-skills",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/google-gemini/gemini-skills"
-        },
-        {
-          "external_id": "google-gemini/gemini-skills",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        }
-      ],
-      "forks": 685,
-      "highlights": [
-        "提供面向 Gemini API、SDK 与模型/Agent 交互的技能集合",
-        "以轻量上下文注入方式弥补模型训练后的知识缺口",
-        "README 自述可提升 Agent 生成正确 API 代码的比例：Gemini 3 Flash 87%、Gemini 3.1 Pro 96%"
-      ],
-      "id": "tool-93055a3bdadb813fb2eddec1",
-      "language": "Python",
-      "license": "Apache-2.0",
-      "momentum_score": 67.6,
-      "name": "google-gemini/gemini-skills",
-      "pushed_at": "2026-12-18T16:38:38Z",
-      "relations": [],
-      "repository": "google-gemini/gemini-skills",
-      "stars": 6676,
-      "stars_delta": 718,
-      "summary": "Gemini API/SDK 技能库，通过轻量技能为 Agent 补充最新 API 用法与最佳实践。",
-      "topics": [
-        "gemini",
-        "gemini-api",
-        "skills"
-      ],
-      "upstream_url": "https://github.com/google-gemini/gemini-skills",
-      "verdict": "对构建 Gemini 应用有直接帮助，且给出自测提升数据；但技能面向 Gemini 生态，效果数据尚未见独立复现。",
-      "verification_status": "verified_hot",
-      "why_trending": "总星标 6,676 · 今日 +718 ★"
-    },
-    {
       "category_id": "agent_workspace_orchestration",
       "evidence": [
         {
-          "external_id": "488673470",
+          "external_id": "489325060",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T02:06:01Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T18:36:50Z",
           "source_id": "paseo_repo",
-          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0"
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.1"
         }
       ],
       "id": "tool-95365c73a19a24d6d3894072",
       "name": "getpaseo/paseo",
       "relations": [],
       "repository": "getpaseo/paseo",
-      "summary": "Workspaces without a project: Start a task without picking a repository, and find, pin, archive, or restore standalone workspaces under No project in the sidebar.",
+      "summary": "Fixed the Antigravity provider connection closing, which interrupted every Antigravity agent, when resuming a session with nested subagents",
       "upstream_url": "https://github.com/getpaseo/paseo",
       "verification_status": "official_release"
     },
@@ -3263,7 +3012,7 @@
         {
           "external_id": "485449547",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-16T20:55:44Z",
           "source_id": "cline_repo",
           "source_url": "https://github.com/cline/cline/releases/tag/v4.1.30"
@@ -3281,19 +3030,19 @@
       "category_id": "mcp_skills",
       "evidence": [
         {
-          "external_id": "488605445",
+          "external_id": "489315898",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T23:43:05Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T17:58:44Z",
           "source_id": "mcp_registry_repo",
-          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38"
+          "source_url": "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41"
         }
       ],
       "id": "tool-98f81a098dfb3c701c6eadc1",
       "name": "modelcontextprotocol/registry",
       "relations": [],
       "repository": "modelcontextprotocol/registry",
-      "summary": "Promote registry v1.8.37 in moderation preview mode",
+      "summary": "Promote registry v1.8.40 with website setup checks in preview mode",
       "upstream_url": "https://github.com/modelcontextprotocol/registry",
       "verification_status": "official_release"
     },
@@ -3321,7 +3070,7 @@
         {
           "external_id": "473604175",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-08T11:07:57Z",
           "source_id": "vllm_repo",
           "source_url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
@@ -3465,14 +3214,6 @@
           "published_at": "2026-12-16T00:00:00Z",
           "source_id": "anthropic_sitemap",
           "source_url": "https://www.anthropic.com/research/working-papers/2026-05"
-        },
-        {
-          "external_id": "50960304",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:45:19Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50960304"
         }
       ],
       "id": "tool-a8af333fedc3b13b438cd721",
@@ -3485,19 +3226,19 @@
       "category_id": "open_source_frameworks",
       "evidence": [
         {
-          "external_id": "485490632",
+          "external_id": "489108525",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-16T21:33:34Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-19T13:25:09Z",
           "source_id": "pydantic_ai_repo",
-          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.82.0"
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.83.0"
         }
       ],
       "id": "tool-aed8202dbbef9cdebc2afaba",
       "name": "pydantic/pydantic-ai",
       "relations": [],
       "repository": "pydantic/pydantic-ai",
-      "summary": "Store InstructionDeltaPart's authority as a source, with authority derived from it",
+      "summary": "Record Guardrails spans through the shared telemetry helpers and name the deciding guard",
       "upstream_url": "https://github.com/pydantic/pydantic-ai",
       "verification_status": "official_release"
     },
@@ -3729,12 +3470,63 @@
     },
     {
       "category_id": "mcp_skills",
+      "delta_window": "day",
+      "evidence": [
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/Leonxlnx/cinetic"
+        },
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "discovery",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "forks": 365,
+      "highlights": [
+        "为 Codex 和 Claude Code 提供 Cinetic Studio Skill 与 Remotion 套件",
+        "覆盖脚本撰写、动画制作、音乐剪辑与导出检查的短片制作流程",
+        "输出成片及可继续修改的代码工程"
+      ],
+      "id": "tool-c6dce764d685de826152d2fc",
+      "language": "TypeScript",
+      "license": "MIT",
+      "momentum_score": 65.7,
+      "name": "Leonxlnx/cinetic",
+      "pushed_at": "2026-12-19T21:40:49Z",
+      "relations": [],
+      "repository": "leonxlnx/cinetic",
+      "stars": 5616,
+      "stars_delta": 1319,
+      "summary": "面向编码 Agent 的动态设计 Skill：按 brief 生成脚本、用 Remotion 动画化素材并配乐导出，同时交付可继续修改的代码。",
+      "topics": [
+        "agent-skills",
+        "claude-code",
+        "claude-skills",
+        "launch-video",
+        "motion-design",
+        "remotion"
+      ],
+      "upstream_url": "https://github.com/leonxlnx/cinetic",
+      "verdict": "把视频制作流程封装为可安装的 Agent Skill/插件，产出可编辑代码而非黑盒视频，具备实际创作流水线价值；但 README 以展示和安装为主，未说明渲染质量、素材依赖与跨 Agent 兼容边界。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 5,616 · 今日 +1,319 ★"
+    },
+    {
+      "category_id": "mcp_skills",
       "delta_window": "week",
       "evidence": [
         {
           "external_id": "mksglu/context-mode",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/mksglu/context-mode"
@@ -3742,7 +3534,7 @@
         {
           "external_id": "mksglu/context-mode",
           "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -3756,23 +3548,23 @@
           "source_url": "https://mcptoplist.com/server/glama%2Fmksglu%2Fcontext-mode"
         }
       ],
-      "forks": 2805,
+      "forks": 2833,
       "highlights": [
-        "将工具输出写入沙箱与 SQLite FTS5 索引，仅在需要时检索回填，README 自述可减少约 99% 的上下文字节",
-        "以插件/MCP 形式适配 Claude Code、Codex、Pi、OpenCode、Gemini CLI、Copilot CLI 等 11 种编码 Agent",
-        "本地运行、零遥测，通过 npm 分发，并含 Claude Code hooks / skills 相关主题标签"
+        "将工具输出移到 Agent 上下文窗口之外，按需检索回填",
+        "用 SQLite FTS5 做全文搜索以降低上下文数据量",
+        "兼容 Claude Code、Codex、Gemini CLI、Copilot CLI 等 11 种编码 Agent"
       ],
       "id": "tool-c96f146da08a472aa4b856cc",
       "language": "JavaScript",
       "license": null,
-      "momentum_score": 74.9,
+      "momentum_score": 77.5,
       "name": "mksglu/context-mode",
-      "pushed_at": "2026-12-19T03:25:02Z",
+      "pushed_at": "2026-12-20T03:25:46Z",
       "relations": [],
       "repository": "mksglu/context-mode",
-      "stars": 42601,
-      "stars_delta": 6346,
-      "summary": "面向 Claude Code、Codex 等 11 种编码 Agent 的本地插件，把工具输出移出上下文窗口、写入沙箱与 SQLite FTS5 索引，需要时再检索回填。",
+      "stars": 42966,
+      "stars_delta": 5515,
+      "summary": "把工具输出从编码 Agent 的上下文窗口中移出，存入本地沙箱并结合 SQLite FTS5 全文检索按需回取，兼容多款编码 Agent。",
       "topics": [
         "antigravity",
         "claude",
@@ -3796,35 +3588,9 @@
         "zed-extension"
       ],
       "upstream_url": "https://github.com/mksglu/context-mode",
-      "verdict": "“上下文被工具输出挤满”是编码 Agent 的真实工程痛点，把输出外部化存储、再用全文检索按需回填的思路成立，且一次适配 11 种 Agent 有集成价值；但提供的 README 片段以宣传语和内容目录为主，未见基准方法与数据，仓库元数据中 license 为空，存在许可证不明风险，同时 README 提到的托管版 Gateway 为独立收费服务，开源与商业部分的边界需进一步核实。",
+      "verdict": "README 明确给出上下文卸载、沙箱与全文检索机制，是解决长工具输出挤占上下文的实用基础设施；但“99% 更少字节”等为自述指标，license 元数据缺失，实际收益、权限边界与各 Agent 兼容性需实测。",
       "verification_status": "verified_hot",
-      "why_trending": "总星标 42,601 · 本周 +6,346 ★ · 扩展榜收录同一仓库"
-    },
-    {
-      "category_id": "uncategorized",
-      "evidence": [
-        {
-          "external_id": "https://dev.meta.ai/models/muse-video",
-          "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:23:13Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://dev.meta.ai/models/muse-video"
-        },
-        {
-          "external_id": "50960160",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:23:13Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50960160"
-        }
-      ],
-      "id": "tool-e2cac10d60f540c7197c5590",
-      "name": "dev.meta.ai",
-      "relations": [],
-      "summary": "Turn your ideas, images and footage into finished scenes. Generate something new or rework existing clips, with precise control over the people, products, motion and sound in every shot.",
-      "upstream_url": "https://dev.meta.ai/"
+      "why_trending": "总星标 42,966 · 本周 +5,515 ★ · 扩展榜收录同一仓库"
     },
     {
       "category_id": "coding_agents",
@@ -3832,7 +3598,7 @@
         {
           "external_id": "487135826",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-17T22:51:58Z",
           "source_id": "codex_repo",
           "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
@@ -3852,7 +3618,7 @@
         {
           "external_id": "488229910",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
           "published_at": "2026-12-18T20:34:55Z",
           "source_id": "claude_code_repo",
           "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353"
@@ -3883,6 +3649,69 @@
       "relations": [],
       "summary": "Cognition is acquiring Zellic and V12, bringing the world’s best competitive hackers and autonomous vulnerability research to Devin Security.",
       "upstream_url": "https://cognition.com/"
+    },
+    {
+      "category_id": "mcp_skills",
+      "delta_window": "week",
+      "evidence": [
+        {
+          "external_id": "dietrichgebert/ponytail",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/DietrichGebert/ponytail"
+        },
+        {
+          "external_id": "dietrichgebert/ponytail",
+          "kind": "discovery",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-14T16:23:54.061879Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/dietrichgebert/ponytail/ponytail"
+        }
+      ],
+      "forks": 12763,
+      "highlights": [
+        "提供可安装到 Claude Code 等 Agent 的 skill/插件，引导最小实现",
+        "README 声称在 39 个任务、FastAPI+React 真实仓库与 Opus 5.5 上做 5 次重复对比",
+        "声称代码量 -53%、时间 -41%、成本 -26%、token -45%，且 98% 风险逻辑带测试"
+      ],
+      "id": "tool-fc99991295a0f0eab1c657a1",
+      "language": "JavaScript",
+      "license": "MIT",
+      "momentum_score": 76.3,
+      "name": "DietrichGebert/ponytail",
+      "pushed_at": "2026-12-14T17:44:57Z",
+      "relations": [],
+      "repository": "dietrichgebert/ponytail",
+      "stars": 216778,
+      "stars_delta": 6668,
+      "summary": "一个 Claude Code/agent skill，用 YAGNI 风格约束让编码 Agent 少写代码，并声称在基准中降低代码量、耗时、成本和 token 消耗。",
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "claude",
+        "claude-code",
+        "claude-code-plugin",
+        "cursor-rules",
+        "developer-tools",
+        "llm",
+        "prompt-engineering",
+        "yagni"
+      ],
+      "upstream_url": "https://github.com/dietrichgebert/ponytail",
+      "verdict": "属于可安装的 Agent skill/插件，目标明确：用极简实现和测试保护抑制过度生成；但效果证据来自项目自述的单一 Claude Code 基准，跨模型、跨仓库泛化与过度简化风险尚未验证。",
+      "verification_status": "verified_hot",
+      "why_trending": "总星标 216,778 · 本周 +6,668 ★ · 扩展榜收录同一仓库"
     }
   ]
 }

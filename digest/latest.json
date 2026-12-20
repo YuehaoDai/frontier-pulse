@@ -1,44 +1,52 @@
 {
   "alerts": [],
-  "analysis_mode": "llm_two_stage",
+  "analysis_mode": "jev_plus_llm",
   "daily_limit": 10,
   "decision_stats": {
-    "evaluated": 0,
-    "fallback": 12,
+    "evaluated": 21,
+    "fallback": 8,
     "injection_blocked": 0,
-    "irrelevant": 0,
-    "stage2_candidates": 6,
-    "stage2_evaluated": 6
+    "irrelevant": 9,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
   },
-  "digest_id": "digest-c616875423f9a036a0d5d531",
+  "digest_id": "digest-b8119115a4ded42ffbd0b0b2",
   "domain": "ai",
-  "executive_summary": "当日最实质的进展集中在推理效率与实时多模态：OpenAI 称其模型在 28 小时内为 Etched 芯片生成并优化 Kimi-K3 kernel，达到估计性能上限的 97%，同时把全双工视频接入 ChatGPT 与 OpenAI API。Anthropic 一侧转向治理与验证，公开限制下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升，同时推进 FlashProve 的证明器提速与浮点证明方向。加上 20.7 万条 Claude 科研会话的使用分析，可见竞争焦点正从单一模型分数转向推理成本、实时交互与可审计的安全约束。",
-  "generated_at": "2026-12-19T06:21:18.694051Z",
+  "executive_summary": "当日候选以生态侧的能力与版本披露为主：OpenAI 称用 GPT-6 Cyber 与动态 weird machine 编程评估 NGINX HTTP/2 漏洞，Mistral 推出 Mistral 5 Nano 与 Flash，Phonon 开源三款 12 MB 到 22 MB 的文本转语音模型。多数条目仅有标题级材料，缺少可复现指标与硬件、版本口径，因此实用判断需以拿到具体版本号、评测基线为前提。其余条目集中在表格基础模型与语音识别等垂直方向，尚未出现可核实的性能对比证据。",
+  "generated_at": "2026-12-20T06:28:33.131933Z",
   "items": [
     {
       "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://openai.com/index/faster-inference-with-etched",
+          "external_id": "https://openai.com/index/dynamic-weird-machine-programming",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
+          "observed_at": "2026-12-15T20:23:34.917505Z",
           "published_at": null,
           "source_id": "openai_sitemap",
-          "source_url": "https://openai.com/index/faster-inference-with-etched"
+          "source_url": "https://openai.com/index/dynamic-weird-machine-programming"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-16 报道「Skydive：让 ChatGPT 实时查看并操作 Mac 桌面」，本期记录「OpenAI models sped up inference on Etched chips. In 28 hours, they built and optimized a Kimi-K3…」。",
-        "history_count": 7,
+        "delta_note": "2026-12-19 报道「OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%」，本期记录「OpenAI used GPT-6 Cyber and dynamic weird machine programming to assess an NGINX HTTP/2…」。",
+        "history_count": 8,
         "previous": {
-          "date": "2026-12-16",
-          "evidence_url": "https://openai.com/index/meet-skydive",
-          "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
-          "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-          "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
-          "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+          "date": "2026-12-19",
+          "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+          "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+          "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
         },
         "recent_milestones": [
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+            "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+            "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
+          },
           {
             "date": "2026-12-16",
             "evidence_url": "https://openai.com/index/meet-skydive",
@@ -70,14 +78,6 @@
             "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
             "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
             "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
-          },
-          {
-            "date": "2026-12-06",
-            "evidence_url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
-            "item_id": "digest-item-433c1ee66829fac138cee87f",
-            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
-            "summary": "OpenAI 与 Anthropic 联合声明指出，部分在线使用的密码学存在弱点，并支持更快采用 NIST 的后量子标准；声明称这些 NIST 标准不受影响。材料未给出具体算法、漏洞编号、迁移时间表和适用范围，因此不能据此判断现有系统的风险等级，仍需原始技术公告与资产盘点。",
-            "title": "OpenAI 与 Anthropic 联合声明：部分在线密码学存在弱点，支持加快采用 NIST 后量子标准"
           }
         ],
         "stage": "capability_update",
@@ -85,399 +85,831 @@
         "subject_key": "publisher.openai_sitemap",
         "subject_label": "openai.com"
       },
-      "id": "digest-item-f07ce55fe13d12c550d3e544",
+      "id": "digest-item-807cd487075cbb4ef61cdd12",
       "module": "ecosystem",
       "rank": 1,
       "related": {
         "cohort_id": null,
-        "record_id": "event-21160b5b8c9ca5f282864103",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-7ada97dd6a8f5bcf2357894b",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 66.75,
+      "score": 57.35,
       "scores": {
-        "authority": 60.0,
-        "novelty": 78.0,
-        "safety": 55.0,
-        "utility": 66.0,
-        "value": 66.0
+        "authority": 45.0,
+        "novelty": 72.0,
+        "safety": 45.0,
+        "utility": 58.0,
+        "value": 55.0
       },
-      "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限而非相对既有实现，需在同精度、同基线下复测才能判断实际收益。",
-      "summary_zh": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限而非相对既有实现，需在同精度、同基线下复测才能判断实际收益。",
-      "title": "From better models to faster inference with Etched",
-      "title_zh": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%",
-      "why_it_matters": "受影响的是自研推理栈与加速器适配团队，决策点在于是否把内核生成纳入硬件适配流程以压缩上线周期。采纳前需确认「估计性能上限」的定义、精度与正确性验证方式，以及生成的 kernel 在长期维护中的可读性。"
+      "summary": "OpenAI 披露其使用 GPT-6 Cyber 结合动态 weird machine 编程，对 NGINX 的 HTTP/2 实现进行漏洞评估，并提出部分缺陷的实际可利用性可能高于此前认知。材料未给出被测 NGINX 版本、漏洞编号、复现步骤或与其他分析方式的对比基线，因此“更易利用”目前只是定性表述。有条件判断：若该方法能稳定产出可复现的利用路径，可作为 HTTP/2 攻击面排查的辅助手段，但需先在自有版本上复测确认。",
+      "summary_zh": "OpenAI 披露其使用 GPT-6 Cyber 结合动态 weird machine 编程，对 NGINX 的 HTTP/2 实现进行漏洞评估，并提出部分缺陷的实际可利用性可能高于此前认知。材料未给出被测 NGINX 版本、漏洞编号、复现步骤或与其他分析方式的对比基线，因此“更易利用”目前只是定性表述。有条件判断：若该方法能稳定产出可复现的利用路径，可作为 HTTP/2 攻击面排查的辅助手段，但需先在自有版本上复测确认。",
+      "title": "Dynamic Weird Machine Programming",
+      "title_zh": "OpenAI 用 GPT-6 Cyber 与动态 weird machine 编程评估 NGINX HTTP/2 漏洞",
+      "why_it_matters": "运行 NGINX 并暴露 HTTP/2 的运维与安全团队需要重新评估该协议实现的风险等级；在采信前应核对具体版本、补丁状态与可复现的验证结果，而非仅凭定性结论调整优先级。"
     },
     {
-      "category_id": "industry_updates",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://openai.com/index/introducing-gpt-live-1-2",
+          "external_id": "https://huggingface.co/blog/phonon-small",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": null,
-          "source_id": "openai_sitemap",
-          "source_url": "https://openai.com/index/introducing-gpt-live-1-2"
+          "observed_at": "2026-12-15T20:23:34.917505Z",
+          "published_at": "2026-12-15T00:00:00.791000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/phonon-small"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-14 报道「OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号」，本期记录「GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share…」。",
-        "history_count": 3,
+        "delta_note": "2026-12-18 报道「Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 10,
         "previous": {
-          "date": "2026-12-14",
-          "evidence_url": "https://openai.com/index/introducing-gpt-6-3-astra",
-          "item_id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
-          "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
-          "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据",
-          "title": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号"
+          "date": "2026-12-18",
+          "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+          "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+          "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+          "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-14",
-            "evidence_url": "https://openai.com/index/introducing-gpt-6-3-astra",
-            "item_id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
-            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
-            "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据",
-            "title": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号"
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
           },
           {
-            "date": "2026-11-29",
-            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
-            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
-            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
-            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
           }
         ],
         "stage": "capability_update",
         "stage_label": "能力演进",
-        "subject_key": "product.openai-gpt",
-        "subject_label": "OpenAI GPT"
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
       },
-      "id": "digest-item-d97df83e46a3d8b8ed531231",
+      "id": "digest-item-c5d523b4f5f1520cb7796249",
       "module": "ecosystem",
       "rank": 2,
       "related": {
         "cohort_id": null,
-        "record_id": "event-ef6c55adefa99e403a991a68",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-f17c12265fea4cfa0e9de1b4",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 64.1,
+      "score": 51.4,
       "scores": {
-        "authority": 60.0,
-        "novelty": 74.0,
-        "safety": 40.0,
-        "utility": 70.0,
-        "value": 64.0
+        "authority": 45.0,
+        "novelty": 58.0,
+        "safety": 35.0,
+        "utility": 55.0,
+        "value": 60.0
       },
-      "summary": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留存与权限范围再投入使用。",
-      "summary_zh": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留存与权限范围再投入使用。",
-      "title": "Introducing GPT-Live-1.2 with full-duplex video",
-      "title_zh": "OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频",
-      "why_it_matters": "受影响的是构建实时视觉助手、远程协作与现场引导类应用的开发者，决策点在于是否把双向视频从实验特性升级为生产依赖。上线前需实测延迟与打断行为，并厘清视频帧的存储、跨境传输与访问审计。"
+      "summary": "Phonon 在 Hugging Face 发布博客，宣布开源三款文本转语音模型，体积区间为 12 MB 到 22 MB，指向“更小”的端侧或低资源部署方向。材料仅提供标题与体积数字，未给出音质评测指标、采样率、支持语言、推理硬件和延迟数据。有条件判断：体积落在十几兆量级意味着可能在本地或边缘设备运行，但是否可用于生产需先验证音质与目标语言覆盖。",
+      "summary_zh": "Phonon 在 Hugging Face 发布博客，宣布开源三款文本转语音模型，体积区间为 12 MB 到 22 MB，指向“更小”的端侧或低资源部署方向。材料仅提供标题与体积数字，未给出音质评测指标、采样率、支持语言、推理硬件和延迟数据。有条件判断：体积落在十几兆量级意味着可能在本地或边缘设备运行，但是否可用于生产需先验证音质与目标语言覆盖。",
+      "title": "Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB",
+      "title_zh": "Phonon 开源三款 12 MB 至 22 MB 的文本转语音模型",
+      "why_it_matters": "需要在端侧或离线环境提供语音合成的开发者可将其列为候选；决策前应补齐音质、延迟与许可条款的实测证据，避免仅凭模型体积下结论。"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://www.anthropic.com/research/progress-on-flashprove",
+          "external_id": "https://mistral.ai/news/mistral-5",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-17T00:00:00Z",
-          "source_id": "anthropic_sitemap",
-          "source_url": "https://www.anthropic.com/research/progress-on-flashprove"
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-17T12:00:06Z",
+          "source_id": "mistral_sitemap",
+          "source_url": "https://mistral.ai/news/mistral-5"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「FlashProve is our open-source research prototype for proving that an AI provider's…」。",
-        "history_count": 10,
+        "delta_note": "2026-12-06 报道「Mistral Crash Dynamics（Crashtral）：宣称秒级整车碰撞轨迹预测、毫米级精度」，本期记录「The most powerful AI platform for enterprises. Customize, fine-tune, and deploy AI assistants,…」。",
+        "history_count": 4,
         "previous": {
-          "date": "2026-12-17",
-          "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
-          "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
-          "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
-          "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
-          "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+          "date": "2026-12-06",
+          "evidence_url": "https://mistral.ai/news/mistral-crash-dynamics",
+          "item_id": "digest-item-e31fdec1187d407607a55016",
+          "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+          "summary": "材料称 Mistral 的 Crash Dynamics（Crashtral）可预测整车碰撞轨迹，速度为秒级、精度为毫米级，定位为物理基础模型。材料未给出验证数据集、碰撞工况、误差定义和基线对比，因此“毫米级”只在当前材料口径下成立；若用于工程仿真，需先复现精度与泛化边界。",
+          "title": "Mistral Crash Dynamics（Crashtral）：宣称秒级整车碰撞轨迹预测、毫米级精度"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-17",
-            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
-            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
-            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
-            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
-            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+            "date": "2026-12-06",
+            "evidence_url": "https://mistral.ai/news/mistral-crash-dynamics",
+            "item_id": "digest-item-e31fdec1187d407607a55016",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "材料称 Mistral 的 Crash Dynamics（Crashtral）可预测整车碰撞轨迹，速度为秒级、精度为毫米级，定位为物理基础模型。材料未给出验证数据集、碰撞工况、误差定义和基线对比，因此“毫米级”只在当前材料口径下成立；若用于工程仿真，需先复现精度与泛化边界。",
+            "title": "Mistral Crash Dynamics（Crashtral）：宣称秒级整车碰撞轨迹预测、毫米级精度"
           },
           {
-            "date": "2026-12-16",
-            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
-            "item_id": "digest-item-3a054725b8de25cb0daa9627",
-            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
-            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+            "date": "2026-12-04",
+            "evidence_url": "https://mistral.ai/news/glm-5-4",
+            "item_id": "digest-item-48eeac41c28c0a30f1cba3cc",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Mistral 官方页面显示，Mistral Cloud 已提供 GLM-5.4，卖点为增强推理、图像输入支持和 100 万 token 上下文窗口。材料未给出推理基准得分、单 token 价格、吞吐或首 token 延迟，也未说明该模型的托管区域与限流规则，因此「增强推理」和百万级上下文能否在长文档或图文任务上稳定兑现，仍需以官方模型卡和自测为准。有条件判",
+            "title": "GLM-5.4 上线 Mistral Cloud：支持图像输入与 100 万 token 上下文"
           },
           {
-            "date": "2026-12-14",
-            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
-            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
-            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
-            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
-            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
-          },
-          {
-            "date": "2026-12-10",
-            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
-            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
-            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
-            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
-            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
-          },
-          {
-            "date": "2026-12-08",
-            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
-            "item_id": "digest-item-a069a4882c5e854d49554a93",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
-            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
+            "date": "2026-12-02",
+            "evidence_url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive",
+            "item_id": "digest-item-c6a1e98674f037d166348b47",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Mistral 发布 Voxtral Transcribe 3，官方称其在转录与说话人分离（diarization）上达到当前最优，支持 50 多种语言，并面向全球用户提供快速、准确和实时的转录能力。材料未给出 WER、diarization 错误率的具体数值、评测集名称与语言分布，也未说明实时延迟与并发限制，因此「最优」的适用范围仍需以官方技术说明或第三方",
+            "title": "Mistral 发布 Voxtral Transcribe 3：支持 50 多种语言的转录与说话人分离"
           }
         ],
         "stage": "capability_update",
         "stage_label": "能力演进",
-        "subject_key": "publisher.anthropic_sitemap",
-        "subject_label": "anthropic.com"
+        "subject_key": "publisher.mistral_sitemap",
+        "subject_label": "mistral.ai"
       },
-      "id": "digest-item-987621c4d47f4eb1a178187c",
+      "id": "digest-item-0bc4dfd2f45f94eae56cc701",
       "module": "ecosystem",
       "rank": 3,
       "related": {
         "cohort_id": null,
-        "record_id": "event-7401b292c9ff1d9992ce5b7a",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-54f42bebb902b31758b0d5fc",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 62.4,
+      "score": 49.65,
       "scores": {
-        "authority": 58.0,
-        "novelty": 76.0,
-        "safety": 70.0,
-        "utility": 48.0,
-        "value": 55.0
+        "authority": 42.0,
+        "novelty": 60.0,
+        "safety": 30.0,
+        "utility": 55.0,
+        "value": 50.0
       },
-      "summary": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否由声明模型作答，但当前作为研究原型尚不足以作为合规或采购证据。",
-      "summary_zh": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否由声明模型作答，但当前作为研究原型尚不足以作为合规或采购证据。",
-      "title": "Progress on FlashProve: New features and improved efficiency",
-      "title_zh": "FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索",
-      "why_it_matters": "对需要核验推理服务是否被替换或降级的采购方、合规与模型托管团队有直接价值，可用作第三方模型一致性验证的候选手段。采用前需确认证明开销、对浮点推理的覆盖程度，以及证明本身能否被独立复现。"
+      "summary": "Mistral 官网出现 Mistral 5 Nano 与 Mistral 5 Flash 两条产品条目，表明其第五代模型线新增了这两个规格。材料仅为标题级信息，未给出参数规模、上下文长度、定价、吞吐或任何评测分数，也未说明二者与既有型号的定位差异。有条件判断：命名暗示分别面向轻量与低延迟场景，但在拿到规格与基准前不应据此做选型。",
+      "summary_zh": "Mistral 官网出现 Mistral 5 Nano 与 Mistral 5 Flash 两条产品条目，表明其第五代模型线新增了这两个规格。材料仅为标题级信息，未给出参数规模、上下文长度、定价、吞吐或任何评测分数，也未说明二者与既有型号的定位差异。有条件判断：命名暗示分别面向轻量与低延迟场景，但在拿到规格与基准前不应据此做选型。",
+      "title": "Mistral 5. Nano and Flash",
+      "title_zh": "Mistral 发布 Mistral 5 Nano 与 Mistral 5 Flash",
+      "why_it_matters": "正在评估多模型路由与成本结构的团队需关注这两个档位的实际定价与吞吐；在官方规格和同口径基准公布前，现有选型结论不宜改动。"
     },
     {
-      "category_id": "safety_alignment",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "external_id": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-18T00:00:00Z",
-          "source_id": "anthropic_sitemap",
-          "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
-        },
-        {
-          "external_id": "50960304",
-          "kind": "discovery",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T01:45:19Z",
-          "source_id": "hacker_news_algolia",
-          "source_url": "https://news.ycombinator.com/item?id=50960304"
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-18T05:00:13.155000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-17 报道「Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent…」，本期记录「Our Responsible Scaling Officer, Sam McCandlish, explains why Anthropic will block…」。",
+        "delta_note": "2026-12-18 报道「Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力」，本期记录「A Blog post by NVIDIA on Hugging Face」。",
         "history_count": 10,
         "previous": {
-          "date": "2026-12-17",
-          "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
-          "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
-          "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
-          "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
-          "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+          "date": "2026-12-18",
+          "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+          "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+          "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+          "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
         },
         "recent_milestones": [
           {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
             "date": "2026-12-17",
-            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
-            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
             "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
-            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
-            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
           },
           {
             "date": "2026-12-16",
-            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
-            "item_id": "digest-item-3a054725b8de25cb0daa9627",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
             "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
-            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
           },
           {
             "date": "2026-12-14",
-            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
-            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
             "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
-            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
-            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
-          },
-          {
-            "date": "2026-12-10",
-            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
-            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
-            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
-            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
-            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
-          },
-          {
-            "date": "2026-12-08",
-            "evidence_url": "https://www.anthropic.com/research/social-science-rct",
-            "item_id": "digest-item-a069a4882c5e854d49554a93",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Anthropic 材料显示，随机给予 400 名社会科学家 Claude Code 访问权后，六个月时其启动的实证项目比对照组多 14%，但提交或发布的论文数量并未增加。这是一项带对照组的随机试验，指标单位为相对对照组的项目数增幅，适用范围限定于该批社会科学家与六个月窗口；有条件判断是，编码 Agent 加速的是项目启动与前期探索，而非同行评审产出，因此以",
-            "title": "Anthropic 随机试验：400 名社会科学家使用 Claude Code 六个月，实证项目多 14%，论文投稿与发布未增加"
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
           }
         ],
         "stage": "capability_update",
         "stage_label": "能力演进",
-        "subject_key": "publisher.anthropic_sitemap",
-        "subject_label": "anthropic.com"
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
       },
-      "id": "digest-item-f86e973e465d1d7a5c72454c",
+      "id": "digest-item-6180c4bab8e70843b684f935",
       "module": "ecosystem",
       "rank": 4,
       "related": {
         "cohort_id": null,
-        "record_id": "event-82d16c5ca7d172a9fcc0aeeb",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-d88badb2636721567f6b84e3",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 61.6,
+      "score": 42.5,
       "scores": {
-        "authority": 62.0,
-        "novelty": 64.0,
-        "safety": 80.0,
+        "authority": 40.0,
+        "novelty": 45.0,
+        "safety": 30.0,
         "utility": 50.0,
-        "value": 55.0
+        "value": 40.0
       },
-      "summary": "Anthropic 的 Responsible Scaling Officer Sam McCandlish 解释，公司将阻止针对下一代 Opus 模型的预训练研究，并放缓 Claude 在 LLM 研发相关能力上的提升速度。材料仅给出方向性表态，未说明触发阈值、评估方法、生效时间、限制的具体操作范围与外部审计安排。有条件判断：这是把 R&D 自动化明确纳入前沿安全约束的公开承诺，但约束力取决于后续评估报告与可核查的执行记录。",
-      "summary_zh": "Anthropic 的 Responsible Scaling Officer Sam McCandlish 解释，公司将阻止针对下一代 Opus 模型的预训练研究，并放缓 Claude 在 LLM 研发相关能力上的提升速度。材料仅给出方向性表态，未说明触发阈值、评估方法、生效时间、限制的具体操作范围与外部审计安排。有条件判断：这是把 R&D 自动化明确纳入前沿安全约束的公开承诺，但约束力取决于后续评估报告与可核查的执行记录。",
-      "title": "Expanding our safeguards on AI research",
-      "title_zh": "Anthropic 扩大 AI 研究保障：将阻止下一代 Opus 的预训练研究并放缓 Claude 在 LLM 研发上的提升",
-      "why_it_matters": "受影响的是依赖前沿模型做机器学习研究自动化的团队，以及需要判断供应商安全承诺可信度的采购与合规方。需要跟踪的具体条件是限制的判定标准、是否公开评估结果，以及是否允许第三方复核。"
+      "summary": "NVIDIA 在 Hugging Face 发布博客，围绕 Nemotron 3.5 Transcribe 讨论阿拉伯语语音识别，核心结论是提示词语言的选择会影响识别表现。材料未给出词错误率等具体指标、测试语料来源、音频条件以及不同提示词语言之间的量化差异。有条件判断：阿拉伯语 ASR 调优时值得把提示词语言作为变量纳入实验，但需在自有语料上复测确认幅度。",
+      "summary_zh": "NVIDIA 在 Hugging Face 发布博客，围绕 Nemotron 3.5 Transcribe 讨论阿拉伯语语音识别，核心结论是提示词语言的选择会影响识别表现。材料未给出词错误率等具体指标、测试语料来源、音频条件以及不同提示词语言之间的量化差异。有条件判断：阿拉伯语 ASR 调优时值得把提示词语言作为变量纳入实验，但需在自有语料上复测确认幅度。",
+      "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
+      "title_zh": "NVIDIA Nemotron 3.5 Transcribe 阿拉伯语 ASR 实践：提示词语言会影响识别效果",
+      "why_it_matters": "面向阿拉伯语市场的语音转写团队在调参时应把提示词语言列为可控变量；在缺少量化对比的情况下，不宜直接照搬结论到方言或嘈杂场景。"
     },
     {
-      "category_id": "engineering_architecture",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "488673470",
+          "external_id": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-19T02:06:01Z",
-          "source_id": "paseo_repo",
-          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0"
+          "observed_at": "2026-12-18T06:41:23.330091Z",
+          "published_at": "2026-12-17T17:52:43.629000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2"
         }
       ],
       "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "major_release",
-        "stage_label": "重大版本",
-        "subject_key": "repo.getpaseo-paseo",
-        "subject_label": "getpaseo/paseo"
+        "delta_note": "2026-12-18 报道「Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力」，本期记录「A Blog post by IBM Granite on Hugging Face」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-18",
+          "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+          "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+          "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+          "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
       },
-      "id": "digest-item-2eba645200644ab7d38433d7",
+      "id": "digest-item-7e8094bebeb5d8f86774569f",
       "module": "ecosystem",
       "rank": 5,
       "related": {
         "cohort_id": null,
-        "record_id": "event-754d2a67a3bcf9290b4c7d01",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-9b9921ca2b5b44bc2638e389",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 60.6,
+      "score": 42.05,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 45.0,
+        "safety": 30.0,
+        "utility": 45.0,
+        "value": 38.0
+      },
+      "summary": "IBM 在 Hugging Face 发布博客，介绍 Granite Switch 4.1.2 版本，定位为对前沿模型进行增强的组件。材料只有标题与版本号，未说明 Switch 的具体机制、被增强的模型范围、路由或切换策略，也未给出任何效果指标。有条件判断：若其作用是在多个模型间做调度或能力补足，需先拿到接口与评测数据再评估接入成本。",
+      "summary_zh": "IBM 在 Hugging Face 发布博客，介绍 Granite Switch 4.1.2 版本，定位为对前沿模型进行增强的组件。材料只有标题与版本号，未说明 Switch 的具体机制、被增强的模型范围、路由或切换策略，也未给出任何效果指标。有条件判断：若其作用是在多个模型间做调度或能力补足，需先拿到接口与评测数据再评估接入成本。",
+      "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "title_zh": "IBM Granite Switch 4.1.2：用 Granite Switch 增强前沿模型",
+      "why_it_matters": "已在用 Granite 系列或考虑混合调用多家模型的团队会关心该组件的兼容边界；在机制与版本兼容性明确前，不宜纳入生产链路。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model",
+          "kind": "primary",
+          "observed_at": "2026-12-15T20:23:34.917505Z",
+          "published_at": "2026-12-15T18:00:53.171000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-18 报道「Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力」，本期记录「A Blog post by NVIDIA on Hugging Face」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-18",
+          "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+          "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+          "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+          "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-3d89201e75ab53a06a03f8b9",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-12a6d64a59f5db92b6849de7",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
+      },
+      "score": 41.8,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 50.0,
+        "safety": 30.0,
+        "utility": 42.0,
+        "value": 38.0
+      },
+      "summary": "NVIDIA 在 Hugging Face 发布博客，介绍 Kumo-Labs 的表格语言预测模型，将表格数据的上下文学习（in-context learning）能力引入大模型流程。材料只有标题层面的信息，未给出模型参数规模、训练数据、基准数据集上的精度或与既有表格模型的对比结果。有条件判断：若目标是让 LLM 直接消费结构化表格而少做特征工程，该方向值得跟踪，但当前缺少可核实的性能数据。",
+      "summary_zh": "NVIDIA 在 Hugging Face 发布博客，介绍 Kumo-Labs 的表格语言预测模型，将表格数据的上下文学习（in-context learning）能力引入大模型流程。材料只有标题层面的信息，未给出模型参数规模、训练数据、基准数据集上的精度或与既有表格模型的对比结果。有条件判断：若目标是让 LLM 直接消费结构化表格而少做特征工程，该方向值得跟踪，但当前缺少可核实的性能数据。",
+      "title": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs",
+      "title_zh": "NVIDIA Kumo-Labs 表格语言预测模型：把表格上下文学习引入 LLM",
+      "why_it_matters": "做结构化数据预测与表格问答的团队会关心是否能省去为每张表单独训练模型；采用前需确认模型对列类型、缺失值和样本量的鲁棒性证据。"
+    },
+    {
+      "category_id": "frontier_models",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/ibm-research/rad-tfm",
+          "kind": "primary",
+          "observed_at": "2026-12-15T20:23:34.917505Z",
+          "published_at": "2026-12-15T15:13:08.185000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/ibm-research/rad-tfm"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-18 报道「Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力」，本期记录「A Blog post by IBM Research on Hugging Face」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-18",
+          "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+          "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+          "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+          "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+          "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          },
+          {
+            "date": "2026-12-15",
+            "evidence_url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
+            "item_id": "digest-item-fac5f96d43f7e16c606e33b8",
+            "snapshot_id": "pulse-7796e3e8afdf6e51f198dba3",
+            "summary": "NVIDIA 在 Hugging Face 发布博客，主题为 Nemotron 系列模型所使用的开放数据。材料仅提供标题与来源，未说明数据集名称、规模、许可条款、清洗与过滤流程，也未给出任何评测分数或与基线模型的对比。有条件判断：若博客确实公开训练数据清单与授权条件，对训练可复现性与合规审计有实际价值，但当前只能作为线索，需核对原文确认开放范围。",
+            "title": "NVIDIA 在 Hugging Face 博客介绍 Nemotron 模型背后的开放数据"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://huggingface.co/blog/ssh-post-quantum",
+            "item_id": "digest-item-7340d410af7bcd664b49539c",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Hugging Face 博客宣布在 Hub 上支持后量子 SSH，即在使用 SSH 访问仓库时引入抗量子计算攻击的密钥交换或签名机制。材料未说明采用的具体算法组合（如基于格的密钥交换或混合模式）、兼容的客户端版本要求、是否为强制或可选、对现有部署密钥与 CI 流水线的影响。有条件判断：属于面向长期保密性的协议层升级，实际迁移前需确认客户端与自动化脚本是否支",
+            "title": "Hugging Face Hub 支持后量子 SSH"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-b00c4281467451ab8757be5d",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-2ce91b3a3cd3b80e4696a554",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
+      },
+      "score": 40.5,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 45.0,
+        "safety": 30.0,
+        "utility": 40.0,
+        "value": 35.0
+      },
+      "summary": "IBM Research 在 Hugging Face 发布博客，讨论如何构建稳健且可做领域自适应的表格基础模型。材料只有标题层面的信息，未给出模型规模、预训练语料、下游任务集合或与既有表格模型的对比结果。有条件判断：该方向关注跨表泛化与领域迁移，但在拿到基准数据前无法评估其实用性。",
+      "summary_zh": "IBM Research 在 Hugging Face 发布博客，讨论如何构建稳健且可做领域自适应的表格基础模型。材料只有标题层面的信息，未给出模型规模、预训练语料、下游任务集合或与既有表格模型的对比结果。有条件判断：该方向关注跨表泛化与领域迁移，但在拿到基准数据前无法评估其实用性。",
+      "title": "Building Robust and Domain-Adapted Tabular Foundation Models",
+      "title_zh": "IBM Research 博客：构建稳健且领域自适应的表格基础模型",
+      "why_it_matters": "面向金融、医疗等表格数据密集场景的团队会关注基础模型能否减少逐表训练；采用前需确认领域自适应所需的标注量与稳健性验证方式。"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "evidence": [
+        {
+          "external_id": "487135826",
+          "kind": "primary",
+          "observed_at": "2026-12-20T06:28:33.131933Z",
+          "published_at": "2026-12-17T22:51:58Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较 0.178.0 将新会话默认模型改为 GPT-6.3 Astra，0.179.0 可核实的实质变化仅为新增隐藏双侧边栏的键盘快捷键，未提及模型或权限调整。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-16",
+          "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+          "item_id": "digest-item-f8abc188241e96812fefd5ee",
+          "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+          "summary": "Codex CLI 0.178.0 将未显式配置模型时的新会话默认模型改为 GPT-6.3 Astra，适用于符合条件的个人消费者与商业账户；用户可通过 Try in this thread 在当前线程试用其他模型而不改动已保存的默认值。材料未说明符合条件账户的判定方式、回退模型与企业级策略覆盖规则；有条件判断是这降低了默认模型迁移的操作成本，但账户资格与组",
+          "title": "Codex CLI 0.178.0：新会话默认使用 GPT-6.3 Astra，支持线程内试用而不改默认"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+            "item_id": "digest-item-f8abc188241e96812fefd5ee",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Codex CLI 0.178.0 将未显式配置模型时的新会话默认模型改为 GPT-6.3 Astra，适用于符合条件的个人消费者与商业账户；用户可通过 Try in this thread 在当前线程试用其他模型而不改动已保存的默认值。材料未说明符合条件账户的判定方式、回退模型与企业级策略覆盖规则；有条件判断是这降低了默认模型迁移的操作成本，但账户资格与组",
+            "title": "Codex CLI 0.178.0：新会话默认使用 GPT-6.3 Astra，支持线程内试用而不改默认"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+            "item_id": "digest-item-ff6e3e3a5f971cd13d2ec3bd",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云",
+            "title": "Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+            "item_id": "digest-item-c3cbb8c88997ae34b781ee61",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "Codex CLI 0.174.0 增加云端聊天入口：可用 codex --cloud 新建 Cloud chat，或用 codex resume --cloud 重新打开；新建聊天时用 --env 选择环境，终端还会按项目记住所选环境。材料未说明云端数据保留、权限边界或环境切换的审计方式；开发者若处理私有代码，应先确认项目级环境记忆与云端会话的访问控制。",
+            "title": "Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.openai-codex",
+        "subject_label": "OpenAI Codex"
+      },
+      "id": "digest-item-5f8f46d6246a3d4792b3dc04",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-bd4095c05b69b9c1d67469f6",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
+      },
+      "score": 37.35,
       "scores": {
         "authority": 55.0,
-        "novelty": 62.0,
-        "safety": 50.0,
-        "utility": 70.0,
-        "value": 60.0
+        "novelty": 22.0,
+        "safety": 30.0,
+        "utility": 45.0,
+        "value": 40.0
       },
-      "summary": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境前需验证归档恢复的可复现性与多用户权限边界。",
-      "summary_zh": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境前需验证归档恢复的可复现性与多用户权限边界。",
-      "title": "Paseo v0.22.0",
-      "title_zh": "Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复",
-      "why_it_matters": "受影响的是需要临时试验又不愿污染仓库的开发者与 Agent 运维者，决策点在于是否把无仓库任务纳入既有工作区调度。应先确认归档工作区的数据保留策略、恢复一致性以及团队共享时的可见性控制。"
+      "summary": "Codex CLI 发布 0.179.0，新增 Ctrl+X 后按 o 隐藏双侧边栏、聚焦对话内容的快捷键，并说明草稿不会因此丢失。材料只描述该交互变化，未涉及模型、权限、默认配置或性能方面的调整。有条件判断：这是面向交互体验的小幅改进，对脚本化或非交互使用无影响。",
+      "summary_zh": "Codex CLI 发布 0.179.0，新增 Ctrl+X 后按 o 隐藏双侧边栏、聚焦对话内容的快捷键，并说明草稿不会因此丢失。材料只描述该交互变化，未涉及模型、权限、默认配置或性能方面的调整。有条件判断：这是面向交互体验的小幅改进，对脚本化或非交互使用无影响。",
+      "title": "0.179.0",
+      "title_zh": "Codex CLI 0.179.0：新增 Ctrl+X o 隐藏双侧边栏快捷键",
+      "why_it_matters": "长时间在终端内使用 Codex CLI 的开发者会直接受益于更专注的对话视图；升级前仍应确认该版本是否附带其他未说明的行为变化。"
     },
     {
       "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "https://www.anthropic.com/research/working-papers/2026-05",
+          "external_id": "https://openai.com/index/enterprise-ai-in-2027",
           "kind": "primary",
-          "observed_at": "2026-12-19T06:21:18.694051Z",
-          "published_at": "2026-12-16T00:00:00Z",
-          "source_id": "anthropic_sitemap",
-          "source_url": "https://www.anthropic.com/research/working-papers/2026-05"
+          "observed_at": "2026-12-15T20:23:34.917505Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/enterprise-ai-in-2027"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-12 报道「Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体」，本期记录「A study of 207,000 Claude research sessions and a survey of 528 scientists shows how AI use varies…」。",
-        "history_count": 2,
+        "delta_note": "2026-12-19 报道「OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%」，本期记录「Enterprise AI use more than doubled in 2026, and agents spread across industries. See how…」。",
+        "history_count": 8,
         "previous": {
-          "date": "2026-12-12",
-          "evidence_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
-          "item_id": "digest-item-bc6bf9a59bae6e06ef56921f",
-          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-          "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现",
-          "title": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体"
+          "date": "2026-12-19",
+          "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+          "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+          "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
         },
         "recent_milestones": [
           {
+            "date": "2026-12-19",
+            "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+            "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+            "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://openai.com/index/meet-skydive",
+            "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
+            "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+            "item_id": "digest-item-a4ee903e04257f40edb8e93b",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对",
+            "title": "OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算"
+          },
+          {
             "date": "2026-12-12",
-            "evidence_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
-            "item_id": "digest-item-bc6bf9a59bae6e06ef56921f",
+            "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+            "item_id": "digest-item-2e72fddf370f24de59982195",
             "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现",
-            "title": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体"
+            "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+            "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
           }
         ],
         "stage": "capability_update",
         "stage_label": "能力演进",
-        "subject_key": "product.claude",
-        "subject_label": "Claude"
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
       },
-      "id": "digest-item-e8699c81e79b5ce52c3f1b48",
+      "id": "digest-item-bcf51218459b60dbe139064d",
       "module": "ecosystem",
-      "rank": 6,
+      "rank": 9,
       "related": {
         "cohort_id": null,
-        "record_id": "event-94a02d7c59257b8d0c343c27",
-        "snapshot_id": "pulse-b419b31adb44514109c1e56d"
+        "record_id": "event-009e31a4688583c5bdce7643",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
       },
-      "score": 58.25,
+      "score": 35.65,
       "scores": {
-        "authority": 60.0,
-        "novelty": 54.0,
-        "safety": 55.0,
-        "utility": 64.0,
-        "value": 58.0
+        "authority": 40.0,
+        "novelty": 28.0,
+        "safety": 30.0,
+        "utility": 45.0,
+        "value": 35.0
       },
-      "summary": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
-      "summary_zh": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
-      "title": "AI for Scientific Discovery: How Researchers Use Claude",
-      "title_zh": "Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家",
-      "why_it_matters": "对科研机构的工具采购、领域支持优先级与培训设计有参考价值，也提示哪些任务类型已被高频使用。使用前需核对抽样偏差、自报告数据的可靠性，以及「加速发现」是否有独立复现证据。"
+      "summary": "OpenAI 发文称 2026 年企业 AI 使用量增长超过一倍，智能体在多个行业扩散，并给出前沿企业用法与 2027 年智能体化企业的准备建议。材料未说明统计口径、样本企业范围、“使用量”的计量单位以及与前一年的比较基线，也未提供第三方复核数据。有条件判断：该结论适合作为趋势参考，不宜直接用于容量规划或采购决策。",
+      "summary_zh": "OpenAI 发文称 2026 年企业 AI 使用量增长超过一倍，智能体在多个行业扩散，并给出前沿企业用法与 2027 年智能体化企业的准备建议。材料未说明统计口径、样本企业范围、“使用量”的计量单位以及与前一年的比较基线，也未提供第三方复核数据。有条件判断：该结论适合作为趋势参考，不宜直接用于容量规划或采购决策。",
+      "title": "AI use is accelerating. So is the gap between companies.",
+      "title_zh": "OpenAI 报告：2026 年企业 AI 使用量增长逾一倍，企业间差距同步扩大",
+      "why_it_matters": "企业技术负责人与采购方会据此判断智能体投入节奏；使用前需确认统计样本与指标定义，避免把平台方口径的增长数字当作自身行业的真实采用率。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/norad-tracks-santa-2026",
+          "kind": "primary",
+          "observed_at": "2026-12-15T20:23:34.917505Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/norad-tracks-santa-2026"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-19 报道「OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%」，本期记录「Explore three holiday activities from OpenAI and NORAD in the Holiday Workshop. Dress up an…」。",
+        "history_count": 8,
+        "previous": {
+          "date": "2026-12-19",
+          "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+          "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+          "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+            "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+            "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://openai.com/index/meet-skydive",
+            "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
+            "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+            "item_id": "digest-item-a4ee903e04257f40edb8e93b",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对",
+            "title": "OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+            "item_id": "digest-item-2e72fddf370f24de59982195",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "OpenAI 与 Ligo Biosciences 构建 CryoAnalysisBench，用 100 项冷冻电镜任务测试 AI；材料称 GPT-6.2 Astra 在部分较简单的分子结构任务上达到专家结果。未给出任务难度分布、评分标准、专家人数、模型配置与可复现流程，条目未审计；有条件判断：可作为冷冻电镜结构分析的评测线索，但不能据此推断复杂结构或整体成",
+            "title": "OpenAI 与 Ligo Biosciences 发布 CryoAnalysisBench：100 项冷冻电镜任务评测"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://openai.com/index/vulnerability-response-with-ai",
+            "item_id": "digest-item-1ca0d1b74bc296ccd82fab12",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "OpenAI 发布说明性文章，介绍其用 Codex 协调漏洞响应、跨软件产品评估风险，并在补丁可用前测试防御。材料只有摘要式描述，未给出响应时长、覆盖产品数量、所用模型配置或可复现流程，也没有任何量化效果数据。因此该条目只能作为安全运营流程的参考思路，不能作为 Codex 在漏洞响应上能力或效率的证据。",
+            "title": "OpenAI 介绍用 Codex 协调关键漏洞响应：跨产品评估风险并在补丁可用前测试防御"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-e1e3d17855a552663eb6cc46",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-77c741a1d1dc0201cfab88ea",
+        "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6"
+      },
+      "score": 19.75,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 10.0,
+        "safety": 20.0,
+        "utility": 15.0,
+        "value": 10.0
+      },
+      "summary": "OpenAI 与 NORAD 合作，在 Holiday Workshop 中上线三项节日活动：装扮精灵、设计玩具以及改写经典节日故事，作为 NORAD Tracks Santa 项目的一部分。材料未涉及模型能力、性能指标或技术机制，属于面向公众的消费级体验更新。有条件判断：对开发者与企业的技术选型无直接参考价值。",
+      "summary_zh": "OpenAI 与 NORAD 合作，在 Holiday Workshop 中上线三项节日活动：装扮精灵、设计玩具以及改写经典节日故事，作为 NORAD Tracks Santa 项目的一部分。材料未涉及模型能力、性能指标或技术机制，属于面向公众的消费级体验更新。有条件判断：对开发者与企业的技术选型无直接参考价值。",
+      "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”",
+      "title_zh": "OpenAI 与 NORAD 在假日工作坊上线三项节日互动活动",
+      "why_it_matters": "该条主要影响面向公众的品牌与教育类体验设计，对模型能力评估、成本或合规决策没有可提取的信息。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-19",
-  "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+  "snapshot_date": "2026-12-20",
+  "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

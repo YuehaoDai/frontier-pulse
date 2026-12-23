@@ -1,870 +1,439 @@
 {
-  "alerts": [
-    {
-      "baseline": "Artificial Analysis Coding Agents · 2.1 · 前次观测 2026-12-21T07:55:37.451671Z",
-      "digest_item_id": "digest-item-1a0520aaca81d941cdc0ddd6",
-      "evidence": [
-        {
-          "external_id": "6f91d25e5a8e759b2db3d0ec09f1a915",
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        },
-        {
-          "external_id": "8c895278ebc286c44186261ca2b8ec96",
-          "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        }
-      ],
-      "id": "alert-e2d185aeab577558d34af55f",
-      "kind": "value_breakthrough",
-      "summary": "Artificial Analysis Coding Agents 同口径得分 49.9572 → 51.2576，任务成本 USD 1.05433 → 0.498838。",
-      "title": "SubQ Savant 1.5 × Claude Code (max) · 性价比突破"
-    },
-    {
-      "baseline": "Cognition FrontierCode · 2.0 · 前次观测 2026-12-21T07:55:37.451671Z",
-      "digest_item_id": "digest-item-44cc239c38b8e867e8352239",
-      "evidence": [
-        {
-          "external_id": null,
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "cognition_frontiercode",
-          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
-        }
-      ],
-      "id": "alert-352876766ca1154022b97630",
-      "kind": "new_leader",
-      "summary": "Cognition FrontierCode 同口径榜首由 Claude Fable 5.2 × Claude Code (xhigh) 变为 Claude Opus 5.6 × Claude Code (xhigh)（57.6）。",
-      "title": "Claude Opus 5.6 × Claude Code (xhigh) · 新榜首"
-    }
-  ],
-  "analysis_mode": "rules_only",
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
   "daily_limit": 10,
   "decision_stats": {
     "evaluated": 0,
-    "fallback": 15,
+    "fallback": 13,
     "injection_blocked": 0,
     "irrelevant": 0,
-    "stage2_candidates": 0,
-    "stage2_evaluated": 0
+    "stage2_candidates": 5,
+    "stage2_evaluated": 5
   },
-  "digest_id": "digest-43aa78a2c1d7171b36ddb5b9",
+  "digest_id": "digest-4896f878a90281877917d80b",
   "domain": "ai",
-  "generated_at": "2026-12-22T07:36:16.741446Z",
+  "executive_summary": "当日最实质的推进集中在 Agent 运行时控制面：Pydantic AI v2.84.0 把不可用工具从「报错给模型」推进到「记录、广播并拒绝对其调用」，Codex CLI 0.180.0 则把推理强度、冗长度与推理摘要暴露为命令行参数，二者都提升了长流程 Agent 的可控性与可复现性。另有 Anthropic OSS Scanner、OpenAI 金融服务版 ChatGPT 与 DeepMind Agent 安全监督代理三项能力公告，但材料均未给出可核验的量化指标或审计依据，证据边界需明确标注。",
+  "generated_at": "2026-12-23T07:18:44.814839Z",
   "items": [
     {
+      "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "6f91d25e5a8e759b2db3d0ec09f1a915",
+          "external_id": "493744940",
           "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        },
-        {
-          "external_id": "8c895278ebc286c44186261ca2b8ec96",
-          "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+          "observed_at": "2026-12-23T07:18:44.814839Z",
+          "published_at": "2026-12-22T23:46:34Z",
+          "source_id": "pydantic_ai_repo",
+          "source_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-21 报道「Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749…」，本期记录「Artificial Analysis Coding Agents 同口径得分 49.9572 → 51.2576，任务成本 USD 1.05433 → 0.498838」。",
-        "history_count": 8,
+        "delta_note": "相较 v2.81.0 仅把工具异常回传给模型，本次可核实的推进是把工具离场记录为结构化增量、广播给所有模型并强制执行拒绝调用，且在压缩后维持撤回。",
+        "history_count": 6,
         "previous": {
-          "date": "2026-12-21",
-          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-          "item_id": "digest-item-4f4ce037a588e5cd28079725",
-          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-          "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-          "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
+          "date": "2026-12-13",
+          "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.81.0",
+          "item_id": "digest-item-eef02bf9d7a85a8f7afd89c6",
+          "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+          "summary": "Pydantic AI v2.81.0 在 Pax 的 stock agent 中引入 ReportToolErrors，用于把工具异常报告给模型，并让 harness 的 ReportToolErrors 透传 WorkspaceUnavailableError。材料未说明异常内容是否会暴露敏感信息、重试策略或对成功率和延迟的影响；实用判断是错误可见性提升",
+          "title": "Pydantic AI v2.81.0：新增 ReportToolErrors，将工具异常回传给模型"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-21",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-4f4ce037a588e5cd28079725",
-            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-            "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-            "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
-          },
-          {
-            "date": "2026-12-16",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-b0a40352ef86fa12f869a7e4",
-            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，DeepSeek V4.1 Flash 1214 搭配 DeepSeek Harness (max) 的得分由 47.4552 升至 48.9892，单任务成本由 USD 0.763844 降至 USD 0.434193，按所给两值计算约降 43%。材料未给出任务集版本、取样",
-            "title": "DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.9892，单任务成本 USD 0.763844→0.434193"
-          },
-          {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-1209b8c9e94dce91efd57431",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 4",
-            "title": "GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841"
+            "date": "2026-12-13",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.81.0",
+            "item_id": "digest-item-eef02bf9d7a85a8f7afd89c6",
+            "snapshot_id": "pulse-e1e4ab4d9d936a9f1944618b",
+            "summary": "Pydantic AI v2.81.0 在 Pax 的 stock agent 中引入 ReportToolErrors，用于把工具异常报告给模型，并让 harness 的 ReportToolErrors 透传 WorkspaceUnavailableError。材料未说明异常内容是否会暴露敏感信息、重试策略或对成功率和延迟的影响；实用判断是错误可见性提升",
+            "title": "Pydantic AI v2.81.0：新增 ReportToolErrors，将工具异常回传给模型"
           },
           {
             "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v1.107.12",
+            "item_id": "digest-item-520e9f59037c667515e393ad",
             "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
-            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+            "summary": "GHSA-hhg5-78fg-8wp7（CVE-2026-148247，medium）披露：客户端提交的文件 URL 若能指向模型供应商存储中的文件（如 Gemini Files API 或 Cloud Storage URL），会绕过 sanitize_messages 与 UI 适配器，使供应商以应用凭据读取该文件。受影响范围为 pydantic-ai",
+            "title": "Pydantic AI v1.107.12 / v2.80.0：修复 CVE-2026-148247，客户端文件 URL 可借应用凭据读取供应商存储文件"
           },
           {
-            "date": "2026-12-08",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
-            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+            "date": "2026-12-06",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.79.0",
+            "item_id": "digest-item-a78b3badc3256acd09cb1f81",
+            "snapshot_id": "pulse-a46585a9bee81e5e829c129e",
+            "summary": "Pydantic AI v2.79.0 新增 FileSystem(max_media_bytes=) 参数，用于设置 read_file 以文件本身返回的图片、PDF 或视频的最大字节数。材料未给出默认值、超限后的行为、错误类型和兼容性影响；处理多模态文件的 Agent 可用它控制上下文与内存，但需先验证超限时是报错还是截断。",
+            "title": "Pydantic AI v2.79.0：新增 FileSystem(max_media_bytes=) 限制 read_file 返回媒体大小"
+          },
+          {
+            "date": "2026-12-04",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.78.0",
+            "item_id": "digest-item-42f336687ad9cec804c45e27",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "Pydantic AI v2.78.0 允许在 for_run 之前附加由 capability 函数提供的 workspace，使 for_run 内可通过 ctx.workspace 访问该上下文。变化点在于运行前的上下文装配顺序，属于对 Agent 运行时依赖注入的细化。材料未说明该 workspace 的生命周期、并发隔离方式与失败回退行为，也未给出",
+            "title": "Pydantic AI v2.78.0：for_run 前可注入 workspace 并通过 ctx.workspace 读取"
+          },
+          {
+            "date": "2026-12-02",
+            "evidence_url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.77.0",
+            "item_id": "digest-item-d52bf4434817b3e6255aa53c",
+            "snapshot_id": "pulse-0914c1a71b11529f2d627c86",
+            "summary": "Pydantic AI v2.77.0 为 ConversationStore 增加了 SQLite、Postgres 和 MongoDB 三种后端，同时把原 Pax session store 更名为 SqliteSessionStore。前者是会话持久化能力的扩展，后者属于命名调整，升级时需同步修改导入路径与配置项。材料未给出各后端的吞吐、延迟或迁移兼容",
+            "title": "Pydantic AI v2.77.0：ConversationStore 新增 SQLite、Postgres 与 MongoDB 后端"
           }
         ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_coding_agents",
-        "subject_label": "Artificial Analysis Coding Agents"
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.pydantic-pydantic-ai",
+        "subject_label": "pydantic/pydantic-ai"
       },
-      "id": "digest-item-1a0520aaca81d941cdc0ddd6",
-      "module": "benchmarks",
+      "id": "digest-item-6b7929df7764d79dd906d05b",
+      "module": "ecosystem",
       "rank": 1,
       "related": {
-        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
-        "record_id": "subject-ac2adb215e67e007fb361d55",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
+        "cohort_id": null,
+        "record_id": "event-a57aa5efe9c470c58cca7953",
+        "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed"
       },
-      "score": 82.4,
+      "score": 64.7,
       "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
+        "authority": 70.0,
+        "novelty": 62.0,
+        "safety": 62.0,
+        "utility": 68.0,
+        "value": 58.0
       },
-      "summary": "基准评测。Artificial Analysis Coding Agents 同口径得分 49.9572 → 51.2576，任务成本 USD 1.05433 → 0.498838。",
-      "title": "SubQ Savant 1.5 × Claude Code (max) · 性价比突破"
+      "summary": "Pydantic AI 发布 v2.84.0，新增对「一次运行中离场工具」的记录机制：被移除的工具写入 ToolAvailabilityDeltaPart.tools_removed，该信息会告知每个模型，运行时对它们的调用会被拒绝，并且某个能力被卸载后即使经过上下文压缩（compaction），其工具仍保持撤回状态。材料未给出拒调用带来的失败率、延迟或 token 开销变化，也未说明广播内容是否包含工具的敏感元数据。有条件判断：对依赖动态工具集的长会话 Agent，这弥补了压缩后工具「复活」的一致性缺口，但需在自家工具卸载路径上验证拒绝行为是否符合预期。",
+      "summary_zh": "Pydantic AI 发布 v2.84.0，新增对「一次运行中离场工具」的记录机制：被移除的工具写入 ToolAvailabilityDeltaPart.tools_removed，该信息会告知每个模型，运行时对它们的调用会被拒绝，并且某个能力被卸载后即使经过上下文压缩（compaction），其工具仍保持撤回状态。材料未给出拒调用带来的失败率、延迟或 token 开销变化，也未说明广播内容是否包含工具的敏感元数据。有条件判断：对依赖动态工具集的长会话 Agent，这弥补了压缩后工具「复活」的一致性缺口，但需在自家工具卸载路径上验证拒绝行为是否符合预期。",
+      "title": "v2.84.0 (2026-12-22)",
+      "title_zh": "Pydantic AI v2.84.0：记录被移除工具、向所有模型广播并拒绝调用，压缩后仍保持撤回",
+      "why_it_matters": "受影响的是构建长时运行、动态装载/卸载工具集的 Agent 开发者，以及负责工具权限审计的人。它把「工具不可用」从一次性异常升级为可观测的状态增量，便于排障与合规追溯；但拒绝调用的触发条件、压缩边界行为与元数据暴露面仍需自测验证。"
     },
     {
+      "category_id": "coding_agents",
       "evidence": [
         {
-          "external_id": "96588ad2db5805efa3a5d87f331bedd8",
+          "external_id": "493867928",
           "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        },
-        {
-          "external_id": "f547ba043e9627fd184c2e7e5fb35998",
-          "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+          "observed_at": "2026-12-23T07:18:44.814839Z",
+          "published_at": "2026-12-23T01:47:07Z",
+          "source_id": "codex_repo",
+          "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-21 报道「Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749…」，本期记录「Artificial Analysis Coding Agents 同口径得分 58.6396 → 58.7145，任务成本 USD 6.86033 → 2.06466」。",
-        "history_count": 8,
+        "delta_note": "相较 0.179.0 仅新增侧边栏隐藏快捷键的交互改动，本次可核实的推进是把推理强度、冗长度与推理摘要作为命令行参数暴露给非交互式运行。",
+        "history_count": 5,
         "previous": {
-          "date": "2026-12-21",
-          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-          "item_id": "digest-item-4f4ce037a588e5cd28079725",
-          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-          "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-          "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
+          "date": "2026-12-20",
+          "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
+          "item_id": "digest-item-5f8f46d6246a3d4792b3dc04",
+          "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
+          "summary": "Codex CLI 发布 0.179.0，新增 Ctrl+X 后按 o 隐藏双侧边栏、聚焦对话内容的快捷键，并说明草稿不会因此丢失。材料只描述该交互变化，未涉及模型、权限、默认配置或性能方面的调整。有条件判断：这是面向交互体验的小幅改进，对脚本化或非交互使用无影响。",
+          "title": "Codex CLI 0.179.0：新增 Ctrl+X o 隐藏双侧边栏快捷键"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-21",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-4f4ce037a588e5cd28079725",
-            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-            "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-            "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
+            "date": "2026-12-20",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
+            "item_id": "digest-item-5f8f46d6246a3d4792b3dc04",
+            "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
+            "summary": "Codex CLI 发布 0.179.0，新增 Ctrl+X 后按 o 隐藏双侧边栏、聚焦对话内容的快捷键，并说明草稿不会因此丢失。材料只描述该交互变化，未涉及模型、权限、默认配置或性能方面的调整。有条件判断：这是面向交互体验的小幅改进，对脚本化或非交互使用无影响。",
+            "title": "Codex CLI 0.179.0：新增 Ctrl+X o 隐藏双侧边栏快捷键"
           },
           {
             "date": "2026-12-16",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-b0a40352ef86fa12f869a7e4",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.178.0",
+            "item_id": "digest-item-f8abc188241e96812fefd5ee",
             "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，DeepSeek V4.1 Flash 1214 搭配 DeepSeek Harness (max) 的得分由 47.4552 升至 48.9892，单任务成本由 USD 0.763844 降至 USD 0.434193，按所给两值计算约降 43%。材料未给出任务集版本、取样",
-            "title": "DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.9892，单任务成本 USD 0.763844→0.434193"
-          },
-          {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-1209b8c9e94dce91efd57431",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 4",
-            "title": "GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841"
+            "summary": "Codex CLI 0.178.0 将未显式配置模型时的新会话默认模型改为 GPT-6.3 Astra，适用于符合条件的个人消费者与商业账户；用户可通过 Try in this thread 在当前线程试用其他模型而不改动已保存的默认值。材料未说明符合条件账户的判定方式、回退模型与企业级策略覆盖规则；有条件判断是这降低了默认模型迁移的操作成本，但账户资格与组",
+            "title": "Codex CLI 0.178.0：新会话默认使用 GPT-6.3 Astra，支持线程内试用而不改默认"
           },
           {
             "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+            "item_id": "digest-item-ff6e3e3a5f971cd13d2ec3bd",
             "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
-            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
+            "summary": "Codex CLI 0.175.0 增加 codex exec --cloud，可从脚本运行 Cloud 任务、恢复已有 Cloud 线程，并把结果以 JSON 流式返回。相较上一里程碑的交互式 codex --cloud 与 codex resume --cloud 入口，本次把云端会话接入了无头执行路径，可用于流水线集成。材料未说明鉴权方式、并发限制、云",
+            "title": "Codex CLI 0.175.0：codex exec --cloud 支持脚本发起云端任务并流式输出 JSON"
           },
           {
-            "date": "2026-12-08",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
-            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
+            "date": "2026-12-05",
+            "evidence_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+            "item_id": "digest-item-c3cbb8c88997ae34b781ee61",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "Codex CLI 0.174.0 增加云端聊天入口：可用 codex --cloud 新建 Cloud chat，或用 codex resume --cloud 重新打开；新建聊天时用 --env 选择环境，终端还会按项目记住所选环境。材料未说明云端数据保留、权限边界或环境切换的审计方式；开发者若处理私有代码，应先确认项目级环境记忆与云端会话的访问控制。",
+            "title": "Codex CLI 0.174.0：支持 codex --cloud 新建与恢复云端聊天，并按项目记住环境"
           }
         ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_coding_agents",
-        "subject_label": "Artificial Analysis Coding Agents"
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.openai-codex",
+        "subject_label": "OpenAI Codex"
       },
-      "id": "digest-item-31b80f5eca6022d4f9b5baa8",
-      "module": "benchmarks",
+      "id": "digest-item-d1583ab313e0fa8be99ff2b3",
+      "module": "ecosystem",
       "rank": 2,
       "related": {
-        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
-        "record_id": "subject-98718516eb6dfb3676aa7781",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
+        "cohort_id": null,
+        "record_id": "event-cf5b3879eb8d1bd6d0ecd75d",
+        "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed"
       },
-      "score": 82.4,
+      "score": 61.45,
       "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
+        "authority": 70.0,
+        "novelty": 50.0,
+        "safety": 55.0,
+        "utility": 72.0,
+        "value": 62.0
       },
-      "summary": "基准评测。Artificial Analysis Coding Agents 同口径得分 58.6396 → 58.7145，任务成本 USD 6.86033 → 2.06466。",
-      "title": "Claude Opus 5.6 × Claude Code (high, default-fallback) · 性价比突破"
+      "summary": "Codex CLI 发布 0.180.0，在 codex exec 与 codex review 中可用 --effort 设定推理强度；本地运行还支持 --verbosity 与 --reasoning-summary 两个参数。材料未给出不同 effort 档位对应的延迟、token 消耗或任务成功率数据，也未说明各档位的默认值与模型支持范围。有条件判断：这是把推理预算控制前移到脚本与 CI 流程的实用改动，便于按任务难度分层调用，但档位选择的成本—效果曲线仍需自行测量。",
+      "summary_zh": "Codex CLI 发布 0.180.0，在 codex exec 与 codex review 中可用 --effort 设定推理强度；本地运行还支持 --verbosity 与 --reasoning-summary 两个参数。材料未给出不同 effort 档位对应的延迟、token 消耗或任务成功率数据，也未说明各档位的默认值与模型支持范围。有条件判断：这是把推理预算控制前移到脚本与 CI 流程的实用改动，便于按任务难度分层调用，但档位选择的成本—效果曲线仍需自行测量。",
+      "title": "0.180.0",
+      "title_zh": "Codex CLI 0.180.0：codex exec 与 codex review 支持 --effort，本地运行新增 --verbosity 与 --reasoning-summary",
+      "why_it_matters": "受影响的是把 Codex 写入自动化脚本、CI 与评审流水线的团队，他们需要在无人值守场景下权衡成本、延迟与结果质量。采用前应确认所用模型是否支持各档位、默认 effort 是否变化，以及推理摘要是否会被写入日志而带来信息暴露。"
     },
     {
+      "category_id": "safety_alignment",
       "evidence": [
         {
-          "external_id": null,
+          "external_id": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
           "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "cognition_frontiercode",
-          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
+          "observed_at": "2026-12-23T07:18:44.814839Z",
+          "published_at": "2026-12-21T14:00:00Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents"
         }
       ],
       "evolution": {
-        "delta_note": "2026-11-29 报道「Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得…」，本期记录「Cognition FrontierCode 同口径得分 50.18 → 56.21，任务成本 USD 17.734 → 1.277」。",
+        "delta_note": "2026-12-12 报道「DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解」，本期记录「Google DeepMind shares an early assessment of its built-in security oversight agent—combining AI…」。",
         "history_count": 3,
         "previous": {
-          "date": "2026-11-29",
-          "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-          "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-          "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-          "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
+          "date": "2026-12-12",
+          "evidence_url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion",
+          "item_id": "digest-item-51d0afa41bb90752e09854c1",
+          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+          "summary": "DeepMind 公布 CANOS-PST 和 CANOS-Switch 两个物理约束机器学习模型，称可帮助电网运营方在毫秒级缓解电网拥塞。材料未给出电网规模、基准对比、毫秒级延迟的测量环境、约束满足率或部署条件，条目未审计；有条件判断：该方向适合作为电网实时调度辅助的研究线索，但不能据此认定可直接用于生产控制。",
+          "title": "DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解"
         },
         "recent_milestones": [
           {
-            "date": "2026-11-29",
-            "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-            "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
+            "date": "2026-12-12",
+            "evidence_url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion",
+            "item_id": "digest-item-51d0afa41bb90752e09854c1",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "DeepMind 公布 CANOS-PST 和 CANOS-Switch 两个物理约束机器学习模型，称可帮助电网运营方在毫秒级缓解电网拥塞。材料未给出电网规模、基准对比、毫秒级延迟的测量环境、约束满足率或部署条件，条目未审计；有条件判断：该方向适合作为电网实时调度辅助的研究线索，但不能据此认定可直接用于生产控制。",
+            "title": "DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解"
           },
           {
-            "date": "2026-11-28",
-            "evidence_url": "https://cognition.com/frontiercode",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
-            "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
+            "date": "2026-12-10",
+            "evidence_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell",
+            "item_id": "digest-item-111a3558fa1b8546bec2f081",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "DeepMind 公布 AlphaFold Kinome，这是建立在 AlphaFold 3 之上的分子生物学模型，用于预测激酶如何开启和关闭蛋白，从而绘制细胞信号传导图谱。该发布把 AlphaFold 系列从结构预测扩展到激酶活性状态的判别问题，材料未给出预测精度、验证集规模、覆盖的激酶数量或与实验数据的对照结果。有条件判断：若模型能可靠区分激酶的活化与失",
+            "title": "DeepMind 发布 AlphaFold Kinome：基于 AlphaFold 3 预测激酶开关状态以绘制细胞信号通路"
           }
         ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.cognition_frontiercode",
-        "subject_label": "Cognition FrontierCode"
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.google_deepmind_sitemap",
+        "subject_label": "deepmind.google"
       },
-      "id": "digest-item-3d5b964bdfd962992334e79d",
-      "module": "benchmarks",
+      "id": "digest-item-db355b10ec9bafed79325618",
+      "module": "ecosystem",
       "rank": 3,
       "related": {
-        "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
-        "record_id": "subject-749a9a4148e013d58ad4c9f8",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
+        "cohort_id": null,
+        "record_id": "event-42e87f2f3930463cbeff0f52",
+        "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed"
       },
-      "score": 82.4,
+      "score": 58.0,
       "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
+        "authority": 55.0,
+        "novelty": 65.0,
+        "safety": 60.0,
+        "utility": 54.0,
+        "value": 50.0
       },
-      "summary": "基准评测。Cognition FrontierCode 同口径得分 50.18 → 56.21，任务成本 USD 17.734 → 1.277。",
-      "title": "Claude Opus 5.6 × Claude Code (low) · 性价比突破"
+      "summary": "Google DeepMind 分享其内置安全监督代理的早期评估，该代理将 AI 推理、基于代码的规则与 Google 安全工具三者结合，用于监督自主 AI Agent 的运行。材料未给出拦截率、误报与漏报水平、被测 Agent 的任务范围、监督带来的延迟开销，也未说明规则由谁维护与如何更新。有条件判断：把推理型判断与确定性规则组合是提升可审计性的合理方向，但缺乏量化评估前不能据此认定其可用于生产环境的 Agent 管控。",
+      "summary_zh": "Google DeepMind 分享其内置安全监督代理的早期评估，该代理将 AI 推理、基于代码的规则与 Google 安全工具三者结合，用于监督自主 AI Agent 的运行。材料未给出拦截率、误报与漏报水平、被测 Agent 的任务范围、监督带来的延迟开销，也未说明规则由谁维护与如何更新。有条件判断：把推理型判断与确定性规则组合是提升可审计性的合理方向，但缺乏量化评估前不能据此认定其可用于生产环境的 Agent 管控。",
+      "title": "Real-time security oversight for autonomous AI agents",
+      "title_zh": "Google DeepMind 公布面向自主 AI Agent 的内置安全监督代理早期评估",
+      "why_it_matters": "受影响的是部署自主 Agent 的平台团队与安全运营人员，他们需要决定是否引入外部监督层。落地前应索取检测指标与规则版本管理方式，并验证在高并发与长任务下监督代理自身的延迟与失效模式。"
     },
     {
+      "category_id": "safety_alignment",
       "evidence": [
         {
-          "external_id": "76111b32-7646-4ecc-8b47-441b4cac4103",
+          "external_id": "https://www.anthropic.com/research/oss-scanner-dec-2026",
           "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_models",
-          "source_url": "https://artificialanalysis.ai/leaderboards/models"
-        },
-        {
-          "external_id": "a4420f12-6102-455f-a699-d3fd4487be86",
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_models",
-          "source_url": "https://artificialanalysis.ai/leaderboards/models"
+          "observed_at": "2026-12-23T07:18:44.814839Z",
+          "published_at": "2026-12-22T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/oss-scanner-dec-2026"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-12 报道「GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD…」，本期记录「Artificial Analysis Intelligence Index 同口径得分 57.64 → 58.7071，任务成本 USD 2.39162 → 1.44315」。",
-        "history_count": 4,
+        "delta_note": "2026-12-19 报道「FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索」，本期记录「OSS Scanner is our free, opt-in tool for finding vulnerabilities in open-source projects and…」。",
+        "history_count": 11,
         "previous": {
-          "date": "2026-12-12",
-          "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-          "item_id": "digest-item-ebbcf63fe6a2aad29c06e402",
-          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-          "summary": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先",
-          "title": "GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD 14.8286→6.13094"
+          "date": "2026-12-19",
+          "evidence_url": "https://www.anthropic.com/research/progress-on-flashprove",
+          "item_id": "digest-item-987621c4d47f4eb1a178187c",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否",
+          "title": "FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-ebbcf63fe6a2aad29c06e402",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先",
-            "title": "GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD 14.8286→6.13094"
+            "date": "2026-12-19",
+            "evidence_url": "https://www.anthropic.com/research/progress-on-flashprove",
+            "item_id": "digest-item-987621c4d47f4eb1a178187c",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否",
+            "title": "FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索"
           },
           {
-            "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-d5ec171f6d0ae096dc20802f",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，",
-            "title": "Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273"
+            "date": "2026-12-17",
+            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
           },
           {
-            "date": "2026-11-28",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-5291370db1c994f96e7a97c6",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 在 max 档、default-fallback 配置下于 Artificial Analysis Intelligence Index 5.0.2 取得独立最高分 64.7656，数值保留四位小数，说明为聚合指数而非单一任务通过率。材料未披露该指数包含的子项权重、采样时间与运行次数，也未说明 fallback",
-            "title": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656"
+            "date": "2026-12-16",
+            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+            "item_id": "digest-item-3a054725b8de25cb0daa9627",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
+            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
+            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
+            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
+          },
+          {
+            "date": "2026-12-10",
+            "evidence_url": "https://www.anthropic.com/research/multi-agent-governance",
+            "item_id": "digest-item-e55a31fd633e7116b2f030ad",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "Anthropic 发文讨论多智能体系统的治理问题，指出即使每个 Agent 单独行动都合理，Agent 群体仍可能一起失败。文章梳理了五类经典的集体行动失败模式，其中四类在其自有系统中已被观察到，并借鉴多人类系统的历史经验测试了若干缓解手段。材料未给出失败发生频率、测试任务分布与缓解措施的有效性量化结果，属于问题框架与经验观察层面的输出。有条件判断：这份材",
+            "title": "Anthropic 发文分析多智能体治理：五类集体行动失败模式中四类已在自有系统中观察到"
           }
         ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_models",
-        "subject_label": "Artificial Analysis Intelligence Index"
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
       },
-      "id": "digest-item-3eae318adb3187a3c8ef986e",
-      "module": "benchmarks",
+      "id": "digest-item-76478a026886cd5a31ec2814",
+      "module": "ecosystem",
       "rank": 4,
       "related": {
-        "cohort_id": "cohort-bfa3d093ee246d9ef7d83b6d",
-        "record_id": "subject-262a5a9d682109e5db481559",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
+        "cohort_id": null,
+        "record_id": "event-32bf7c9003ef8513d4acfee7",
+        "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed"
       },
-      "score": 82.4,
+      "score": 57.3,
       "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
+        "authority": 55.0,
+        "novelty": 52.0,
+        "safety": 58.0,
+        "utility": 64.0,
+        "value": 60.0
       },
-      "summary": "基准评测。Artificial Analysis Intelligence Index 同口径得分 57.64 → 58.7071，任务成本 USD 2.39162 → 1.44315。",
-      "title": "Claude Opus 5.6 (low, default-fallback) · 性价比突破"
+      "summary": "Anthropic 介绍其免费、选择性加入的开源漏洞扫描工具 OSS Scanner，称可在开源项目中发现漏洞并建议补丁，本次公开补丁率、准确率与补丁质量方面的早期结果，并新增 GitHub Security Advisory 报告与依赖告警两项功能。材料未给出补丁率、准确率或质量评估的具体数值、样本规模、评测基线，也未说明补丁建议的误报处理与人工复核流程。有条件判断：可作为开源维护者筛查入口，但在拿到可核验指标前不宜据其结论评估该工具的实际检出能力。",
+      "summary_zh": "Anthropic 介绍其免费、选择性加入的开源漏洞扫描工具 OSS Scanner，称可在开源项目中发现漏洞并建议补丁，本次公开补丁率、准确率与补丁质量方面的早期结果，并新增 GitHub Security Advisory 报告与依赖告警两项功能。材料未给出补丁率、准确率或质量评估的具体数值、样本规模、评测基线，也未说明补丁建议的误报处理与人工复核流程。有条件判断：可作为开源维护者筛查入口，但在拿到可核验指标前不宜据其结论评估该工具的实际检出能力。",
+      "title": "OSS Scanner: Early results and updates",
+      "title_zh": "Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警",
+      "why_it_matters": "受影响的是开源项目维护者与依赖这些项目的下游团队，他们需要判断是否把自动补丁建议纳入修复流程。落地前应验证误报率、补丁可合并性、是否需要仓库读写权限以及扫描数据的留存策略。"
     },
     {
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "5ed77e67e5fff5913148e72e3ae8da3f",
+          "external_id": "https://openai.com/index/chatgpt-financial-services-updates",
           "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
+          "observed_at": "2026-12-23T07:18:44.814839Z",
           "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        },
-        {
-          "external_id": "df3dd3abed9b61ea287b058078ad63a6",
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/chatgpt-financial-services-updates"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-21 报道「Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749…」，本期记录「Artificial Analysis Coding Agents 同口径得分 55.2876 → 57.4742，任务成本 USD 6.19719 → 1.56097」。",
-        "history_count": 8,
-        "previous": {
-          "date": "2026-12-21",
-          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-          "item_id": "digest-item-4f4ce037a588e5cd28079725",
-          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-          "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-          "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-21",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-4f4ce037a588e5cd28079725",
-            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-            "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-            "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
-          },
-          {
-            "date": "2026-12-16",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-b0a40352ef86fa12f869a7e4",
-            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，DeepSeek V4.1 Flash 1214 搭配 DeepSeek Harness (max) 的得分由 47.4552 升至 48.9892，单任务成本由 USD 0.763844 降至 USD 0.434193，按所给两值计算约降 43%。材料未给出任务集版本、取样",
-            "title": "DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.9892，单任务成本 USD 0.763844→0.434193"
-          },
-          {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-1209b8c9e94dce91efd57431",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 4",
-            "title": "GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841"
-          },
-          {
-            "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
-            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
-          },
-          {
-            "date": "2026-12-08",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
-            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_coding_agents",
-        "subject_label": "Artificial Analysis Coding Agents"
-      },
-      "id": "digest-item-43168d7eceaccf1dbe6a4927",
-      "module": "benchmarks",
-      "rank": 5,
-      "related": {
-        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
-        "record_id": "subject-ee5dfa877ff0b22ff26f4f01",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
-      },
-      "score": 82.4,
-      "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
-      },
-      "summary": "基准评测。Artificial Analysis Coding Agents 同口径得分 55.2876 → 57.4742，任务成本 USD 6.19719 → 1.56097。",
-      "title": "Claude Opus 5.6 × Claude Code (low, default-fallback) · 性价比突破"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": null,
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "cognition_frontiercode",
-          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-11-29 报道「Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得…」，本期记录「Cognition FrontierCode 同口径得分 50.18 → 57.6，任务成本 USD 17.734 → 3.116」。",
-        "history_count": 3,
-        "previous": {
-          "date": "2026-11-29",
-          "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-          "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-          "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-          "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-11-29",
-            "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-            "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-          },
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://cognition.com/frontiercode",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
-            "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.cognition_frontiercode",
-        "subject_label": "Cognition FrontierCode"
-      },
-      "id": "digest-item-44cc239c38b8e867e8352239",
-      "module": "benchmarks",
-      "rank": 6,
-      "related": {
-        "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
-        "record_id": "subject-3947536a8c79e97a5c1dd202",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
-      },
-      "score": 82.4,
-      "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
-      },
-      "summary": "基准评测。Cognition FrontierCode 同口径得分 50.18 → 57.6，任务成本 USD 17.734 → 3.116。",
-      "title": "Claude Opus 5.6 × Claude Code (xhigh) · 性价比突破"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "5ed77e67e5fff5913148e72e3ae8da3f",
-          "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        },
-        {
-          "external_id": "7e60c926e3624461a40cc4da6a521621",
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_coding_agents",
-          "source_url": "https://artificialanalysis.ai/agents/coding-agents"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-12-21 报道「Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749…」，本期记录「Artificial Analysis Coding Agents 同口径得分 55.2876 → 57.6146，任务成本 USD 6.19719 → 1.639」。",
-        "history_count": 8,
-        "previous": {
-          "date": "2026-12-21",
-          "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-          "item_id": "digest-item-4f4ce037a588e5cd28079725",
-          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-          "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-          "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-12-21",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-4f4ce037a588e5cd28079725",
-            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
-            "summary": "材料记录 Artificial Analysis Coding Agents 同口径得分由 55.1579 到 55.1579、任务成本由 USD 4.09749 到 USD 4.09749，两者均无变化，因而不能支持“性价比突破”。材料未给出任务集版本、取样时间或计费口径。有条件判断：若目标是评估该组合的成本效益，当前数据只能说明本次记录没有增量。",
-            "title": "Gemini 4 Neon × Antigravity CLI (high)：同口径得分 55.1579、任务成本 USD 4.09749 均未变"
-          },
-          {
-            "date": "2026-12-16",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-b0a40352ef86fa12f869a7e4",
-            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，DeepSeek V4.1 Flash 1214 搭配 DeepSeek Harness (max) 的得分由 47.4552 升至 48.9892，单任务成本由 USD 0.763844 降至 USD 0.434193，按所给两值计算约降 43%。材料未给出任务集版本、取样",
-            "title": "DeepSeek V4.1 Flash 1214 × DeepSeek Harness (max)：Coding Agents 得分 47.4552→48.9892，单任务成本 USD 0.763844→0.434193"
-          },
-          {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-1209b8c9e94dce91efd57431",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，GPT-6.3 Astra 搭配 Codex (high) 的得分从 53.4702 升至 53.5786，单任务成本从 USD 5.11692 降至 USD 2.14841。材料未给出任务集版本、取样时间、运行次数与耗时，且条目未审计；按所给两值计算，新成本约为原成本的 4",
-            "title": "GPT-6.3 Astra × Codex (high)：Coding Agents 得分 53.4702→53.5786，任务成本 USD 5.11692→2.14841"
-          },
-          {
-            "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-3b92db83e833d7e4e9d07166",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Coding Agents 同口径记录显示，Muse Ember 1.1 搭配 Muse Code (max) 的得分由 45.3517 升至 45.9441，单任务成本由 USD 0.571786 降至 USD 0.0774127，按所给两值计算约为原成本的 13.5%。材料未给出任务集版本、取样时间、运行次数与耗时",
-            "title": "Muse Ember 1.1 × Muse Code (max)：Coding Agents 同口径得分 45.3517→45.9441，任务成本降至 USD 0.0774127"
-          },
-          {
-            "date": "2026-12-08",
-            "evidence_url": "https://artificialanalysis.ai/agents/coding-agents",
-            "item_id": "digest-item-95e1bcf466fa6c4eb5710bfd",
-            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
-            "summary": "Artificial Analysis Coding Agents 记录显示，GPT-6 Luna 配合 Codex (max) 的同口径得分为 25.8938、任务成本 USD 0.192171，与自身基线相比两项数值均未变化，因此本次并非可核实的性价比突破。材料未给出任务集版本、运行次数与耗时，也未说明与 Codex (max) 之外的 Harness",
-            "title": "GPT-6 Luna × Codex (max)：Coding Agents 同口径得分 25.8938、任务成本 USD 0.192171 均未变化"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_coding_agents",
-        "subject_label": "Artificial Analysis Coding Agents"
-      },
-      "id": "digest-item-460f9476ecfc1f13fa0cf5f8",
-      "module": "benchmarks",
-      "rank": 7,
-      "related": {
-        "cohort_id": "cohort-15f68c02c1580484efa56fcc",
-        "record_id": "subject-021f1c64d07093f5acb05868",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
-      },
-      "score": 82.4,
-      "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
-      },
-      "summary": "基准评测。Artificial Analysis Coding Agents 同口径得分 55.2876 → 57.6146，任务成本 USD 6.19719 → 1.639。",
-      "title": "Claude Opus 5.6 × Claude Code (medium, default-fallback) · 性价比突破"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": null,
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "cognition_frontiercode",
-          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-11-29 报道「Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得…」，本期记录「Cognition FrontierCode 同口径得分 47.34 → 49.49，任务成本 USD 12.821 → 0.96」。",
-        "history_count": 3,
-        "previous": {
-          "date": "2026-11-29",
-          "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-          "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-          "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-          "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-        },
-        "recent_milestones": [
-          {
-            "date": "2026-11-29",
-            "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-            "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-          },
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://cognition.com/frontiercode",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
-            "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.cognition_frontiercode",
-        "subject_label": "Cognition FrontierCode"
-      },
-      "id": "digest-item-57996c987620893c852892da",
-      "module": "benchmarks",
-      "rank": 8,
-      "related": {
-        "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
-        "record_id": "subject-ab331a75d7feb4d7e1eb9b68",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
-      },
-      "score": 82.4,
-      "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
-      },
-      "summary": "基准评测。Cognition FrontierCode 同口径得分 47.34 → 49.49，任务成本 USD 12.821 → 0.96。",
-      "title": "Claude Sonnet 5.6 × Claude Code (high) · 性价比突破"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
-          "kind": "primary",
-          "observed_at": "2026-12-21T07:55:37.451671Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_models",
-          "source_url": "https://artificialanalysis.ai/leaderboards/models"
-        },
-        {
-          "external_id": "8dbfd68d-413f-4bfa-85e2-f862679a7268",
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "artificial_analysis_models",
-          "source_url": "https://artificialanalysis.ai/leaderboards/models"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-12-12 报道「GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD…」，本期记录「Artificial Analysis Intelligence Index 同口径得分 59.1047 → 61.2018，任务成本 USD 7.52099 → 2.19845」。",
+        "delta_note": "2026-12-10 报道「OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害」，本期记录「Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning,…」。",
         "history_count": 4,
         "previous": {
-          "date": "2026-12-12",
-          "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-          "item_id": "digest-item-ebbcf63fe6a2aad29c06e402",
-          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-          "summary": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先",
-          "title": "GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD 14.8286→6.13094"
+          "date": "2026-12-10",
+          "evidence_url": "https://openai.com/index/violence-interventions-in-chatgpt",
+          "item_id": "digest-item-41c799fd316be122c665d6b3",
+          "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+          "summary": "材料称 OpenAI 与 Moonshot 合作加强 ChatGPT 的安全防护，手段是聊天内警告与临时账户暂停，目标是帮助预防与暴力相关的伤害。这是一次干预时点前移的产品改动，而非模型能力更新；材料未说明触发判定由哪类分类器或多信号组合完成、误报与漏报的评估方式、暂停时长与申诉路径，也未给出任何效果指标。有条件判断：把干预从封禁后置改为对话内实时提示，理论",
+          "title": "OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-12",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-ebbcf63fe6a2aad29c06e402",
-            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
-            "summary": "Artificial Analysis Intelligence Index 同口径记录显示，GPT-6.3 Astra (max) 的得分从 62.2167 升至 64.0301，任务成本从 USD 14.8286 降至 USD 6.13094。按所给两值计算，新成本约为原成本的 41%；材料未披露指数子项权重、运行次数与耗时，条目未审计，适合能力上限优先",
-            "title": "GPT-6.3 Astra (max)：Intelligence Index 得分 62.2167→64.0301，任务成本 USD 14.8286→6.13094"
+            "date": "2026-12-10",
+            "evidence_url": "https://openai.com/index/violence-interventions-in-chatgpt",
+            "item_id": "digest-item-41c799fd316be122c665d6b3",
+            "snapshot_id": "pulse-234100e5fe744cb5d6bd4e68",
+            "summary": "材料称 OpenAI 与 Moonshot 合作加强 ChatGPT 的安全防护，手段是聊天内警告与临时账户暂停，目标是帮助预防与暴力相关的伤害。这是一次干预时点前移的产品改动，而非模型能力更新；材料未说明触发判定由哪类分类器或多信号组合完成、误报与漏报的评估方式、暂停时长与申诉路径，也未给出任何效果指标。有条件判断：把干预从封禁后置改为对话内实时提示，理论",
+            "title": "OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害"
           },
           {
-            "date": "2026-12-09",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-d5ec171f6d0ae096dc20802f",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "Artificial Analysis Intelligence Index 同口径记录显示，Muse Ember 1.1 (max) 的得分由 40.5525 升至 40.7613（+0.21），任务成本由 USD 0.183585 降至 USD 0.077273，按所给两值计算约为原成本的 42%。材料未披露该聚合指数包含的子项权重、采样时间与运行次数，",
-            "title": "Muse Ember 1.1 (max)：Artificial Analysis Intelligence Index 得分 40.5525→40.7613，任务成本降至 USD 0.077273"
+            "date": "2026-12-04",
+            "evidence_url": "https://openai.com/index/expanding-our-salesforce-partnership",
+            "item_id": "digest-item-b295c52873f8ceb018f4c48f",
+            "snapshot_id": "pulse-ff7dd9287e569025c3d94fdb",
+            "summary": "OpenAI 与 Salesforce 扩大合作，通过更新后的插件把销售、营销和收入运营（RevOps）工作流引入 ChatGPT 与 dots。材料未说明插件可访问的 Salesforce 对象范围、字段级权限继承方式、写入操作是否需人工确认，也未给出任何效率或准确率数据。有条件判断：把 CRM 读写搬进对话界面能缩短操作路径，但在字段权限与审计日志方案确",
+            "title": "OpenAI 与 Salesforce 扩大合作：销售、营销与收入运营工作流接入 ChatGPT 和 dots"
           },
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://artificialanalysis.ai/leaderboards/models",
-            "item_id": "digest-item-5291370db1c994f96e7a97c6",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 在 max 档、default-fallback 配置下于 Artificial Analysis Intelligence Index 5.0.2 取得独立最高分 64.7656，数值保留四位小数，说明为聚合指数而非单一任务通过率。材料未披露该指数包含的子项权重、采样时间与运行次数，也未说明 fallback",
-            "title": "Claude Fable 5.2（max，default-fallback）在 Artificial Analysis Intelligence Index 5.0.2 记录最高分 64.7656"
-          }
-        ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.artificial_analysis_models",
-        "subject_label": "Artificial Analysis Intelligence Index"
-      },
-      "id": "digest-item-73cd00d0c5f0cea3a66a1492",
-      "module": "benchmarks",
-      "rank": 9,
-      "related": {
-        "cohort_id": "cohort-bfa3d093ee246d9ef7d83b6d",
-        "record_id": "subject-5433a95240f7ea1ffa638794",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
-      },
-      "score": 82.4,
-      "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
-      },
-      "summary": "基准评测。Artificial Analysis Intelligence Index 同口径得分 59.1047 → 61.2018，任务成本 USD 7.52099 → 2.19845。",
-      "title": "Claude Opus 5.6 (high, default-fallback) · 性价比突破"
-    },
-    {
-      "evidence": [
-        {
-          "external_id": null,
-          "kind": "primary",
-          "observed_at": "2026-12-22T07:36:16.741446Z",
-          "published_at": null,
-          "source_id": "cognition_frontiercode",
-          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
-        }
-      ],
-      "evolution": {
-        "delta_note": "2026-11-29 报道「Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得…」，本期记录「Cognition FrontierCode 同口径得分 39.78 → 42.12，任务成本 USD 0.98 → 0.477」。",
-        "history_count": 3,
-        "previous": {
-          "date": "2026-11-29",
-          "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-          "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-          "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-          "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-          "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-        },
-        "recent_milestones": [
           {
             "date": "2026-11-29",
-            "evidence_url": "https://cognition.com/data/frontier-code-2.0/data.json",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
+            "evidence_url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+            "item_id": "digest-item-6479c73c1bcddd93cfd6818f",
             "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
-            "summary": "Cognition FrontierCode 2.0 版本上，Claude Fable 5.2 与 Claude Code 在 xhigh 设置下的组合取得独立最高分 50.18。原文未给出任务集构成、单任务成本、耗时、其他模型的同版本分数，也未说明 xhigh 具体指何种推理或预算档位。有条件的判断：该数值只对「模型＋Harness＋档位」这一组合成立，不",
-            "title": "Claude Fable 5.2 搭配 Claude Code（xhigh）在 Cognition FrontierCode 2.0 取得 50.18"
-          },
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://cognition.com/frontiercode",
-            "item_id": "digest-item-1bce7779eb9f116645c4c21f",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "该条目记录 Claude Fable 5.2 配合 Claude Code（xhigh 档）在 Cognition FrontierCode 2.0 上的独立最高得分为 50.2。xhigh 表示使用了更高的推理或算力档位，意味着该分数对应的成本与延迟高于默认档，但材料未给出具体 token 消耗、单任务成本或耗时。评测任务集、取样时间与运行次数均缺失，只能",
-            "title": "Claude Fable 5.2 × Claude Code（xhigh）在 Cognition FrontierCode 2.0 记录最高分 50.2"
+            "summary": "ChatGPT 医疗版本新增三类能力：computer-use 代理、改进的临床问答，以及可跨多个医疗软件执行任务的插件，目标是让代理在既有临床工作流中完成实际操作。原文未披露插件支持的软件清单、代理的权限边界、是否需要人工确认、涉及 PHI 数据的处理与留存方式，也未给出临床准确性指标或评测集。有条件的判断：自动化操作价值明确，但在缺少审计与合规细节前不适",
+            "title": "ChatGPT for Healthcare 新增 computer-use 代理、临床回答改进与跨软件医疗插件"
           }
         ],
-        "stage": "breakthrough",
-        "stage_label": "榜首突破",
-        "subject_key": "bench.cognition_frontiercode",
-        "subject_label": "Cognition FrontierCode"
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.chatgpt",
+        "subject_label": "ChatGPT"
       },
-      "id": "digest-item-79aaa90da9fe0472d17a4979",
-      "module": "benchmarks",
-      "rank": 10,
+      "id": "digest-item-b2ef465f58635fd5bb1c33f9",
+      "module": "ecosystem",
+      "rank": 5,
       "related": {
-        "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
-        "record_id": "subject-95f72e922b62884b89babd9f",
-        "snapshot_id": "pulse-bb86f485f1da6b5acd62357c"
+        "cohort_id": null,
+        "record_id": "event-8538107ddfcd6a33d042d45c",
+        "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed"
       },
-      "score": 82.4,
+      "score": 52.8,
       "scores": {
-        "authority": 83,
-        "novelty": 90,
-        "safety": 72,
-        "utility": 74,
-        "value": 95
+        "authority": 50.0,
+        "novelty": 55.0,
+        "safety": 42.0,
+        "utility": 60.0,
+        "value": 50.0
       },
-      "summary": "基准评测。Cognition FrontierCode 同口径得分 39.78 → 42.12，任务成本 USD 0.98 → 0.477。",
-      "title": "Claude Sonnet 5.6 × Claude Code (low) · 性价比突破"
+      "summary": "OpenAI 宣布面向金融服务的新版 ChatGPT，由 GPT-6.3 Astra 驱动，材料列出的变化包括更强的金融推理、改进的金融搜索、公司筛选工具以及扩充的金融数据。材料未给出任何基准分数、数据覆盖范围、数据授权来源、更新时延，也未说明输出是否附带引用或合规免责机制。有条件判断：若金融数据与筛选工具具备可追溯来源，该版本可承担初筛与信息汇总类任务；但涉及投资结论与合规披露的场景需要独立验证。",
+      "summary_zh": "OpenAI 宣布面向金融服务的新版 ChatGPT，由 GPT-6.3 Astra 驱动，材料列出的变化包括更强的金融推理、改进的金融搜索、公司筛选工具以及扩充的金融数据。材料未给出任何基准分数、数据覆盖范围、数据授权来源、更新时延，也未说明输出是否附带引用或合规免责机制。有条件判断：若金融数据与筛选工具具备可追溯来源，该版本可承担初筛与信息汇总类任务；但涉及投资结论与合规披露的场景需要独立验证。",
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "title_zh": "OpenAI 推出面向金融服务的新版 ChatGPT，搭载 GPT-6.3 Astra",
+      "why_it_matters": "受影响的是金融分析师、投研与合规团队，他们的决策依赖数据来源与可审计性。采用前需确认金融数据的授权与时效、筛选工具的覆盖市场范围、以及模型输出能否给出可核查的引用链。"
     }
   ],
+  "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-22",
-  "snapshot_id": "pulse-bb86f485f1da6b5acd62357c",
+  "snapshot_date": "2026-12-23",
+  "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

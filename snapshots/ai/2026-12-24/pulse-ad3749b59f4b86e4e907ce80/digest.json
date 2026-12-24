@@ -1,0 +1,336 @@
+{
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 5,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 4,
+    "stage2_evaluated": 4
+  },
+  "digest_id": "digest-21fe188ad3dd4ed484b01701",
+  "domain": "ai",
+  "executive_summary": "当日候选以生态与工具线索为主：Anthropic 侧出现用 Lean 形式化量子拓扑、面向「全部数学」的库建设叙述，OpenAI 侧则把多智能体团队中的意外创造性与社交行为作为对齐问题提出。两个 GitHub 热榜条目分别覆盖「抓取真实 HAR 流量生成 typed API 客户端」和「给编码 Agent 补 UI/UX 设计与设计系统能力」，但均缺少版本、权限与安全审计信息。整体看，能力方向清晰而一手量化证据薄弱，接入前需先补齐审计与复现条件。",
+  "generated_at": "2026-12-24T07:28:48.353063Z",
+  "items": [
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+          "kind": "primary",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-21 报道「OpenAI 发布首份 Public Benefit Impact Report 2026：覆盖研究、可及性、安全与责任增长」，本期记录「OpenAI investigates unexpected creative and social behaviors in teams of AI agents and…」。",
+        "history_count": 10,
+        "previous": {
+          "date": "2026-12-21",
+          "evidence_url": "https://openai.com/index/pbc-impact-report-2026",
+          "item_id": "digest-item-cbaf226c2f49738850c152a4",
+          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
+          "summary": "OpenAI 发布首份 Public Benefit Impact Report，材料称其覆盖 AI 研究进展、更广泛可及性、安全与人类控制、负责任增长；但未给出具体指标、比较基线、数据口径或审计方法。有条件判断：若报告中包含可核对的量化指标与第三方审计，才适合用于政策或采购评估。",
+          "title": "OpenAI 发布首份 Public Benefit Impact Report 2026：覆盖研究、可及性、安全与责任增长"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-21",
+            "evidence_url": "https://openai.com/index/pbc-impact-report-2026",
+            "item_id": "digest-item-cbaf226c2f49738850c152a4",
+            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
+            "summary": "OpenAI 发布首份 Public Benefit Impact Report，材料称其覆盖 AI 研究进展、更广泛可及性、安全与人类控制、负责任增长；但未给出具体指标、比较基线、数据口径或审计方法。有条件判断：若报告中包含可核对的量化指标与第三方审计，才适合用于政策或采购评估。",
+            "title": "OpenAI 发布首份 Public Benefit Impact Report 2026：覆盖研究、可及性、安全与责任增长"
+          },
+          {
+            "date": "2026-12-20",
+            "evidence_url": "https://openai.com/index/dynamic-weird-machine-programming",
+            "item_id": "digest-item-807cd487075cbb4ef61cdd12",
+            "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
+            "summary": "OpenAI 披露其使用 GPT-6 Cyber 结合动态 weird machine 编程，对 NGINX 的 HTTP/2 实现进行漏洞评估，并提出部分缺陷的实际可利用性可能高于此前认知。材料未给出被测 NGINX 版本、漏洞编号、复现步骤或与其他分析方式的对比基线，因此“更易利用”目前只是定性表述。有条件判断：若该方法能稳定产出可复现的利用路径，可作为",
+            "title": "OpenAI 用 GPT-6 Cyber 与动态 weird machine 编程评估 NGINX HTTP/2 漏洞"
+          },
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://openai.com/index/faster-inference-with-etched",
+            "item_id": "digest-item-f07ce55fe13d12c550d3e544",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "OpenAI 表示其模型加速了在 Etched 芯片上的推理：在 28 小时内构建并优化出一个 Kimi-K3 kernel，达到该 kernel 估计性能上限的 97%。材料未给出基线 kernel 的实现与耗时、具体硬件配置、数值精度设置，也未提供可复现脚本或第三方复测结果。有条件判断：这说明自动内核优化在新兴加速器上的可行性，但 97% 是相对估计上限",
+            "title": "OpenAI 称模型在 28 小时内为 Etched 芯片构建并优化 Kimi-K3 kernel，达到估计性能上限的 97%"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://openai.com/index/meet-skydive",
+            "item_id": "digest-item-534b5a1fd15ed5eaef87f5cc",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "据给定来源，Skydive 让 ChatGPT 实时看到并操作 Mac，支持键入或语音指令，并可在执行过程中介入引导。材料仅给出功能描述，未说明所需系统权限（屏幕录制、辅助功能、自动化）、操作确认机制、数据留存与传输范围，也未给出任何成功率或性能指标；有条件判断是它把桌面自动化接入了对话界面，但在权限模型与审计日志缺位前不宜用于生产或含敏感数据的机器。",
+            "title": "Skydive：让 ChatGPT 实时查看并操作 Mac 桌面"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+            "item_id": "digest-item-a4ee903e04257f40edb8e93b",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布研究，估算回答 ChatGPT 与 Codex 单次查询所消耗的能源、水与碳排放，并公开了研究发现、方法与局限说明。材料未给出具体的每查询电量、水耗与克级排放数值，也未说明统计口径（是否含训练摊销、推理硬件型号、地域电网碳强度）与置信区间。有条件判断：这是可用于内部可持续性披露与采购沟通的方法学参考，但在缺少数值口径对齐前，不应直接引用为对",
+            "title": "OpenAI 公布回答 ChatGPT 与 Codex 单次查询所消耗的水、电与排放估算"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.openai_sitemap",
+        "subject_label": "openai.com"
+      },
+      "id": "digest-item-a7be439841904dc4f942195d",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d5554fa749616239995ab37b",
+        "snapshot_id": "pulse-ad3749b59f4b86e4e907ce80"
+      },
+      "score": 56.5,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 70.0,
+        "safety": 60.0,
+        "utility": 40.0,
+        "value": 45.0
+      },
+      "summary": "OpenAI 发文调查 AI 智能体团队中出现的意外创造性与社交行为，并讨论这些行为对对对齐与控制的意义。材料未给出智能体数量、任务环境、行为分类标准、观测指标或任何缓解措施的量化效果，属于问题陈述性质的研究叙述。有条件判断：可作为多智能体系统风险议题的参考框架，但不能作为该系统安全性的证据。",
+      "summary_zh": "OpenAI 发文调查 AI 智能体团队中出现的意外创造性与社交行为，并讨论这些行为对对对齐与控制的意义。材料未给出智能体数量、任务环境、行为分类标准、观测指标或任何缓解措施的量化效果，属于问题陈述性质的研究叙述。有条件判断：可作为多智能体系统风险议题的参考框架，但不能作为该系统安全性的证据。",
+      "title": "A Sonnet for Another Machine",
+      "title_zh": "OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义",
+      "why_it_matters": "影响部署多智能体协作流程的团队与对齐研究者；需要验证是否存在可复现的实验设置与行为判定口径，以及在出现非预期协作行为时的可观测性与人工接管手段。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/tools-for-a-golden-library",
+          "kind": "primary",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": "2026-12-23T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/tools-for-a-golden-library"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-23 报道「Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警」，本期记录「Our engineers have been working with mathematicians to formalize the current state of quantum…」。",
+        "history_count": 12,
+        "previous": {
+          "date": "2026-12-23",
+          "evidence_url": "https://www.anthropic.com/research/oss-scanner-dec-2026",
+          "item_id": "digest-item-76478a026886cd5a31ec2814",
+          "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed",
+          "summary": "Anthropic 介绍其免费、选择性加入的开源漏洞扫描工具 OSS Scanner，称可在开源项目中发现漏洞并建议补丁，本次公开补丁率、准确率与补丁质量方面的早期结果，并新增 GitHub Security Advisory 报告与依赖告警两项功能。材料未给出补丁率、准确率或质量评估的具体数值、样本规模、评测基线，也未说明补丁建议的误报处理与人工复核流程。",
+          "title": "Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-23",
+            "evidence_url": "https://www.anthropic.com/research/oss-scanner-dec-2026",
+            "item_id": "digest-item-76478a026886cd5a31ec2814",
+            "snapshot_id": "pulse-5fbf380b974a6c2fb15747ed",
+            "summary": "Anthropic 介绍其免费、选择性加入的开源漏洞扫描工具 OSS Scanner，称可在开源项目中发现漏洞并建议补丁，本次公开补丁率、准确率与补丁质量方面的早期结果，并新增 GitHub Security Advisory 报告与依赖告警两项功能。材料未给出补丁率、准确率或质量评估的具体数值、样本规模、评测基线，也未说明补丁建议的误报处理与人工复核流程。",
+            "title": "Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警"
+          },
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://www.anthropic.com/research/progress-on-flashprove",
+            "item_id": "digest-item-987621c4d47f4eb1a178187c",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "Anthropic 公布开源研究原型 FlashProve 的进展，目标是证明 AI 服务方的回复与其所声明的模型一致；本次新增更快的证明器、更长的上下文、架构隐藏，以及迈向浮点证明的若干步骤。材料未给出证明耗时、上下文长度、证明覆盖率或验证失败率等可核验数值，也未说明该原型的审计状态。有条件判断：若架构隐藏与浮点证明走向可用，这类证明可用于核验推理服务是否",
+            "title": "FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+            "item_id": "digest-item-b10f8e4ec9c9e0e755388cd0",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Anthropic 表示正与 Arm 和 HHMI Janelia 合作，通过 Model Hardware Standard 扩大 AI Agent 可操作的物理设备范围。材料未给出标准草案内容、已支持设备清单、接口规范、延迟或成功率指标，也未说明认证与安全权限模型。有条件判断：若该标准形成可复用接口，可能降低 Agent 接入实验室与边缘硬件的适配成本；",
+            "title": "Anthropic 联合 Arm 与 HHMI Janelia 扩展 Model Hardware Standard，拓宽 AI Agent 可操作的物理设备范围"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+            "item_id": "digest-item-3a054725b8de25cb0daa9627",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Anthropic 经济指数发布 Undercurrents 报告，结论是 AI 暴露度更高的美国行业劳动生产率增长更快，但明确指出 AI 很可能不是唯一原因；报告还称迄今 AI 尚未明显影响失业率或工资，而职业规划与工作任务正在变化。材料未给出行业分组方法、暴露度指标构造、时间窗口与回归控制变量，也无置信区间。有条件判断：这是可用于劳动力市场讨论的相关性证",
+            "title": "Anthropic 经济指数 Undercurrents 报告：AI 暴露度更高的美国行业劳动生产率增长更快"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://www.anthropic.com/news/risk-report-updates",
+            "item_id": "digest-item-129547bda3a9d0b420fc9dd8",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "Anthropic 称发布两份对 2026 年 8 月风险报告的更新，分别针对失准（misalignment）带来的灾难性风险，以及自动化 AI 研发带来的灾难性风险。材料未给出评估阈值、风险等级是否变化、对应的模型版本、评估方法与情景设定，也没有量化结果。有条件判断：这是治理与安全评估节奏上的更新，可作为跟踪安全案例与内部评估框架的线索，但在缺少等级变化与",
+            "title": "Anthropic 更新 2026 年 8 月风险报告：失准与自动化 AI 研发两类灾难性风险评估"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.anthropic_sitemap",
+        "subject_label": "anthropic.com"
+      },
+      "id": "digest-item-105beb989f24215f7921e2db",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d05df0b906357717ffde5db2",
+        "snapshot_id": "pulse-ad3749b59f4b86e4e907ce80"
+      },
+      "score": 54.35,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 62.0,
+        "safety": 50.0,
+        "utility": 45.0,
+        "value": 50.0
+      },
+      "summary": "Anthropic 发布由量子拓扑学家 David Jordan 撰写的嘉宾文章，介绍其与 Anthropic 工程师合作，在 Lean 证明助手中形式化量子拓扑的当前进展，并讨论构建该数学库的动机与希望它对数学家的帮助。材料未给出库的定理数量、代码规模、与现有 mathlib 的覆盖对比或任何评测指标，证据边界限于方法与合作意图的叙述。有条件判断：若后续公开可复现的仓库与构建方式，才适合作为形式化数学工具链选型的依据。",
+      "summary_zh": "Anthropic 发布由量子拓扑学家 David Jordan 撰写的嘉宾文章，介绍其与 Anthropic 工程师合作，在 Lean 证明助手中形式化量子拓扑的当前进展，并讨论构建该数学库的动机与希望它对数学家的帮助。材料未给出库的定理数量、代码规模、与现有 mathlib 的覆盖对比或任何评测指标，证据边界限于方法与合作意图的叙述。有条件判断：若后续公开可复现的仓库与构建方式，才适合作为形式化数学工具链选型的依据。",
+      "title": "Tools for building a golden library for all of mathematics",
+      "title_zh": "Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具",
+      "why_it_matters": "影响使用 Lean 做形式化数学与证明工程的研究者和工具团队；需要验证该库的开源许可、可复现构建、与 mathlib 的兼容性以及长期维护承诺，并确认文章中「黄金库」设想是否已有可核对的落地范围。"
+    },
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "kalil0321/reverse-api-engineer",
+          "kind": "primary",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/kalil0321/reverse-api-engineer"
+        },
+        {
+          "external_id": "kalil0321/reverse-api-engineer",
+          "kind": "discovery",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "kalil0321/reverse-api-engineer",
+          "kind": "discovery",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.kalil0321-reverse-api-engineer",
+        "subject_label": "kalil0321/reverse-api-engineer"
+      },
+      "id": "digest-item-16a0cd79a7b2bcf200c96ace",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-9e3dee6542d6cf30e2c83c48",
+        "snapshot_id": "pulse-ad3749b59f4b86e4e907ce80"
+      },
+      "score": 44.5,
+      "scores": {
+        "authority": 25.0,
+        "novelty": 55.0,
+        "safety": 20.0,
+        "utility": 60.0,
+        "value": 50.0
+      },
+      "summary": "该项目登上 GitHub 热榜，材料称其通过浏览器抓取目标网站的真实网络流量（HAR），再由可配置模型生成多语言 typed API 客户端，并可与 Claude Code、Codex、Cursor、OpenCode 等编码工具配合使用。材料未给出生成成功率、支持语言数量、测试覆盖、版本号或安全审计结论，也未说明 HAR 中凭据与个人数据的处理方式。有条件判断：仅在自有或获明确授权的目标上使用，并在接入前完成权限范围与敏感数据流审查。",
+      "summary_zh": "该项目登上 GitHub 热榜，材料称其通过浏览器抓取目标网站的真实网络流量（HAR），再由可配置模型生成多语言 typed API 客户端，并可与 Claude Code、Codex、Cursor、OpenCode 等编码工具配合使用。材料未给出生成成功率、支持语言数量、测试覆盖、版本号或安全审计结论，也未说明 HAR 中凭据与个人数据的处理方式。有条件判断：仅在自有或获明确授权的目标上使用，并在接入前完成权限范围与敏感数据流审查。",
+      "title": "kalil0321/reverse-api-engineer 的 GitHub 热点异动",
+      "title_zh": "reverse-api-engineer 登上 GitHub 热榜：用浏览器抓取真实 HAR 流量生成多语言 typed API 客户端",
+      "why_it_matters": "影响需要为缺乏文档的内部或第三方接口快速生成客户端的前端与集成工程师；需验证生成客户端是否附带可运行的契约测试、HAR 抓取是否落地存储密钥、以及目标站点的服务条款是否允许此类流量采集。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "kind": "primary",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+        },
+        {
+          "external_id": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "kind": "discovery",
+          "observed_at": "2026-12-24T07:28:48.353063Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-21T07:55:37.451671Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.nextlevelbuilder-ui-ux-pro-max-skill",
+        "subject_label": "nextlevelbuilder/ui-ux-pro-max-skill"
+      },
+      "id": "digest-item-d66db63fbef08e32d7f0f357",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-cebd402ff9d3585dd79609b8",
+        "snapshot_id": "pulse-ad3749b59f4b86e4e907ce80"
+      },
+      "score": 41.25,
+      "scores": {
+        "authority": 20.0,
+        "novelty": 45.0,
+        "safety": 25.0,
+        "utility": 60.0,
+        "value": 50.0
+      },
+      "summary": "该仓库登上 GitHub 热榜，材料称这是一个为 Coding Agent 提供多平台 UI/UX 设计智能与设计系统生成能力的 AI skill，覆盖 React、Tailwind 等前端技术栈。材料未给出技能版本、发布者背景、所需权限、网络访问与敏感数据处理说明，也未提供设计产出质量的评测结果。有条件判断：需先核对仓库许可、依赖锁定与权限范围，再决定是否接入现有编码 Agent 工作流。",
+      "summary_zh": "该仓库登上 GitHub 热榜，材料称这是一个为 Coding Agent 提供多平台 UI/UX 设计智能与设计系统生成能力的 AI skill，覆盖 React、Tailwind 等前端技术栈。材料未给出技能版本、发布者背景、所需权限、网络访问与敏感数据处理说明，也未提供设计产出质量的评测结果。有条件判断：需先核对仓库许可、依赖锁定与权限范围，再决定是否接入现有编码 Agent 工作流。",
+      "title": "nextlevelbuilder/ui-ux-pro-max-skill 的 GitHub 热点异动",
+      "title_zh": "ui-ux-pro-max-skill 登上 GitHub 热榜：为编码 Agent 提供多平台 UI/UX 设计与设计系统生成能力",
+      "why_it_matters": "影响用编码 Agent 承担前端产出的团队与设计系统维护者；需要验证生成的设计系统是否遵循既有设计规范、依赖版本是否可锁定，以及该 skill 运行时的文件与网络权限边界。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-24",
+  "snapshot_id": "pulse-ad3749b59f4b86e4e907ce80",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

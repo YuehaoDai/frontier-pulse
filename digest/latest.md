@@ -1,61 +1,47 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-23 · 2026-12-23T07:18:44.814839Z
+ai · 2026-12-24 · 2026-12-24T07:28:48.353063Z
 
 研判模式 llm_two_stage
 
-初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 13 条
+初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 5 条
 
 ## 当日总评
 
-当日最实质的推进集中在 Agent 运行时控制面：Pydantic AI v2.84.0 把不可用工具从「报错给模型」推进到「记录、广播并拒绝对其调用」，Codex CLI 0.180.0 则把推理强度、冗长度与推理摘要暴露为命令行参数，二者都提升了长流程 Agent 的可控性与可复现性。另有 Anthropic OSS Scanner、OpenAI 金融服务版 ChatGPT 与 DeepMind Agent 安全监督代理三项能力公告，但材料均未给出可核验的量化指标或审计依据，证据边界需明确标注。
+当日候选以生态与工具线索为主：Anthropic 侧出现用 Lean 形式化量子拓扑、面向「全部数学」的库建设叙述，OpenAI 侧则把多智能体团队中的意外创造性与社交行为作为对齐问题提出。两个 GitHub 热榜条目分别覆盖「抓取真实 HAR 流量生成 typed API 客户端」和「给编码 Agent 补 UI/UX 设计与设计系统能力」，但均缺少版本、权限与安全审计信息。整体看，能力方向清晰而一手量化证据薄弱，接入前需先补齐审计与复现条件。
 
-## 1. Pydantic AI v2.84.0：记录被移除工具、向所有模型广播并拒绝调用，压缩后仍保持撤回
+## 1. OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义
 
-Pydantic AI 发布 v2.84.0，新增对「一次运行中离场工具」的记录机制：被移除的工具写入 ToolAvailabilityDeltaPart.tools\_removed，该信息会告知每个模型，运行时对它们的调用会被拒绝，并且某个能力被卸载后即使经过上下文压缩（compaction），其工具仍保持撤回状态。材料未给出拒调用带来的失败率、延迟或 token 开销变化，也未说明广播内容是否包含工具的敏感元数据。有条件判断：对依赖动态工具集的长会话 Agent，这弥补了压缩后工具「复活」的一致性缺口，但需在自家工具卸载路径上验证拒绝行为是否符合预期。（64.70 分）
+OpenAI 发文调查 AI 智能体团队中出现的意外创造性与社交行为，并讨论这些行为对对对齐与控制的意义。材料未给出智能体数量、任务环境、行为分类标准、观测指标或任何缓解措施的量化效果，属于问题陈述性质的研究叙述。有条件判断：可作为多智能体系统风险议题的参考框架，但不能作为该系统安全性的证据。（56.50 分）
 
-受影响的是构建长时运行、动态装载/卸载工具集的 Agent 开发者，以及负责工具权限审计的人。它把「工具不可用」从一次性异常升级为可观测的状态增量，便于排障与合规追溯；但拒绝调用的触发条件、压缩边界行为与元数据暴露面仍需自测验证。
+影响部署多智能体协作流程的团队与对齐研究者；需要验证是否存在可复现的实验设置与行为判定口径，以及在出现非预期协作行为时的可观测性与人工接管手段。
 
-演进脉络 · 2026-12-13 [Pydantic AI v2.81.0：新增 ReportToolErrors，将工具异常回传给模型](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.81.0>) · 相较 v2.81.0 仅把工具异常回传给模型，本次可核实的推进是把工具离场记录为结构化增量、广播给所有模型并强制执行拒绝调用，且在压缩后维持撤回。
+演进脉络 · 2026-12-21 [OpenAI 发布首份 Public Benefit Impact Report 2026：覆盖研究、可及性、安全与责任增长](<https://openai.com/index/pbc-impact-report-2026>) · 2026-12-21 报道「OpenAI 发布首份 Public Benefit Impact Report 2026：覆盖研究、可及性、安全与责任增长」，本期记录「OpenAI investigates unexpected creative and social behaviors in teams of AI agents and…」。
 
-[pydantic\_ai\_repo](<https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0>)
+[openai\_sitemap](<https://openai.com/index/surprising-agent-behavior-in-eim1>)
 
-## 2. Codex CLI 0.180.0：codex exec 与 codex review 支持 --effort，本地运行新增 --verbosity 与 --reasoning-summary
+## 2. Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具
 
-Codex CLI 发布 0.180.0，在 codex exec 与 codex review 中可用 --effort 设定推理强度；本地运行还支持 --verbosity 与 --reasoning-summary 两个参数。材料未给出不同 effort 档位对应的延迟、token 消耗或任务成功率数据，也未说明各档位的默认值与模型支持范围。有条件判断：这是把推理预算控制前移到脚本与 CI 流程的实用改动，便于按任务难度分层调用，但档位选择的成本—效果曲线仍需自行测量。（61.45 分）
+Anthropic 发布由量子拓扑学家 David Jordan 撰写的嘉宾文章，介绍其与 Anthropic 工程师合作，在 Lean 证明助手中形式化量子拓扑的当前进展，并讨论构建该数学库的动机与希望它对数学家的帮助。材料未给出库的定理数量、代码规模、与现有 mathlib 的覆盖对比或任何评测指标，证据边界限于方法与合作意图的叙述。有条件判断：若后续公开可复现的仓库与构建方式，才适合作为形式化数学工具链选型的依据。（54.35 分）
 
-受影响的是把 Codex 写入自动化脚本、CI 与评审流水线的团队，他们需要在无人值守场景下权衡成本、延迟与结果质量。采用前应确认所用模型是否支持各档位、默认 effort 是否变化，以及推理摘要是否会被写入日志而带来信息暴露。
+影响使用 Lean 做形式化数学与证明工程的研究者和工具团队；需要验证该库的开源许可、可复现构建、与 mathlib 的兼容性以及长期维护承诺，并确认文章中「黄金库」设想是否已有可核对的落地范围。
 
-演进脉络 · 2026-12-20 [Codex CLI 0.179.0：新增 Ctrl+X o 隐藏双侧边栏快捷键](<https://github.com/openai/codex/releases/tag/rust-v0.179.0>) · 相较 0.179.0 仅新增侧边栏隐藏快捷键的交互改动，本次可核实的推进是把推理强度、冗长度与推理摘要作为命令行参数暴露给非交互式运行。
+演进脉络 · 2026-12-23 [Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警](<https://www.anthropic.com/research/oss-scanner-dec-2026>) · 2026-12-23 报道「Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警」，本期记录「Our engineers have been working with mathematicians to formalize the current state of quantum…」。
 
-[codex\_repo](<https://github.com/openai/codex/releases/tag/rust-v0.180.0>)
+[anthropic\_sitemap](<https://www.anthropic.com/research/tools-for-a-golden-library>)
 
-## 3. Google DeepMind 公布面向自主 AI Agent 的内置安全监督代理早期评估
+## 3. reverse-api-engineer 登上 GitHub 热榜：用浏览器抓取真实 HAR 流量生成多语言 typed API 客户端
 
-Google DeepMind 分享其内置安全监督代理的早期评估，该代理将 AI 推理、基于代码的规则与 Google 安全工具三者结合，用于监督自主 AI Agent 的运行。材料未给出拦截率、误报与漏报水平、被测 Agent 的任务范围、监督带来的延迟开销，也未说明规则由谁维护与如何更新。有条件判断：把推理型判断与确定性规则组合是提升可审计性的合理方向，但缺乏量化评估前不能据此认定其可用于生产环境的 Agent 管控。（58.00 分）
+该项目登上 GitHub 热榜，材料称其通过浏览器抓取目标网站的真实网络流量（HAR），再由可配置模型生成多语言 typed API 客户端，并可与 Claude Code、Codex、Cursor、OpenCode 等编码工具配合使用。材料未给出生成成功率、支持语言数量、测试覆盖、版本号或安全审计结论，也未说明 HAR 中凭据与个人数据的处理方式。有条件判断：仅在自有或获明确授权的目标上使用，并在接入前完成权限范围与敏感数据流审查。（44.50 分）
 
-受影响的是部署自主 Agent 的平台团队与安全运营人员，他们需要决定是否引入外部监督层。落地前应索取检测指标与规则版本管理方式，并验证在高并发与长任务下监督代理自身的延迟与失效模式。
+影响需要为缺乏文档的内部或第三方接口快速生成客户端的前端与集成工程师；需验证生成客户端是否附带可运行的契约测试、HAR 抓取是否落地存储密钥、以及目标站点的服务条款是否允许此类流量采集。
 
-演进脉络 · 2026-12-12 [DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解](<https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion>) · 2026-12-12 报道「DeepMind CANOS-PST 与 CANOS-Switch：物理约束机器学习用于毫秒级电网拥塞缓解」，本期记录「Google DeepMind shares an early assessment of its built-in security oversight agent—combining AI…」。
+[github\_trending](<https://github.com/kalil0321/reverse-api-engineer>) · [github\_trending](<https://github.com/trending?since=daily>) · [github\_trending](<https://github.com/trending?since=weekly>)
 
-[google\_deepmind\_sitemap](<https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents>)
+## 4. ui-ux-pro-max-skill 登上 GitHub 热榜：为编码 Agent 提供多平台 UI/UX 设计与设计系统生成能力
 
-## 4. Anthropic OSS Scanner：公布补丁率、准确率与补丁质量的早期结果，新增 GitHub 安全公告报告与依赖告警
+该仓库登上 GitHub 热榜，材料称这是一个为 Coding Agent 提供多平台 UI/UX 设计智能与设计系统生成能力的 AI skill，覆盖 React、Tailwind 等前端技术栈。材料未给出技能版本、发布者背景、所需权限、网络访问与敏感数据处理说明，也未提供设计产出质量的评测结果。有条件判断：需先核对仓库许可、依赖锁定与权限范围，再决定是否接入现有编码 Agent 工作流。（41.25 分）
 
-Anthropic 介绍其免费、选择性加入的开源漏洞扫描工具 OSS Scanner，称可在开源项目中发现漏洞并建议补丁，本次公开补丁率、准确率与补丁质量方面的早期结果，并新增 GitHub Security Advisory 报告与依赖告警两项功能。材料未给出补丁率、准确率或质量评估的具体数值、样本规模、评测基线，也未说明补丁建议的误报处理与人工复核流程。有条件判断：可作为开源维护者筛查入口，但在拿到可核验指标前不宜据其结论评估该工具的实际检出能力。（57.30 分）
+影响用编码 Agent 承担前端产出的团队与设计系统维护者；需要验证生成的设计系统是否遵循既有设计规范、依赖版本是否可锁定，以及该 skill 运行时的文件与网络权限边界。
 
-受影响的是开源项目维护者与依赖这些项目的下游团队，他们需要判断是否把自动补丁建议纳入修复流程。落地前应验证误报率、补丁可合并性、是否需要仓库读写权限以及扫描数据的留存策略。
-
-演进脉络 · 2026-12-19 [FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索](<https://www.anthropic.com/research/progress-on-flashprove>) · 2026-12-19 报道「FlashProve 更新：更快的证明器、更长上下文、架构隐藏与浮点证明探索」，本期记录「OSS Scanner is our free, opt-in tool for finding vulnerabilities in open-source projects and…」。
-
-[anthropic\_sitemap](<https://www.anthropic.com/research/oss-scanner-dec-2026>)
-
-## 5. OpenAI 推出面向金融服务的新版 ChatGPT，搭载 GPT-6.3 Astra
-
-OpenAI 宣布面向金融服务的新版 ChatGPT，由 GPT-6.3 Astra 驱动，材料列出的变化包括更强的金融推理、改进的金融搜索、公司筛选工具以及扩充的金融数据。材料未给出任何基准分数、数据覆盖范围、数据授权来源、更新时延，也未说明输出是否附带引用或合规免责机制。有条件判断：若金融数据与筛选工具具备可追溯来源，该版本可承担初筛与信息汇总类任务；但涉及投资结论与合规披露的场景需要独立验证。（52.80 分）
-
-受影响的是金融分析师、投研与合规团队，他们的决策依赖数据来源与可审计性。采用前需确认金融数据的授权与时效、筛选工具的覆盖市场范围、以及模型输出能否给出可核查的引用链。
-
-演进脉络 · 2026-12-10 [OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害](<https://openai.com/index/violence-interventions-in-chatgpt>) · 2026-12-10 报道「OpenAI 与 Moonshot 合作，为 ChatGPT 引入聊天内警告与临时账户暂停以预防暴力相关危害」，本期记录「Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning,…」。
-
-[openai\_sitemap](<https://openai.com/index/chatgpt-financial-services-updates>)
+[github\_trending](<https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>) · [github\_trending](<https://github.com/trending?since=daily>) · [skills\_sh\_leaderboard](<https://www.skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max>)

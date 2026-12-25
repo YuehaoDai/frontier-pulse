@@ -1,0 +1,648 @@
+{
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 28,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 10,
+    "stage2_evaluated": 10
+  },
+  "digest_id": "digest-9dadd2464a577fa32d045754",
+  "domain": "ai",
+  "executive_summary": "当日最可核实的变化集中在 Agent 工具链的编排与接入层：Dify 1.21.1 把应用构建与测试开放给 Claude Code/Codex，并按 MCP Agent 粒度收窄权限，同时修复 Celery worker 的 Redis 内存泄漏；T3 Code、openai/plugins、gemini-skills 则分别从统一控制面、插件清单规范和 API 用法注入三个方向降低多 Agent 协作的接入成本。安全侧有 NVIDIA garak 的 190+ 探针可复用，但多数条目仅有热榜线索、缺少版本与评测基线，落地前需补齐仓库与审计证据。",
+  "generated_at": "2026-12-25T07:43:06.259540Z",
+  "items": [
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "495516094",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": "2026-12-25T04:20:58Z",
+          "source_id": "dify_repo",
+          "source_url": "https://github.com/langgenius/dify/releases/tag/1.21.1"
+        }
+      ],
+      "evolution": {
+        "delta_note": "相较于 1.21.0 的个人 Agent、A2A 与工具级限额扩展，1.21.1 新增从 Claude Code/Codex 构建并测试应用、按 MCP agent 授予访问权限，并修复 Celery worker 的 Redis 内存泄漏。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-12",
+          "evidence_url": "https://github.com/langgenius/dify/releases/tag/1.21.0",
+          "item_id": "digest-item-4c38966b6e8e0f0142fbca41",
+          "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+          "summary": "Dify 1.21.0 将工作区扩展到个人 Agent 和外部 A2A Agent，并收紧 Agent 护栏；支持 MCP 主机直连 Dify 的 OpenAPI 端点、将应用与 Agent 日志导出为 CSV，以及控制 Chatflow Agent 会话和单工具调用上限。可选部署还可试用 External Agents（BYOA）在工作流内编排 A2A A",
+          "title": "Dify 1.21.0：开放个人 Agent 与外部 A2A Agent，支持 MCP、CSV 日志和工具级限额"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://github.com/langgenius/dify/releases/tag/1.21.0",
+            "item_id": "digest-item-4c38966b6e8e0f0142fbca41",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Dify 1.21.0 将工作区扩展到个人 Agent 和外部 A2A Agent，并收紧 Agent 护栏；支持 MCP 主机直连 Dify 的 OpenAPI 端点、将应用与 Agent 日志导出为 CSV，以及控制 Chatflow Agent 会话和单工具调用上限。可选部署还可试用 External Agents（BYOA）在工作流内编排 A2A A",
+            "title": "Dify 1.21.0：开放个人 Agent 与外部 A2A Agent，支持 MCP、CSV 日志和工具级限额"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "repo.langgenius-dify",
+        "subject_label": "langgenius/dify"
+      },
+      "id": "digest-item-15bf8e68099113925742144a",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-8243ffd1df6df5bf9648d35a",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 67.0,
+      "scores": {
+        "authority": 72.0,
+        "novelty": 62.0,
+        "safety": 55.0,
+        "utility": 75.0,
+        "value": 70.0
+      },
+      "summary": "Dify 1.21.1 允许用户从 Claude Code 或 Codex 构建并测试应用，并可选择每个已连接的 MCP agent 能访问哪些资源；Point and Talk 把语音或文字请求转化为工作流画布上的编辑；Studio 打开速度提升，长时间运行的 Celery worker 修复了 Redis 内存泄漏。材料未给出加速幅度、泄漏复现条件或访问控制的具体粒度。有条件判断：滚动部署的团队应先复核 worker 升级顺序，避免新旧 worker 在升级窗口内混跑。",
+      "summary_zh": "Dify 1.21.1 允许用户从 Claude Code 或 Codex 构建并测试应用，并可选择每个已连接的 MCP agent 能访问哪些资源；Point and Talk 把语音或文字请求转化为工作流画布上的编辑；Studio 打开速度提升，长时间运行的 Celery worker 修复了 Redis 内存泄漏。材料未给出加速幅度、泄漏复现条件或访问控制的具体粒度。有条件判断：滚动部署的团队应先复核 worker 升级顺序，避免新旧 worker 在升级窗口内混跑。",
+      "title": "v1.21.1",
+      "title_zh": "Dify 1.21.1：从 Claude Code/Codex 构建应用，按 MCP Agent 控制访问",
+      "why_it_matters": "用 Dify 承载生产工作流的团队需要据此安排 worker 升级顺序，并重新审视每个 MCP agent 的最小权限；能否直接受益于 Claude Code/Codex 构建链路，取决于你们现有凭据与代码执行环境是否允许外部 agent 写入。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "openai/plugins",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/openai/plugins"
+        },
+        {
+          "external_id": "openai/plugins",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.openai-plugins",
+        "subject_label": "openai/plugins"
+      },
+      "id": "digest-item-a4b386c1a28446a2cb900677",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-7daf3c3793f976d56f4eee80",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 59.5,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 65.0,
+        "safety": 45.0,
+        "utility": 65.0,
+        "value": 60.0
+      },
+      "summary": "该仓库汇集 Codex 插件示例与清单规范：每个插件以 .codex-plugin/plugin.json 为必需 manifest，可选附带 skills/、.app.json、.mcp.json、agents/、commands/、hooks.json 等扩展面，并提供 marketplace.json 索引，包含 Figma、Notion、iOS/macOS 构建等较完整示例。材料来自 GitHub 热榜，未给出规范版本号、兼容性矩阵或审核流程。有条件判断：它把插件的能力边界写进清单，便于审查插件申请了哪些工具与钩子，但 hooks 与 MCP 配置的实际权限需逐个示例核对。",
+      "summary_zh": "该仓库汇集 Codex 插件示例与清单规范：每个插件以 .codex-plugin/plugin.json 为必需 manifest，可选附带 skills/、.app.json、.mcp.json、agents/、commands/、hooks.json 等扩展面，并提供 marketplace.json 索引，包含 Figma、Notion、iOS/macOS 构建等较完整示例。材料来自 GitHub 热榜，未给出规范版本号、兼容性矩阵或审核流程。有条件判断：它把插件的能力边界写进清单，便于审查插件申请了哪些工具与钩子，但 hooks 与 MCP 配置的实际权限需逐个示例核对。",
+      "title": "openai/plugins 的 GitHub 热点异动",
+      "title_zh": "openai/plugins：Codex 插件清单规范与示例集合",
+      "why_it_matters": "要为 Codex 封装内部工具或评估第三方插件的团队可据此建立清单模板与准入检查；应重点确认 marketplace 索引的来源可信度，以及 hooks.json 是否会在无提示情况下执行命令。"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "nvidia/garak",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/NVIDIA/garak"
+        },
+        {
+          "external_id": "nvidia/garak",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.nvidia-garak",
+        "subject_label": "NVIDIA/garak"
+      },
+      "id": "digest-item-88ae6fbc91d78fcfda79a6ac",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d090cb8aaacc9fb28ece86a5",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 58.95,
+      "scores": {
+        "authority": 60.0,
+        "novelty": 40.0,
+        "safety": 75.0,
+        "utility": 70.0,
+        "value": 62.0
+      },
+      "summary": "NVIDIA 的 garak（Generative AI Red-teaming & Assessment Kit）是 LLM 漏洞扫描器，以 190+ 探针检测幻觉、数据泄漏、提示注入、越狱、毒性生成等失效模式。材料来自 GitHub 热榜，未说明探针的版本划分、判定阈值、误报率或对具体模型的测试结果。有条件判断：它适合作为上线前的例行红队基线，但探针命中不等于可利用漏洞，需人工复核并固定探针版本以便横向比较。",
+      "summary_zh": "NVIDIA 的 garak（Generative AI Red-teaming & Assessment Kit）是 LLM 漏洞扫描器，以 190+ 探针检测幻觉、数据泄漏、提示注入、越狱、毒性生成等失效模式。材料来自 GitHub 热榜，未说明探针的版本划分、判定阈值、误报率或对具体模型的测试结果。有条件判断：它适合作为上线前的例行红队基线，但探针命中不等于可利用漏洞，需人工复核并固定探针版本以便横向比较。",
+      "title": "NVIDIA/garak 的 GitHub 热点异动",
+      "title_zh": "NVIDIA garak：以 190+ 探针扫描 LLM 幻觉、注入与越狱等失效模式",
+      "why_it_matters": "做模型上线评审与安全回归的团队可把它纳入 CI 或发布检查清单；需要先确认探针对目标接口的适配方式、是否会产生对外请求，以及扫描结果如何留档以满足审计。"
+    },
+    {
+      "category_id": "agent_workspace_orchestration",
+      "evidence": [
+        {
+          "external_id": "pingdotgg/t3code",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/pingdotgg/t3code"
+        },
+        {
+          "external_id": "pingdotgg/t3code",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.pingdotgg-t3code",
+        "subject_label": "pingdotgg/t3code"
+      },
+      "id": "digest-item-04d425e9de9606acbc87e8bc",
+      "module": "ecosystem",
+      "rank": 4,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d0e2953355a1e854e10cd533",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 58.85,
+      "scores": {
+        "authority": 45.0,
+        "novelty": 68.0,
+        "safety": 45.0,
+        "utility": 66.0,
+        "value": 62.0
+      },
+      "summary": "T3 Code 是一个开源 Coding Agent 控制平面，在本地机器上运行 Claude Code、Codex、OpenCode、Copilot 及任意 ACP agent，并通过桌面端、Web、iOS、Android 统一管理会话线程、切换模型、跨 agent 交接任务和执行 Git 操作。材料仅来自 GitHub 热榜，未给出发布版本、支持矩阵、并发上限或性能数据。有条件判断：它针对的是多 Agent 会话分散、交接靠手工复制的问题，是否可用取决于本地各 CLI agent 的凭据与权限隔离是否满足你的审计要求。",
+      "summary_zh": "T3 Code 是一个开源 Coding Agent 控制平面，在本地机器上运行 Claude Code、Codex、OpenCode、Copilot 及任意 ACP agent，并通过桌面端、Web、iOS、Android 统一管理会话线程、切换模型、跨 agent 交接任务和执行 Git 操作。材料仅来自 GitHub 热榜，未给出发布版本、支持矩阵、并发上限或性能数据。有条件判断：它针对的是多 Agent 会话分散、交接靠手工复制的问题，是否可用取决于本地各 CLI agent 的凭据与权限隔离是否满足你的审计要求。",
+      "title": "pingdotgg/t3code 的 GitHub 热点异动",
+      "title_zh": "T3 Code：本地运行多 Agent 的开源编码控制平面",
+      "why_it_matters": "经常在多个编码 Agent 之间切换的开发者与团队会被这一层统一调度直接影响；评估时应先确认它如何存储会话与凭据、跨 agent 交接时上下文如何传递，以及是否有可复现的真实用例。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "google-gemini/gemini-skills",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/google-gemini/gemini-skills"
+        },
+        {
+          "external_id": "google-gemini/gemini-skills",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.google-gemini-gemini-skills",
+        "subject_label": "google-gemini/gemini-skills"
+      },
+      "id": "digest-item-a6711f79570b744be5aeba8a",
+      "module": "ecosystem",
+      "rank": 5,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-fbfb3fbac0cc25a9477c01ea",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 58.4,
+      "scores": {
+        "authority": 55.0,
+        "novelty": 62.0,
+        "safety": 50.0,
+        "utility": 62.0,
+        "value": 58.0
+      },
+      "summary": "gemini-skills 是面向 Gemini API/SDK 的 skills 库，把模型训练期之后发生变化的 API 用法与最佳实践（如 SDK 变更、thought circulation 等）以轻量技能形式注入 agent 上下文，以减少生成过时或错误的 API 代码。材料来自 GitHub 热榜，未给出技能数量、更新频率、覆盖的 SDK 版本或效果评测。有条件判断：它缓解的是文档滞后导致的错误调用，但技能内容本身仍需与官方 SDK 版本对齐，否则会引入新的过时建议。",
+      "summary_zh": "gemini-skills 是面向 Gemini API/SDK 的 skills 库，把模型训练期之后发生变化的 API 用法与最佳实践（如 SDK 变更、thought circulation 等）以轻量技能形式注入 agent 上下文，以减少生成过时或错误的 API 代码。材料来自 GitHub 热榜，未给出技能数量、更新频率、覆盖的 SDK 版本或效果评测。有条件判断：它缓解的是文档滞后导致的错误调用，但技能内容本身仍需与官方 SDK 版本对齐，否则会引入新的过时建议。",
+      "title": "google-gemini/gemini-skills 的 GitHub 热点异动",
+      "title_zh": "google-gemini/gemini-skills：把 Gemini API 最新用法注入 Agent 上下文",
+      "why_it_matters": "用编码 Agent 写 Gemini 集成代码的团队可减少反复纠错；采用前应确认技能包的版本来源与更新机制，并检查注入内容是否包含会扩大权限的示例代码。"
+    },
+    {
+      "category_id": "safety_alignment",
+      "evidence": [
+        {
+          "external_id": "https://www.anthropic.com/research/aligning-claude",
+          "kind": "primary",
+          "observed_at": "2026-12-22T07:36:16.741446Z",
+          "published_at": "2026-12-21T00:00:00Z",
+          "source_id": "anthropic_sitemap",
+          "source_url": "https://www.anthropic.com/research/aligning-claude"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-19 报道「Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家」，本期记录「We’re publishing two technical reports on our process for alignment. One provides an overview of…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-19",
+          "evidence_url": "https://www.anthropic.com/research/working-papers/2026-05",
+          "item_id": "digest-item-e8699c81e79b5ce52c3f1b48",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
+          "title": "Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://www.anthropic.com/research/working-papers/2026-05",
+            "item_id": "digest-item-e8699c81e79b5ce52c3f1b48",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "Anthropic 基于 207,000 条 Claude 科研相关会话与 528 名科学家的问卷，展示 AI 使用在不同学科与任务类型上的分布差异，以及可能加速发现的环节。材料未给出抽样方法细节、置信区间、各领域具体占比与对照基线，条目未审计。有条件判断：结论可作为学科选型与工具投入的参考，但样本来自单一产品用户，外推到全体科研人群或推断因果提速需谨慎。",
+            "title": "Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家"
+          },
+          {
+            "date": "2026-12-12",
+            "evidence_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+            "item_id": "digest-item-bc6bf9a59bae6e06ef56921f",
+            "snapshot_id": "pulse-c72ac0e087cb826785bb11c7",
+            "summary": "Anthropic 称 Claude 检索公开望远镜档案，发现一个海王星外明亮矮行星候选体，且与 MIT 团队并行发现的为同一对象。材料未给出检索流程、候选体编号、轨道解、置信度、人工复核方式和 MIT 结果的独立确认细节，条目未审计；有条件判断：这展示了 AI 辅助天文档案筛查的线索发现能力，但不能据此认定 Claude 独立完成科学发现或达到可复现的发现",
+            "title": "Anthropic：Claude 检索公开望远镜档案发现海王星外矮行星候选体"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.claude",
+        "subject_label": "Claude"
+      },
+      "id": "digest-item-4b497388a4015fc08e99e7ba",
+      "module": "ecosystem",
+      "rank": 6,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-faed925977813c0a651c2901",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 55.0,
+      "scores": {
+        "authority": 65.0,
+        "novelty": 45.0,
+        "safety": 70.0,
+        "utility": 50.0,
+        "value": 55.0
+      },
+      "summary": "Anthropic 发布两份对齐主题技术报告，一份概述其对齐训练方法，另一份描述对齐评估流程。材料仅给出报告定位，未披露具体训练技术名称、评估任务集、样本规模、通过率或与上一代模型的对比结果。有条件判断：这是一手方法论材料，适合作为对齐流程设计的参考，但不能直接当作能力或安全水平的量化结论。",
+      "summary_zh": "Anthropic 发布两份对齐主题技术报告，一份概述其对齐训练方法，另一份描述对齐评估流程。材料仅给出报告定位，未披露具体训练技术名称、评估任务集、样本规模、通过率或与上一代模型的对比结果。有条件判断：这是一手方法论材料，适合作为对齐流程设计的参考，但不能直接当作能力或安全水平的量化结论。",
+      "title": "Sharing our current approach to aligning Claude",
+      "title_zh": "Anthropic 发布两份技术报告，公开当前 Claude 对齐方法与评估流程",
+      "why_it_matters": "负责模型安全评估与合规文档的团队可据此对齐自家评估框架的覆盖面；需要进一步核对报告中评估项的判定标准与是否包含外部红队结果，才能用于对外声明。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "fastrepl/anarlog",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/fastrepl/anarlog"
+        },
+        {
+          "external_id": "fastrepl/anarlog",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "fastrepl/anarlog",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.fastrepl-anarlog",
+        "subject_label": "fastrepl/anarlog"
+      },
+      "id": "digest-item-5365655ab5951723b426ce4e",
+      "module": "ecosystem",
+      "rank": 7,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-bd83825cc314465e2da1f489",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 52.25,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 55.0,
+        "safety": 60.0,
+        "utility": 55.0,
+        "value": 50.0
+      },
+      "summary": "anarlog 是本地优先的开源 AI 会议记事本，不派机器人加入会议，而是采集设备音频转写，并把笔记保存在本地 SQLite 中。材料未给出转写模型、支持平台、准确率、延迟与数据留存策略。有条件判断：相比云端会议机器人，它减少了会议内可见的第三方参与者，但音频在设备上的处理路径与是否外发仍需按代码核实。",
+      "summary_zh": "anarlog 是本地优先的开源 AI 会议记事本，不派机器人加入会议，而是采集设备音频转写，并把笔记保存在本地 SQLite 中。材料未给出转写模型、支持平台、准确率、延迟与数据留存策略。有条件判断：相比云端会议机器人，它减少了会议内可见的第三方参与者，但音频在设备上的处理路径与是否外发仍需按代码核实。",
+      "title": "fastrepl/anarlog 的 GitHub 热点异动",
+      "title_zh": "anarlog：不派机器人入会的本地优先开源 AI 会议记事本",
+      "why_it_matters": "对会议内容敏感、又需要结构化纪要的团队，这是一个在隐私与效率之间取舍的选项；采用前应确认音频是否经过任何远程推理端点，以及本地数据库的加密与备份策略。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+          "kind": "primary",
+          "observed_at": "2026-12-22T07:36:16.741446Z",
+          "published_at": "2026-12-21T18:12:39.347000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-21 报道「SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节」，本期记录「A Blog post by Liquid AI on Hugging Face」。",
+        "history_count": 12,
+        "previous": {
+          "date": "2026-12-21",
+          "evidence_url": "https://huggingface.co/blog/smolswarm",
+          "item_id": "digest-item-d73371b14268b6e7fc5c62cd",
+          "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
+          "summary": "候选标题指向 SmolSwarm 通过自蒸馏学习协作，但所给材料仅有 Hugging Face 的通用站点标语，未提供模型规模、自蒸馏机制细节、评测指标、代码仓库或版本信息。有条件判断：只有补齐原始技术报告和可复现仓库后，才能评估其在多智能体协作或小模型训练上的实用性。",
+          "title": "SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-21",
+            "evidence_url": "https://huggingface.co/blog/smolswarm",
+            "item_id": "digest-item-d73371b14268b6e7fc5c62cd",
+            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
+            "summary": "候选标题指向 SmolSwarm 通过自蒸馏学习协作，但所给材料仅有 Hugging Face 的通用站点标语，未提供模型规模、自蒸馏机制细节、评测指标、代码仓库或版本信息。有条件判断：只有补齐原始技术报告和可复现仓库后，才能评估其在多智能体协作或小模型训练上的实用性。",
+            "title": "SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节"
+          },
+          {
+            "date": "2026-12-20",
+            "evidence_url": "https://huggingface.co/blog/phonon-small",
+            "item_id": "digest-item-c5d523b4f5f1520cb7796249",
+            "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
+            "summary": "Phonon 在 Hugging Face 发布博客，宣布开源三款文本转语音模型，体积区间为 12 MB 到 22 MB，指向“更小”的端侧或低资源部署方向。材料仅提供标题与体积数字，未给出音质评测指标、采样率、支持语言、推理硬件和延迟数据。有条件判断：体积落在十几兆量级意味着可能在本地或边缘设备运行，但是否可用于生产需先验证音质与目标语言覆盖。",
+            "title": "Phonon 开源三款 12 MB 至 22 MB 的文本转语音模型"
+          },
+          {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          },
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+            "item_id": "digest-item-c55a599787860994e37ca3cd",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "Multiverse Computing 在 Hugging Face 发布博客，描述名为 Ash 的系统在 8 GB 显存的 Jetson 设备上驱动真实机械臂，且技能来自仿真训练后迁移到实机。材料未说明仿真环境、域随机化设置、训练时长、任务成功率与实机失败模式，也未给出模型体积与推理频率。有条件判断：在 8 GB 级边缘设备上完成仿真到真机迁移，对低成本",
+            "title": "Multiverse Computing：Ash 在 8 GB Jetson 上由仿真习得技能驱动真实机械臂"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-385f3d042ea55023c4c2caf7",
+      "module": "ecosystem",
+      "rank": 8,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-0ff84227385565e96fffbf25",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 51.0,
+      "scores": {
+        "authority": 38.0,
+        "novelty": 58.0,
+        "safety": 40.0,
+        "utility": 58.0,
+        "value": 55.0
+      },
+      "summary": "Liquid AI 在 Hugging Face 发布博客，标题宣称借助 DFlash2 drafters，LFM3 在笔记本与手机上最高可达 4.5 倍加速。材料未给出对照基线（原始模型、量化方式、硬件型号、上下文长度与批大小）、draft 接受率或精度损失数据，也未提供权重与代码仓库信息。有条件判断：4.5 倍是「最高」值而非平均值，端侧部署前需在目标设备上复测首 token 延迟、吞吐与输出质量。",
+      "summary_zh": "Liquid AI 在 Hugging Face 发布博客，标题宣称借助 DFlash2 drafters，LFM3 在笔记本与手机上最高可达 4.5 倍加速。材料未给出对照基线（原始模型、量化方式、硬件型号、上下文长度与批大小）、draft 接受率或精度损失数据，也未提供权重与代码仓库信息。有条件判断：4.5 倍是「最高」值而非平均值，端侧部署前需在目标设备上复测首 token 延迟、吞吐与输出质量。",
+      "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+      "title_zh": "Liquid AI 称 DFlash2 drafters 让 LFM3 在笔记本与手机上最高快 4.5 倍",
+      "why_it_matters": "在端侧部署小模型的产品与工程团队会关心这一加速比能否兑现；决策前应确认 drafter 与主模型的配对要求、内存占用增量，以及在长上下文和工具调用场景下是否仍成立。"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://openai.com/index/gpt-ada-physics",
+          "kind": "primary",
+          "observed_at": "2026-12-22T07:36:16.741446Z",
+          "published_at": null,
+          "source_id": "openai_sitemap",
+          "source_url": "https://openai.com/index/gpt-ada-physics"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-19 报道「OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频」，本期记录「In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and…」。",
+        "history_count": 4,
+        "previous": {
+          "date": "2026-12-19",
+          "evidence_url": "https://openai.com/index/introducing-gpt-live-1-2",
+          "item_id": "digest-item-d97df83e46a3d8b8ed531231",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留",
+          "title": "OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://openai.com/index/introducing-gpt-live-1-2",
+            "item_id": "digest-item-d97df83e46a3d8b8ed531231",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "GPT-Live-1.2 将全双工视频能力带入 ChatGPT 与 OpenAI API，可在持续聆听并实时回复的同时看到用户共享的画面。材料仅给出功能描述，未说明端到端延迟、帧率、单次会话时长上限、视频是否留存及传输范围，也未给出任何准确率或性能指标。有条件判断：这使实时协作式视觉问答成为可直接调用的接口能力，但涉及屏幕或现场画面共享的场景，需先确认数据留",
+            "title": "OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频"
+          },
+          {
+            "date": "2026-12-14",
+            "evidence_url": "https://openai.com/index/introducing-gpt-6-3-astra",
+            "item_id": "digest-item-86a2a6fb2c1c8656bfe3a8a1",
+            "snapshot_id": "pulse-ce2075d68531c6a3276b2cd7",
+            "summary": "OpenAI 发布新一代旗舰模型 GPT‑6.3 Astra，官方表述为「面向最困难工作的新旗舰模型」。材料仅此一句，未给出上下文窗口、定价、吞吐、任何基准分数或其对比基线，也未说明相对上一代的具体改动；因此只能确认型号与旗舰定位，不能给出能力或成本结论。有条件判断：值得列入待评测清单并用自有任务集与运行设置复测，但在缺少同基准、同任务集的对比数据前，不宜据",
+            "title": "OpenAI 发布旗舰模型 GPT‑6.3 Astra，定位最困难任务的旗舰型号"
+          },
+          {
+            "date": "2026-11-29",
+            "evidence_url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+            "item_id": "digest-item-2e266a3588ab6b72637c8fe8",
+            "snapshot_id": "pulse-7701718a403dcc6ccd0a3f9d",
+            "summary": "据称 GPT-6 通过推理与代码生成完成蛋白质结构与序列设计，实验室测试在 5 个靶点上发现结合证据。原文未给出结合亲和力数值、实验方法（如表达纯化、结合测定类型）、成功率基线或与专用设计模型的对照，也未说明序列可合成性与湿实验复现条件。有条件的判断：可作为「通用模型可介入蛋白设计」的早期信号，但不足以支撑任何设计成功率结论。",
+            "title": "GPT-6 展示内生蛋白质设计与序列生成能力，覆盖 5 个靶点结合证据"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "product.openai-gpt",
+        "subject_label": "OpenAI GPT"
+      },
+      "id": "digest-item-35b6ec236e77c2ed992ce4a3",
+      "module": "ecosystem",
+      "rank": 9,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-e00723325df24434e2574120",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 44.75,
+      "scores": {
+        "authority": 40.0,
+        "novelty": 60.0,
+        "safety": 40.0,
+        "utility": 35.0,
+        "value": 40.0
+      },
+      "summary": "据 OpenAI 站点材料，两篇预印本描述了 GPT-Ada 如何协助物理学家为加速膨胀的宇宙建模，并在实时模拟标准模型方面取得更近的进展。材料未给出模型版本、介入方式、精度指标、对照基线或预印本编号，也未说明哪些环节由模型独立完成。有条件判断：这属于研究者自述的案例，需等预印本与可复现实验设置公开后，才能判断其在科学计算工作流中的实际增益。",
+      "summary_zh": "据 OpenAI 站点材料，两篇预印本描述了 GPT-Ada 如何协助物理学家为加速膨胀的宇宙建模，并在实时模拟标准模型方面取得更近的进展。材料未给出模型版本、介入方式、精度指标、对照基线或预印本编号，也未说明哪些环节由模型独立完成。有条件判断：这属于研究者自述的案例，需等预印本与可复现实验设置公开后，才能判断其在科学计算工作流中的实际增益。",
+      "title": "GPT-Ada helps physicists make progress on decades-old problems",
+      "title_zh": "OpenAI 称 GPT-Ada 协助物理学家推进加速宇宙与标准模型模拟",
+      "why_it_matters": "对计算物理与 AI for Science 选题的人，这是一个可跟踪的线索，但当前不足以支撑工具选型；应核对预印本中的基准、误差范围与人工复核流程，再决定是否引入类似模型辅助推导或模拟。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "hkuds/vibe-trading",
+          "kind": "primary",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/HKUDS/Vibe-Trading"
+        },
+        {
+          "external_id": "hkuds/vibe-trading",
+          "kind": "discovery",
+          "observed_at": "2026-12-25T07:43:06.259540Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.hkuds-vibe-trading",
+        "subject_label": "HKUDS/Vibe-Trading"
+      },
+      "id": "digest-item-9d2016bff3fd39db233a0eef",
+      "module": "ecosystem",
+      "rank": 10,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-ce641c0c46b69079a684e8ec",
+        "snapshot_id": "pulse-8779a89124c47b828571f7e7"
+      },
+      "score": 42.5,
+      "scores": {
+        "authority": 35.0,
+        "novelty": 55.0,
+        "safety": 25.0,
+        "utility": 45.0,
+        "value": 40.0
+      },
+      "summary": "Vibe-Trading 是港大数据智能实验室方向的开源项目，构建基于 LLM 与多智能体的个人量化交易 Agent，集成回测、图表与研究工作区，并提供 API 与 MCP 接入，宣称可用一条命令为 Agent 装配交易能力。材料未给出回测区间、基准策略、手续费与滑点假设、实盘表现或风控机制。有条件判断：回测结果在缺少成本模型与样本外验证时不足以支撑实盘决策，接入真实券商 API 前应确认权限边界与熔断设计。",
+      "summary_zh": "Vibe-Trading 是港大数据智能实验室方向的开源项目，构建基于 LLM 与多智能体的个人量化交易 Agent，集成回测、图表与研究工作区，并提供 API 与 MCP 接入，宣称可用一条命令为 Agent 装配交易能力。材料未给出回测区间、基准策略、手续费与滑点假设、实盘表现或风控机制。有条件判断：回测结果在缺少成本模型与样本外验证时不足以支撑实盘决策，接入真实券商 API 前应确认权限边界与熔断设计。",
+      "title": "HKUDS/Vibe-Trading 的 GitHub 热点异动",
+      "title_zh": "HKUDS/Vibe-Trading：用一条命令装配多智能体量化交易 Agent",
+      "why_it_matters": "关注 Agent 在金融研究自动化落地的开发者会受吸引，但资金相关动作对错误极度敏感；应先在小额或模拟账户验证，并核查提示注入或数据污染是否会导致下单指令被篡改。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-25",
+  "snapshot_id": "pulse-8779a89124c47b828571f7e7",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

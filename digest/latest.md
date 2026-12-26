@@ -1,99 +1,105 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-25 · 2026-12-25T07:43:06.259540Z
+ai · 2026-12-26 · 2026-12-26T07:20:14.916367Z
 
 研判模式 llm_two_stage
 
-初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 28 条
+初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 20 条
 
 ## 当日总评
 
-当日最可核实的变化集中在 Agent 工具链的编排与接入层：Dify 1.21.1 把应用构建与测试开放给 Claude Code/Codex，并按 MCP Agent 粒度收窄权限，同时修复 Celery worker 的 Redis 内存泄漏；T3 Code、openai/plugins、gemini-skills 则分别从统一控制面、插件清单规范和 API 用法注入三个方向降低多 Agent 协作的接入成本。安全侧有 NVIDIA garak 的 190+ 探针可复用，但多数条目仅有热榜线索、缺少版本与评测基线，落地前需补齐仓库与审计证据。
+今日最重要的变化集中在治理与流程层面：Anthropic 公开研究方式变化的数据，并公布把新前沿模型挡在能力研究之外观察 14 天的试点；OpenAI 说明用安全案例决定训练启动或暂停，还披露前沿推理模型在企业中的使用差异。工程侧值得关注的是 vLLM v0.36.0 的版本迭代，以及 3FS vnext 新增纠删码与 KVCache 客户端。多数条目缺少基线指标和审计材料，只能作为流程参考，不能当作能力或安全水平的量化结论。
 
-## 1. Dify 1.21.1：从 Claude Code/Codex 构建应用，按 MCP Agent 控制访问
+## 1. Anthropic 试点「AI 自我改进限速」：将新前沿模型挡在能力研究之外 14 天
 
-Dify 1.21.1 允许用户从 Claude Code 或 Codex 构建并测试应用，并可选择每个已连接的 MCP agent 能访问哪些资源；Point and Talk 把语音或文字请求转化为工作流画布上的编辑；Studio 打开速度提升，长时间运行的 Celery worker 修复了 Redis 内存泄漏。材料未给出加速幅度、泄漏复现条件或访问控制的具体粒度。有条件判断：滚动部署的团队应先复核 worker 升级顺序，避免新旧 worker 在升级窗口内混跑。（67.00 分）
+Anthropic 发布试点总结，介绍其将一个新前沿模型在 14 天内禁止用于能力研究（capabilities research）的做法及所得经验。材料未给出该模型的具体版本、受限期间的替代安排、评估指标或对研究进度的实际影响。有条件判断：这是关于自我改进节奏控制的一手流程记录，但缺少量化结果，无法判断限速带来的风险下降幅度。（63.50 分）
 
-用 Dify 承载生产工作流的团队需要据此安排 worker 升级顺序，并重新审视每个 MCP agent 的最小权限；能否直接受益于 Claude Code/Codex 构建链路，取决于你们现有凭据与代码执行环境是否允许外部 agent 写入。
+受影响的是制定前沿模型内部使用政策与训练节奏的研究管理者。参考时需明确「能力研究」的界定范围、暂停期间的监督与解禁判据，并验证该做法在自有组织的研究依赖度下是否可执行。
 
-演进脉络 · 2026-12-12 [Dify 1.21.0：开放个人 Agent 与外部 A2A Agent，支持 MCP、CSV 日志和工具级限额](<https://github.com/langgenius/dify/releases/tag/1.21.0>) · 相较于 1.21.0 的个人 Agent、A2A 与工具级限额扩展，1.21.1 新增从 Claude Code/Codex 构建并测试应用、按 MCP agent 授予访问权限，并修复 Celery worker 的 Redis 内存泄漏。
+演进脉络 · 2026-12-24 [Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具](<https://www.anthropic.com/research/tools-for-a-golden-library>) · 2026-12-24 报道「Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具」，本期记录「What we learned from holding a new frontier model back from capabilities research for 14 days.」。
 
-[dify\_repo](<https://github.com/langgenius/dify/releases/tag/1.21.1>)
+[anthropic\_sitemap](<https://www.anthropic.com/news/piloting-a-speed-limit>)
 
-## 2. openai/plugins：Codex 插件清单规范与示例集合
+## 2. OpenAI 更新安全案例方法：以对齐、封闭与监控三类评估决定训练启动或暂停
 
-该仓库汇集 Codex 插件示例与清单规范：每个插件以 .codex-plugin/plugin.json 为必需 manifest，可选附带 skills/、.app.json、.mcp.json、agents/、commands/、hooks.json 等扩展面，并提供 marketplace.json 索引，包含 Figma、Notion、iOS/macOS 构建等较完整示例。材料来自 GitHub 热榜，未给出规范版本号、兼容性矩阵或审核流程。有条件判断：它把插件的能力边界写进清单，便于审查插件申请了哪些工具与钩子，但 hooks 与 MCP 配置的实际权限需逐个示例核对。（59.50 分）
+OpenAI 说明其用安全案例（safety cases）决定何时启动或暂停一次训练运行，并解释团队如何评估对齐、封闭（containment）与监控三方面。材料未给出案例模板、评分阈值、评估任务集或任何触发暂停的实际案例数量。有条件判断：这是流程框架的一手说明，适合作为训练治理设计参考，不构成具体模型安全性的证据。（62.75 分）
 
-要为 Codex 封装内部工具或评估第三方插件的团队可据此建立清单模板与准入检查；应重点确认 marketplace 索引的来源可信度，以及 hooks.json 是否会在无提示情况下执行命令。
+受影响的是负责训练审批、发布门禁与风险留档的安全与合规团队。落地前需明确各评估项的判定门槛、谁有权暂停，以及监控与封闭失效时的回退方案是否经过演练。
 
-[github\_trending](<https://github.com/openai/plugins>) · [github\_trending](<https://github.com/trending?since=weekly>)
+演进脉络 · 2026-12-24 [OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义](<https://openai.com/index/surprising-agent-behavior-in-eim1>) · 2026-12-24 报道「OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义」，本期记录「OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams…」。
 
-## 3. NVIDIA garak：以 190+ 探针扫描 LLM 幻觉、注入与越狱等失效模式
+[openai\_sitemap](<https://openai.com/index/openai-safety-cases-update>)
 
-NVIDIA 的 garak（Generative AI Red-teaming &amp; Assessment Kit）是 LLM 漏洞扫描器，以 190+ 探针检测幻觉、数据泄漏、提示注入、越狱、毒性生成等失效模式。材料来自 GitHub 热榜，未说明探针的版本划分、判定阈值、误报率或对具体模型的测试结果。有条件判断：它适合作为上线前的例行红队基线，但探针命中不等于可利用漏洞，需人工复核并固定探针版本以便横向比较。（58.95 分）
+## 3. Anthropic 更新 Claude 的「宪法」：明确训练所追求的性格与行为取向
 
-做模型上线评审与安全回归的团队可把它纳入 CI 或发布检查清单；需要先确认探针对目标接口的适配方式、是否会产生对外请求，以及扫描结果如何留档以满足审计。
+Anthropic 更新了 Claude 的宪法（constitution）文件，该文件描述其在训练 Claude 时希望达到的性格与行为。材料未披露具体条款增删、条目数量、与上一版的对齐方式，也未给出任何基于该宪法的评估结果。有条件判断：这是理解其行为取向的一手文本，但文本更新与模型实际行为变化之间需要独立评测才能建立联系。（56.75 分）
 
-[github\_trending](<https://github.com/NVIDIA/garak>) · [github\_trending](<https://github.com/trending?since=weekly>)
+受影响的是做系统提示与安全策略对齐的开发者，以及评估模型性格与拒答行为的测试团队。使用前需确认线上模型实际采用的宪法版本，并通过自有评测集验证行为差异，而非假定文档更新即刻生效。
 
-## 4. T3 Code：本地运行多 Agent 的开源编码控制平面
+演进脉络 · 2026-12-25 [Anthropic 发布两份技术报告，公开当前 Claude 对齐方法与评估流程](<https://www.anthropic.com/research/aligning-claude>) · 2026-12-25 报道「Anthropic 发布两份技术报告，公开当前 Claude 对齐方法与评估流程」，本期记录「We’ve updated Claude’s constitution, which describes the character and behavior we’re aiming for in…」。
 
-T3 Code 是一个开源 Coding Agent 控制平面，在本地机器上运行 Claude Code、Codex、OpenCode、Copilot 及任意 ACP agent，并通过桌面端、Web、iOS、Android 统一管理会话线程、切换模型、跨 agent 交接任务和执行 Git 操作。材料仅来自 GitHub 热榜，未给出发布版本、支持矩阵、并发上限或性能数据。有条件判断：它针对的是多 Agent 会话分散、交接靠手工复制的问题，是否可用取决于本地各 CLI agent 的凭据与权限隔离是否满足你的审计要求。（58.85 分）
+[anthropic\_sitemap](<https://www.anthropic.com/news/updating-claudes-constitution>)
 
-经常在多个编码 Agent 之间切换的开发者与团队会被这一层统一调度直接影响；评估时应先确认它如何存储会话与凭据、跨 agent 交接时上下文如何传递，以及是否有可复现的真实用例。
+## 4. Anthropic 公开研究方式变化数据：人类转向管理 AI 智能体，尚无研究领域完全自动化
 
-[github\_trending](<https://github.com/pingdotgg/t3code>) · [github\_trending](<https://github.com/trending?since=daily>)
+Anthropic 发布新数据，描述其内部研究工作如何变化：人类越来越多地承担 AI 智能体的管理角色，且没有任何研究领域实现完全自动化。材料未给出智能体数量、任务类型分布、人工介入比例或相对此前流程的效率对比，证据边界限于定性描述。有条件判断：可用于理解人机分工形态，但不能据此推算研究产出的提升幅度。（56.50 分）
 
-## 5. google-gemini/gemini-skills：把 Gemini API 最新用法注入 Agent 上下文
+受影响的是把智能体引入研发流程的研究机构和工程团队，尤其是需要划定人工审批环节的管理者。引用前需核对原始数据口径、样本范围与研究领域划分，并验证在自有任务上人工介入是否仍不可省略。
 
-gemini-skills 是面向 Gemini API/SDK 的 skills 库，把模型训练期之后发生变化的 API 用法与最佳实践（如 SDK 变更、thought circulation 等）以轻量技能形式注入 agent 上下文，以减少生成过时或错误的 API 代码。材料来自 GitHub 热榜，未给出技能数量、更新频率、覆盖的 SDK 版本或效果评测。有条件判断：它缓解的是文档滞后导致的错误调用，但技能内容本身仍需与官方 SDK 版本对齐，否则会引入新的过时建议。（58.40 分）
+演进脉络 · 2026-12-24 [Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具](<https://www.anthropic.com/research/tools-for-a-golden-library>) · 2026-12-24 报道「Anthropic 嘉宾文章：与数学家合作在 Lean 中形式化量子拓扑，探讨构建面向全部数学的「黄金库」工具」，本期记录「We share new data on how research work is changing at Anthropic. Humans increasingly act as…」。
 
-用编码 Agent 写 Gemini 集成代码的团队可减少反复纠错；采用前应确认技能包的版本来源与更新机制，并检查注入内容是否包含会扩大权限的示例代码。
+[anthropic\_sitemap](<https://www.anthropic.com/research/ai-changing-ai-research>)
 
-[github\_trending](<https://github.com/google-gemini/gemini-skills>) · [github\_trending](<https://github.com/trending?since=weekly>)
+## 5. DeepSeek 3FS 的 vnext 分支新增纠删码与专用 KVCache 客户端
 
-## 6. Anthropic 发布两份技术报告，公开当前 Claude 对齐方法与评估流程
+3FS 是面向 AI 训练与推理的高性能分布式文件系统，通过聚合数千块 SSD 与 RDMA 网络提供共享存储层；其 vnext 分支新增纠删码与专用 KVCache 客户端。材料未给出纠删码的参数配置、空间放大率、KVCache 客户端的吞吐或命中率数据，也未提供与上一版本的对比基准。有条件判断：对需要降低副本成本、并把 KV 缓存下沉到共享存储的推理集群有参考价值，但收益需在自有硬件与负载上实测。（56.50 分）
 
-Anthropic 发布两份对齐主题技术报告，一份概述其对齐训练方法，另一份描述对齐评估流程。材料仅给出报告定位，未披露具体训练技术名称、评估任务集、样本规模、通过率或与上一代模型的对比结果。有条件判断：这是一手方法论材料，适合作为对齐流程设计的参考，但不能直接当作能力或安全水平的量化结论。（55.00 分）
+受影响的是大模型训练与推理集群的存储和基础设施团队。引入前应评估纠删码带来的重建开销与尾延迟、KVCache 客户端的兼容模型范围，以及与现有 RDMA 网络和调度系统的集成成本。
 
-负责模型安全评估与合规文档的团队可据此对齐自家评估框架的覆盖面；需要进一步核对报告中评估项的判定标准与是否包含外部红队结果，才能用于对外声明。
+[github\_trending](<https://github.com/deepseek-ai/3FS>) · [github\_trending](<https://github.com/trending?since=weekly>)
 
-演进脉络 · 2026-12-19 [Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家](<https://www.anthropic.com/research/working-papers/2026-05>) · 2026-12-19 报道「Anthropic 分析 20.7 万条 Claude 科研会话并调查 528 名科学家」，本期记录「We’re publishing two technical reports on our process for alignment. One provides an overview of…」。
+## 6. OpenAI 推出 GPT-6.2 Cyber：面向漏洞研究与二进制逆向的安全模型，经 Daybreak Red 早期开放
 
-[anthropic\_sitemap](<https://www.anthropic.com/research/aligning-claude>)
+OpenAI 发布 GPT-6.2 Cyber，定位为面向漏洞研究与二进制逆向工程的安全模型，并通过 Daybreak Red 提供早期访问。材料未给出漏洞发现率、误报率、基准测试集、访问资格标准或滥用防护措施的具体形式。有条件判断：这是双用途能力发布，评估时应同时核对能力指标与访问控制证据，缺一不可。（55.50 分）
 
-## 7. anarlog：不派机器人入会的本地优先开源 AI 会议记事本
+受影响的是漏洞研究团队、负责安全评审的红队与企业安全运营方。采用前需确认早期访问的准入门槛、使用日志与审计能力，并评估该模型产出的漏洞线索能否进入既有验证流程，避免未经复核直接进补丁流程。
 
-anarlog 是本地优先的开源 AI 会议记事本，不派机器人加入会议，而是采集设备音频转写，并把笔记保存在本地 SQLite 中。材料未给出转写模型、支持平台、准确率、延迟与数据留存策略。有条件判断：相比云端会议机器人，它减少了会议内可见的第三方参与者，但音频在设备上的处理路径与是否外发仍需按代码核实。（52.25 分）
+演进脉络 · 2026-12-25 [OpenAI 称 GPT-Ada 协助物理学家推进加速宇宙与标准模型模拟](<https://openai.com/index/gpt-ada-physics>) · 2026-12-25 报道「OpenAI 称 GPT-Ada 协助物理学家推进加速宇宙与标准模型模拟」，本期记录「Meet GPT-6.2 Cyber, OpenAI’s newest cybersecurity model for vulnerability research and binary…」。
 
-对会议内容敏感、又需要结构化纪要的团队，这是一个在隐私与效率之间取舍的选项；采用前应确认音频是否经过任何远程推理端点，以及本地数据库的加密与备份策略。
+[openai\_sitemap](<https://openai.com/index/introducing-gpt-6-2-cyber>)
 
-[github\_trending](<https://github.com/fastrepl/anarlog>) · [github\_trending](<https://github.com/trending?since=daily>) · [github\_trending](<https://github.com/trending?since=weekly>)
+## 7. vLLM v0.36.0 发布：1055 次提交、427 名贡献者，其中 107 名新贡献者
 
-## 8. Liquid AI 称 DFlash2 drafters 让 LFM3 在笔记本与手机上最高快 4.5 倍
+vLLM 发布 v0.36.0，发布材料给出的关键指标为 1055 次提交、427 名贡献者，其中 107 名为新贡献者。材料未提供吞吐、延迟、显存占用、模型兼容性或安全修复细节。有条件判断：变更规模可核实，但升级收益需按实际模型、GPU 和负载做回归基准。（55.25 分）
 
-Liquid AI 在 Hugging Face 发布博客，标题宣称借助 DFlash2 drafters，LFM3 在笔记本与手机上最高可达 4.5 倍加速。材料未给出对照基线（原始模型、量化方式、硬件型号、上下文长度与批大小）、draft 接受率或精度损失数据，也未提供权重与代码仓库信息。有条件判断：4.5 倍是「最高」值而非平均值，端侧部署前需在目标设备上复测首 token 延迟、吞吐与输出质量。（51.00 分）
+受影响的是自建推理服务的平台团队与容量规划者。升级前应针对线上模型跑吞吐与首 token 延迟对比，并检查自定义算子、量化配置与调度参数的兼容性，避免仅凭提交数量判断收益。
 
-在端侧部署小模型的产品与工程团队会关心这一加速比能否兑现；决策前应确认 drafter 与主模型的配对要求、内存占用增量，以及在长上下文和工具调用场景下是否仍成立。
+演进脉络 · 2026-12-13 [vLLM v0.35.0：1709 次提交、571 名贡献者（193 名新贡献者）](<https://github.com/vllm-project/vllm/releases/tag/v0.35.0>) · 相较 v0.35.0 的 1709 次提交、571 名贡献者（193 名新贡献者），本次规模收缩至 1055 次提交、427 名贡献者（107 名新贡献者）；材料未给出任何性能或兼容性差异，可核实的推进仅限版本迭代与贡献构成。
 
-演进脉络 · 2026-12-21 [SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节](<https://huggingface.co/blog/smolswarm>) · 2026-12-21 报道「SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节」，本期记录「A Blog post by Liquid AI on Hugging Face」。
+[vllm\_repo](<https://github.com/vllm-project/vllm/releases/tag/v0.36.0>)
 
-[huggingface\_blog\_sitemap](<https://huggingface.co/blog/LiquidAI/lfm3-dflash2>)
+## 8. google-gemini/demolab：以可复用 Agent Skills 提供并行子代理深度调研与前端设计指导
 
-## 9. OpenAI 称 GPT-Ada 协助物理学家推进加速宇宙与标准模型模拟
+该项目是 Gemini 团队维护的 Agent Skills 库，以可复用技能形式提供 deep-research 的并行子代理调研能力与 gemini-frontend-design 的前端设计指导，目标是减少提示词膨胀并提升复杂调研与界面生成质量。效果声明来自其自测盲评，材料未给出评测任务集、样本量或跨模型对比结果，内容也偏 Gemini 模型与演示场景。有条件判断：可作为技能拆分的参考实现，跨模型和生产集成前需自行复测。（55.25 分）
 
-据 OpenAI 站点材料，两篇预印本描述了 GPT-Ada 如何协助物理学家为加速膨胀的宇宙建模，并在实时模拟标准模型方面取得更近的进展。材料未给出模型版本、介入方式、精度指标、对照基线或预印本编号，也未说明哪些环节由模型独立完成。有条件判断：这属于研究者自述的案例，需等预印本与可复现实验设置公开后，才能判断其在科学计算工作流中的实际增益。（44.75 分）
+受影响的是正在把提示词工程重构为可复用技能库的 Agent 开发者。采用前需核对技能的权限需求、是否需要网络访问、盲评设置是否可复现，并在自有模型上验证调研质量与前端产出的稳定性。
 
-对计算物理与 AI for Science 选题的人，这是一个可跟踪的线索，但当前不足以支撑工具选型；应核对预印本中的基准、误差范围与人工复核流程，再决定是否引入类似模型辅助推导或模拟。
+[github\_trending](<https://github.com/google-gemini/demolab>) · [github\_trending](<https://github.com/trending?since=daily>)
 
-演进脉络 · 2026-12-19 [OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频](<https://openai.com/index/introducing-gpt-live-1-2>) · 2026-12-19 报道「OpenAI 推出 GPT-Live-1.2，在 ChatGPT 与 API 提供全双工视频」，本期记录「In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and…」。
+## 9. dsh-Go：基于 Flutter 的跨平台客户端，把 DeepSeek Harness、Claude Code、Codex 等 ACP 编码 Agent 统一到一个界面
 
-[openai\_sitemap](<https://openai.com/index/gpt-ada-physics>)
+该项目是 Flutter 构建的跨平台客户端，将 DeepSeek Harness、Claude Code、Codex、Antigravity、Gemini CLI、OpenCode 等 ACP 编码 Agent 聚合到单一界面，支持在手机上本机运行，并可通过 SSH 远程操控未安装 DSH 的机器。材料未给出支持版本矩阵、延迟表现、权限边界或安全审计结果。有条件判断：适合需要移动端接管多 Agent 会话的开发者，但远程执行路径需先做权限与凭据隔离验证。（51.75 分）
 
-## 10. HKUDS/Vibe-Trading：用一条命令装配多智能体量化交易 Agent
+受影响的是需要在多台机器、多个编码 Agent 之间切换的个人开发者与小团队。上线前应确认 SSH 凭据存储方式、远程命令执行范围与日志可观测性，避免把生产环境主机纳入未经审计的远程操控链路。
 
-Vibe-Trading 是港大数据智能实验室方向的开源项目，构建基于 LLM 与多智能体的个人量化交易 Agent，集成回测、图表与研究工作区，并提供 API 与 MCP 接入，宣称可用一条命令为 Agent 装配交易能力。材料未给出回测区间、基准策略、手续费与滑点假设、实盘表现或风控机制。有条件判断：回测结果在缺少成本模型与样本外验证时不足以支撑实盘决策，接入真实券商 API 前应确认权限边界与熔断设计。（42.50 分）
+[github\_trending](<https://github.com/ccch1mneyyy/dsh-Go>) · [github\_trending](<https://github.com/trending?since=daily>)
 
-关注 Agent 在金融研究自动化落地的开发者会受吸引，但资金相关动作对错误极度敏感；应先在小额或模拟账户验证，并核查提示注入或数据污染是否会导致下单指令被篡改。
+## 10. OpenAI 经济研究：前沿推理模型的企业需求增长，与岗位和使用能力相关
 
-[github\_trending](<https://github.com/HKUDS/Vibe-Trading>) · [github\_trending](<https://github.com/trending?since=weekly>)
+OpenAI Economic Research 考察前沿推理模型在企业中的使用增长情况，以及使用方式如何随岗位和能力不同而变化。材料未给出样本企业数量、统计时间窗、使用量口径或分岗位的具体数值。有条件判断：可作为企业采纳趋势的观察框架，但在缺少基线和方法说明的情况下不能引用为市场规模或生产率结论。（48.25 分）
+
+受影响的是做 AI 采购与预算决策的企业技术负责人，以及评估投入产出的业务团队。引用前需索取调查方法、样本构成与时间范围，并用自有业务指标做对照。
+
+演进脉络 · 2026-12-24 [OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义](<https://openai.com/index/surprising-agent-behavior-in-eim1>) · 2026-12-24 报道「OpenAI 探讨多智能体团队中的意外创造性与社交行为及其对齐与控制含义」，本期记录「OpenAI Economic Research examines how business use of frontier reasoning models is growing and how…」。
+
+[openai\_sitemap](<https://openai.com/index/the-demand-for-frontier-intelligence>)

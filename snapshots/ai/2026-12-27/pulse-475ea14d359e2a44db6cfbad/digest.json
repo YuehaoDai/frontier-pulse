@@ -1,0 +1,196 @@
+{
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 3,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 3,
+    "stage2_evaluated": 3
+  },
+  "digest_id": "digest-bec975381fdd1056c43a7025",
+  "domain": "ai",
+  "executive_summary": "今日三条候选均来自 GitHub 热榜，方向集中在 Agent 能力外延与工程化：2D 素材与游戏生成技能、LLM 新闻简报管线、Agent 评测与护栏闭环。它们的共同点是把模型能力接入具体工作流，但都缺少可审计版本、基准数据和权限说明，落地前需自行复现并核查安全边界。",
+  "generated_at": "2026-12-27T07:19:37.446971Z",
+  "items": [
+    {
+      "category_id": "eval_observability",
+      "evidence": [
+        {
+          "external_id": "future-agi/future-agi",
+          "kind": "primary",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/future-agi/future-agi"
+        },
+        {
+          "external_id": "future-agi/future-agi",
+          "kind": "discovery",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.future-agi-future-agi",
+        "subject_label": "future-agi/future-agi"
+      },
+      "id": "digest-item-d7f18b1187cb97c95c0f7281",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-dd3b0971f7b6c3c6466cb7fa",
+        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+      },
+      "score": 53.5,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 58.0,
+        "safety": 42.0,
+        "utility": 72.0,
+        "value": 58.0
+      },
+      "summary": "future-agi 以开源自托管的一体化 LLM/Agent 平台出现，把逐步追踪、在线与离线评测、模拟、数据集、网关和护栏串成闭环，用轨迹与评测结果定位失败原因，并验证修复是否引入回归。材料未提供评测基准、任务集版本、通过率或运行成本，亦无审计证据；若用于生产 Agent 质量门禁，需先复现其评测流程，并核对护栏默认策略与日志留存。",
+      "summary_zh": "future-agi 以开源自托管的一体化 LLM/Agent 平台出现，把逐步追踪、在线与离线评测、模拟、数据集、网关和护栏串成闭环，用轨迹与评测结果定位失败原因，并验证修复是否引入回归。材料未提供评测基准、任务集版本、通过率或运行成本，亦无审计证据；若用于生产 Agent 质量门禁，需先复现其评测流程，并核对护栏默认策略与日志留存。",
+      "title": "future-agi/future-agi 的 GitHub 热点异动",
+      "title_zh": "future-agi 开源自托管 Agent 平台：把逐步追踪、评测、模拟、数据集、网关与护栏串成闭环",
+      "why_it_matters": "影响负责 Agent 可观测性与回归测试的平台团队和 QA 团队，决策点是能否把评测与网关护栏纳入发布门禁。需验证自托管部署的资源开销、数据集版本管理，以及追踪数据中敏感信息的脱敏方式。"
+    },
+    {
+      "category_id": "vertical_agents",
+      "evidence": [
+        {
+          "external_id": "thysrael/horizon",
+          "kind": "primary",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/Thysrael/Horizon"
+        },
+        {
+          "external_id": "thysrael/horizon",
+          "kind": "discovery",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": "thysrael/horizon",
+          "kind": "discovery",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.thysrael-horizon",
+        "subject_label": "Thysrael/Horizon"
+      },
+      "id": "digest-item-9d865190490e9156e6f8f7b8",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-3edb04add7228d35a216365b",
+        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+      },
+      "score": 49.4,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 48.0,
+        "safety": 40.0,
+        "utility": 68.0,
+        "value": 60.0
+      },
+      "summary": "Horizon 是用 Python 实现的个人新闻雷达管线：从订阅源、论坛与时间线采集内容，用 LLM 做去重与排序，按 Processing Profile 生成中英双语日报，并附带「为何重要／我能用什么」式上下文，再通过飞书、邮件、微信 webhook 推送。材料未给出吞吐、延迟、去重准确率或模型成本数据，也未见审计记录；适合想自建简报流的个人或小团队试用，但需先确认 webhook 凭据保管、LLM 数据外发范围和订阅源合规性。",
+      "summary_zh": "Horizon 是用 Python 实现的个人新闻雷达管线：从订阅源、论坛与时间线采集内容，用 LLM 做去重与排序，按 Processing Profile 生成中英双语日报，并附带「为何重要／我能用什么」式上下文，再通过飞书、邮件、微信 webhook 推送。材料未给出吞吐、延迟、去重准确率或模型成本数据，也未见审计记录；适合想自建简报流的个人或小团队试用，但需先确认 webhook 凭据保管、LLM 数据外发范围和订阅源合规性。",
+      "title": "Thysrael/Horizon 的 GitHub 热点异动",
+      "title_zh": "Horizon 个人新闻雷达：用 LLM 去重排序并生成中英双语日报，推送飞书、邮件与微信",
+      "why_it_matters": "影响个人知识管理与小团队情报简报流程，决策点是自托管管线是否比现成简报服务更可控。需验证推送渠道的凭据存储方式、模型调用成本，以及多语言摘要的事实一致性。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "0x0funky/agent-sprite-forge",
+          "kind": "primary",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/0x0funky/agent-sprite-forge"
+        },
+        {
+          "external_id": "0x0funky/agent-sprite-forge",
+          "kind": "discovery",
+          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.0x0funky-agent-sprite-forge",
+        "subject_label": "0x0funky/agent-sprite-forge"
+      },
+      "id": "digest-item-073b4f749df950479f4a1779",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-5235c2bc43f87dec553d73f4",
+        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+      },
+      "score": 47.65,
+      "scores": {
+        "authority": 28.0,
+        "novelty": 62.0,
+        "safety": 30.0,
+        "utility": 55.0,
+        "value": 52.0
+      },
+      "summary": "agent-sprite-forge 以 GitHub 热榜项目出现，定位为面向 Claude Code、Codex、Grok 等 Agent 的技能集，机制是把自然语言请求转换为 2D 角色、动作、地图，乃至可在浏览器直接游玩的游戏。材料未给出生成分辨率、动画帧数、支持引擎或测试样本，也没有安全审计与版本信息；若团队要用于实际美术或原型流程，需先自行验证产出资产格式、许可证与浏览器运行时依赖。",
+      "summary_zh": "agent-sprite-forge 以 GitHub 热榜项目出现，定位为面向 Claude Code、Codex、Grok 等 Agent 的技能集，机制是把自然语言请求转换为 2D 角色、动作、地图，乃至可在浏览器直接游玩的游戏。材料未给出生成分辨率、动画帧数、支持引擎或测试样本，也没有安全审计与版本信息；若团队要用于实际美术或原型流程，需先自行验证产出资产格式、许可证与浏览器运行时依赖。",
+      "title": "0x0funky/agent-sprite-forge 的 GitHub 热点异动",
+      "title_zh": "agent-sprite-forge 技能集：把文字请求转为 2D 角色、动作、地图与可玩网页游戏",
+      "why_it_matters": "影响需要快速制作 2D 原型的美术、独立开发者与 Agent 工具链选型者，决策点是能否把素材生成接入既有管线。需验证技能所需的文件系统与网络权限、生成资产的商用许可，以及在目标浏览器或引擎中的兼容性。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-27",
+  "snapshot_id": "pulse-475ea14d359e2a44db6cfbad",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

@@ -4,32 +4,32 @@
   "daily_limit": 10,
   "decision_stats": {
     "evaluated": 0,
-    "fallback": 3,
+    "fallback": 12,
     "injection_blocked": 0,
     "irrelevant": 0,
-    "stage2_candidates": 3,
-    "stage2_evaluated": 3
+    "stage2_candidates": 4,
+    "stage2_evaluated": 4
   },
-  "digest_id": "digest-bec975381fdd1056c43a7025",
+  "digest_id": "digest-72ad02cb21036aeb61847748",
   "domain": "ai",
-  "executive_summary": "今日三条候选均来自 GitHub 热榜，方向集中在 Agent 能力外延与工程化：2D 素材与游戏生成技能、LLM 新闻简报管线、Agent 评测与护栏闭环。它们的共同点是把模型能力接入具体工作流，但都缺少可审计版本、基准数据和权限说明，落地前需自行复现并核查安全边界。",
-  "generated_at": "2026-12-27T07:19:37.446971Z",
+  "executive_summary": "当日候选集中，Gemini 的密码分析防护体现模型安全边界前移，Agent-Reach 与 cinetic 分别扩展 Agent 的跨平台接入和短片生产工作流，MinerU 强化复杂文档到结构化数据的解析链路。共同影响是 Agent 工具链继续向可组合方向扩展，但四条均缺少公开指标或审计依据，落地前需验证权限、数据处理与效果边界。",
+  "generated_at": "2026-12-28T08:14:53.318595Z",
   "items": [
     {
-      "category_id": "eval_observability",
+      "category_id": "open_source_frameworks",
       "evidence": [
         {
-          "external_id": "future-agi/future-agi",
+          "external_id": "opendatalab/mineru",
           "kind": "primary",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/future-agi/future-agi"
+          "source_url": "https://github.com/opendatalab/MinerU"
         },
         {
-          "external_id": "future-agi/future-agi",
+          "external_id": "opendatalab/mineru",
           "kind": "discovery",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
@@ -42,54 +42,106 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.future-agi-future-agi",
-        "subject_label": "future-agi/future-agi"
+        "subject_key": "repo.opendatalab-mineru",
+        "subject_label": "opendatalab/MinerU"
       },
-      "id": "digest-item-d7f18b1187cb97c95c0f7281",
+      "id": "digest-item-de0f56511404f1740fdbdb8c",
       "module": "ecosystem",
       "rank": 1,
       "related": {
         "cohort_id": null,
-        "record_id": "event-dd3b0971f7b6c3c6466cb7fa",
-        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+        "record_id": "event-6d266172a3dd89a8aa5831bc",
+        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
       },
-      "score": 53.5,
+      "score": 51.75,
       "scores": {
-        "authority": 30.0,
-        "novelty": 58.0,
-        "safety": 42.0,
-        "utility": 72.0,
-        "value": 58.0
+        "authority": 35.0,
+        "novelty": 45.0,
+        "safety": 40.0,
+        "utility": 75.0,
+        "value": 65.0
       },
-      "summary": "future-agi 以开源自托管的一体化 LLM/Agent 平台出现，把逐步追踪、在线与离线评测、模拟、数据集、网关和护栏串成闭环，用轨迹与评测结果定位失败原因，并验证修复是否引入回归。材料未提供评测基准、任务集版本、通过率或运行成本，亦无审计证据；若用于生产 Agent 质量门禁，需先复现其评测流程，并核对护栏默认策略与日志留存。",
-      "summary_zh": "future-agi 以开源自托管的一体化 LLM/Agent 平台出现，把逐步追踪、在线与离线评测、模拟、数据集、网关和护栏串成闭环，用轨迹与评测结果定位失败原因，并验证修复是否引入回归。材料未提供评测基准、任务集版本、通过率或运行成本，亦无审计证据；若用于生产 Agent 质量门禁，需先复现其评测流程，并核对护栏默认策略与日志留存。",
-      "title": "future-agi/future-agi 的 GitHub 热点异动",
-      "title_zh": "future-agi 开源自托管 Agent 平台：把逐步追踪、评测、模拟、数据集、网关与护栏串成闭环",
-      "why_it_matters": "影响负责 Agent 可观测性与回归测试的平台团队和 QA 团队，决策点是能否把评测与网关护栏纳入发布门禁。需验证自托管部署的资源开销、数据集版本管理，以及追踪数据中敏感信息的脱敏方式。"
+      "summary": "MinerU 面向复杂 PDF、Office 文档和扫描图像，提供 OCR、版面分析、表格/公式/图片提取，并输出 LLM 可用的 Markdown 或结构化 JSON，支持页码与块引用。当前未披露解析准确率、吞吐量或复杂版面基准，仅有 GitHub 热点线索。若其表格、公式和扫描件鲁棒性经实际文档验证，可用于构建可追溯的文档解析管线；否则需先小规模评测误识别与引用定位。",
+      "summary_zh": "MinerU 面向复杂 PDF、Office 文档和扫描图像，提供 OCR、版面分析、表格/公式/图片提取，并输出 LLM 可用的 Markdown 或结构化 JSON，支持页码与块引用。当前未披露解析准确率、吞吐量或复杂版面基准，仅有 GitHub 热点线索。若其表格、公式和扫描件鲁棒性经实际文档验证，可用于构建可追溯的文档解析管线；否则需先小规模评测误识别与引用定位。",
+      "title": "opendatalab/MinerU 的 GitHub 热点异动",
+      "title_zh": "MinerU：将复杂 PDF、Office 文档和扫描图像解析为 Markdown 或结构化 JSON",
+      "why_it_matters": "影响 RAG 数据工程、文档数字化和知识库维护团队；选型前应验证 OCR 语言覆盖、表格公式还原质量、页码引用准确性，以及敏感文档的本地化处理能力。"
     },
     {
-      "category_id": "vertical_agents",
+      "category_id": "mcp_skills",
       "evidence": [
         {
-          "external_id": "thysrael/horizon",
+          "external_id": "panniantong/agent-reach",
           "kind": "primary",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/Thysrael/Horizon"
+          "source_url": "https://github.com/Panniantong/Agent-Reach"
         },
         {
-          "external_id": "thysrael/horizon",
+          "external_id": "panniantong/agent-reach",
           "kind": "discovery",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=daily"
         },
         {
-          "external_id": "thysrael/horizon",
+          "external_id": null,
           "kind": "discovery",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
+          "published_at": null,
+          "source_id": "official_mcp_registry",
+          "source_url": "https://registry.modelcontextprotocol.io/v0.1/servers/ai.agent-reach%2Fagent-reach/versions/latest"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.panniantong-agent-reach",
+        "subject_label": "Panniantong/Agent-Reach"
+      },
+      "id": "digest-item-8e231c1510068b18667972f7",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-626138fda4e47a5968e738c8",
+        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
+      },
+      "score": 47.75,
+      "scores": {
+        "authority": 30.0,
+        "novelty": 50.0,
+        "safety": 30.0,
+        "utility": 65.0,
+        "value": 60.0
+      },
+      "summary": "Agent-Reach 提供统一 CLI 与 MCP 接入，让 Agent 跨社交和内容平台执行读取与搜索，目标是减少逐站 API 集成和费用。当前仅有 GitHub 热点线索，未披露支持的平台清单、调用配额、权限模型或性能指标。若其权限边界和平台合规性可验证，可降低多平台 Agent 的集成成本；否则需先复核敏感数据处理与访问控制。",
+      "summary_zh": "Agent-Reach 提供统一 CLI 与 MCP 接入，让 Agent 跨社交和内容平台执行读取与搜索，目标是减少逐站 API 集成和费用。当前仅有 GitHub 热点线索，未披露支持的平台清单、调用配额、权限模型或性能指标。若其权限边界和平台合规性可验证，可降低多平台 Agent 的集成成本；否则需先复核敏感数据处理与访问控制。",
+      "title": "Panniantong/Agent-Reach 的 GitHub 热点异动",
+      "title_zh": "Agent-Reach：为 Agent 提供跨社交与内容平台的统一 CLI/MCP 接入",
+      "why_it_matters": "影响需要跨平台检索的 Agent 开发者和运维团队；选型前应验证平台覆盖、认证方式、速率限制、日志留存与敏感数据流向。"
+    },
+    {
+      "category_id": "mcp_skills",
+      "evidence": [
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "primary",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/Leonxlnx/cinetic"
+        },
+        {
+          "external_id": "leonxlnx/cinetic",
+          "kind": "discovery",
+          "observed_at": "2026-12-28T08:14:53.318595Z",
           "published_at": null,
           "source_id": "github_trending",
           "source_url": "https://github.com/trending?since=weekly"
@@ -102,49 +154,41 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.thysrael-horizon",
-        "subject_label": "Thysrael/Horizon"
+        "subject_key": "repo.leonxlnx-cinetic",
+        "subject_label": "Leonxlnx/cinetic"
       },
-      "id": "digest-item-9d865190490e9156e6f8f7b8",
+      "id": "digest-item-d5455aa25d4b4dfd1795410a",
       "module": "ecosystem",
-      "rank": 2,
+      "rank": 3,
       "related": {
         "cohort_id": null,
-        "record_id": "event-3edb04add7228d35a216365b",
-        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+        "record_id": "event-5621e628625b3e2b099eb11e",
+        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
       },
-      "score": 49.4,
+      "score": 45.25,
       "scores": {
         "authority": 30.0,
-        "novelty": 48.0,
-        "safety": 40.0,
-        "utility": 68.0,
-        "value": 60.0
+        "novelty": 55.0,
+        "safety": 35.0,
+        "utility": 50.0,
+        "value": 50.0
       },
-      "summary": "Horizon 是用 Python 实现的个人新闻雷达管线：从订阅源、论坛与时间线采集内容，用 LLM 做去重与排序，按 Processing Profile 生成中英双语日报，并附带「为何重要／我能用什么」式上下文，再通过飞书、邮件、微信 webhook 推送。材料未给出吞吐、延迟、去重准确率或模型成本数据，也未见审计记录；适合想自建简报流的个人或小团队试用，但需先确认 webhook 凭据保管、LLM 数据外发范围和订阅源合规性。",
-      "summary_zh": "Horizon 是用 Python 实现的个人新闻雷达管线：从订阅源、论坛与时间线采集内容，用 LLM 做去重与排序，按 Processing Profile 生成中英双语日报，并附带「为何重要／我能用什么」式上下文，再通过飞书、邮件、微信 webhook 推送。材料未给出吞吐、延迟、去重准确率或模型成本数据，也未见审计记录；适合想自建简报流的个人或小团队试用，但需先确认 webhook 凭据保管、LLM 数据外发范围和订阅源合规性。",
-      "title": "Thysrael/Horizon 的 GitHub 热点异动",
-      "title_zh": "Horizon 个人新闻雷达：用 LLM 去重排序并生成中英双语日报，推送飞书、邮件与微信",
-      "why_it_matters": "影响个人知识管理与小团队情报简报流程，决策点是自托管管线是否比现成简报服务更可控。需验证推送渠道的凭据存储方式、模型调用成本，以及多语言摘要的事实一致性。"
+      "summary": "cinetic 将编码 Agent 接入短片制作：根据 brief 编写脚本，用 Remotion 制作动画，完成配乐、剪辑和导出，同时保留可修改代码。当前未披露渲染时长、导出规格或质量评测，仅有 GitHub 热点线索。若生成流程可复现且导出质量稳定，可让开发者用代码化流程快速迭代短视频；上线前仍需验证素材版权、渲染资源与输出一致性。",
+      "summary_zh": "cinetic 将编码 Agent 接入短片制作：根据 brief 编写脚本，用 Remotion 制作动画，完成配乐、剪辑和导出，同时保留可修改代码。当前未披露渲染时长、导出规格或质量评测，仅有 GitHub 热点线索。若生成流程可复现且导出质量稳定，可让开发者用代码化流程快速迭代短视频；上线前仍需验证素材版权、渲染资源与输出一致性。",
+      "title": "Leonxlnx/cinetic 的 GitHub 热点异动",
+      "title_zh": "cinetic：用编码 Agent 生成可编辑代码的短片制作流程",
+      "why_it_matters": "影响内容工程、营销视频和技术演示团队；采用前应确认 Remotion 版本兼容性、素材授权、渲染成本，以及生成脚本和动画代码的可维护性。"
     },
     {
-      "category_id": "mcp_skills",
+      "category_id": "frontier_models",
       "evidence": [
         {
-          "external_id": "0x0funky/agent-sprite-forge",
+          "external_id": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini",
           "kind": "primary",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/0x0funky/agent-sprite-forge"
-        },
-        {
-          "external_id": "0x0funky/agent-sprite-forge",
-          "kind": "discovery",
-          "observed_at": "2026-12-27T07:19:37.446971Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
+          "observed_at": "2026-12-28T08:14:53.318595Z",
+          "published_at": "2026-12-27T14:50:31.082052Z",
+          "source_id": "google_deepmind_sitemap",
+          "source_url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini"
         }
       ],
       "evolution": {
@@ -154,38 +198,38 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.0x0funky-agent-sprite-forge",
-        "subject_label": "0x0funky/agent-sprite-forge"
+        "subject_key": "product.gemini",
+        "subject_label": "Gemini"
       },
-      "id": "digest-item-073b4f749df950479f4a1779",
+      "id": "digest-item-72ad100f9a7f393611762608",
       "module": "ecosystem",
-      "rank": 3,
+      "rank": 4,
       "related": {
         "cohort_id": null,
-        "record_id": "event-5235c2bc43f87dec553d73f4",
-        "snapshot_id": "pulse-475ea14d359e2a44db6cfbad"
+        "record_id": "event-d729c238d873e7f93eedb7ab",
+        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
       },
-      "score": 47.65,
+      "score": 44.25,
       "scores": {
-        "authority": 28.0,
-        "novelty": 62.0,
-        "safety": 30.0,
-        "utility": 55.0,
-        "value": 52.0
+        "authority": 35.0,
+        "novelty": 55.0,
+        "safety": 45.0,
+        "utility": 40.0,
+        "value": 40.0
       },
-      "summary": "agent-sprite-forge 以 GitHub 热榜项目出现，定位为面向 Claude Code、Codex、Grok 等 Agent 的技能集，机制是把自然语言请求转换为 2D 角色、动作、地图，乃至可在浏览器直接游玩的游戏。材料未给出生成分辨率、动画帧数、支持引擎或测试样本，也没有安全审计与版本信息；若团队要用于实际美术或原型流程，需先自行验证产出资产格式、许可证与浏览器运行时依赖。",
-      "summary_zh": "agent-sprite-forge 以 GitHub 热榜项目出现，定位为面向 Claude Code、Codex、Grok 等 Agent 的技能集，机制是把自然语言请求转换为 2D 角色、动作、地图，乃至可在浏览器直接游玩的游戏。材料未给出生成分辨率、动画帧数、支持引擎或测试样本，也没有安全审计与版本信息；若团队要用于实际美术或原型流程，需先自行验证产出资产格式、许可证与浏览器运行时依赖。",
-      "title": "0x0funky/agent-sprite-forge 的 GitHub 热点异动",
-      "title_zh": "agent-sprite-forge 技能集：把文字请求转为 2D 角色、动作、地图与可玩网页游戏",
-      "why_it_matters": "影响需要快速制作 2D 原型的美术、独立开发者与 Agent 工具链选型者，决策点是能否把素材生成接入既有管线。需验证技能所需的文件系统与网络权限、生成资产的商用许可，以及在目标浏览器或引擎中的兼容性。"
+      "summary": "Gemini 引入专用密码分析防护，目标是阻止模型被用于破解广泛使用的密码方案。目前未披露定量指标、拦截规则或技术文档，仅有来源条目，尚无法核验其覆盖范围与误拦截率。若该防护能稳定覆盖常见密码方案的滥用请求，可降低模型被用于密码破解的风险；实际效果需等待技术说明与审计证据。",
+      "summary_zh": "Gemini 引入专用密码分析防护，目标是阻止模型被用于破解广泛使用的密码方案。目前未披露定量指标、拦截规则或技术文档，仅有来源条目，尚无法核验其覆盖范围与误拦截率。若该防护能稳定覆盖常见密码方案的滥用请求，可降低模型被用于密码破解的风险；实际效果需等待技术说明与审计证据。",
+      "title": "Dedicated cryptanalysis safeguards for Gemini",
+      "title_zh": "Gemini 新增针对密码分析的专用防护措施",
+      "why_it_matters": "影响使用 Gemini 的安全团队、红队和滥用治理决策者；他们需要确认防护是否覆盖常见算法、是否记录拦截事件，以及是否会影响合法密码学研究与测试。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-27",
-  "snapshot_id": "pulse-475ea14d359e2a44db6cfbad",
+  "snapshot_date": "2026-12-28",
+  "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

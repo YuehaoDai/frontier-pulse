@@ -1,43 +1,35 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-28 · 2026-12-28T08:52:02.280234Z
+ai · 2026-12-29 · 2026-12-29T08:23:48.964415Z
 
 研判模式 llm_two_stage
 
-初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 12 条
+初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 4 条
 
 ## 当日总评
 
-当日候选集中，Gemini 的密码分析防护体现模型安全边界前移，Agent-Reach 与 cinetic 分别扩展 Agent 的跨平台接入和短片生产工作流，MinerU 强化复杂文档到结构化数据的解析链路。共同影响是 Agent 工具链继续向可组合方向扩展，但四条均缺少公开指标或审计依据，落地前需验证权限、数据处理与效果边界。
+当日两条候选分别涉及移动真机 Agent 控制与 Agent 桌面工作区。lusor 通过 CLI/SDK 把 Claude、ChatGPT、Cursor 等 Agent 接到真实 iPhone/Android 应用，扩展了真机自动化边界，但目前仅有 GitHub 热点线索，缺少审计与运行指标。Paseo v0.23.0 提供基于 GPUI 的原生桌面应用试用，相较 v0.22.0 的无项目工作区属于入口形态变化；两者都需补足权限、审计和可复现指标后再进入生产评估。
 
-## 1. MinerU：将复杂 PDF、Office 文档和扫描图像解析为 Markdown 或结构化 JSON
+## 1. ZCode · FrontierHarness Eval
 
-MinerU 面向复杂 PDF、Office 文档和扫描图像，提供 OCR、版面分析、表格/公式/图片提取，并输出 LLM 可用的 Markdown 或结构化 JSON，支持页码与块引用。当前未披露解析准确率、吞吐量或复杂版面基准，仅有 GitHub 热点线索。若其表格、公式和扫描件鲁棒性经实际文档验证，可用于构建可追溯的文档解析管线；否则需先小规模评测误识别与引用定位。（51.75 分）
+基准评测。FrontierHarness Eval 1.1 的独立最高得分为 61.9。（67.30 分）
 
-影响 RAG 数据工程、文档数字化和知识库维护团队；选型前应验证 OCR 语言覆盖、表格公式还原质量、页码引用准确性，以及敏感文档的本地化处理能力。
+[frontier\_harness\_eval](<https://raw.githubusercontent.com/frontier-harness-eval/eval/HEAD/README.md>)
 
-[github\_trending](<https://github.com/opendatalab/MinerU>) · [github\_trending](<https://github.com/trending?since=daily>)
+## 2. lusor-ai/lusor 登上 GitHub 热点：CLI/SDK 可让 Agent 操控真实 iPhone/Android 应用
 
-## 2. Agent-Reach：为 Agent 提供跨社交与内容平台的统一 CLI/MCP 接入
+材料显示，lusor-ai/lusor 提供 CLI/SDK，使 Claude、ChatGPT、Cursor 等 Agent 可操控真实 iPhone/Android 应用，支持云端真机、本地 adb/Wi-Fi 连接、脚本自动化与 AI 回退。材料未给出任务成功率、延迟、成本、并发上限、权限模型或审计结果，当前仅见 GitHub 热点线索，证据边界有限。有条件判断：适合需要真机 UI 自动化的 Agent 原型验证；生产使用前需核验设备隔离、凭据管理和操作审计。（55.75 分）
 
-Agent-Reach 提供统一 CLI 与 MCP 接入，让 Agent 跨社交和内容平台执行读取与搜索，目标是减少逐站 API 集成和费用。当前仅有 GitHub 热点线索，未披露支持的平台清单、调用配额、权限模型或性能指标。若其权限边界和平台合规性可验证，可降低多平台 Agent 的集成成本；否则需先复核敏感数据处理与访问控制。（47.75 分）
+受影响的是做移动端 Agent 自动化、测试和 RPA 的团队；它能覆盖模拟器难以复现的真机场景，但需验证真机并发容量、失败回退可控性，以及对敏感应用数据的访问边界。
 
-影响需要跨平台检索的 Agent 开发者和运维团队；选型前应验证平台覆盖、认证方式、速率限制、日志留存与敏感数据流向。
+[github\_trending](<https://github.com/lusor-ai/lusor>) · [github\_trending](<https://github.com/trending?since=daily>)
 
-[github\_trending](<https://github.com/Panniantong/Agent-Reach>) · [github\_trending](<https://github.com/trending?since=daily>) · [official\_mcp\_registry](<https://registry.modelcontextprotocol.io/v0.1/servers/ai.agent-reach%2Fagent-reach/versions/latest>)
+## 3. Paseo v0.23.0 提供基于 GPUI 的原生桌面应用试用
 
-## 3. cinetic：用编码 Agent 生成可编辑代码的短片制作流程
+Paseo v0.23.0 的更新点是提供原生桌面应用（GPUI）试用，材料仅提及该入口。未给出平台覆盖、安装包大小、启动性能、与既有工作区能力对齐程度或权限模型。有条件判断：关注桌面端 Agent 工作区体验的团队可评估其交互与可观测性；在团队环境采用前需核验桌面端与既有工作区调度、归档恢复、凭据存储和安全审计的一致性。（52.50 分）
 
-cinetic 将编码 Agent 接入短片制作：根据 brief 编写脚本，用 Remotion 制作动画，完成配乐、剪辑和导出，同时保留可修改代码。当前未披露渲染时长、导出规格或质量评测，仅有 GitHub 热点线索。若生成流程可复现且导出质量稳定，可让开发者用代码化流程快速迭代短视频；上线前仍需验证素材版权、渲染资源与输出一致性。（45.25 分）
+受影响的是依赖 Paseo 进行 Agent 工作区协作与任务调度的人员；原生桌面端可能改变日常入口和交互方式，但需先验证性能、功能对齐和凭据安全，才能判断是否适合团队生产使用。
 
-影响内容工程、营销视频和技术演示团队；采用前应确认 Remotion 版本兼容性、素材授权、渲染成本，以及生成脚本和动画代码的可维护性。
+演进脉络 · 2026-12-19 [Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复](<https://github.com/getpaseo/paseo/releases/tag/v0.22.0>) · 相较上次 v0.22.0 的无项目工作区，v0.23.0 可核实的变化是新增基于 GPUI 的原生桌面应用试用入口；材料未给出性能、资源占用或权限隔离数据。
 
-[github\_trending](<https://github.com/Leonxlnx/cinetic>) · [github\_trending](<https://github.com/trending?since=weekly>)
-
-## 4. Gemini 新增针对密码分析的专用防护措施
-
-Gemini 引入专用密码分析防护，目标是阻止模型被用于破解广泛使用的密码方案。目前未披露定量指标、拦截规则或技术文档，仅有来源条目，尚无法核验其覆盖范围与误拦截率。若该防护能稳定覆盖常见密码方案的滥用请求，可降低模型被用于密码破解的风险；实际效果需等待技术说明与审计证据。（44.25 分）
-
-影响使用 Gemini 的安全团队、红队和滥用治理决策者；他们需要确认防护是否覆盖常见算法、是否记录拦截事件，以及是否会影响合法密码学研究与测试。
-
-[google\_deepmind\_sitemap](<https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini>)
+[paseo\_repo](<https://github.com/getpaseo/paseo/releases/tag/v0.23.0>)

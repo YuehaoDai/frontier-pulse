@@ -4,95 +4,65 @@
   "daily_limit": 10,
   "decision_stats": {
     "evaluated": 0,
-    "fallback": 12,
+    "fallback": 4,
     "injection_blocked": 0,
     "irrelevant": 0,
-    "stage2_candidates": 4,
-    "stage2_evaluated": 4
+    "stage2_candidates": 2,
+    "stage2_evaluated": 2
   },
-  "digest_id": "digest-72ad02cb21036aeb61847748",
+  "digest_id": "digest-254d94846aa54035c0801a7a",
   "domain": "ai",
-  "executive_summary": "当日候选集中，Gemini 的密码分析防护体现模型安全边界前移，Agent-Reach 与 cinetic 分别扩展 Agent 的跨平台接入和短片生产工作流，MinerU 强化复杂文档到结构化数据的解析链路。共同影响是 Agent 工具链继续向可组合方向扩展，但四条均缺少公开指标或审计依据，落地前需验证权限、数据处理与效果边界。",
-  "generated_at": "2026-12-28T08:52:02.280234Z",
+  "executive_summary": "当日两条候选分别涉及移动真机 Agent 控制与 Agent 桌面工作区。lusor 通过 CLI/SDK 把 Claude、ChatGPT、Cursor 等 Agent 接到真实 iPhone/Android 应用，扩展了真机自动化边界，但目前仅有 GitHub 热点线索，缺少审计与运行指标。Paseo v0.23.0 提供基于 GPUI 的原生桌面应用试用，相较 v0.22.0 的无项目工作区属于入口形态变化；两者都需补足权限、审计和可复现指标后再进入生产评估。",
+  "generated_at": "2026-12-29T08:23:48.964415Z",
   "items": [
     {
-      "category_id": "open_source_frameworks",
       "evidence": [
-        {
-          "external_id": "opendatalab/mineru",
-          "kind": "primary",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/opendatalab/MinerU"
-        },
-        {
-          "external_id": "opendatalab/mineru",
-          "kind": "discovery",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.opendatalab-mineru",
-        "subject_label": "opendatalab/MinerU"
-      },
-      "id": "digest-item-de0f56511404f1740fdbdb8c",
-      "module": "ecosystem",
-      "rank": 1,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-6d266172a3dd89a8aa5831bc",
-        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
-      },
-      "score": 51.75,
-      "scores": {
-        "authority": 35.0,
-        "novelty": 45.0,
-        "safety": 40.0,
-        "utility": 75.0,
-        "value": 65.0
-      },
-      "summary": "MinerU 面向复杂 PDF、Office 文档和扫描图像，提供 OCR、版面分析、表格/公式/图片提取，并输出 LLM 可用的 Markdown 或结构化 JSON，支持页码与块引用。当前未披露解析准确率、吞吐量或复杂版面基准，仅有 GitHub 热点线索。若其表格、公式和扫描件鲁棒性经实际文档验证，可用于构建可追溯的文档解析管线；否则需先小规模评测误识别与引用定位。",
-      "summary_zh": "MinerU 面向复杂 PDF、Office 文档和扫描图像，提供 OCR、版面分析、表格/公式/图片提取，并输出 LLM 可用的 Markdown 或结构化 JSON，支持页码与块引用。当前未披露解析准确率、吞吐量或复杂版面基准，仅有 GitHub 热点线索。若其表格、公式和扫描件鲁棒性经实际文档验证，可用于构建可追溯的文档解析管线；否则需先小规模评测误识别与引用定位。",
-      "title": "opendatalab/MinerU 的 GitHub 热点异动",
-      "title_zh": "MinerU：将复杂 PDF、Office 文档和扫描图像解析为 Markdown 或结构化 JSON",
-      "why_it_matters": "影响 RAG 数据工程、文档数字化和知识库维护团队；选型前应验证 OCR 语言覆盖、表格公式还原质量、页码引用准确性，以及敏感文档的本地化处理能力。"
-    },
-    {
-      "category_id": "mcp_skills",
-      "evidence": [
-        {
-          "external_id": "panniantong/agent-reach",
-          "kind": "primary",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/Panniantong/Agent-Reach"
-        },
-        {
-          "external_id": "panniantong/agent-reach",
-          "kind": "discovery",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
-        },
         {
           "external_id": null,
-          "kind": "discovery",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
+          "kind": "primary",
+          "observed_at": "2026-12-29T08:23:48.964415Z",
           "published_at": null,
-          "source_id": "official_mcp_registry",
-          "source_url": "https://registry.modelcontextprotocol.io/v0.1/servers/ai.agent-reach%2Fagent-reach/versions/latest"
+          "source_id": "frontier_harness_eval",
+          "source_url": "https://raw.githubusercontent.com/frontier-harness-eval/eval/HEAD/README.md"
+        }
+      ],
+      "id": "digest-item-10b51ee9c7d3f2ae814c302e",
+      "module": "benchmarks",
+      "rank": 1,
+      "related": {
+        "cohort_id": "cohort-f8ef8f634a8a7cdeaa732aa9",
+        "record_id": "subject-87460bb3750df55a6fc0622a",
+        "snapshot_id": "pulse-2594872ae11c4b8598e67632"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。FrontierHarness Eval 1.1 的独立最高得分为 61.9。",
+      "title": "ZCode · FrontierHarness Eval"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "evidence": [
+        {
+          "external_id": "lusor-ai/lusor",
+          "kind": "primary",
+          "observed_at": "2026-12-29T08:23:48.964415Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/lusor-ai/lusor"
+        },
+        {
+          "external_id": "lusor-ai/lusor",
+          "kind": "discovery",
+          "observed_at": "2026-12-29T08:23:48.964415Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
         }
       ],
       "evolution": {
@@ -102,134 +72,98 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.panniantong-agent-reach",
-        "subject_label": "Panniantong/Agent-Reach"
+        "subject_key": "repo.lusor-ai-lusor",
+        "subject_label": "lusor-ai/lusor"
       },
-      "id": "digest-item-8e231c1510068b18667972f7",
+      "id": "digest-item-4441b0a33ac0b5c5a1e2dc14",
       "module": "ecosystem",
       "rank": 2,
       "related": {
         "cohort_id": null,
-        "record_id": "event-626138fda4e47a5968e738c8",
-        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
+        "record_id": "event-efcfab497aafc27c4ace2058",
+        "snapshot_id": "pulse-2594872ae11c4b8598e67632"
       },
-      "score": 47.75,
+      "score": 55.75,
       "scores": {
         "authority": 30.0,
-        "novelty": 50.0,
-        "safety": 30.0,
-        "utility": 65.0,
+        "novelty": 75.0,
+        "safety": 25.0,
+        "utility": 70.0,
         "value": 60.0
       },
-      "summary": "Agent-Reach 提供统一 CLI 与 MCP 接入，让 Agent 跨社交和内容平台执行读取与搜索，目标是减少逐站 API 集成和费用。当前仅有 GitHub 热点线索，未披露支持的平台清单、调用配额、权限模型或性能指标。若其权限边界和平台合规性可验证，可降低多平台 Agent 的集成成本；否则需先复核敏感数据处理与访问控制。",
-      "summary_zh": "Agent-Reach 提供统一 CLI 与 MCP 接入，让 Agent 跨社交和内容平台执行读取与搜索，目标是减少逐站 API 集成和费用。当前仅有 GitHub 热点线索，未披露支持的平台清单、调用配额、权限模型或性能指标。若其权限边界和平台合规性可验证，可降低多平台 Agent 的集成成本；否则需先复核敏感数据处理与访问控制。",
-      "title": "Panniantong/Agent-Reach 的 GitHub 热点异动",
-      "title_zh": "Agent-Reach：为 Agent 提供跨社交与内容平台的统一 CLI/MCP 接入",
-      "why_it_matters": "影响需要跨平台检索的 Agent 开发者和运维团队；选型前应验证平台覆盖、认证方式、速率限制、日志留存与敏感数据流向。"
+      "summary": "材料显示，lusor-ai/lusor 提供 CLI/SDK，使 Claude、ChatGPT、Cursor 等 Agent 可操控真实 iPhone/Android 应用，支持云端真机、本地 adb/Wi-Fi 连接、脚本自动化与 AI 回退。材料未给出任务成功率、延迟、成本、并发上限、权限模型或审计结果，当前仅见 GitHub 热点线索，证据边界有限。有条件判断：适合需要真机 UI 自动化的 Agent 原型验证；生产使用前需核验设备隔离、凭据管理和操作审计。",
+      "summary_zh": "材料显示，lusor-ai/lusor 提供 CLI/SDK，使 Claude、ChatGPT、Cursor 等 Agent 可操控真实 iPhone/Android 应用，支持云端真机、本地 adb/Wi-Fi 连接、脚本自动化与 AI 回退。材料未给出任务成功率、延迟、成本、并发上限、权限模型或审计结果，当前仅见 GitHub 热点线索，证据边界有限。有条件判断：适合需要真机 UI 自动化的 Agent 原型验证；生产使用前需核验设备隔离、凭据管理和操作审计。",
+      "title": "lusor-ai/lusor 的 GitHub 热点异动",
+      "title_zh": "lusor-ai/lusor 登上 GitHub 热点：CLI/SDK 可让 Agent 操控真实 iPhone/Android 应用",
+      "why_it_matters": "受影响的是做移动端 Agent 自动化、测试和 RPA 的团队；它能覆盖模拟器难以复现的真机场景，但需验证真机并发容量、失败回退可控性，以及对敏感应用数据的访问边界。"
     },
     {
-      "category_id": "mcp_skills",
+      "category_id": "engineering_architecture",
       "evidence": [
         {
-          "external_id": "leonxlnx/cinetic",
+          "external_id": "500983287",
           "kind": "primary",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/Leonxlnx/cinetic"
-        },
-        {
-          "external_id": "leonxlnx/cinetic",
-          "kind": "discovery",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
+          "observed_at": "2026-12-29T08:23:48.964415Z",
+          "published_at": "2026-12-28T15:05:12Z",
+          "source_id": "paseo_repo",
+          "source_url": "https://github.com/getpaseo/paseo/releases/tag/v0.23.0"
         }
       ],
       "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.leonxlnx-cinetic",
-        "subject_label": "Leonxlnx/cinetic"
+        "delta_note": "相较上次 v0.22.0 的无项目工作区，v0.23.0 可核实的变化是新增基于 GPUI 的原生桌面应用试用入口；材料未给出性能、资源占用或权限隔离数据。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-19",
+          "evidence_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0",
+          "item_id": "digest-item-2eba645200644ab7d38433d7",
+          "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+          "summary": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境",
+          "title": "Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-19",
+            "evidence_url": "https://github.com/getpaseo/paseo/releases/tag/v0.22.0",
+            "item_id": "digest-item-2eba645200644ab7d38433d7",
+            "snapshot_id": "pulse-b419b31adb44514109c1e56d",
+            "summary": "Paseo v0.22.0 引入「无项目工作区」：用户可不选仓库直接开始任务，并在侧栏 No project 下查找、置顶、归档或恢复这些独立工作区。材料只给出功能范围，未提供工作区调度性能、并发上限、归档数据留存与恢复一致性、权限隔离等指标，条目也未审计。有条件判断：这补上了不绑定仓库的临时任务流，适合探索性会话与草稿式 Agent 使用；进入团队生产环境",
+            "title": "Paseo v0.22.0 支持无项目独立工作区，可置顶、归档与恢复"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.getpaseo-paseo",
+        "subject_label": "getpaseo/paseo"
       },
-      "id": "digest-item-d5455aa25d4b4dfd1795410a",
+      "id": "digest-item-a399643871f6870d64d1284b",
       "module": "ecosystem",
       "rank": 3,
       "related": {
         "cohort_id": null,
-        "record_id": "event-5621e628625b3e2b099eb11e",
-        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
+        "record_id": "event-cefd55b163714b99430bbec3",
+        "snapshot_id": "pulse-2594872ae11c4b8598e67632"
       },
-      "score": 45.25,
+      "score": 52.5,
       "scores": {
-        "authority": 30.0,
-        "novelty": 55.0,
-        "safety": 35.0,
-        "utility": 50.0,
-        "value": 50.0
+        "authority": 55.0,
+        "novelty": 50.0,
+        "safety": 40.0,
+        "utility": 60.0,
+        "value": 55.0
       },
-      "summary": "cinetic 将编码 Agent 接入短片制作：根据 brief 编写脚本，用 Remotion 制作动画，完成配乐、剪辑和导出，同时保留可修改代码。当前未披露渲染时长、导出规格或质量评测，仅有 GitHub 热点线索。若生成流程可复现且导出质量稳定，可让开发者用代码化流程快速迭代短视频；上线前仍需验证素材版权、渲染资源与输出一致性。",
-      "summary_zh": "cinetic 将编码 Agent 接入短片制作：根据 brief 编写脚本，用 Remotion 制作动画，完成配乐、剪辑和导出，同时保留可修改代码。当前未披露渲染时长、导出规格或质量评测，仅有 GitHub 热点线索。若生成流程可复现且导出质量稳定，可让开发者用代码化流程快速迭代短视频；上线前仍需验证素材版权、渲染资源与输出一致性。",
-      "title": "Leonxlnx/cinetic 的 GitHub 热点异动",
-      "title_zh": "cinetic：用编码 Agent 生成可编辑代码的短片制作流程",
-      "why_it_matters": "影响内容工程、营销视频和技术演示团队；采用前应确认 Remotion 版本兼容性、素材授权、渲染成本，以及生成脚本和动画代码的可维护性。"
-    },
-    {
-      "category_id": "frontier_models",
-      "evidence": [
-        {
-          "external_id": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini",
-          "kind": "primary",
-          "observed_at": "2026-12-28T08:14:53.318595Z",
-          "published_at": "2026-12-27T14:50:31.082052Z",
-          "source_id": "google_deepmind_sitemap",
-          "source_url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini"
-        }
-      ],
-      "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "product.gemini",
-        "subject_label": "Gemini"
-      },
-      "id": "digest-item-72ad100f9a7f393611762608",
-      "module": "ecosystem",
-      "rank": 4,
-      "related": {
-        "cohort_id": null,
-        "record_id": "event-d729c238d873e7f93eedb7ab",
-        "snapshot_id": "pulse-ccdd97170e0e9a7a57b4397f"
-      },
-      "score": 44.25,
-      "scores": {
-        "authority": 35.0,
-        "novelty": 55.0,
-        "safety": 45.0,
-        "utility": 40.0,
-        "value": 40.0
-      },
-      "summary": "Gemini 引入专用密码分析防护，目标是阻止模型被用于破解广泛使用的密码方案。目前未披露定量指标、拦截规则或技术文档，仅有来源条目，尚无法核验其覆盖范围与误拦截率。若该防护能稳定覆盖常见密码方案的滥用请求，可降低模型被用于密码破解的风险；实际效果需等待技术说明与审计证据。",
-      "summary_zh": "Gemini 引入专用密码分析防护，目标是阻止模型被用于破解广泛使用的密码方案。目前未披露定量指标、拦截规则或技术文档，仅有来源条目，尚无法核验其覆盖范围与误拦截率。若该防护能稳定覆盖常见密码方案的滥用请求，可降低模型被用于密码破解的风险；实际效果需等待技术说明与审计证据。",
-      "title": "Dedicated cryptanalysis safeguards for Gemini",
-      "title_zh": "Gemini 新增针对密码分析的专用防护措施",
-      "why_it_matters": "影响使用 Gemini 的安全团队、红队和滥用治理决策者；他们需要确认防护是否覆盖常见算法、是否记录拦截事件，以及是否会影响合法密码学研究与测试。"
+      "summary": "Paseo v0.23.0 的更新点是提供原生桌面应用（GPUI）试用，材料仅提及该入口。未给出平台覆盖、安装包大小、启动性能、与既有工作区能力对齐程度或权限模型。有条件判断：关注桌面端 Agent 工作区体验的团队可评估其交互与可观测性；在团队环境采用前需核验桌面端与既有工作区调度、归档恢复、凭据存储和安全审计的一致性。",
+      "summary_zh": "Paseo v0.23.0 的更新点是提供原生桌面应用（GPUI）试用，材料仅提及该入口。未给出平台覆盖、安装包大小、启动性能、与既有工作区能力对齐程度或权限模型。有条件判断：关注桌面端 Agent 工作区体验的团队可评估其交互与可观测性；在团队环境采用前需核验桌面端与既有工作区调度、归档恢复、凭据存储和安全审计的一致性。",
+      "title": "Paseo v0.23.0",
+      "title_zh": "Paseo v0.23.0 提供基于 GPUI 的原生桌面应用试用",
+      "why_it_matters": "受影响的是依赖 Paseo 进行 Agent 工作区协作与任务调度的人员；原生桌面端可能改变日常入口和交互方式，但需先验证性能、功能对齐和凭据安全，才能判断是否适合团队生产使用。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-28",
-  "snapshot_id": "pulse-0b36192219c020de705306b3",
+  "snapshot_date": "2026-12-29",
+  "snapshot_id": "pulse-2594872ae11c4b8598e67632",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

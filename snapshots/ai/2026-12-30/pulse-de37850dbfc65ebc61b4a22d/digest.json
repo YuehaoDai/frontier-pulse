@@ -1,0 +1,194 @@
+{
+  "alerts": [],
+  "analysis_mode": "rules_only",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 3,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 1,
+    "stage2_evaluated": 0
+  },
+  "digest_id": "digest-fbf8f95e38ed4eabb827cd27",
+  "domain": "ai",
+  "generated_at": "2026-12-30T07:58:50.327754Z",
+  "items": [
+    {
+      "category_id": "coding_agents",
+      "evidence": [
+        {
+          "external_id": "502104740",
+          "kind": "primary",
+          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "published_at": "2026-12-29T08:51:22Z",
+          "source_id": "opencode_repo",
+          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.7.0"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-09 报道「opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出」，本期记录「Call OpenCode from Code Mode: Scripts can now call allowlisted OpenCode API routes with…」。",
+        "history_count": 3,
+        "previous": {
+          "date": "2026-12-09",
+          "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.5.0",
+          "item_id": "digest-item-f996367f3380efbca5714dee",
+          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+          "summary": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
+          "title": "opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.5.0",
+            "item_id": "digest-item-f996367f3380efbca5714dee",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
+            "title": "opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.0",
+            "item_id": "digest-item-05011cc5f58dbaf5987b80f7",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "anomalyco/opencode 仓库发布正式版本 v2.4.0，属于版本号层面的发布观测。材料未附变更日志、兼容性说明、权限或安全相关改动，也未说明是否影响配置格式或插件接口。因此目前只能确认版本号推进，无法判断该版本是否包含影响工作流的行为变化，证据边界限于版本记录本身。",
+            "title": "anomalyco/opencode 发布 v2.4.0"
+          }
+        ],
+        "stage": "major_release",
+        "stage_label": "重大版本",
+        "subject_key": "repo.anomalyco-opencode",
+        "subject_label": "OpenCode"
+      },
+      "id": "digest-item-29005010505a6e37591da596",
+      "module": "ecosystem",
+      "rank": 1,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-09bef660a73911ece0f4440f",
+        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。Call OpenCode from Code Mode: Scripts can now call allowlisted OpenCode API routes with fetch(\"opencode:///api/...\"), controlled by the new opencode_api permission.",
+      "title": "v2.7.0"
+    },
+    {
+      "category_id": "agent_interaction_surfaces",
+      "evidence": [
+        {
+          "external_id": "thisnick/agent-wechat",
+          "kind": "primary",
+          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/thisnick/agent-wechat"
+        },
+        {
+          "external_id": "thisnick/agent-wechat",
+          "kind": "discovery",
+          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=daily"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.thisnick-agent-wechat",
+        "subject_label": "thisnick/agent-wechat"
+      },
+      "id": "digest-item-64eb6967e51f689b41626dd5",
+      "module": "ecosystem",
+      "rank": 2,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-390b7ee6ba3f20fe807083ec",
+        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。用 Rust 直连微信协议，提供桌面端、CLI、HTTP API 与面向 AI Agent/OpenClaw 的微信消息与群聊操作接口，不依赖官方客户端或 RPA。",
+      "title": "thisnick/agent-wechat 的 GitHub 热点异动"
+    },
+    {
+      "category_id": "local_runtime_sandbox",
+      "evidence": [
+        {
+          "external_id": "nvidia/noca",
+          "kind": "primary",
+          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/NVIDIA/NOCA"
+        },
+        {
+          "external_id": "nvidia/noca",
+          "kind": "discovery",
+          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "published_at": null,
+          "source_id": "github_trending",
+          "source_url": "https://github.com/trending?since=weekly"
+        }
+      ],
+      "evolution": {
+        "delta_note": null,
+        "history_count": 1,
+        "previous": null,
+        "recent_milestones": [],
+        "stage": "debut",
+        "stage_label": "首次入榜",
+        "subject_key": "repo.nvidia-noca",
+        "subject_label": "NVIDIA/NOCA"
+      },
+      "id": "digest-item-a784b75cb03290d686ff6610",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-8b0d44be2af9a37150d92dfb",
+        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+      },
+      "score": 65.35,
+      "scores": {
+        "authority": 83,
+        "novelty": 70,
+        "safety": 45,
+        "utility": 68,
+        "value": 40
+      },
+      "summary": "生态更新。NVIDIA 的实验性 computer-use Agent/CLI，可在隔离目标机上执行桌面、浏览器和终端任务，并记录审批与结果。",
+      "title": "NVIDIA/NOCA 的 GitHub 热点异动"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2026-12-30",
+  "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}

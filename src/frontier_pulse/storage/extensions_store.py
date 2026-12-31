@@ -12,6 +12,9 @@ from pathlib import Path
 from ..collectors.extensions.models import ExtensionItem, ExtensionSourceResult
 from ..config.models import Category
 
+HYGIENE_OMITTED_WARNING = "Unpublishable catalog rows were omitted"
+_CLEAN_WARNINGS_JSON = ("[]", json.dumps([HYGIENE_OMITTED_WARNING]))
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS extension_runs (
     run_id TEXT PRIMARY KEY,
@@ -215,27 +218,40 @@ class ExtensionStore:
                 """
                 SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING(run_id)
                 WHERE r.domain = ? AND s.source_id = ? AND r.observed_at <= ?
-                AND (? = 0 OR (s.status = 'ok' AND s.warnings_json = '[]'))
+                AND (? = 0 OR (s.status = 'ok' AND s.warnings_json IN (?, ?)))
                 ORDER BY r.observed_at DESC, r.run_id DESC LIMIT 1
                 """,
-                (domain, source_id, _utc_stamp(at), successful),
+                (domain, source_id, _utc_stamp(at), successful, *_CLEAN_WARNINGS_JSON),
             ).fetchone()
             return self._result(db, source) if source else None
 
     def week_baseline(
         self, domain: str, source_id: str, at: datetime,
     ) -> ExtensionSourceResult | None:
-        """Find the matching observation exactly seven UTC days earlier."""
-        baseline = _utc_stamp(at - timedelta(days=7))
+        """Find the valid observation closest to seven UTC days earlier within a 6–8 day window."""
+        earliest = _utc_stamp(at - timedelta(days=8))
+        latest = _utc_stamp(at - timedelta(days=6))
+        target = _utc_stamp(at - timedelta(days=7))
         with self._connect() as db:
             row = db.execute(
                 """
-                SELECT s.* FROM extension_source_runs s JOIN extension_runs r USING (run_id)
-                WHERE r.domain = ? AND s.source_id = ? AND s.status = 'ok'
-                  AND s.observed_at = ?
-                ORDER BY s.observed_at DESC, r.run_id DESC LIMIT 1
+                WITH daily AS (
+                    SELECT s.*, r.run_id AS batch_run_id,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY substr(r.observed_at, 1, 10)
+                            ORDER BY r.observed_at DESC, r.run_id DESC
+                        ) AS day_rank
+                    FROM extension_source_runs s JOIN extension_runs r USING (run_id)
+                    WHERE r.domain = ? AND s.source_id = ? AND s.status = 'ok'
+                      AND s.observed_at BETWEEN ? AND ?
+                )
+                SELECT * FROM daily
+                WHERE day_rank = 1
+                ORDER BY ABS(julianday(observed_at) - julianday(?)) ASC,
+                         observed_at DESC, batch_run_id DESC
+                LIMIT 1
                 """,
-                (domain, source_id, baseline),
+                (domain, source_id, earliest, latest, target),
             ).fetchone()
             return self._result(db, row) if row else None
 
@@ -245,21 +261,33 @@ class ExtensionStore:
         observed_at: datetime,
         source_ids: Sequence[str],
     ) -> dict[str, tuple[ExtensionItem, ...]]:
-        """Read the most recent successful observation 7–8 days before this run."""
-        cutoff = _utc_stamp(observed_at - timedelta(days=7))
+        """Read the most recent successful observation 6–8 days before this run."""
+        cutoff = _utc_stamp(observed_at - timedelta(days=6))
         earliest = _utc_stamp(observed_at - timedelta(days=8))
+        target = _utc_stamp(observed_at - timedelta(days=7))
         baselines = {}
         with self._connect() as db:
             for source_id in source_ids:
                 row = db.execute(
                     """
-                    SELECT source.run_id FROM extension_source_runs AS source
-                    JOIN extension_runs AS run USING (run_id)
-                    WHERE source.source_id = ? AND run.domain = ? AND source.status = 'ok'
-                        AND source.observed_at BETWEEN ? AND ?
-                    ORDER BY source.observed_at DESC, source.run_id DESC LIMIT 1
+                    WITH daily AS (
+                        SELECT source.run_id, source.observed_at,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY substr(run.observed_at, 1, 10)
+                                ORDER BY run.observed_at DESC, run.run_id DESC
+                            ) AS day_rank
+                        FROM extension_source_runs AS source
+                        JOIN extension_runs AS run USING (run_id)
+                        WHERE source.source_id = ? AND run.domain = ? AND source.status = 'ok'
+                            AND source.observed_at BETWEEN ? AND ?
+                    )
+                    SELECT run_id FROM daily
+                    WHERE day_rank = 1
+                    ORDER BY ABS(julianday(observed_at) - julianday(?)) ASC,
+                             observed_at DESC, run_id DESC
+                    LIMIT 1
                     """,
-                    (source_id, domain, earliest, cutoff),
+                    (source_id, domain, earliest, cutoff, target),
                 ).fetchone()
                 if row is not None:
                     baselines[source_id] = self._items(db, row["run_id"], source_id)

@@ -21,7 +21,7 @@ from ..public_data import (
 )
 from ..publication.validate import check_public, require
 from ..storage.ecosystem_store import EcosystemStore
-from ..storage.extensions_store import ExtensionStore
+from ..storage.extensions_store import HYGIENE_OMITTED_WARNING, ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from .ecosystem import collect_ecosystem
 from .extension_classifier import classify_extension_results
@@ -111,8 +111,15 @@ def _extension(row: ExtensionItem, excluded: frozenset[str]) -> ExtensionItem | 
 def _catalog(result: ExtensionSourceResult, excluded) -> ExtensionSourceResult:
     items = tuple(item for row in result.items if (item := _extension(row, excluded)))
     warnings = tuple(clean for warning in result.warnings if (clean := clean_text(warning)))
-    if len(items) < len(result.items):
-        warnings += ("Unpublishable catalog rows were omitted",)
+    if result.status == "ok" and result.items and not items:
+        return result.model_copy(
+            update={
+                "status": "failed",
+                "items": (),
+                "warnings": warnings,
+                "error": "No publishable catalog rows",
+            }
+        )
     return result.model_copy(
         update={
             "items": items,
@@ -120,6 +127,28 @@ def _catalog(result: ExtensionSourceResult, excluded) -> ExtensionSourceResult:
             "error": clean_text(result.error) or None,
         }
     )
+
+
+def _weekly_needs_retry(
+    source,
+    domain: str,
+    at: datetime,
+    benchmark_db: SQLiteStore,
+    extension_db: ExtensionStore,
+    ecosystem_db: EcosystemStore,
+) -> bool:
+    if source.module == ModuleName.BENCHMARKS:
+        latest = benchmark_db.source_history(domain, source.id, at)
+        return latest is None or latest.status != "ok"
+    if source.module == ModuleName.EXTENSIONS:
+        latest = extension_db.source_history(domain, source.id, at)
+        return (
+            latest is None
+            or latest.status != "ok"
+            or any(warning != HYGIENE_OMITTED_WARNING for warning in latest.warnings)
+        )
+    latest = ecosystem_db.source_history(domain, source.id, at)
+    return latest is None or latest.status != "ok"
 
 
 def collect_pulse(
@@ -138,15 +167,44 @@ def collect_pulse(
         ),
         "collection config must use public HTTPS addresses",
     )
+    benchmark_db = SQLiteStore(database)
+    extension_db = ExtensionStore(database)
+    ecosystem_db = EcosystemStore(database)
     sources = [
         source
         for source in config.sources.sources
-        if cadence == Cadence.WEEKLY or cadence == source.cadence
+        if cadence == Cadence.WEEKLY
+        or cadence == source.cadence
+        or _weekly_needs_retry(
+            source, config.domain, at, benchmark_db, extension_db, ecosystem_db
+        )
     ]
     benchmarks = [source for source in sources if source.module == ModuleName.BENCHMARKS]
     extensions = [source.id for source in sources if source.module == ModuleName.EXTENSIONS]
+    retry_eco_ids = {
+        source.id
+        for source in sources
+        if source.module == ModuleName.ECOSYSTEM and source.cadence != cadence
+    }
+    eco_config = (
+        config.model_copy(
+            update={
+                "sources": config.sources.model_copy(
+                    update={
+                        "sources": [
+                            source.model_copy(update={"cadence": cadence})
+                            if source.id in retry_eco_ids
+                            else source
+                            for source in config.sources.sources
+                        ]
+                    }
+                )
+            }
+        )
+        if retry_eco_ids and cadence != Cadence.WEEKLY
+        else config
+    )
     excluded = blocked_hosts(config)
-    benchmark_db = SQLiteStore(database)
     categories = config.taxonomy.extension_categories
     with public_client(excluded, None) as http, ThreadPoolExecutor(max_workers=3) as pool:
         bench_task = pool.submit(
@@ -163,8 +221,8 @@ def collect_pulse(
         )
         eco_task = pool.submit(
             collect_ecosystem,
-            config,
-            EcosystemStore(database),
+            eco_config,
+            ecosystem_db,
             at,
             cadence=cadence,
         )
@@ -178,6 +236,6 @@ def collect_pulse(
             ext = classify_extension_results(categories, ext, decision)
             for result in ext:
                 check_public(result.model_dump(mode="json"))
-            ExtensionStore(database).save(config.domain, categories, ext)
+            extension_db.save(config.domain, categories, ext)
         eco = eco_task.result()
     return bench, ext, eco

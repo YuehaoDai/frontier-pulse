@@ -56,14 +56,18 @@ class DecisionStats:
     output_tokens: int = 0
     estimated_usd: float = 0.0
     batch_hits: int = 0
+    last_http_status: int | None = None
 
     def summary(self) -> str:
-        return (
+        text = (
             f"calls={self.calls} hits={self.hits} batch_hits={self.batch_hits} "
             f"failures={self.failures} budget_skips={self.budget_skips} "
             f"unavailable_skips={self.unavailable_skips} cache_errors={self.cache_errors} "
             f"input_tokens={self.input_tokens} estimated_usd={self.estimated_usd:.8f}"
         )
+        if self.last_http_status is not None:
+            text += f" last_http_status={self.last_http_status}"
+        return text
 
 
 @dataclass
@@ -116,12 +120,17 @@ class DecisionService:
             )
         except DecisionError as error:
             self.stats.failures += 1
-            transient = error.kind in ("network", "rate_limited", "overloaded")
+            status_code = getattr(error, "status_code", None)
+            if type(status_code) is int:
+                self.stats.last_http_status = status_code
+            countable = error.kind in ("network", "rate_limited", "overloaded", "http_error")
             self._consecutive_transient_failures = (
-                self._consecutive_transient_failures + 1 if transient else 0
+                self._consecutive_transient_failures + 1 if countable else 0
             )
             self._unavailable = (
-                error.kind in ("authorization", "invalid_endpoint", "invalid_request")
+                error.kind
+                in ("authorization", "invalid_endpoint", "invalid_model", "invalid_request")
+                or status_code in (401, 402, 403, 404)
                 or self._consecutive_transient_failures >= 3
             )
             return None

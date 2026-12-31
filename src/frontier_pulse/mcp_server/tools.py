@@ -4,6 +4,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ..public_data import public_url
@@ -45,6 +46,10 @@ _BROWSER_COMPARISON = (
 
 
 def _snapshot_metadata(data: dict, ref: dict, manifest: dict) -> dict:
+    stale_after = ref["stale_after"]
+    expired = stale_after is not None and datetime.now(UTC) >= utc_time(stale_after)
+    published_status = ref["status"]
+    status = "stale" if expired and published_status in {"fresh", "partial"} else published_status
     return {
         **{
             key: data[key]
@@ -58,8 +63,10 @@ def _snapshot_metadata(data: dict, ref: dict, manifest: dict) -> dict:
         },
         "manifest_generated_at": manifest["generated_at"],
         "publication": manifest.get("publication"),
-        "status": ref["status"],
-        "stale_after": ref["stale_after"],
+        "status": status,
+        "published_status": published_status,
+        "expired": expired,
+        "stale_after": stale_after,
         "issue": ref.get("issue"),
     }
 

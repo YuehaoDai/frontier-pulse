@@ -258,7 +258,10 @@ def _extensions(file: ExtensionsFile, sources: set[str]) -> None:
         if group.window_start:
             start = datetime.fromisoformat(group.window_start)
             end = datetime.fromisoformat(group.observed_at)
-            require(end - start == timedelta(days=7), "expected seven UTC days")
+            require(
+                timedelta(days=6) <= end - start <= timedelta(days=8),
+                "expected six to eight UTC days",
+            )
         previous = None
         for index, entry in enumerate(group.entries, start=1):
             require(entry.extension_id in ids, "ranking references unknown extension")

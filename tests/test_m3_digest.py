@@ -237,16 +237,124 @@ def test_alerts_require_comparable_history_and_point_to_selected_items(tmp_path)
     )
 
 
-def test_seven_day_alert_cannot_use_same_utc_dates_if_timestamps_do_not_match(tmp_path):
-    from frontier_pulse.pipeline.publish import publish
+def test_seven_day_window_accepts_cron_jitter_and_rejects_out_of_bounds_baselines(tmp_path):
+    from frontier_pulse.pipeline.publish import publish, validate_publish
 
     config = load_config()
     db, root = tmp_path / "state.db", tmp_path / "out"
     seed_batch(db, config, NOW, ok=True)
     seed_batch(db, config, NOW + timedelta(days=7, hours=2), ok=True, challenger=8)
     publish([config], db, root)
+    validate_publish(root)
     groups = json.loads((root / "extensions/latest.json").read_bytes())["ranking_groups"]
-    assert all(group["kind"] != "rising" for group in groups)
+    assert any(group["kind"] == "rising" for group in groups)
+    digest = json.loads((root / "digest/latest.json").read_bytes())
+    assert any(alert["kind"] == "rising_extension" for alert in digest["alerts"])
+
+    db_early, root_early = tmp_path / "early.db", tmp_path / "out_early"
+    seed_batch(db_early, config, NOW, ok=True)
+    seed_batch(db_early, config, NOW + timedelta(days=5, hours=12), ok=True, challenger=8)
+    publish([config], db_early, root_early)
+    early_groups = json.loads((root_early / "extensions/latest.json").read_bytes())[
+        "ranking_groups"
+    ]
+    assert all(group["kind"] != "rising" for group in early_groups)
+
+
+def test_stage_two_accepts_non_http_custom_scheme_literals():
+    from frontier_pulse.pipeline.digest import Candidate, score_candidates
+    from frontier_pulse.pipeline.llm import LLM
+    from frontier_pulse.publication.schema import (
+        DigestEvolution,
+        DigestMilestoneRef,
+        Evidence,
+    )
+
+    prior = DigestMilestoneRef(
+        date="2026-12-09",
+        snapshot_id="pulse-prev",
+        item_id="item-prev",
+        title="opencode v2.5.0",
+        summary="共享远程 MCP 连接池。",
+    )
+    candidate = Candidate(
+        id="opencode-v270",
+        module="ecosystem",
+        title="v2.7.0",
+        summary='Scripts can call fetch("opencode:///api/...") with opencode_api permission.',
+        change="release",
+        evidence=(
+            Evidence(
+                source_id="opencode_repo",
+                source_url="https://github.com/anomalyco/opencode/releases/tag/v2.7.0",
+                observed_at="2026-12-30T07:58:50Z",
+                published_at="2026-12-29T08:51:22Z",
+                external_id="v2.7.0",
+                kind="primary",
+            ),
+        ),
+        evolution=DigestEvolution(
+            subject_key="repo.anomalyco-opencode",
+            subject_label="OpenCode",
+            stage="capability_update",
+            stage_label="能力演进",
+            previous=prior,
+            recent_milestones=[prior],
+            history_count=2,
+        ),
+    )
+
+    def make_responder(summary_zh: str):
+        def respond(request):
+            messages = json.loads(request.content)["messages"]
+            if "keep_ids" in messages[0]["content"]:
+                payload = {"keep_ids": ["opencode-v270"]}
+            else:
+                payload = {
+                    "executive_summary": "OpenCode 更新了脚本权限模型。团队需核对白名单路由范围。",
+                    "items": [
+                        {
+                            "id": "opencode-v270",
+                            "title_zh": "OpenCode v2.7.0 新增 opencode:///api 路由权限",
+                            "summary_zh": summary_zh,
+                            "why_it_matters": (
+                                "本地脚本调用 opencode:///api 前需核对 opencode_api 授权。"
+                            ),
+                            "delta_note": "相较 v2.5.0 新增 opencode:///api 本地路由白名单调用",
+                            "scores": dict.fromkeys(
+                                ("novelty", "utility", "authority", "value", "safety"), 80
+                            ),
+                        }
+                    ],
+                }
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": json.dumps(payload)}}]}
+            )
+
+        return respond
+
+    prefs = load_config().preferences
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            make_responder('支持在脚本中通过 fetch("opencode:///api/...") 调用白名单接口。')
+        )
+    ) as client:
+        accepted = score_candidates(
+            [candidate], prefs, LLM(client, "https://llm.example.org/v1", "fixture", "large")
+        )
+    assert accepted.mode == "llm_two_stage"
+    assert "opencode:///api/..." in accepted.items[0]["summary_zh"]
+    assert "opencode:///api" in accepted.items[0]["evolution"]["delta_note"]
+
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            make_responder("详情请访问 https://example.org/docs 查看说明。")
+        )
+    ) as client:
+        rejected = score_candidates(
+            [candidate], prefs, LLM(client, "https://llm.example.org/v1", "fixture", "large")
+        )
+    assert rejected.mode == "deterministic_fallback"
 
 
 def test_first_benchmark_observation_does_not_fill_digest_with_one_source(tmp_path):

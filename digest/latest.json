@@ -1,151 +1,190 @@
 {
   "alerts": [],
-  "analysis_mode": "rules_only",
+  "analysis_mode": "llm_two_stage",
   "daily_limit": 10,
   "decision_stats": {
     "evaluated": 0,
-    "fallback": 3,
+    "fallback": 7,
     "injection_blocked": 0,
     "irrelevant": 0,
-    "stage2_candidates": 1,
-    "stage2_evaluated": 0
+    "stage2_candidates": 3,
+    "stage2_evaluated": 3
   },
-  "digest_id": "digest-fbf8f95e38ed4eabb827cd27",
+  "digest_id": "digest-8512c01723fd421c744a29f4",
   "domain": "ai",
-  "generated_at": "2026-12-30T07:58:50.327754Z",
+  "executive_summary": "当日三条候选集中在推理降本与 Agent 提示层增强：一种把 4-bit 权重映射为单次精确 INT8 GEMM 的格式，Unsloth 面向 Qwen4 的 Dynamic v3.5 量化，以及向十余种编码工具注入设计类 skills 的技能包。共同点是都在不改变模型训练的前提下压成本或改输出质量，但三条均缺精度、吞吐或权限范围的可复现数据，采用前需自行复现与审计。",
+  "generated_at": "2026-12-31T03:17:23.783760Z",
   "items": [
     {
-      "category_id": "coding_agents",
+      "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "502104740",
+          "external_id": "https://arxiv.org/abs/2611.00486",
           "kind": "primary",
-          "observed_at": "2026-12-30T07:58:50.327754Z",
-          "published_at": "2026-12-29T08:51:22Z",
-          "source_id": "opencode_repo",
-          "source_url": "https://github.com/anomalyco/opencode/releases/tag/v2.7.0"
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": "2026-12-30T10:40:07Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://arxiv.org/abs/2611.00486"
+        },
+        {
+          "external_id": "https://arxiv.org/abs/2611.00486",
+          "kind": "discovery",
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": "2026-12-30T10:40:07Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-gemini-4-breach"
         }
       ],
       "evolution": {
-        "delta_note": "2026-12-09 报道「opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出」，本期记录「Call OpenCode from Code Mode: Scripts can now call allowlisted OpenCode API routes with…」。",
-        "history_count": 3,
+        "delta_note": "2026-12-08 报道「Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入」，本期记录「4-bit weights make large language models fit on personal hardware, and the most accurate formats…」。",
+        "history_count": 2,
         "previous": {
-          "date": "2026-12-09",
-          "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.5.0",
-          "item_id": "digest-item-f996367f3380efbca5714dee",
-          "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-          "summary": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
-          "title": "opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出"
+          "date": "2026-12-08",
+          "evidence_url": "https://arxiv.org/abs/2512.24601",
+          "item_id": "digest-item-0a8e2890813c0fd3350c4e5a",
+          "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+          "summary": "该研究从推理期扩展角度提出 Recursive Language Models（RLM）：把长提示置于外部环境，让模型以程序化方式检查、分解片段并递归调用自身，从而处理超出上下文窗口最多两个数量级的输入。摘要同时提到即便在常规长度下也有表现，但材料截断于此，未提供具体任务集、基线名称、评测口径与成本数据；有条件判断是，这一范式把上下文压力转移到编排与递归调用",
+          "title": "Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入"
         },
         "recent_milestones": [
           {
-            "date": "2026-12-09",
-            "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.5.0",
-            "item_id": "digest-item-f996367f3380efbca5714dee",
-            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
-            "summary": "opencode v2.5.0 把远程 MCP 服务器的连接方式从「每个打开的目录一条连接」改为所有打开目录共用一个连接池；材料称多目录同时打开时会累积到数百条连接，并新增 pool: false 让单个服务器退出共享。未给出复用后的超时、断线重连与并发隔离行为，也未说明连接共享是否影响工具调用顺序。多项目并行且 MCP 服务端有状态时需做回归验证。",
-            "title": "opencode v2.5.0：远程 MCP 服务器改为跨目录共享单一连接，可用 pool: false 退出"
-          },
-          {
-            "date": "2026-11-28",
-            "evidence_url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.0",
-            "item_id": "digest-item-05011cc5f58dbaf5987b80f7",
-            "snapshot_id": "pulse-94b046de3bac968881c07a72",
-            "summary": "anomalyco/opencode 仓库发布正式版本 v2.4.0，属于版本号层面的发布观测。材料未附变更日志、兼容性说明、权限或安全相关改动，也未说明是否影响配置格式或插件接口。因此目前只能确认版本号推进，无法判断该版本是否包含影响工作流的行为变化，证据边界限于版本记录本身。",
-            "title": "anomalyco/opencode 发布 v2.4.0"
+            "date": "2026-12-08",
+            "evidence_url": "https://arxiv.org/abs/2512.24601",
+            "item_id": "digest-item-0a8e2890813c0fd3350c4e5a",
+            "snapshot_id": "pulse-0eda77a3dff229b34ef9acd2",
+            "summary": "该研究从推理期扩展角度提出 Recursive Language Models（RLM）：把长提示置于外部环境，让模型以程序化方式检查、分解片段并递归调用自身，从而处理超出上下文窗口最多两个数量级的输入。摘要同时提到即便在常规长度下也有表现，但材料截断于此，未提供具体任务集、基线名称、评测口径与成本数据；有条件判断是，这一范式把上下文压力转移到编排与递归调用",
+            "title": "Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入"
           }
         ],
-        "stage": "major_release",
-        "stage_label": "重大版本",
-        "subject_key": "repo.anomalyco-opencode",
-        "subject_label": "OpenCode"
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "tool.tool-a0551bae05b49be240f69ded",
+        "subject_label": "arxiv.org"
       },
-      "id": "digest-item-29005010505a6e37591da596",
+      "id": "digest-item-19e061a8c4cbe2f7a1e800ee",
       "module": "ecosystem",
       "rank": 1,
       "related": {
         "cohort_id": null,
-        "record_id": "event-09bef660a73911ece0f4440f",
-        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+        "record_id": "event-1129b285970319ecd259a8e2",
+        "snapshot_id": "pulse-619d954418ee9b525527a446"
       },
-      "score": 65.35,
+      "score": 62.15,
       "scores": {
-        "authority": 83,
-        "novelty": 70,
-        "safety": 45,
-        "utility": 68,
-        "value": 40
+        "authority": 48.0,
+        "novelty": 76.0,
+        "safety": 55.0,
+        "utility": 64.0,
+        "value": 55.0
       },
-      "summary": "生态更新。Call OpenCode from Code Mode: Scripts can now call allowlisted OpenCode API routes with fetch(\"opencode:///api/...\"), controlled by the new opencode_api permission.",
-      "title": "v2.7.0"
+      "summary": "该研究讨论一类 4-bit 权重格式：权重可表示为「每行一个 scale × 整数块乘子 × 整数码」，只要最大乘积不超过 127，整层即可作为一次精确 INT8 GEMM 执行，每个输出仅做一次重缩放，从而避开细粒度浮点块缩放所需的逐块部分和缩放或 FP16 转换。材料未给出精度损失数值、模型规模、矩阵单元型号、对比基线与取样时间，因此无法量化「避免转换」的代价。有条件判断是：若在目标模型上复现的精度与 FP16 转换基线差距可接受，就能在保留 INT8 吞吐的同时省掉逐块缩放开销。",
+      "summary_zh": "该研究讨论一类 4-bit 权重格式：权重可表示为「每行一个 scale × 整数块乘子 × 整数码」，只要最大乘积不超过 127，整层即可作为一次精确 INT8 GEMM 执行，每个输出仅做一次重缩放，从而避开细粒度浮点块缩放所需的逐块部分和缩放或 FP16 转换。材料未给出精度损失数值、模型规模、矩阵单元型号、对比基线与取样时间，因此无法量化「避免转换」的代价。有条件判断是：若在目标模型上复现的精度与 FP16 转换基线差距可接受，就能在保留 INT8 吞吐的同时省掉逐块缩放开销。",
+      "title": "Integer-Exact Microscaling: Accurate 4-Bit Weight Formats for INT8 Matrix Units",
+      "title_zh": "整数精确微缩放：可单次 INT8 GEMM 执行的 4-bit 权重格式",
+      "why_it_matters": "影响在个人硬件上跑 4-bit 权重的推理部署方与量化格式设计者：这条路线把精度问题转化为「最大乘积是否 ≤127」的工程约束。采用前需在自家模型与矩阵单元上实测精度差、溢出比例与端到端吞吐，而非直接采信格式层面的可执行性。"
     },
     {
-      "category_id": "agent_interaction_surfaces",
+      "category_id": "industry_updates",
       "evidence": [
         {
-          "external_id": "thisnick/agent-wechat",
+          "external_id": "https://unsloth.ai/docs/basics/dynamic-3.0-ggufs/unsloth-dynamic-3.5-ggufs",
           "kind": "primary",
-          "observed_at": "2026-12-30T07:58:50.327754Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/thisnick/agent-wechat"
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": "2026-12-30T10:40:07Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://unsloth.ai/docs/basics/dynamic-3.0-ggufs/unsloth-dynamic-3.5-ggufs"
         },
         {
-          "external_id": "thisnick/agent-wechat",
+          "external_id": "https://unsloth.ai/docs/basics/dynamic-3.0-ggufs/unsloth-dynamic-3.5-ggufs",
           "kind": "discovery",
-          "observed_at": "2026-12-30T07:58:50.327754Z",
-          "published_at": null,
-          "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=daily"
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": "2026-12-30T10:40:07Z",
+          "source_id": "smol_ai_news",
+          "source_url": "https://latent.space/p/ainews-gemini-4-breach"
         }
       ],
       "evolution": {
-        "delta_note": null,
-        "history_count": 1,
-        "previous": null,
-        "recent_milestones": [],
-        "stage": "debut",
-        "stage_label": "首次入榜",
-        "subject_key": "repo.thisnick-agent-wechat",
-        "subject_label": "thisnick/agent-wechat"
+        "delta_note": "相较 12 月 5 日的 Qwen4-35B-A3B 本地运行指南，此次可核实的是推出了采用 Dynamic v3.5 算法的新量化 GGUF；具体档位、精度与吞吐数据材料未给出。",
+        "history_count": 2,
+        "previous": {
+          "date": "2026-12-05",
+          "evidence_url": "https://unsloth.ai/docs/models/qwen4",
+          "item_id": "digest-item-1ad7d7e9c0968e70133d0378",
+          "snapshot_id": "pulse-960ae038fb2593a26715939d",
+          "summary": "Unsloth 文档给出 Qwen4-35B-A3B 的本地运行指南，覆盖 GGUF、内存/显存需求，以及 llama.cpp、MLX 与 Unsloth 的基准。材料未给出具体量化档位、上下文长度、硬件配置和基准数值，因此不能据此判断实际吞吐或质量。计划本地部署的团队应先按目标量化与硬件复现基准，再评估内存/显存余量和推理延迟。",
+          "title": "Qwen4-35B-A3B 本地运行指南：覆盖 GGUF、内存/显存需求与 llama.cpp、MLX、Unsloth 基准"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://unsloth.ai/docs/models/qwen4",
+            "item_id": "digest-item-1ad7d7e9c0968e70133d0378",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "Unsloth 文档给出 Qwen4-35B-A3B 的本地运行指南，覆盖 GGUF、内存/显存需求，以及 llama.cpp、MLX 与 Unsloth 的基准。材料未给出具体量化档位、上下文长度、硬件配置和基准数值，因此不能据此判断实际吞吐或质量。计划本地部署的团队应先按目标量化与硬件复现基准，再评估内存/显存余量和推理延迟。",
+            "title": "Qwen4-35B-A3B 本地运行指南：覆盖 GGUF、内存/显存需求与 llama.cpp、MLX、Unsloth 基准"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "tool.tool-522d2a88e40ad54cbafbf3b7",
+        "subject_label": "unsloth.ai"
       },
-      "id": "digest-item-64eb6967e51f689b41626dd5",
+      "id": "digest-item-5f3aa53099d8f4f17e4c43c3",
       "module": "ecosystem",
       "rank": 2,
       "related": {
         "cohort_id": null,
-        "record_id": "event-390b7ee6ba3f20fe807083ec",
-        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+        "record_id": "event-d17c31d8472c32de48258a1c",
+        "snapshot_id": "pulse-619d954418ee9b525527a446"
       },
-      "score": 65.35,
+      "score": 52.6,
       "scores": {
-        "authority": 83,
-        "novelty": 70,
-        "safety": 45,
-        "utility": 68,
-        "value": 40
+        "authority": 48.0,
+        "novelty": 45.0,
+        "safety": 60.0,
+        "utility": 60.0,
+        "value": 55.0
       },
-      "summary": "生态更新。用 Rust 直连微信协议，提供桌面端、CLI、HTTP API 与面向 AI Agent/OpenClaw 的微信消息与群聊操作接口，不依赖官方客户端或 RPA。",
-      "title": "thisnick/agent-wechat 的 GitHub 热点异动"
+      "summary": "Unsloth 发布了采用新 Dynamic v3.5 量化算法的 Qwen4 量化版本。材料仅说明算法版本与目标模型，未给出量化档位、上下文长度、硬件配置、内存/显存占用、困惑度或吞吐等任何指标，也未提供与 v3.5 之前版本的对照。有条件判断是：这是一次量化算法迭代而非模型能力变化，收益是否成立取决于在目标硬件与目标档位上复现的质量与速度对比。",
+      "summary_zh": "Unsloth 发布了采用新 Dynamic v3.5 量化算法的 Qwen4 量化版本。材料仅说明算法版本与目标模型，未给出量化档位、上下文长度、硬件配置、内存/显存占用、困惑度或吞吐等任何指标，也未提供与 v3.5 之前版本的对照。有条件判断是：这是一次量化算法迭代而非模型能力变化，收益是否成立取决于在目标硬件与目标档位上复现的质量与速度对比。",
+      "title": "Unsloth Dynamic 3.5 GGUFs | Unsloth Documentation",
+      "title_zh": "Unsloth 发布基于 Dynamic v3.5 算法的 Qwen4 GGUF 量化",
+      "why_it_matters": "影响计划本地部署 Qwen4 的团队：量化算法换版会同时牵动显存占用与输出质量，选型决策需要按目标量化档位和硬件重跑基准，并保留旧版量化作为回退。"
     },
     {
-      "category_id": "local_runtime_sandbox",
+      "category_id": "mcp_skills",
       "evidence": [
         {
-          "external_id": "nvidia/noca",
+          "external_id": "pbakaus/impeccable",
           "kind": "primary",
-          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "observed_at": "2026-12-31T03:17:23.783760Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/NVIDIA/NOCA"
+          "source_url": "https://github.com/pbakaus/impeccable"
         },
         {
-          "external_id": "nvidia/noca",
+          "external_id": "pbakaus/impeccable",
           "kind": "discovery",
-          "observed_at": "2026-12-30T07:58:50.327754Z",
+          "observed_at": "2026-12-31T03:17:23.783760Z",
           "published_at": null,
           "source_id": "github_trending",
-          "source_url": "https://github.com/trending?since=weekly"
+          "source_url": "https://github.com/trending?since=daily"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": null,
+          "source_id": "skills_sh_leaderboard",
+          "source_url": "https://www.skills.sh/pbakaus/impeccable/adapt"
+        },
+        {
+          "external_id": null,
+          "kind": "discovery",
+          "observed_at": "2026-12-31T03:17:23.783760Z",
+          "published_at": null,
+          "source_id": "skills_sh_trending",
+          "source_url": "https://www.skills.sh/pbakaus/impeccable/impeccable"
         }
       ],
       "evolution": {
@@ -155,35 +194,38 @@
         "recent_milestones": [],
         "stage": "debut",
         "stage_label": "首次入榜",
-        "subject_key": "repo.nvidia-noca",
-        "subject_label": "NVIDIA/NOCA"
+        "subject_key": "repo.pbakaus-impeccable",
+        "subject_label": "pbakaus/impeccable"
       },
-      "id": "digest-item-a784b75cb03290d686ff6610",
+      "id": "digest-item-e0817ff2049ab3f233e3d01a",
       "module": "ecosystem",
       "rank": 3,
       "related": {
         "cohort_id": null,
-        "record_id": "event-8b0d44be2af9a37150d92dfb",
-        "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d"
+        "record_id": "event-91bc0c6394a2603bda9aeffc",
+        "snapshot_id": "pulse-619d954418ee9b525527a446"
       },
-      "score": 65.35,
+      "score": 46.5,
       "scores": {
-        "authority": 83,
-        "novelty": 70,
-        "safety": 45,
-        "utility": 68,
-        "value": 40
+        "authority": 34.0,
+        "novelty": 52.0,
+        "safety": 34.0,
+        "utility": 56.0,
+        "value": 50.0
       },
-      "summary": "生态更新。NVIDIA 的实验性 computer-use Agent/CLI，可在隔离目标机上执行桌面、浏览器和终端任务，并记录审批与结果。",
-      "title": "NVIDIA/NOCA 的 GitHub 热点异动"
+      "summary": "impeccable 是一套面向编码 Agent 的「设计词汇」技能包，通过一条安装命令把 polish、bolder、critique、audit 等设计类 skills 注入 Claude Code、Codex CLI、Gemini CLI 等十余种编码工具，目标是压制 AI 生成页面的模板化观感。材料未给出 skills 数量、版本号、许可证、安装命令写入的目录与所需权限，也没有生成效果的对照证据。有条件判断是：它属于提示层增强，不改变模型能力，效果高度依赖所用 Agent 与项目上下文。",
+      "summary_zh": "impeccable 是一套面向编码 Agent 的「设计词汇」技能包，通过一条安装命令把 polish、bolder、critique、audit 等设计类 skills 注入 Claude Code、Codex CLI、Gemini CLI 等十余种编码工具，目标是压制 AI 生成页面的模板化观感。材料未给出 skills 数量、版本号、许可证、安装命令写入的目录与所需权限，也没有生成效果的对照证据。有条件判断是：它属于提示层增强，不改变模型能力，效果高度依赖所用 Agent 与项目上下文。",
+      "title": "pbakaus/impeccable 的 GitHub 热点异动",
+      "title_zh": "impeccable：向十余种编码 Agent 注入 polish/bolder/critique/audit 设计 skills 的技能包",
+      "why_it_matters": "影响用编码 Agent 产出前端界面的开发者和需要统一 UI 风格的团队：价值在于把设计评审变成可复用的提示资产，但成本是安装脚本会写入多个工具的配置目录。上线前应核对发布者身份、固定版本、写入路径与是否联网，并在隔离环境中先审阅安装脚本。"
     }
   ],
   "llm_model": "deepseek-v4.1-flash-1017",
   "model": "jev-latest",
   "schema_version": 1,
   "scoring_version": "weighted-v2",
-  "snapshot_date": "2026-12-30",
-  "snapshot_id": "pulse-de37850dbfc65ebc61b4a22d",
+  "snapshot_date": "2026-12-31",
+  "snapshot_id": "pulse-619d954418ee9b525527a446",
   "weights_pct": {
     "authority": 20,
     "novelty": 30,

@@ -35,7 +35,12 @@ _DOMAIN_SOURCE = re.compile(
 )
 
 
-def _skill_props(body: str, view: str) -> dict:
+def _weekly_installs(row: dict) -> int | None:
+    weeks = row.get("weeklyInstalls")
+    return count(weeks[-1]) if isinstance(weeks, list) and weeks else count(weeks)
+
+
+def _skill_props(body: str, view: str) -> tuple[dict, bool]:
     # Next.js may split a single JSON record across multiple inline script tags.
     chunks = []
     for script in _FLIGHT_SCRIPT.finditer(body):
@@ -45,6 +50,7 @@ def _skill_props(body: str, view: str) -> dict:
             continue
         if len(frame) == 2 and frame[0] == 1 and isinstance(frame[1], str):
             chunks.append(frame[1])
+    fallback_all_time = None
     for line in "".join(chunks).split("\n"):
         if '"initialSkills"' not in line:
             continue
@@ -57,9 +63,20 @@ def _skill_props(body: str, view: str) -> dict:
             if isinstance(value, list):
                 stack.extend(value)
             elif isinstance(value, dict):
-                if value.get("view") == view and isinstance(value.get("initialSkills"), list):
-                    return value
+                rows = value.get("initialSkills")
+                if isinstance(rows, list):
+                    if value.get("view") == view:
+                        return value, False
+                    if (
+                        view == "trending"
+                        and value.get("view") == "all-time"
+                        and fallback_all_time is None
+                        and any((_weekly_installs(object_or_empty(raw)) or 0) > 0 for raw in rows)
+                    ):
+                        fallback_all_time = value
                 stack.extend(value.values())
+    if fallback_all_time is not None:
+        return fallback_all_time, True
     raise CatalogError(f"Could not locate skills.sh {view} leaderboard metadata")
 
 
@@ -151,7 +168,7 @@ def skills_leaderboard(
     audit_cache: dict[str, tuple[dict[str, tuple[AuditSignal, ...]], str | None]],
 ) -> list[ExtensionItem]:
     trending = catalog.source.id == "skills_sh_trending"
-    props = _skill_props(catalog.get(), "trending" if trending else "all-time")
+    props, derived_trending = _skill_props(catalog.get(), "trending" if trending else "all-time")
     audit_url = urljoin(catalog.endpoint, "/audits")
     if audit_url not in audit_cache:
         try:
@@ -168,10 +185,24 @@ def skills_leaderboard(
     if audit_error:
         catalog.warnings.append(audit_error)
     rows = props["initialSkills"]
+    if derived_trending:
+        rows = sorted(
+            (
+                row
+                for raw in rows
+                if ((_weekly_installs(row := object_or_empty(raw))) or 0) > 0
+            ),
+            key=lambda row: (
+                -(_weekly_installs(row) or 0),
+                -(count(row.get("installs")) or 0),
+                str(row.get("source") or ""),
+                str(row.get("skillId") or ""),
+            ),
+        )
     catalog.upstream_total = count(props.get("totalSkills"))
     catalog.has_more = catalog.upstream_total is not None and catalog.upstream_total > len(rows)
     items = []
-    for rank, raw in enumerate(rows, start=1):
+    for index, raw in enumerate(rows, start=1):
         row = object_or_empty(raw)
         source, slug = row.get("source"), row.get("skillId")
         if not isinstance(source, str):
@@ -192,8 +223,23 @@ def skills_leaderboard(
         path = f"/{source}/{slug}" if repo else f"/site/{source}/{slug}"
         repo_url = repo.url if repo else None
         installs = count(row.get("installs"))
-        weeks = row.get("weeklyInstalls")
-        weekly = count(weeks[-1]) if isinstance(weeks, list) and weeks else count(weeks)
+        weekly = _weekly_installs(row)
+        rank = len(items) + 1 if derived_trending else index
+        metrics = (
+            ExtensionMetrics(
+                recent_installs=weekly,
+                weekly_installs=weekly,
+                total_installs=installs,
+                rank=rank,
+            )
+            if derived_trending
+            else ExtensionMetrics(
+                recent_installs=installs if trending else None,
+                total_installs=None if trending else installs,
+                weekly_installs=None if trending else weekly,
+                rank=rank,
+            )
+        )
         items.append(
             catalog.item(
                 extension_type="skill",
@@ -203,12 +249,7 @@ def skills_leaderboard(
                 source_url=urljoin(catalog.endpoint, path),
                 repo_url=repo_url,
                 install_command=skill_install(repo, slug) if repo else None,
-                metrics=ExtensionMetrics(
-                    recent_installs=installs if trending else None,
-                    total_installs=None if trending else installs,
-                    weekly_installs=None if trending else weekly,
-                    rank=rank,
-                ),
+                metrics=metrics,
                 security=assess_security(
                     repo_url,
                     verification="skills.sh 官方标签" if row.get("isOfficial") is True else None,

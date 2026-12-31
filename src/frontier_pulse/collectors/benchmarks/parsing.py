@@ -205,9 +205,8 @@ def table_rows(tables: list[list[list[str]]], required: set[str]) -> Iterator[di
 
 
 def markdown_results(document: str) -> list[list[list[str]]]:
-    section = re.search(
-        r"^#{2,6}\s+Full results[ \t]*\r?$\n(.*?)(?=^#{1,6} |\Z)", document, re.I | re.M | re.S
-    )
+    heading = r"^#{2,6}\s+(?:Full|Original(?:\s+v?\d+(?:\.\d+)*)?)\s+results[ \t]*\r?$"
+    section = re.search(rf"{heading}\n(.*?)(?=^#{{1,6}} |\Z)", document, re.I | re.M | re.S)
     if section is None:
         raise ParseError("README has no Full results section")
     return [

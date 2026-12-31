@@ -17,8 +17,6 @@ SOURCE_IDS = (
     "skills_sh_trending",
     "skills_sh_leaderboard",
     "official_mcp_registry",
-    "smithery_skills",
-    "smithery_servers",
     "mcp_toplist",
 )
 UNTRUSTED = "UNTRUSTED_INSTRUCTIONS_TEST_MARKER"
@@ -170,14 +168,54 @@ def _public_catalog(request: httpx.Request, *, snyk: str = "Low Risk") -> httpx.
     pytest.fail(f"Unexpected offline request to {url.host}{path}")
 
 
-def _collect(ids: tuple[str, ...], handler=_public_catalog):
+def _collect(ids: tuple[str, ...], handler=_public_catalog, *, config=None):
     from frontier_pulse.collectors.extensions import collect_extensions
 
     return collect_extensions(
-        load_config(CONFIG_DIR),
+        config or load_config(CONFIG_DIR),
         ids,
         transport=httpx.MockTransport(handler),
         observed_at=NOW,
+    )
+
+
+def _config_with_smithery():
+    from frontier_pulse.config.models import Cadence, ModuleName, Source, SourceTier
+
+    base = load_config(CONFIG_DIR)
+    existing = {row.id for row in base.sources.sources}
+    extra = [
+        row
+        for row in (
+            Source(
+                id="smithery_skills",
+                name="Smithery Skills Registry",
+                url="https://registry.smithery.ai/skills",
+                tier=SourceTier.T1_5,
+                module=ModuleName.EXTENSIONS,
+                cadence=Cadence.WEEKLY,
+                domain="ai",
+                description="Legacy Smithery skills JSON fixture.",
+            ),
+            Source(
+                id="smithery_servers",
+                name="Smithery MCP Servers",
+                url="https://www.smithery.ai/servers",
+                tier=SourceTier.T1_5,
+                module=ModuleName.EXTENSIONS,
+                cadence=Cadence.WEEKLY,
+                domain="ai",
+                description="Legacy Smithery servers JSON fixture.",
+            ),
+        )
+        if row.id not in existing
+    ]
+    return base.model_copy(
+        update={
+            "sources": base.sources.model_copy(
+                update={"sources": [*base.sources.sources, *extra]}
+            )
+        }
     )
 
 
@@ -193,7 +231,7 @@ def test_collects_all_public_catalog_shapes_and_follows_registry_cursor() -> Non
         (source, "ok", 2 if source in {"official_mcp_registry", "mcp_toplist"} else 1)
         for source in SOURCE_IDS
     ]
-    trend, all_time, official, _, server, toplist = (result.items[0] for result in results)
+    trend, all_time, official, toplist = (result.items[0] for result in results)
     assert (
         trend.canonical_id
         == all_time.canonical_id
@@ -207,17 +245,93 @@ def test_collects_all_public_catalog_shapes_and_follows_registry_cursor() -> Non
     assert official.canonical_id == toplist.canonical_id == "mcp:io.github.sample-org/sample-server"
     assert official.install_command == "npx @sample-org/server@1.2.3"
     assert results[2].items[1].install_command is None
-    assert server.metrics.activations == 76
-    assert server.source_url == "https://registry.smithery.ai/servers/sample-org/sample-server-mcp"
     assert toplist.metrics.composite_score == 73.4
     assert toplist.metrics.stars == 4239
     assert toplist.name == "Sample MCP"
     assert results[-1].items[1].canonical_id == "mcp:glama/sample-org/other-service"
 
 
+def test_skills_trending_derives_ranked_weekly_installs_after_redirect_to_all_time() -> None:
+    rows = [
+        {
+            "source": "sample-org/sample-skills",
+            "skillId": "steady",
+            "name": "Steady Skill",
+            "installs": 5000,
+            "weeklyInstalls": [120, 90],
+            "isOfficial": False,
+        },
+        {
+            "source": "sample-org/sample-skills",
+            "skillId": "dormant",
+            "name": "Dormant Skill",
+            "installs": 9000,
+            "weeklyInstalls": [50, 0],
+            "isOfficial": False,
+        },
+        {
+            "source": "sample-org/sample-skills",
+            "skillId": "debugging",
+            "name": "Debugging",
+            "installs": 400,
+            "weeklyInstalls": [10, 250],
+            "isOfficial": True,
+        },
+        {
+            "source": "sample-org/sample-skills",
+            "skillId": "tie-higher-total",
+            "name": "Tie Higher Total",
+            "installs": 8000,
+            "weeklyInstalls": [30, 90],
+            "isOfficial": False,
+        },
+    ]
+    flight = (
+        "59:"
+        + json.dumps(
+            ["$", "$L67", None, {"view": "all-time", "initialSkills": rows, "totalSkills": 9641}]
+        )
+        + "\n"
+    )
+    html = f"<script>self.__next_f.push({json.dumps([1, flight])})</script>"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/trending":
+            return httpx.Response(307, headers={"Location": "/"})
+        if request.url.path == "/":
+            return httpx.Response(200, text=html)
+        if request.url.path == "/audits":
+            return httpx.Response(200, text=_audits("Low Risk"))
+        pytest.fail(f"Unexpected request {request.url}")
+
+    (result,) = _collect(("skills_sh_trending",), handler)
+    assert result.status == "ok", result.error
+    assert result.upstream_total == 9641
+    assert result.has_more is True
+    assert [item.name for item in result.items] == [
+        "Debugging",
+        "Tie Higher Total",
+        "Steady Skill",
+    ]
+    assert [
+        (
+            item.metrics.rank,
+            item.metrics.recent_installs,
+            item.metrics.weekly_installs,
+            item.metrics.total_installs,
+        )
+        for item in result.items
+    ] == [
+        (1, 250, 250, 400),
+        (2, 90, 90, 8000),
+        (3, 90, 90, 5000),
+    ]
+
+
 def test_smithery_skill_output_contains_only_allowlisted_metadata() -> None:
-    (result,) = _collect(("smithery_skills",))
-    (item,) = result.items
+    cfg = _config_with_smithery()
+    skill_res, server_res = _collect(("smithery_skills", "smithery_servers"), config=cfg)
+    (item,) = skill_res.items
     assert item.description == "Testing and debugging"
     assert item.source_url == "https://registry.smithery.ai/skills/sm-sample/catalog-alias"
     assert item.metrics.activations == 34
@@ -225,7 +339,12 @@ def test_smithery_skill_output_contains_only_allowlisted_metadata() -> None:
     assert item.install_command == "npx skills add sample-org/sample-skills --skill debugging"
     assert item.canonical_id == "skill:github.com/sample-org/sample-skills/debugging"
     assert item.security.status == "yellow"
-    serialized = result.model_dump_json()
+    assert server_res.items[0].metrics.activations == 76
+    assert (
+        server_res.items[0].source_url
+        == "https://registry.smithery.ai/servers/sample-org/sample-server-mcp"
+    )
+    serialized = skill_res.model_dump_json()
     assert UNTRUSTED not in serialized
     assert '"prompt"' not in serialized
 
@@ -258,7 +377,7 @@ def test_excluded_redirect_is_never_fetched_and_other_sources_survive() -> None:
             return httpx.Response(302, headers={"Location": "https://sub.clawhub.ai/skills"})
         return _public_catalog(request)
 
-    failed, good = _collect(("mcp_toplist", "smithery_skills"), handler)
+    failed, good = _collect(("mcp_toplist", "skills_sh_leaderboard"), handler)
     assert failed.status == "failed"
     assert "excluded host" in (failed.error or "")
     assert not failed.items
@@ -325,18 +444,41 @@ def test_cli_exports_reports_from_database_after_an_isolated_source_failure(
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "mcptoplist.com":
             return httpx.Response(503, text=UNTRUSTED)
-        catalog = _public_catalog(request).json()
-        catalog["skills"].extend(
-            {
-                "namespace": "weather",
-                "slug": f"forecast-{index}",
-                "displayName": f"Local Weather Station {index}",
-                "description": "Hourly forecast and air quality",
-            }
-            for index in range(7)
-        )
-        catalog["pagination"]["totalCount"] = 8
-        return httpx.Response(200, json=catalog)
+        if request.url.host == "www.skills.sh" and request.url.path == "/":
+            rows = [
+                {
+                    "source": "sample-org/sample-skills",
+                    "skillId": "debugging",
+                    "name": "Debugging",
+                    "installs": 390,
+                    "weeklyInstalls": [3, 80],
+                    "isOfficial": True,
+                },
+                *[
+                    {
+                        "source": "weather/stations",
+                        "skillId": f"forecast-{index}",
+                        "name": f"Local Weather Station {index}",
+                    }
+                    for index in range(7)
+                ],
+            ]
+            flight = (
+                "a:"
+                + json.dumps(
+                    [
+                        "$",
+                        "$L2",
+                        None,
+                        {"view": "all-time", "initialSkills": rows, "totalSkills": 8},
+                    ]
+                )
+                + "\n"
+            )
+            return httpx.Response(
+                200, text=f"<script>self.__next_f.push({json.dumps([1, flight])})</script>"
+            )
+        return _public_catalog(request)
 
     client_class = httpx.Client
 
@@ -357,7 +499,7 @@ def test_cli_exports_reports_from_database_after_an_isolated_source_failure(
                 "--out-dir",
                 str(tmp_path),
                 "--sources",
-                "smithery_skills,mcp_toplist",
+                "skills_sh_leaderboard,mcp_toplist",
             ]
         )
         == 0

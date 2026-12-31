@@ -433,3 +433,82 @@ def test_benchmark_contract_rejects_wrong_types_and_cross_layer_rows():
         SourceFetchResult.model_validate_json(json.dumps(data))
     with pytest.raises(ValidationError):
         SourceFetchResult.model_validate_json(json.dumps({**data, "status": "failed"}))
+
+
+def test_terminal_bench_accepts_top_level_flight_leaderboard_without_data_wrapper():
+    markup = flight_html(
+        {
+            "leaderboard": {
+                "id": "947c0b13-1d0f-43e0-bd7b-7e5d8c16187a",
+                "name": "4-1-0",
+                "title": "Terminal-Bench 4.1",
+            },
+            "rows": [
+                {
+                    "rank": 1,
+                    "id": "row-1",
+                    "leaderboard_id": "947c0b13-1d0f-43e0-bd7b-7e5d8c16187a",
+                    "n_trials": 10,
+                    "metadata": {
+                        "agent_display": {"label": "Codex"},
+                        "model_display": {"label": "GPT-6.2 Astra"},
+                        "reasoning_effort": "max",
+                    },
+                    "metrics": {"accuracy": 71.21, "total_cost_usd": 60},
+                    "status": "display",
+                }
+            ],
+        },
+        "TERMINAL-BENCH",
+    )
+    (result,) = _collect(["terminal_bench"], lambda _: httpx.Response(200, text=markup))
+    assert result.status == "ok", result.error
+    assert result.board_version == "4.1.0"
+    assert len(result.entries) == 1
+    assert result.entries[0].entity_key == "gpt-6-2-astra@codex-cli"
+
+
+def test_frontier_harness_arena_accepts_original_versioned_results_heading():
+    readme = BOARDS["frontier_harness_arena"][1].replace(
+        "## Full results", "## Original v1.1 results"
+    ) + "\n### Submitted results\n\n- **Community Harness** `0.1.0` scored 90/100.\n"
+    (result,) = _collect(
+        ["frontier_harness_arena"], lambda _: httpx.Response(200, text=readme)
+    )
+    assert result.status == "ok", result.error
+    assert result.board_version == "lite-1.0.0"
+    assert [entry.harness_name for entry in result.entries] == ["Pi", "OpenCode v2"]
+
+
+def test_aa_coding_resolves_nested_best_flight_row_references():
+    markup = flight_html(
+        {
+            "benchmarkRows": [
+                "$6c:props:children:props:best:props:rows:0",
+            ],
+        },
+        "Artificial Analysis Coding Agent Index v2.1",
+        leading_records={
+            "6c": [
+                "$",
+                "section",
+                None,
+                {
+                    "className": "container",
+                    "children": [
+                        "$",
+                        "$L70",
+                        None,
+                        {"best": ["$", "$L72", None, {"rows": [AA_FEATURED]}]},
+                    ],
+                },
+            ]
+        },
+    )
+    (result,) = _collect(
+        ["artificial_analysis_coding_agents"], lambda _: httpx.Response(200, text=markup)
+    )
+    assert result.status == "ok", result.error
+    assert len(result.entries) == 1
+    assert result.entries[0].model_name == "Gemini 4 Neon"
+    assert result.entries[0].harness_name == "Antigravity CLI"

@@ -305,6 +305,89 @@ def test_ainews_mentions_reference_the_exact_repository_and_the_edition():
     assert mention.evidence.published_at == "2026-11-28T20:00:00Z"
 
 
+def test_ainews_parses_latent_space_news_issue_articles():
+    config = load_config()
+    source = next(row for row in config.sources.sources if row.id == "smol_ai_news")
+    edition = "https://latent.space/p/ainews-context-stack"
+
+    def respond(request):
+        if request.url.host == "news.smol.ai":
+            return httpx.Response(302, headers={"Location": "https://latent.space/news/"})
+        if str(request.url) == edition:
+            return httpx.Response(
+                200,
+                text=f'<main><a href="{REPO_URL}/tree/main">Context Stack</a></main>',
+            )
+        return httpx.Response(
+            200,
+            text=(
+                '<article class="news-issue">'
+                '<time datetime="2026-11-28T20:00:00.000Z">Nov 28</time>'
+                '<div class="issue-copy"><h2><a href="/p/ainews-context-stack/">'
+                "AINews on RAG</a></h2></div>"
+                '<div class="post-meta"><span>35 min read</span></div></article>'
+            ),
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(respond), follow_redirects=True) as client:
+        rows = collect_discovery(source, AT, client, [], frozenset())
+
+    editions = [row for row in rows if not row.repository]
+    mentions = [row for row in rows if row.repository]
+    assert len(editions) == 1 and editions[0].url == edition
+    assert editions[0].title == "AINews on RAG"
+    assert len(mentions) == 1 and mentions[0].repository == SLUG
+    assert mentions[0].evidence.published_at == "2026-11-28T20:00:00Z"
+
+
+def test_collect_repository_falls_back_to_latest_release_when_first_page_is_all_prereleases():
+    tracked = next(row for row in load_config().watchlist.repositories if row.id == "codex_repo")
+    root = f"https://github.com/{tracked.repo}"
+    alphas = [
+        {
+            "tag_name": f"rust-v0.181.0-alpha.{index}",
+            "html_url": f"{root}/releases/tag/rust-v0.181.0-alpha.{index}",
+            "body": "- Experimental alpha build",
+            "prerelease": True,
+            "published_at": "2026-11-28T12:00:00Z",
+        }
+        for index in range(15)
+    ]
+    stable = {
+        "tag_name": "rust-v0.180.0",
+        "html_url": f"{root}/releases/tag/rust-v0.180.0",
+        "body": "- Added background worktree sandboxing for CLI sessions",
+        "prerelease": False,
+        "published_at": "2026-11-26T12:00:00Z",
+    }
+    requested_paths = []
+
+    def respond_fallback(request):
+        requested_paths.append((request.url.path, request.url.params.get("per_page")))
+        if request.url.path.endswith("/releases"):
+            return httpx.Response(200, json=alphas)
+        if request.url.path.endswith("/releases/latest"):
+            return httpx.Response(200, json=stable)
+        pytest.fail(f"Unexpected request {request.url}")
+
+    with httpx.Client(transport=httpx.MockTransport(respond_fallback)) as client:
+        rows = collect_repository(tracked, AT, client)
+
+    assert requested_paths == [
+        (f"/repos/{tracked.repo}/releases", "15"),
+        (f"/repos/{tracked.repo}/releases/latest", None),
+    ]
+    assert [row.version for row in rows] == ["rust-v0.180.0"]
+
+    def respond_404_latest(request):
+        if request.url.path.endswith("/releases"):
+            return httpx.Response(200, json=alphas)
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(respond_404_latest)) as client:
+        assert collect_repository(tracked, AT, client) == ()
+
+
 def test_hot_repo_is_promoted_immediately_and_hn_discussion_counts_as_evidence(tmp_path):
     config = load_config()
     config = config.model_copy(

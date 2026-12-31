@@ -259,6 +259,9 @@ def test_loads_checked_in_ai_config() -> None:
     assert config.domain == "ai"
     assert {source.module for source in config.sources.sources} == set(ModuleName)
     assert {source.tier for source in config.sources.sources} == set(SourceTier)
+    assert {source.id for source in config.sources.sources}.isdisjoint(
+        {"smithery_skills", "smithery_servers"}
+    )
     assert {str(source.url) for source in config.sources.sources} >= {
         "https://cognition.com/frontiercode",
         "https://github.com/frontier-harness-eval/eval",
@@ -271,8 +274,6 @@ def test_loads_checked_in_ai_config() -> None:
         "https://www.skills.sh/trending",
         "https://www.skills.sh/",
         "https://registry.modelcontextprotocol.io/",
-        "https://registry.smithery.ai/skills",
-        "https://www.smithery.ai/servers",
         "https://mcptoplist.com/mcp-server-list",
         "https://github.com/trending",
         "https://hn.algolia.com/api/v1/search_by_date",

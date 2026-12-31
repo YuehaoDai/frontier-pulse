@@ -82,20 +82,8 @@ sources:
     module: extensions
     cadence: daily
     description: MCP 项目的公共注册表，提供服务发布者、版本和分发元数据。
-  - id: smithery_skills
-    name: Smithery Skills Registry
-    url: https://registry.smithery.ai/skills
-    tier: T1.5
-    module: extensions
-    cadence: weekly
-    description: 核验时仍返回 Skills JSON 的公共目录入口，用于发现命名空间和上游项目。
-  - id: smithery_servers
-    name: Smithery MCP Servers
-    url: https://www.smithery.ai/servers
-    tier: T1.5
-    module: extensions
-    cadence: weekly
-    description: Arcade 运营的 MCP 公共目录，用于定位发布者和服务方的官方地址。
+  # Retired 2026-12: smithery_skills and smithery_servers removed after registry.smithery.ai
+  # returned NXDOMAIN and Smithery pivoted www.smithery.ai/servers to Arcade /toolkits.
   - id: mcp_toplist
     name: MCP Toplist
     url: https://mcptoplist.com/mcp-server-list

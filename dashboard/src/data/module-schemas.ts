@@ -124,7 +124,7 @@ const ranking = z.object({
 }).superRefine((group, ctx) => {
   const days = group.window_start === null ? null :
     (Date.parse(group.observed_at) - Date.parse(group.window_start)) / 86_400_000;
-  const validWindow = group.kind === "rising" ? days === 7 : days === null;
+  const validWindow = group.kind === "rising" ? days !== null && days >= 6 && days <= 8 : days === null;
   const validEntries = distinct(group.entries, (item) => item.extension_id) &&
     group.entries.every((item, index) => {
       const prev = group.entries[index - 1];

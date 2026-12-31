@@ -197,11 +197,12 @@ code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   background: var(--surface);
   font-weight: 600;
 }
+a.control { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .control, .filter, .tab, .leader-link, .board-shortcut, .brand-filter, .bar-row {
   transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 @media (hover: hover) {
-  .control:hover:enabled, .filter:hover, .tab:hover, details > summary:hover { background-color: var(--accent-bg); }
+  .control:hover:is(:enabled, a[href]), .filter:hover, .tab:hover, details > summary:hover { background-color: var(--accent-bg); }
 }
 button:is(.control, .filter):active:enabled { transform: translateY(1px); }
 button:disabled { opacity: .52; cursor: default; }

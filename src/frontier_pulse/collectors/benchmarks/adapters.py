@@ -194,8 +194,25 @@ def cognition_frontiercode(fetch: Fetch, url: str) -> Board:
     return Board(board_version, public_url(response.url), rows)
 
 
+def _flight_objects(payload: str):
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"^[\da-z]+:(?=[\[\{])", payload, re.M | re.I):
+        try:
+            root, _ = decoder.raw_decode(payload, match.end())
+        except json.JSONDecodeError:
+            continue
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                yield node
+                stack.extend(reversed(list(node.values())))
+            elif isinstance(node, list):
+                stack.extend(reversed(node))
+
+
 def _terminal_payload(payload: str) -> tuple[str, dict, list]:
-    for value in json_properties(payload, "data"):
+    for value in (*_flight_objects(payload), *json_properties(payload, "data")):
         data = obj(value)
         board = obj(data.get("leaderboard"))
         title = text(board.get("title")) or ""
@@ -310,30 +327,45 @@ def _component_props(record: object) -> dict:
     return {}
 
 
-def _featured_rows(payload: str, record_id: str) -> list:
-    match = re.search(rf"^{record_id}:(?=\[)", payload, re.M)
+def _flight_record(payload: str, record_id: str) -> object:
+    match = re.search(rf"^{re.escape(record_id)}:(?=[\[\{{])", payload, re.M)
     if match:
-        record, _ = json.JSONDecoder().raw_decode(payload, match.end())
-        props = _component_props(record)
-        rows = _component_props(props.get("children")).get("rows")
-        if isinstance(rows, list):
-            return rows
+        try:
+            record, _ = json.JSONDecoder().raw_decode(payload, match.end())
+        except json.JSONDecodeError:
+            pass
+        else:
+            return record
     raise ParseError("the referenced Artificial Analysis featured rows are missing")
 
 
+def _resolve_flight_reference(payload: str, records: dict[str, object], reference: str) -> dict:
+    if not re.fullmatch(r"\$[\da-f]+(?::[\w-]+){1,16}", reference):
+        raise ParseError("an Artificial Analysis benchmarkRows reference could not be resolved")
+    record_id, *steps = reference[1:].split(":")
+    if record_id not in records:
+        records[record_id] = _flight_record(payload, record_id)
+    node = records[record_id]
+    for step in steps:
+        if step == "props" and isinstance(node, list) and len(node) == 4 and node[0] == "$":
+            node = _component_props(node)
+        elif isinstance(node, dict) and step in node:
+            node = node[step]
+        elif isinstance(node, list) and step.isdigit() and int(step) < len(node):
+            node = node[int(step)]
+        else:
+            raise ParseError("an Artificial Analysis benchmarkRows reference could not be resolved")
+    if not isinstance(node, dict):
+        raise ParseError("an Artificial Analysis benchmarkRows reference could not be resolved")
+    return node
+
+
 def _coding_rows(payload: str) -> list:
-    featured = {}
+    records: dict[str, object] = {}
     resolved = []
     for value in list_property(payload, "benchmarkRows"):
         if isinstance(value, str):
-            ref = re.fullmatch(r"\$([\da-f]+):props:children:props:rows:(\d+)", value)
-            if ref is not None and ref[1] not in featured:
-                featured[ref[1]] = _featured_rows(payload, ref[1])
-            if ref is None or int(ref[2]) >= len(featured[ref[1]]):
-                raise ParseError(
-                    "an Artificial Analysis benchmarkRows reference could not be resolved"
-                )
-            value = featured[ref[1]][int(ref[2])]
+            value = _resolve_flight_reference(payload, records, value)
         resolved.append(value)
     return resolved
 

@@ -19,6 +19,7 @@ _API = "https://api.github.com/repos/"
 _RAW = "https://raw.githubusercontent.com/"
 _VERIFY_TIMEOUT = 6.0
 _README_BYTES = 24 * 1024
+_RELEASE_PAGE_SIZE = 15
 _PRERELEASE = re.compile(
     r"(?:^|[.+_-])(?:alpha|beta|rc|preview|nightly|canary|dev|pre)(?:[.+_\d-]|$)", re.I,
 )
@@ -35,54 +36,101 @@ def _github_page(value: object, slug: str, path_type: str) -> str | None:
     return None
 
 
+def _release_signal(
+    repo: Repository, record: dict, at, root: str, category: str | None
+) -> Signal | None:
+    version = clean_text(record.get("tag_name"), 160)
+    if record.get("draft") is True or record.get("prerelease") is True or prerelease(version):
+        return None
+    highlights = release_highlights(record.get("body"))
+    if not highlights:
+        return None
+    external_id = str(record["id"]) if type(record.get("id")) is int else version
+    url = _github_page(record.get("html_url"), repo.repo, "releases/tag")
+    if not version or not url:
+        raise CollectionError("parse_error")
+    published = upstream_time(record.get("published_at"))
+    title = clean_text(record.get("name"), 240) or f"{repo.repo} {version}"
+    return Signal(
+        url=url,
+        tool_url=root,
+        repository=repo.repo.casefold(),
+        name=repo.repo,
+        title=title,
+        summary=highlights[0],
+        highlights=highlights,
+        category_id=category,
+        version=version,
+        event_kind="release",
+        evidence=Evidence(
+            source_id=repo.id,
+            source_url=url,
+            observed_at=utc_time(at),
+            published_at=published,
+            external_id=external_id,
+            kind="primary",
+        ),
+    )
+
+
 def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
     path = "releases" if repo.track_releases else "commits"
     data = fetch(
         client,
         f"{_API}{repo.repo}/{path}",
         params={
-            "per_page": 15 if repo.track_releases else 1,
+            "per_page": _RELEASE_PAGE_SIZE if repo.track_releases else 1,
         },
     ).json()
     if not isinstance(data, list) or any(not isinstance(row, dict) for row in data):
         raise CollectionError("parse_error")
     root = f"https://github.com/{repo.repo.casefold()}"
     category = repo.category if repo.module == ModuleName.ECOSYSTEM else None
-    rows = []
-    for record in data:
-        if repo.track_releases:
+    if repo.track_releases:
+        rows = []
+        saw_stable = False
+        for record in data:
             version = clean_text(record.get("tag_name"), 160)
-            if (
-                record.get("draft") is True or record.get("prerelease") is True
+            if not (
+                record.get("draft") is True
+                or record.get("prerelease") is True
                 or prerelease(version)
             ):
-                continue
-            highlights = release_highlights(record.get("body"))
-            if not highlights:
-                continue
-            external_id = str(record["id"]) if type(record.get("id")) is int else version
-            url = _github_page(record.get("html_url"), repo.repo, "releases/tag")
-            published = upstream_time(record.get("published_at"))
-            title = clean_text(record.get("name"), 240) or f"{repo.repo} {version}"
-            summary = highlights[0]
-        else:
-            commit = record.get("commit")
-            if not isinstance(commit, dict):
-                raise CollectionError("parse_error")
-            version = clean_text(record.get("sha"), 64)
-            if not re.fullmatch(r"[a-f0-9]{40,64}", version):
-                raise CollectionError("parse_error")
-            external_id = version
-            url = _github_page(record.get("html_url"), repo.repo, "commit")
-            committer = commit.get("committer")
-            published = (
-                upstream_time(committer.get("date")) if isinstance(committer, dict) else None
-            )
-            message = commit.get("message")
-            heading, _, body = message.partition("\n") if isinstance(message, str) else ("", "", "")
-            title = clean_text(heading, 240)
-            highlights = release_highlights(body)
-            summary = highlights[0] if highlights else title
+                saw_stable = True
+            if signal := _release_signal(repo, record, at, root, category):
+                rows.append(signal)
+        if not rows and not saw_stable and len(data) >= _RELEASE_PAGE_SIZE:
+            try:
+                latest = fetch(client, f"{_API}{repo.repo}/releases/latest").json()
+            except CollectionError as error:
+                if error.code != "upstream_unavailable":
+                    raise
+                latest = None
+            if latest is not None:
+                if not isinstance(latest, dict):
+                    raise CollectionError("parse_error")
+                if signal := _release_signal(repo, latest, at, root, category):
+                    rows.append(signal)
+        return tuple(rows)
+    rows = []
+    for record in data:
+        commit = record.get("commit")
+        if not isinstance(commit, dict):
+            raise CollectionError("parse_error")
+        version = clean_text(record.get("sha"), 64)
+        if not re.fullmatch(r"[a-f0-9]{40,64}", version):
+            raise CollectionError("parse_error")
+        external_id = version
+        url = _github_page(record.get("html_url"), repo.repo, "commit")
+        committer = commit.get("committer")
+        published = (
+            upstream_time(committer.get("date")) if isinstance(committer, dict) else None
+        )
+        message = commit.get("message")
+        heading, _, body = message.partition("\n") if isinstance(message, str) else ("", "", "")
+        title = clean_text(heading, 240)
+        highlights = release_highlights(body)
+        summary = highlights[0] if highlights else title
         if not version or not url:
             raise CollectionError("parse_error")
         rows.append(
@@ -96,7 +144,7 @@ def collect_repository(repo: Repository, at, client) -> tuple[Signal, ...]:
                 highlights=highlights,
                 category_id=category,
                 version=version,
-                event_kind="release" if repo.track_releases else "capability",
+                event_kind="capability",
                 evidence=Evidence(
                     source_id=repo.id,
                     source_url=url,

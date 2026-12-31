@@ -155,11 +155,11 @@ def test_collect_pulse_preserves_rules_across_catalogs(tmp_path, monkeypatch):
     from frontier_pulse.pipeline.extension_analytics import analyze_extensions
 
     def catalogs(config, sources, *, observed_at):
-        assert {"official_mcp_registry", "smithery_servers"} <= set(sources)
+        assert {"official_mcp_registry", "mcp_toplist"} <= set(sources)
         items = [
             ("official_mcp_registry", "Workflow", "Git for teams", "mcp:example/app"),
-            ("smithery_servers", "Third product", "", "mcp:example/app"),
-            ("smithery_servers", "Fourth product", "", "mcp:example/other"),
+            ("mcp_toplist", "Third product", "", "mcp:example/app"),
+            ("mcp_toplist", "Fourth product", "", "mcp:example/other"),
         ]
         batches = {}
         for source, name, description, identifier in items:

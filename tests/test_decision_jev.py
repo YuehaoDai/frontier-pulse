@@ -366,3 +366,83 @@ archive_state(database, directory / "archive.sqlite")
         == (tmp_path / "77/archive.sqlite").read_bytes()
         == (tmp_path / "341/archive.sqlite").read_bytes()
     )
+
+
+@pytest.mark.parametrize("status_code", [402, 404])
+def test_provider_wide_http_errors_expose_status_and_trip_circuit_breaker_immediately(
+    monkeypatch, tmp_path, questions, status_code
+):
+    from frontier_pulse.decision import DecisionError, DecisionService, configured_jev
+    from frontier_pulse.storage.decision_cache import DecisionCache
+
+    secret = "fixture-secret-typesafe-key"
+    monkeypatch.setenv("TYPESAFE_API_KEY", secret)
+    calls = []
+
+    def respond(request):
+        calls.append(str(request.url))
+        return httpx.Response(status_code, json={"error": f"billing/model error {secret}"})
+
+    with configured_jev(transport=httpx.MockTransport(respond)) as backend:
+        with pytest.raises(DecisionError) as exc_info:
+            backend.decide({"title": "Probe"}, questions)
+        assert exc_info.value.status_code == status_code
+        assert str(exc_info.value) == f"Upstream HTTP {status_code}"
+        assert secret not in str(exc_info.value)
+
+        calls.clear()
+        service = DecisionService(backend, DecisionCache(tmp_path / "state.db"))
+        for idx in range(4):
+            assert service.evaluate({"title": f"Item {idx}"}, questions, "rubric-v1") is None
+
+    assert len(calls) == 1
+    assert (service.stats.calls, service.stats.failures, service.stats.unavailable_skips) == (
+        1,
+        1,
+        3,
+    )
+    assert f"last_http_status={status_code}" in service.stats.summary()
+    assert secret not in service.stats.summary()
+
+
+def test_consecutive_http_errors_trip_circuit_breaker_while_single_422_recovers(
+    monkeypatch, tmp_path, questions
+):
+    from frontier_pulse.decision import DecisionService, configured_jev
+    from frontier_pulse.storage.decision_cache import DecisionCache
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "fixture-native")
+
+    def always_400(_request):
+        return httpx.Response(400, json={"error": "invalid model parameter"})
+
+    with configured_jev(transport=httpx.MockTransport(always_400)) as backend:
+        service = DecisionService(backend, DecisionCache(tmp_path / "broken.db"))
+        for idx in range(6):
+            assert service.evaluate({"title": f"Item {idx}"}, questions, "rubric-v1") is None
+    assert (service.stats.calls, service.stats.failures, service.stats.unavailable_skips) == (
+        3,
+        3,
+        3,
+    )
+    assert "last_http_status=400" in service.stats.summary()
+
+    seen = []
+
+    def single_422_then_ok(request):
+        title = json.loads(request.content)["state"]["title"]
+        seen.append(title)
+        if title == "Bad item":
+            return httpx.Response(422, json={"error": "unprocessable"})
+        return httpx.Response(200, json=answer_payload())
+
+    with configured_jev(transport=httpx.MockTransport(single_422_then_ok)) as backend:
+        recovered = DecisionService(backend, DecisionCache(tmp_path / "ok.db"))
+        assert recovered.evaluate({"title": "Bad item"}, questions, "rubric-v1") is None
+        assert recovered.evaluate({"title": "Good item"}, questions, "rubric-v1") is not None
+    assert seen == ["Bad item", "Good item"]
+    assert (
+        recovered.stats.calls,
+        recovered.stats.failures,
+        recovered.stats.unavailable_skips,
+    ) == (2, 1, 0)

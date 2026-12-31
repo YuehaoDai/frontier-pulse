@@ -828,3 +828,63 @@ def test_mcp_check_prefers_m5_arsenal_with_top_level_and_domain_cards(
 
     assert main([*command, "--arsenal-dir", str(public)]) == 1
     assert "invalid_card: 1\n" in capsys.readouterr().out
+
+
+def test_get_pulse_overview_and_mcp_check_surface_stale_after_expiry(
+    mcp_process, data_dir, tmp_path, capsys
+):
+    from frontier_pulse.cli import main
+
+    # Shipped bootstrap fixture has stale_after in 2026-11-29 (expired relative to current UTC).
+    (expired_reply,) = _exchange(mcp_process(data_dir), [_call(2, "get_pulse_overview", limit=1)])
+    expired = _result(expired_reply)
+    assert expired["expired"] is True
+    assert expired["status"] == "stale"
+    assert expired["published_status"] == "fresh"
+
+    assert (
+        main(
+            [
+                "mcp",
+                "check",
+                "--data-dir",
+                str(data_dir),
+                "--arsenal-dir",
+                str(tmp_path / "absent"),
+            ]
+        )
+        == 0
+    )
+    expired_out = capsys.readouterr().out
+    assert "digest:" in expired_out
+    assert "expired" in expired_out
+    assert "2026-11-29T07:45:00Z" in expired_out
+
+    # Future stale_after stays non-expired and preserves published status.
+    manifest_path = data_dir / "manifest.json"
+    manifest = _load(manifest_path)
+    for mod in MODULES:
+        manifest["domains"][0]["modules"][mod]["stale_after"] = "2099-01-01T00:00:00Z"
+    _write(manifest_path, manifest)
+
+    (fresh_reply,) = _exchange(mcp_process(data_dir), [_call(2, "get_pulse_overview", limit=1)])
+    fresh = _result(fresh_reply)
+    assert fresh["expired"] is False
+    assert fresh["status"] == "fresh"
+    assert fresh["published_status"] == "fresh"
+
+    assert (
+        main(
+            [
+                "mcp",
+                "check",
+                "--data-dir",
+                str(data_dir),
+                "--arsenal-dir",
+                str(tmp_path / "absent"),
+            ]
+        )
+        == 0
+    )
+    fresh_out = capsys.readouterr().out
+    assert "expired" not in fresh_out

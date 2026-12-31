@@ -79,7 +79,7 @@ def _metric_groups(records, baselines, labels):
                 groups = [(None, value, (claimed,))]
                 if (
                     old is not None
-                    and at - old.observed_at == timedelta(days=7)
+                    and timedelta(days=6) <= at - old.observed_at <= timedelta(days=8)
                     and public_url(old.source_url) == claimed.source_url
                     and (old_value := getattr(old.metrics, field)) is not None
                     and (historical := _evidence(old, metric=True))

@@ -56,3 +56,70 @@ def test_extensions_sort_measured_popularity_ahead_of_plain_catalog_entries():
         "kind": "trending", "value": 15_000, "source_id": "skills_sh_trending",
     }
     assert rows[4]["popularity_metric"]["kind"] == "rank"
+
+
+def test_rising_rankings_accept_six_to_eight_day_baseline_jitter(tmp_path):
+    from datetime import timedelta
+
+    from frontier_pulse.publication.schema import ExtensionsFile
+    from frontier_pulse.publication.validate import _extensions, model
+    from frontier_pulse.storage.extensions_store import ExtensionStore
+
+    config = load_config()
+    store = ExtensionStore(tmp_path / "ext.sqlite3")
+    url = "https://www.skills.sh/"
+
+    def save_at(stamp: datetime, installs: int):
+        item = ExtensionItem(
+            domain="ai",
+            source_id="skills_sh_leaderboard",
+            source_url=f"{url}org/skill",
+            observed_at=stamp,
+            extension_type="skill",
+            canonical_id="skill:github.com/org/skill",
+            name="Org Skill",
+            publisher="org",
+            metrics=ExtensionMetrics(total_installs=installs, rank=1),
+        )
+        store.save(
+            "ai",
+            config.taxonomy.extension_categories,
+            [
+                ExtensionSourceResult(
+                    source_id="skills_sh_leaderboard",
+                    source_url=url,
+                    observed_at=stamp,
+                    status="ok",
+                    items=(item,),
+                )
+            ],
+        )
+
+    day_minus_7 = AT - timedelta(days=7, hours=3)
+    day_minus_6 = AT - timedelta(days=6, hours=2)
+    save_at(day_minus_7, 100)
+    save_at(day_minus_6, 140)
+    save_at(AT, 250)
+
+    baseline = store.week_baseline("ai", "skills_sh_leaderboard", AT)
+    assert baseline is not None
+    assert baseline.observed_at == day_minus_7
+
+    current = store.source_history("ai", "skills_sh_leaderboard", AT)
+    assert current is not None
+    built = build_extensions(config, [current], {"skills_sh_leaderboard": baseline.items})
+    rising = [group for group in built["ranking_groups"] if group["kind"] == "rising"]
+    assert len(rising) == 1
+    assert rising[0]["entries"][0]["value"] == 150
+    validated = model(
+        ExtensionsFile,
+        {
+            "schema_version": 1,
+            "domain": "ai",
+            "snapshot_id": "pulse-test",
+            "snapshot_date": "2026-11-28",
+            "generated_at": "2026-11-28T00:00:00Z",
+            **built,
+        },
+    )
+    _extensions(validated, {"skills_sh_leaderboard"})

@@ -69,7 +69,9 @@ class JevBackend:
                         pass
                 raise DecisionError()
             if not retry or delay is None:
-                raise DecisionError(kind, status_code=status)
+                failure = DecisionError(kind, status_code=status)
+                failure.status_code = status
+                raise failure
             time.sleep(delay)
         raise AssertionError("retry schedule must have a final attempt")
 

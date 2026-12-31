@@ -40,7 +40,7 @@ from ..publication.validate import (
 )
 from ..storage.decision_cache import DecisionCache
 from ..storage.ecosystem_store import EcosystemStore
-from ..storage.extensions_store import ExtensionStore
+from ..storage.extensions_store import HYGIENE_OMITTED_WARNING, ExtensionStore
 from ..storage.sqlite_store import SQLiteStore
 from ..storage.state_archive import validate_state
 from .archives import MODE_PRIORITY, _backfill_missing_archives, archive_paths, daily_manifest
@@ -71,6 +71,10 @@ _MESSAGES = {
     "other": "信源本轮未能完成更新。",
 }
 _STATE_PATH = "state/frontier-pulse.sqlite3"
+_DAILY_STALE_AFTER = timedelta(hours=36)
+_WEEKLY_STALE_AFTER = timedelta(days=8)
+_DAILY_FALLBACK_WINDOW = timedelta(days=7)
+_WEEKLY_FALLBACK_WINDOW = timedelta(days=14)
 
 
 def _issue(code: IssueCode) -> dict:
@@ -133,8 +137,10 @@ def _status(attempt) -> tuple[str, IssueCode | None]:
         if attempt.http_status is None or attempt.http_status >= 400:
             return "failed", "upstream_unavailable"
         return "failed", "parse_error"
-    if isinstance(attempt, ExtensionSourceResult) and attempt.warnings:
-        return ("degraded" if attempt.items else "failed"), "incomplete"
+    if isinstance(attempt, ExtensionSourceResult):
+        warnings = [w for w in attempt.warnings if w != HYGIENE_OMITTED_WARNING]
+        if warnings:
+            return ("degraded" if attempt.items else "failed"), "incomplete"
     return "ok", None
 
 
@@ -174,14 +180,23 @@ def _select(sources, store, domain: str, at, stream_at, timezone) -> _Selected:
         if current and status in {"ok", "degraded"}:
             selected.results.append(attempt)
             selected.current.append(attempt)
-        elif cadence == Cadence.WEEKLY and not current and attempt is not None:
-            effective = attempt if status in {"ok", "degraded"} else success
-            if effective and at - effective.observed_at <= timedelta(days=8):
-                selected.results.append(effective)
-            else:
-                selected.incomplete = True
+        elif (
+            cadence == Cadence.WEEKLY
+            and not current
+            and attempt is not None
+            and status in {"ok", "degraded"}
+            and at - attempt.observed_at <= _WEEKLY_STALE_AFTER
+        ):
+            selected.results.append(attempt)
         else:
             selected.incomplete = True
+            window = (
+                _WEEKLY_FALLBACK_WINDOW
+                if cadence == Cadence.WEEKLY
+                else _DAILY_FALLBACK_WINDOW
+            )
+            if success is not None and at - success.observed_at <= window:
+                selected.results.append(success)
         if status != "ok":
             selected.incomplete = True
     return selected
@@ -409,11 +424,29 @@ def _digest(
     }
     previous_benchmarks, _ = build_benchmarks(config, list(prev.values()))
     sources = {row.source_id for selection in selections.values() for row in selection.current}
+    healthy_sources = {
+        row["source_id"]
+        for selection in selections.values()
+        for row in selection.health
+        if row["status"] == "ok"
+    }
+    eligible_extension_sources = sources | healthy_sources
+    digest_contents = {
+        **contents,
+        "extensions": {
+            **contents["extensions"],
+            "ranking_groups": [
+                group
+                for group in contents["extensions"]["ranking_groups"]
+                if group["source_id"] in eligible_extension_sources
+            ],
+        },
+    }
     for row in selections["benchmarks"].current:
         if (previous := prev.get(row.source_id)) and not same_run_coverage(row, previous):
             sources.discard(row.source_id)
     candidates, alerts = build_candidates(
-        contents,
+        digest_contents,
         previous_benchmarks,
         _previous_events(config, stores, at, selections["ecosystem"], distance),
         sources,
@@ -448,11 +481,13 @@ def _digest(
         )
 
     if clipped:
-        candidates.extend(snapshot_news(fallback_snapshot_candidates(contents, sources, at)))
+        candidates.extend(
+            snapshot_news(fallback_snapshot_candidates(digest_contents, sources, at))
+        )
     scored = _score_digest_candidates(config, at, candidates, stores, llm, decision)
     minimum_items = min(3, preferences.daily_limit)
     if not clipped and not rich_preserved and len(scored["items"]) < minimum_items:
-        fallback = fallback_snapshot_candidates(contents, sources, at)
+        fallback = fallback_snapshot_candidates(digest_contents, sources, at)
         extra_news = snapshot_news(fallback)
         if extra_news:
             topup = _score_digest_candidates(
@@ -852,15 +887,9 @@ def _domain(
         extensions=selected["extensions"].results,
     )
     content = {"benchmarks": bench, "extensions": ext, "ecosystem": eco}
-    digest = _Selected(
-        sorted(health),
-        [],
-        [row for selection in selected.values() for row in selection.current],
-        list(health.values()),
-        any(selection.incomplete for selection in selected.values()),
-    )
+    all_current = [row for selection in selected.values() for row in selection.current]
     preserved_item_ids: set[str] = set()
-    if digest.current:
+    if all_current:
         editorial_history = load_history(root, overlay, domain, day)
         preserved_same_day = _preserved_same_day_digest(
             root,
@@ -884,6 +913,32 @@ def _domain(
             editorial_history=editorial_history,
             preserved_same_day=preserved_same_day,
         )
+        cited_ids = sorted(
+            {
+                ev["source_id"]
+                for row in (*content["digest"]["items"], *content["digest"]["alerts"])
+                for ev in row["evidence"]
+            }
+        )
+        digest_ids = cited_ids or sorted(health)
+        module_outage = any(
+            bool(groups[mod]) and not selected[mod].current
+            for mod in (ModuleName.BENCHMARKS, ModuleName.EXTENSIONS, "ecosystem")
+        )
+        cited_unhealthy = any(health[sid]["status"] != "ok" for sid in cited_ids)
+        digest_incomplete = (
+            not content["digest"]["items"] or cited_unhealthy or module_outage
+        )
+    else:
+        digest_ids = sorted(health)
+        digest_incomplete = any(selection.incomplete for selection in selected.values())
+    digest = _Selected(
+        digest_ids,
+        [],
+        all_current,
+        [health[sid] for sid in digest_ids],
+        digest_incomplete,
+    )
     selected["digest"] = digest
     batch_id = stable_id(
         "pulse",
@@ -924,14 +979,18 @@ def _domain(
                 overlay[path] = markdown
         path = snapshot_path(domain, day, batch_id, name)
         overlay[path] = overlay[alias] = json_bytes(payload)
-        weekly_only = inputs.health and all(row["cadence"] == "weekly" for row in inputs.health)
+        weekly_only = (
+            name != "digest"
+            and bool(inputs.health)
+            and all(row["cadence"] == "weekly" for row in inputs.health)
+        )
         modules[name] = {
             "status": "partial" if inputs.incomplete else "fresh",
             "path": path,
             "snapshot_id": batch_id,
             "generated_at": stamp,
             "stale_after": utc_time(
-                at + (timedelta(days=8) if weekly_only else timedelta(hours=26))
+                at + (_WEEKLY_STALE_AFTER if weekly_only else _DAILY_STALE_AFTER)
             ),
             "source_ids": inputs.ids,
             "issue": _issue("incomplete") if inputs.incomplete else None,

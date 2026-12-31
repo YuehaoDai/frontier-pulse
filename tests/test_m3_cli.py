@@ -223,3 +223,52 @@ def test_state_archive_collapses_same_day_duplicates_and_preserves_publish(tmp_p
     assert _tree_bytes(out_orig) == _tree_bytes(out_arch)
     digest = json.loads((out_arch / "digest/latest.json").read_bytes())
     assert any(alert["kind"] == "rising_extension" for alert in digest["alerts"])
+
+
+def test_collect_pulse_cli_logs_bounded_pagination_as_ok(tmp_path, monkeypatch, capsys):
+    from frontier_pulse import cli_m3
+    from frontier_pulse.collectors.extensions.models import ExtensionItem, ExtensionSourceResult
+
+    def fake_collect_pulse(_config, _db, at, _cadence, *, decision=None):
+        item = ExtensionItem(
+            domain="ai",
+            source_id="official_mcp_registry",
+            observed_at=at,
+            source_url="https://registry.modelcontextprotocol.io/servers/example",
+            canonical_id="mcp:example/server",
+            name="Example Server",
+            extension_type="mcp",
+            publisher="example",
+        )
+        return (
+            (),
+            (
+                ExtensionSourceResult(
+                    source_id="official_mcp_registry",
+                    source_url="https://registry.modelcontextprotocol.io/",
+                    status="ok",
+                    observed_at=at,
+                    has_more=True,
+                    warnings=(),
+                    items=(item,),
+                ),
+                ExtensionSourceResult(
+                    source_id="skills_sh_trending",
+                    source_url="https://www.skills.sh/trending",
+                    status="ok",
+                    observed_at=at,
+                    has_more=True,
+                    warnings=("skills.sh audit coverage unavailable",),
+                    items=(item,),
+                ),
+            ),
+            (),
+        )
+
+    monkeypatch.setattr(cli_m3, "collect_pulse", fake_collect_pulse)
+    for key in ("TYPESAFE_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    assert main(["collect-pulse", "--db", str(tmp_path / "state.db")]) == 0
+    out = capsys.readouterr().out
+    assert "official_mcp_registry ok records=1" in out
+    assert "skills_sh_trending degraded records=1" in out

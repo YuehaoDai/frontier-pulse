@@ -77,7 +77,7 @@ def _collect(args: argparse.Namespace) -> None:
     for row in benchmarks:
         print(f"{row.source_id} {row.status} records={len(row.entries)}")
     for row in extensions:
-        status = "degraded" if row.status == "ok" and (row.warnings or row.has_more) else row.status
+        status = "degraded" if row.status == "ok" and row.warnings else row.status
         print(f"{row.source_id} {status} records={len(row.items)}")
     _ecosystem_stats(ecosystem)
 

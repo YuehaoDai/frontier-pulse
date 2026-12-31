@@ -3,11 +3,12 @@
 import argparse
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .mcp_server.arsenal import read_arsenal
 from .mcp_server.local_files import ReadError, checked_path
-from .mcp_server.snapshots import MODULE_FIELDS, Snapshots
+from .mcp_server.snapshots import MODULE_FIELDS, Snapshots, utc_time
 from .mcp_server.stdio import Session, serve
 from .mcp_server.tools import TOOLS
 
@@ -83,14 +84,22 @@ def _check(snapshots: Snapshots, arsenal: Path) -> int:
         print(f"Manifest: {error.code}")
         failed = True
     else:
+        now = datetime.now(UTC)
         print("Domains: " + ", ".join(row["domain"] for row in manifest["domains"]))
         for entry in manifest["domains"]:
             print(entry["domain"])
             for module in MODULE_FIELDS:
                 try:
                     snapshot = snapshots.module(entry, module)
-                    status = snapshots.reference(entry, module)["status"]
-                    print(f"  {module}: {status} ({snapshot['generated_at']})")
+                    ref = snapshots.reference(entry, module)
+                    status = ref["status"]
+                    stale_after = ref.get("stale_after")
+                    expiry = (
+                        f" [expired: stale_after={stale_after}]"
+                        if stale_after is not None and now >= utc_time(stale_after)
+                        else ""
+                    )
+                    print(f"  {module}: {status}{expiry} ({snapshot['generated_at']})")
                 except ReadError as error:
                     print(f"  {module}: {error.code}")
                     failed = True

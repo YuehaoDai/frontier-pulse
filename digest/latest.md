@@ -1,34 +1,32 @@
 # Frontier Pulse 每日简报
 
-ai · 2026-12-31 · 2026-12-31T03:17:23.783760Z
+ai · 2026-12-31 · 2026-12-31T07:59:10.460296Z
 
 研判模式 llm_two_stage
 
-初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 7 条
+初筛 0 条 · 注入拦截 0 条 · 低相关 0 条 · 规则降级 5 条
 
 ## 当日总评
 
-当日三条候选集中在推理降本与 Agent 提示层增强：一种把 4-bit 权重映射为单次精确 INT8 GEMM 的格式，Unsloth 面向 Qwen4 的 Dynamic v3.5 量化，以及向十余种编码工具注入设计类 skills 的技能包。共同点是都在不改变模型训练的前提下压成本或改输出质量，但三条均缺精度、吞吐或权限范围的可复现数据，采用前需自行复现与审计。
+本期收录 3 条更新。头条包括「阿里 ATH 发布 Qwen-Image-3.5：文生图、图生图与多轮连续编辑一体化」、「Unsloth 推出 Creative Studio：免费开源的本地图像、视频与音频生成工具」、「impeccable：向十余种编码 Agent 注入 polish/bolder/critique/audit 设计 skills 的技能包」。
 
-## 1. 整数精确微缩放：可单次 INT8 GEMM 执行的 4-bit 权重格式
+## 1. 阿里 ATH 发布 Qwen-Image-3.5：文生图、图生图与多轮连续编辑一体化
 
-该研究讨论一类 4-bit 权重格式：权重可表示为「每行一个 scale × 整数块乘子 × 整数码」，只要最大乘积不超过 127，整层即可作为一次精确 INT8 GEMM 执行，每个输出仅做一次重缩放，从而避开细粒度浮点块缩放所需的逐块部分和缩放或 FP16 转换。材料未给出精度损失数值、模型规模、矩阵单元型号、对比基线与取样时间，因此无法量化「避免转换」的代价。有条件判断是：若在目标模型上复现的精度与 FP16 转换基线差距可接受，就能在保留 INT8 吞吐的同时省掉逐块缩放开销。（62.15 分）
+阿里巴巴 ATH 发布 Qwen-Image-3.5，定位为图像生成与编辑一体模型，支持文生图、图生图和多轮连续编辑。官方材料称相较上一代生成更快、指令理解更准确，并更善于保留画面中无需改动的部分；但未给出模型规模、基准分数、速度数值、许可与访问方式，标题中的“百轮如初”也缺少可核验的多轮一致性指标。对电商、品牌广告和影视分镜团队，可优先在固定提示词与连续编辑任务上复现指令遵循、局部保持和单图成本，再决定是否接入生产。（65.70 分）
 
-影响在个人硬件上跑 4-bit 权重的推理部署方与量化格式设计者：这条路线把精度问题转化为「最大乘积是否 ≤127」的工程约束。采用前需在自家模型与矩阵单元上实测精度差、溢出比例与端到端吞吐，而非直接采信格式层面的可执行性。
+影响需要批量产出商品图、广告素材和分镜草图的内容团队：若多轮编辑能稳定保留主体与版式，可减少反复重绘和人工修图。接入前需验证连续编辑后的身份、文字和构图漂移，生成速度与调用成本，以及商用许可和内容安全策略。
 
-演进脉络 · 2026-12-08 [Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入](<https://arxiv.org/abs/2512.24601>) · 2026-12-08 报道「Recursive Language Models：把超长提示当作外部环境，递归自调用处理超上下文两个数量级的输入」，本期记录「4-bit weights make large language models fit on personal hardware, and the most accurate formats…」。
+[smol\_ai\_news](<https://qwen.ai/blog?id=qwen-image-3.5>) · [smol\_ai\_news](<https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo>)
 
-[smol\_ai\_news](<https://arxiv.org/abs/2611.00486>) · [smol\_ai\_news](<https://latent.space/p/ainews-gemini-4-breach>)
+## 2. Unsloth 推出 Creative Studio：免费开源的本地图像、视频与音频生成工具
 
-## 2. Unsloth 发布基于 Dynamic v3.5 算法的 Qwen4 GGUF 量化
+Unsloth 发布 Unsloth Creative Studio，称可在个人电脑上生成图像、视频和音频，且免费、开源，并作为 Unsloth Desktop 的一部分提供。材料未给出支持模型清单、量化格式、内存或显存需求、生成分辨率与时长、速度基准和具体开源许可证，因此只能确认产品定位与本地运行方向，不能据此判断实际吞吐或质量。对隐私敏感或希望降低云调用成本的团队，可先在小规模素材上核验硬件兼容性、离线可用性和输出质量，再评估是否纳入工作流。（64.95 分）
 
-Unsloth 发布了采用新 Dynamic v3.5 量化算法的 Qwen4 量化版本。材料仅说明算法版本与目标模型，未给出量化档位、上下文长度、硬件配置、内存/显存占用、困惑度或吞吐等任何指标，也未提供与 v3.5 之前版本的对照。有条件判断是：这是一次量化算法迭代而非模型能力变化，收益是否成立取决于在目标硬件与目标档位上复现的质量与速度对比。（52.60 分）
+影响希望把图像、视频和音频生成留在本地的内容团队与开发者：本地处理可能减少素材外传和云推理费用，但也会把硬件配置、模型管理和更新维护责任转移给使用者。选型前需确认目标机器能否满足显存和内存需求、支持哪些模型与输出规格，以及开源许可证对商用和再分发的要求。
 
-影响计划本地部署 Qwen4 的团队：量化算法换版会同时牵动显存占用与输出质量，选型决策需要按目标量化档位和硬件重跑基准，并保留旧版量化作为回退。
+演进脉络 · 2026-12-05 [Qwen4-35B-A3B 本地运行指南：覆盖 GGUF、内存/显存需求与 llama.cpp、MLX、Unsloth 基准](<https://unsloth.ai/docs/models/qwen4>) · 相较上次仅提供 Qwen4-35B-A3B 的本地运行指南，本次可核实的新增是推出免费开源的 Unsloth Creative Studio，把本地图像、视频与音频生成整合进 Unsloth Desktop；材料仍未给出硬件需求、模型清单或性能基准。
 
-演进脉络 · 2026-12-05 [Qwen4-35B-A3B 本地运行指南：覆盖 GGUF、内存/显存需求与 llama.cpp、MLX、Unsloth 基准](<https://unsloth.ai/docs/models/qwen4>) · 相较 12 月 5 日的 Qwen4-35B-A3B 本地运行指南，此次可核实的是推出了采用 Dynamic v3.5 算法的新量化 GGUF；具体档位、精度与吞吐数据材料未给出。
-
-[smol\_ai\_news](<https://unsloth.ai/docs/basics/dynamic-3.0-ggufs/unsloth-dynamic-3.5-ggufs>) · [smol\_ai\_news](<https://latent.space/p/ainews-gemini-4-breach>)
+[smol\_ai\_news](<https://unsloth.ai/creative>) · [smol\_ai\_news](<https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo>)
 
 ## 3. impeccable：向十余种编码 Agent 注入 polish/bolder/critique/audit 设计 skills 的技能包
 

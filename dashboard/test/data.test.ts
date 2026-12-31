@@ -335,4 +335,31 @@ describe("public links and install policy", () => {
       parseManifest(sample.manifest).domains[0]);
     expect(safe.extensions[0]).toMatchObject({ upstream_url: null, evidence: [{ source_url: null }] });
   });
+
+  it("accepts rising extension ranking windows within 6 to 8 days for CI jitter and rejects out-of-range windows", () => {
+    const sample = fixture();
+    const domain = parseManifest(sample.manifest).domains[0];
+    const item = extension("needs_review");
+    const observedMs = Date.parse(generated);
+    const windowFor = (days: number) => new Date(observedMs - days * 86_400_000).toISOString().replace(".000Z", "Z");
+    const parseWithWindow = (kind: "rising" | "established", window_start: string | null) =>
+      () => parseSnapshot("extensions", {
+        ...sample.files.extensions,
+        extensions: [item],
+        ranking_groups: [{
+          id: "weekly-delta", kind, label: "七日增量", source_id: "upstream",
+          metric: "installs", scope: "Weekly Installs", observed_at: generated, window_start,
+          entries: [{ extension_id: item.id, value: 120, rank: 1 }], evidence,
+        }],
+      }, domain);
+
+    for (const days of [6, 6.75, 7, 7.35, 8]) {
+      expect(parseWithWindow("rising", windowFor(days))().ranking_groups).toHaveLength(1);
+    }
+    for (const bad of [null, windowFor(5.99), windowFor(8.01)]) {
+      expect(parseWithWindow("rising", bad)).toThrow();
+    }
+    expect(parseWithWindow("established", null)().ranking_groups).toHaveLength(1);
+    expect(parseWithWindow("established", windowFor(7))).toThrow();
+  });
 });

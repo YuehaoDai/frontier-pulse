@@ -91,6 +91,90 @@ describe("pipeline projection of schema v1 snapshots", () => {
     expect(pending?.facts).toContainEqual({ label: "候选条数", value: 8 });
   });
 
+  it("marks Stage 3 decision pulse ok on healthy runs and degraded only on actual inference fallback", async () => {
+    const base = await fromBootstrap();
+    const digest = base.modules.digest.snapshot!;
+    expect(derivePipeline(base, now).pulse[2]).toEqual({ count: 5, unit: "条可复算评分", health: "ok" });
+
+    const withDigest = (extra: object): DashboardState => ({
+      ...base,
+      modules: {
+        ...base.modules,
+        digest: { ...base.modules.digest, snapshot: parseSnapshot("digest", { ...digest, ...extra }, base.domain!) },
+      },
+    });
+
+    expect(derivePipeline(withDigest({
+      mode: "jev_plus_llm", model: "jev-latest", llm_model: "deepseek-v4.1-flash-1017",
+      decision_stats: { evaluated: 41, fallback: 2, stage2_candidates: 8, stage2_evaluated: 8 },
+    }), now).pulse[2].health).toBe("ok");
+
+    expect(derivePipeline(withDigest({
+      mode: "llm_two_stage", llm_model: "deepseek-v4.1-flash-1017",
+      decision_stats: { evaluated: 0, fallback: 0, stage2_candidates: 6, stage2_evaluated: 6 },
+    }), now).pulse[2].health).toBe("ok");
+
+    expect(derivePipeline(withDigest({
+      mode: "llm_two_stage", llm_model: "deepseek-v4.1-flash-1017",
+      decision_stats: { evaluated: 0, fallback: 6, stage2_candidates: 6, stage2_evaluated: 6 },
+    }), now).pulse[2].health).toBe("degraded");
+
+    expect(derivePipeline(withDigest({
+      mode: "rules_only", model: "jev-latest", llm_model: "deepseek-v4.1-flash-1017",
+      decision_stats: { evaluated: 12, fallback: 0, stage2_candidates: 1, stage2_evaluated: 0 },
+    }), now).pulse[2].health).toBe("degraded");
+
+    expect(derivePipeline({ ...base, manifestCached: true }, now).pulse[2].health).toBe("stale");
+    expect(derivePipeline(base, Date.parse("2026-11-30T00:00:00Z")).pulse[2].health).toBe("stale");
+
+    const missingDigest: DashboardState = {
+      ...base, manifestCached: true,
+      modules: { ...base.modules, digest: { ...initialState.modules.digest, status: "unavailable" } },
+    };
+    expect(derivePipeline(missingDigest, now).pulse[2]).toEqual({
+      count: null, unit: "条可复算评分", health: "unavailable",
+    });
+  });
+
+  it("marks Stage 2 security gate ok on fresh snapshots despite routine review statuses", async () => {
+    const base = await fromBootstrap();
+    const extensions = base.modules.extensions.snapshot!;
+    const row = extensions.extensions[0];
+    const mixedSnapshot = {
+      ...extensions,
+      extensions: [
+        { ...row, security: { ...row.security, status: "blocked" as const } },
+        ...extensions.extensions.slice(1),
+      ],
+    };
+    const securityHealth = (state: DashboardState) => ({
+      node: derivePipeline(state, now).nodes.find((item) => item.id === "security")?.health,
+      event: derivePipeline(state, now).telemetry.find((item) => item.id === "security")?.health,
+    });
+
+    const freshState: DashboardState = {
+      ...base,
+      modules: { ...base.modules, extensions: { ...base.modules.extensions, status: "fresh", issue: null, snapshot: mixedSnapshot } },
+    };
+    expect(securityHealth(freshState)).toEqual({ node: "ok", event: "ok" });
+
+    const partialState: DashboardState = {
+      ...base,
+      modules: { ...base.modules, extensions: { ...base.modules.extensions, status: "partial", snapshot: mixedSnapshot } },
+    };
+    expect(securityHealth(partialState)).toEqual({ node: "degraded", event: "degraded" });
+
+    expect(securityHealth({ ...freshState, manifestCached: true })).toEqual({ node: "stale", event: "stale" });
+    expect(securityHealth({
+      ...base,
+      modules: { ...base.modules, extensions: { ...base.modules.extensions, status: "stale", snapshot: mixedSnapshot } },
+    })).toEqual({ node: "stale", event: "stale" });
+    expect(securityHealth({
+      ...base,
+      modules: { ...base.modules, extensions: { ...initialState.modules.extensions, status: "unavailable" } },
+    })).toEqual({ node: "unavailable", event: "unavailable" });
+  });
+
   it("warns on partial, explicitly stale and client-expired snapshots while silencing an unavailable output", async () => {
     const state = await fromBootstrap();
     const id = "archive>output:extensions";

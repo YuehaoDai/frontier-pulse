@@ -168,6 +168,9 @@ export function derivePipeline(state: DashboardState, now: number) {
   const routed = decisions && !digestRoute.system_one && !digestRoute.stage_two
     ? decisions.rules + decisions.system_one + decisions.stage_two : null;
   const scored = digest.snapshot?.items.length ?? null;
+  const decisionHealth: PipelineHealth = routed === null && scored === null ? "unavailable"
+    : manifestCached || digestHealth === "stale" ? "stale"
+      : systemOneStatus === "fallback" || stageTwo?.status === "fallback" ? "degraded" : "ok";
   const channels = routeKeys.map((key) => ({
     key, count: counts[key], share: decisions && routed ? decisions[key] / routed : null,
   }));
@@ -176,11 +179,9 @@ export function derivePipeline(state: DashboardState, now: number) {
     return counts;
   }, { unreviewed: 0, blocked: 0, needs_review: 0, reviewed: 0 }) ?? null;
   const rejections = telemetry?.rejections ?? null;
-  const gateWarnings = (reviews && (reviews.blocked || reviews.unreviewed || reviews.needs_review)) ||
-    rejections && Object.values(rejections).some((count) => count > 0);
-  const gateHealth = !reviews && !rejections ? "unavailable"
+  const gateHealth: PipelineHealth = !reviews && !rejections ? "unavailable"
     : manifestCached || (!rejections && extensionStatus === "stale") ? "stale"
-      : gateWarnings || extensionStatus === "partial" ? "degraded" : "ok";
+      : extensionStatus === "partial" ? "degraded" : "ok";
 
   const groups = modules.map((module) => {
     const ids = new Set(domain?.modules[module]?.source_ids ?? entries[module].descriptor?.source_ids);
@@ -359,8 +360,7 @@ export function derivePipeline(state: DashboardState, now: number) {
     pulse: [
       { count: domain ? sources.length : null, unit: "个信源", health: sourceHealth(sources) },
       { count: currentFunnel?.retained ?? null, unit: retainedUnit, health: flowHealth },
-      { count: routed ?? scored, unit: routed !== null ? "条决策" : "条可复算评分",
-        health: routed !== null ? manifestCached ? "stale" : "ok" : scored === null ? "unavailable" : "degraded" },
+      { count: routed ?? scored, unit: routed !== null ? "条决策" : "条可复算评分", health: decisionHealth },
       { count: manifest ? available.length : null, unit: "/ 4 份", health: snapshotState },
       { count: scored, unit: "条精选", health: digestHealth },
     ] satisfies { count: number | null; unit: string; health: PipelineHealth }[],

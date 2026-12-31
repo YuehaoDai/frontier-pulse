@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountDashboard } from "../src/app.ts";
+import { parseManifest, parseSnapshot } from "../src/data/contract.ts";
+import { initialState } from "../src/data/loader.ts";
 import { readRoute } from "../src/navigation.ts";
+import { moduleNotice } from "../src/ui/context.ts";
+import type { ViewContext } from "../src/ui/context.ts";
 import { archiveEditions, board, records, run } from "./records.ts";
 import { deadline, evidence, extension, fixture, generated, modules } from "./fixtures.ts";
 
@@ -229,6 +233,108 @@ describe("dashboard views", () => {
 
     expect(notice.hidden).toBe(false);
     expect(badge.hidden).toBe(false);
+    expect(notice.querySelector("button.control")?.textContent).toBe("重试");
+  });
+
+  it("links live partial module banners to briefing source health instead of offering a futile retry", async () => {
+    const sample = records();
+    const partialIssue = { code: "incomplete", message: "部分信源或数据口径暂未完整覆盖。" };
+    Object.assign(sample.entry.modules.extensions, { status: "partial", issue: partialIssue });
+    Object.assign(sample.entry.modules.digest, { status: "partial", issue: partialIssue });
+    await start("?domain=ai#extensions", false, () => Date.parse(generated), sample);
+
+    const extNotice = visible().querySelector<HTMLElement>("[data-module-notice]")!;
+    expect(extNotice.hidden).toBe(false);
+    expect(extNotice.textContent).toContain("部分信源未更新");
+    expect(extNotice.querySelector("button")).toBeNull();
+    const healthLink = extNotice.querySelector<HTMLAnchorElement>("a.control")!;
+    expect(healthLink.getAttribute("href")).toBe("#briefing");
+    expect(healthLink.textContent).toBe("查看信源健康");
+
+    const before = manifestCalls;
+    healthLink.click();
+    expect(visible().id).toBe("view-briefing");
+    expect(location.search + location.hash).toBe("?domain=ai#briefing");
+    expect(manifestCalls).toBe(before);
+    const disclosure = element<HTMLDetailsElement>(".health");
+    expect(disclosure.open).toBe(true);
+
+    disclosure.open = false;
+    const briefNotice = visible().querySelector<HTMLElement>("[data-module-notice]")!;
+    expect(briefNotice.querySelector("button")).toBeNull();
+    briefNotice.querySelector<HTMLAnchorElement>("a.control")!.click();
+    expect(disclosure.open).toBe(true);
+    expect(manifestCalls).toBe(before);
+  });
+
+  it("retains the retry button on stale, expired or browser-cached notices", async () => {
+    const staleSample = records();
+    Object.assign(staleSample.entry.modules.extensions, {
+      status: "stale",
+      issue: { code: "upstream_unavailable", message: "上游信源暂时不可用。" },
+    });
+    await start("?domain=ai#extensions", false, () => Date.parse(generated), staleSample);
+    const staleNotice = visible().querySelector<HTMLElement>("[data-module-notice]")!;
+    expect(staleNotice.querySelector("a.control")).toBeNull();
+    const staleRetry = staleNotice.querySelector<HTMLButtonElement>("button.control")!;
+    expect(staleRetry.textContent).toBe("重试");
+    const callsBefore = manifestCalls;
+    staleRetry.click();
+    await vi.waitFor(() => expect(manifestCalls).toBe(callsBefore + 1));
+    dispose?.();
+
+    const expiredPartial = records();
+    Object.assign(expiredPartial.entry.modules.extensions, {
+      status: "partial",
+      issue: { code: "incomplete", message: "部分信源或数据口径暂未完整覆盖。" },
+    });
+    await start("?domain=ai#extensions", false, () => Date.parse(deadline), expiredPartial);
+    const expiredNotice = visible().querySelector<HTMLElement>("[data-module-notice]")!;
+    expect(expiredNotice.querySelector<HTMLElement>("[data-stale-after]")?.hidden).toBe(false);
+    expect(expiredNotice.querySelector("a.control")).toBeNull();
+    expect(expiredNotice.querySelector("button.control")?.textContent).toBe("重试");
+    dispose?.();
+
+    let offline = false;
+    const cachedSample = records();
+    window.history.replaceState(null, "", "/?domain=ai#extensions");
+    dispose = mountDashboard({
+      root: document.body, base: new URL("/project/data/", location.href),
+      now: () => Date.parse(generated),
+      fetcher: async (request) => {
+        if (offline) throw new TypeError("offline");
+        const path = new URL(request).pathname;
+        if (path === "/project/data/manifest.json") return Response.json(cachedSample.manifest);
+        if (path.endsWith("/archive-index.json")) return Response.json({ schema_version: 1, domains: { ai: [] } });
+        for (const key of modules) {
+          if (path.endsWith(cachedSample.entry.modules[key].path)) return Response.json(cachedSample.files[key]);
+        }
+        return new Response(null, { status: 404 });
+      },
+    });
+    await vi.waitFor(() => expect(element("#main-content").getAttribute("aria-busy")).toBe("false"));
+    offline = true;
+    click("#refresh-dashboard");
+    await vi.waitFor(() => expect(element("#main-content").getAttribute("aria-busy")).toBe("false"));
+    const cachedNotice = visible().querySelector<HTMLElement>("[data-module-notice]")!;
+    expect(cachedNotice.textContent).toContain("浏览器缓存");
+    expect(cachedNotice.querySelector("a.control")).toBeNull();
+    expect(cachedNotice.querySelector("button.control")?.textContent).toBe("重试");
+
+    const parsedDomain = parseManifest(cachedSample.manifest).domains[0];
+    const descriptor = parsedDomain.modules.extensions!;
+    const snapshot = parseSnapshot("extensions", cachedSample.files.extensions, parsedDomain, descriptor);
+    const partialEntry = { status: "partial" as const, snapshot, descriptor, cached: false, issue: "部分覆盖" };
+    const baseContext: ViewContext = {
+      state: { ...initialState, busy: false, domain: parsedDomain, manifest: parseManifest(cachedSample.manifest) },
+      domain: parsedDomain, now: () => Date.parse(generated), retry: () => {}, announce: () => {},
+    };
+    expect(moduleNotice(partialEntry, baseContext)?.querySelector("a.control")?.textContent).toBe("查看信源健康");
+    expect(moduleNotice({ ...partialEntry, cached: true }, baseContext)?.querySelector("button.control")?.textContent)
+      .toBe("重试");
+    expect(moduleNotice(partialEntry, {
+      ...baseContext, state: { ...baseContext.state, manifestCached: true },
+    })?.querySelector("button.control")?.textContent).toBe("重试");
   });
 
   it("opens source health and jumps to the referenced briefing then to the matching run", async () => {

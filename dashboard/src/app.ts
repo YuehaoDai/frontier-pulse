@@ -243,6 +243,17 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     focusAndScroll(tabs.get(view));
   }
 
+  function openSourceHealth() {
+    selectView("briefing");
+    const disclosure = sections.get("briefing")!.querySelector<HTMLDetailsElement>(".health");
+    if (disclosure) {
+      disclosure.open = true;
+      focusAndScroll(disclosure.querySelector("summary") ?? disclosure);
+    } else {
+      focusAndScroll(tabs.get("briefing"));
+    }
+  }
+
   function applyBoard(id: string, run: string | null = null) {
     const cohort = state.modules.benchmarks.snapshot?.cohorts.find((item) => item.id === id);
     if (!cohort) return false;
@@ -307,7 +318,7 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
       if (view !== active) section.replaceChildren();
     }
 
-    const context: ViewContext = { state, domain, now, announce, retry: refresh };
+    const context: ViewContext = { state, domain, now, announce, retry: refresh, openSourceHealth };
     const healthOpen = section.querySelector<HTMLDetailsElement>(".health")?.open;
     if (active === "pipeline") {
       const rendered = pipelineView(derivePipeline(state, checkedAt), root, followPipelineLink);
@@ -476,7 +487,14 @@ export function mountDashboard({ root, base, fetcher = window.fetch.bind(window)
     for (const node of main.querySelectorAll<HTMLElement>("[data-stale-after]")) {
       node.hidden = !isExpired({ stale_after: node.getAttribute("data-stale-after") }, checkedAt);
       const notice = node.closest<HTMLElement>("[data-module-notice]");
-      if (notice) notice.hidden = node.hidden && notice.dataset.degraded !== "true";
+      if (!notice) continue;
+      notice.hidden = node.hidden && notice.dataset.degraded !== "true";
+      if (!node.hidden && !notice.querySelector("button.control")) {
+        const retry = action("重试", refresh, { class: "control" });
+        const link = notice.querySelector("a.control");
+        if (link) link.replaceWith(retry);
+        else notice.append(retry);
+      }
     }
   }, 30_000);
   selectView(active, false, false);

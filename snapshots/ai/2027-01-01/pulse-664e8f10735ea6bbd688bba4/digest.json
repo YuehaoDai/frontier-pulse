@@ -1,0 +1,234 @@
+{
+  "alerts": [],
+  "analysis_mode": "llm_two_stage",
+  "daily_limit": 10,
+  "decision_stats": {
+    "evaluated": 0,
+    "fallback": 2,
+    "injection_blocked": 0,
+    "irrelevant": 0,
+    "stage2_candidates": 1,
+    "stage2_evaluated": 1
+  },
+  "digest_id": "digest-37336c6ab6baac448c3e7eed",
+  "domain": "ai",
+  "executive_summary": "今日候选仅有一条，为 Hugging Face 发布 Agentic Resource Discovery 1.0 与 Banyan，主题是把 Agent 连接到开放数据。但材料只给出标题和通用使命陈述，没有规范内容、接口定义、数据源清单或任何可复现指标。信息密度不足以支撑技术结论，建议先补齐一手规范文档与审计信息再评估。",
+  "generated_at": "2027-01-01T08:28:26.668136Z",
+  "items": [
+    {
+      "evidence": [
+        {
+          "external_id": "claude-opus-5.6",
+          "kind": "primary",
+          "observed_at": "2027-01-01T08:28:26.668136Z",
+          "published_at": null,
+          "source_id": "livebench",
+          "source_url": "https://livebench.ai/data/20261216/table.csv"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-16 报道「DeepSeek V4.1 Flash 1214 (max)：LiveBench 同口径得分 70.26→72.56，单任务成本降至 USD…」，本期记录「LiveBench 2.0/2026-12-16 的独立最高得分为 87.36」。",
+        "history_count": 5,
+        "previous": {
+          "date": "2026-12-16",
+          "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+          "item_id": "digest-item-bdfb7f87b07272451ccd7bec",
+          "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+          "summary": "LiveBench 同口径记录显示，DeepSeek V4.1 Flash 1214 (max) 得分从 70.26 升至 72.56，单任务成本从 USD 0.136882 降至 USD 0.10949，即分数提高约 2.3 分、成本下降约 20%，方向与「能力升、成本降」的帕累托前沿一致。证据边界较明显：材料未给出取样日期、题目数量、子类分布与运行次数，",
+          "title": "DeepSeek V4.1 Flash 1214 (max)：LiveBench 同口径得分 70.26→72.56，单任务成本降至 USD 0.10949"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-16",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-bdfb7f87b07272451ccd7bec",
+            "snapshot_id": "pulse-0ff93519f17a4b963fcb8fa7",
+            "summary": "LiveBench 同口径记录显示，DeepSeek V4.1 Flash 1214 (max) 得分从 70.26 升至 72.56，单任务成本从 USD 0.136882 降至 USD 0.10949，即分数提高约 2.3 分、成本下降约 20%，方向与「能力升、成本降」的帕累托前沿一致。证据边界较明显：材料未给出取样日期、题目数量、子类分布与运行次数，",
+            "title": "DeepSeek V4.1 Flash 1214 (max)：LiveBench 同口径得分 70.26→72.56，单任务成本降至 USD 0.10949"
+          },
+          {
+            "date": "2026-12-09",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-cd11e5a948253f210fd3c564",
+            "snapshot_id": "pulse-4f36751699a1c5e3a8b24525",
+            "summary": "LiveBench 同口径记录显示，Muse Ember 1.1 (max) 的得分由 66.11 升至 69.88（+3.77），任务成本由 USD 0.115965 降至 USD 0.0253545，按所给两值计算约为原成本的 21.9%。材料未给出取样日期、题目数量、子类分布与运行次数，也未说明 max 档的解码与采样设置；在补齐这些元数据前，只能把它",
+            "title": "Muse Ember 1.1 (max)：LiveBench 同口径得分 66.11→69.88，任务成本降至 USD 0.0253545"
+          },
+          {
+            "date": "2026-12-05",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-9b8f1328e03ef47f8e27b004",
+            "snapshot_id": "pulse-960ae038fb2593a26715939d",
+            "summary": "该条目记录 Qwen4-35B-A3B（max）在 LiveBench 的同口径得分从 60.67 升至 61.13，任务成本从 USD 0.105941 降至 USD 0.0317559；分数仅小幅提升，主要变化是成本下降，但材料未给出取样日期、题目数量、子类分布与运行次数。若这些元数据与基线一致，它可作为低成本推理候选；在缺少版本与复现信息前，不宜直接外",
+            "title": "Qwen4-35B-A3B（max）：LiveBench 同口径得分 60.67→61.13，任务成本降至 USD 0.0317559"
+          },
+          {
+            "date": "2026-11-28",
+            "evidence_url": "https://livebench.ai/data/20261106/table.csv",
+            "item_id": "digest-item-f238313c256b7ac8001de7be",
+            "snapshot_id": "pulse-94b046de3bac968881c07a72",
+            "summary": "该条目记录 Gemini 4 Neon 在 xhigh 档下于 LiveBench 2.0 的 2026-11-06 取样版本取得独立最高分 87.44。LiveBench 采用按时间更新的题集，因此分数与取样日期强绑定，材料未说明该日期的题目数量、子类分布与运行次数。xhigh 档意味着非默认推理预算，成本对照需以同版本其它条目为基准。",
+            "title": "Gemini 4 Neon（xhigh）在 LiveBench 2.0（2026-11-06）记录最高分 87.44"
+          }
+        ],
+        "stage": "milestone",
+        "stage_label": "持续演进",
+        "subject_key": "bench.livebench",
+        "subject_label": "LiveBench"
+      },
+      "id": "digest-item-16d265f296c51a739c3c614e",
+      "module": "benchmarks",
+      "rank": 1,
+      "related": {
+        "cohort_id": "cohort-71532ff62cf0f779ca17cc75",
+        "record_id": "subject-25160c742e086fe21974f973",
+        "snapshot_id": "pulse-664e8f10735ea6bbd688bba4"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。LiveBench 2.0/2026-12-16 的独立最高得分为 87.36。",
+      "title": "Claude Opus 5.6 (max) · LiveBench"
+    },
+    {
+      "evidence": [
+        {
+          "external_id": null,
+          "kind": "primary",
+          "observed_at": "2027-01-01T08:28:26.668136Z",
+          "published_at": null,
+          "source_id": "cognition_frontiercode",
+          "source_url": "https://cognition.com/data/frontier-code-2.0/data.json"
+        }
+      ],
+      "id": "digest-item-44cc239c38b8e867e8352239",
+      "module": "benchmarks",
+      "rank": 2,
+      "related": {
+        "cohort_id": "cohort-9afd8d2c0f5f093ec40ab6af",
+        "record_id": "subject-3947536a8c79e97a5c1dd202",
+        "snapshot_id": "pulse-664e8f10735ea6bbd688bba4"
+      },
+      "score": 67.3,
+      "scores": {
+        "authority": 83,
+        "novelty": 52,
+        "safety": 72,
+        "utility": 74,
+        "value": 58
+      },
+      "summary": "基准评测。Cognition FrontierCode 2.0 的独立最高得分为 57.6。",
+      "title": "Claude Opus 5.6 × Claude Code (xhigh) · Cognition FrontierCode"
+    },
+    {
+      "category_id": "industry_updates",
+      "evidence": [
+        {
+          "external_id": "https://huggingface.co/blog/agentic-resource-discovery",
+          "kind": "primary",
+          "observed_at": "2027-01-01T08:28:26.668136Z",
+          "published_at": "2026-12-30T00:00:00.797000Z",
+          "source_id": "huggingface_blog_sitemap",
+          "source_url": "https://huggingface.co/blog/agentic-resource-discovery"
+        }
+      ],
+      "evolution": {
+        "delta_note": "2026-12-25 报道「Liquid AI 称 DFlash2 drafters 让 LFM3 在笔记本与手机上最高快 4.5 倍」，本期记录「We’re on a journey to advance and democratize artificial intelligence through open source and open…」。",
+        "history_count": 13,
+        "previous": {
+          "date": "2026-12-25",
+          "evidence_url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+          "item_id": "digest-item-385f3d042ea55023c4c2caf7",
+          "snapshot_id": "pulse-8779a89124c47b828571f7e7",
+          "summary": "Liquid AI 在 Hugging Face 发布博客，标题宣称借助 DFlash2 drafters，LFM3 在笔记本与手机上最高可达 4.5 倍加速。材料未给出对照基线（原始模型、量化方式、硬件型号、上下文长度与批大小）、draft 接受率或精度损失数据，也未提供权重与代码仓库信息。有条件判断：4.5 倍是「最高」值而非平均值，端侧部署前需在目标设",
+          "title": "Liquid AI 称 DFlash2 drafters 让 LFM3 在笔记本与手机上最高快 4.5 倍"
+        },
+        "recent_milestones": [
+          {
+            "date": "2026-12-25",
+            "evidence_url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+            "item_id": "digest-item-385f3d042ea55023c4c2caf7",
+            "snapshot_id": "pulse-8779a89124c47b828571f7e7",
+            "summary": "Liquid AI 在 Hugging Face 发布博客，标题宣称借助 DFlash2 drafters，LFM3 在笔记本与手机上最高可达 4.5 倍加速。材料未给出对照基线（原始模型、量化方式、硬件型号、上下文长度与批大小）、draft 接受率或精度损失数据，也未提供权重与代码仓库信息。有条件判断：4.5 倍是「最高」值而非平均值，端侧部署前需在目标设",
+            "title": "Liquid AI 称 DFlash2 drafters 让 LFM3 在笔记本与手机上最高快 4.5 倍"
+          },
+          {
+            "date": "2026-12-21",
+            "evidence_url": "https://huggingface.co/blog/smolswarm",
+            "item_id": "digest-item-d73371b14268b6e7fc5c62cd",
+            "snapshot_id": "pulse-540c1b2f8b0cc808e995b4ae",
+            "summary": "候选标题指向 SmolSwarm 通过自蒸馏学习协作，但所给材料仅有 Hugging Face 的通用站点标语，未提供模型规模、自蒸馏机制细节、评测指标、代码仓库或版本信息。有条件判断：只有补齐原始技术报告和可复现仓库后，才能评估其在多智能体协作或小模型训练上的实用性。",
+            "title": "SmolSwarm：以自蒸馏学习协作，材料未给出模型或评测细节"
+          },
+          {
+            "date": "2026-12-20",
+            "evidence_url": "https://huggingface.co/blog/phonon-small",
+            "item_id": "digest-item-c5d523b4f5f1520cb7796249",
+            "snapshot_id": "pulse-7c162f9133064b2cd5fb78a6",
+            "summary": "Phonon 在 Hugging Face 发布博客，宣布开源三款文本转语音模型，体积区间为 12 MB 到 22 MB，指向“更小”的端侧或低资源部署方向。材料仅提供标题与体积数字，未给出音质评测指标、采样率、支持语言、推理硬件和延迟数据。有条件判断：体积落在十几兆量级意味着可能在本地或边缘设备运行，但是否可用于生产需先验证音质与目标语言覆盖。",
+            "title": "Phonon 开源三款 12 MB 至 22 MB 的文本转语音模型"
+          },
+          {
+            "date": "2026-12-18",
+            "evidence_url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+            "item_id": "digest-item-92f3ee4e7c360009a6c7af7c",
+            "snapshot_id": "pulse-507daf72387f935cf86b11c2",
+            "summary": "Ai2 在 Hugging Face 发布博客，说明为 vLLM 增加面向 Molmo 3 的分割（segmentation）与无文本指代（text-free pointing）支持。材料仅提供博客标题层面的事实，未给出吞吐、延迟或精度指标，也未说明所支持的 vLLM 版本、输出格式与调用接口。有条件判断：若目标是在自托管 vLLM 上提供区域分割与指代输出",
+            "title": "Ai2 为 vLLM 接入 Molmo 3 的分割与无文本指代（pointing）能力"
+          },
+          {
+            "date": "2026-12-17",
+            "evidence_url": "https://huggingface.co/blog/tokenizers-v1-release",
+            "item_id": "digest-item-250d05edbb84b8b603a73676",
+            "snapshot_id": "pulse-02b2b647e6d9c12f8212b6ae",
+            "summary": "Hugging Face 发布 tokenizers v1.0.0，标题宣称其“更快、更正确、处处可用”。材料未提供与上一版本的速度对比、基准数据集、正确性测试范围、平台矩阵，也未说明破坏性变更或迁移步骤。有条件判断：对依赖 tokenizer 的推理与训练流水线，v1.0.0 可能带来性能与一致性收益；但在缺少基准和兼容性说明时，升级前应自行验证分词结果、",
+            "title": "Hugging Face 发布 tokenizers v1.0.0，主打更快、更正确与跨平台一致"
+          }
+        ],
+        "stage": "capability_update",
+        "stage_label": "能力演进",
+        "subject_key": "publisher.huggingface_blog_sitemap",
+        "subject_label": "huggingface.co"
+      },
+      "id": "digest-item-9cb3cce336e6d29a942d3424",
+      "module": "ecosystem",
+      "rank": 3,
+      "related": {
+        "cohort_id": null,
+        "record_id": "event-d53717aa2411c23be7077621",
+        "snapshot_id": "pulse-664e8f10735ea6bbd688bba4"
+      },
+      "score": 39.0,
+      "scores": {
+        "authority": 20.0,
+        "novelty": 55.0,
+        "safety": 20.0,
+        "utility": 50.0,
+        "value": 30.0
+      },
+      "summary": "Hugging Face 站点出现标题为「Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data」的条目，指向 Agent 侧的资源发现规范 1.0 版本与名为 Banyan 的相关组件。现有材料仅有标题与一句通用使命表述（以开源和开放科学推进 AI 民主化），未给出规范正文、接口或协议定义、支持的数据源范围、许可条款，也没有吞吐、延迟、成功率等任何量化指标。有条件判断：该方向对需要让 Agent 检索外部开放数据的团队有潜在价值，但在补齐规范文本与实现仓库前，无法确认 1.0 相对此前版本的实际变化，也无法评估集成成本。",
+      "summary_zh": "Hugging Face 站点出现标题为「Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data」的条目，指向 Agent 侧的资源发现规范 1.0 版本与名为 Banyan 的相关组件。现有材料仅有标题与一句通用使命表述（以开源和开放科学推进 AI 民主化），未给出规范正文、接口或协议定义、支持的数据源范围、许可条款，也没有吞吐、延迟、成功率等任何量化指标。有条件判断：该方向对需要让 Agent 检索外部开放数据的团队有潜在价值，但在补齐规范文本与实现仓库前，无法确认 1.0 相对此前版本的实际变化，也无法评估集成成本。",
+      "title": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+      "title_zh": "Hugging Face 发布 Agentic Resource Discovery 1.0 与 Banyan，试图把 Agent 接入全球开放数据",
+      "why_it_matters": "面向为 Agent 接入外部数据源的平台与工具开发者：若规范成型，可能影响资源发现层的接口设计与互操作约定。决策前需核实规范正文与版本差异、数据源许可与访问权限范围、网络访问边界，以及是否有可审计的实现与安全说明；证据仅限标题时不宜据此排期。"
+    }
+  ],
+  "llm_model": "deepseek-v4.1-flash-1017",
+  "model": "jev-latest",
+  "schema_version": 1,
+  "scoring_version": "weighted-v2",
+  "snapshot_date": "2027-01-01",
+  "snapshot_id": "pulse-664e8f10735ea6bbd688bba4",
+  "weights_pct": {
+    "authority": 20,
+    "novelty": 30,
+    "safety": 15,
+    "utility": 25,
+    "value": 10
+  }
+}
